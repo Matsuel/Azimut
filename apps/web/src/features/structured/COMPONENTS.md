@@ -5,8 +5,8 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 ### StructuredPage
 
 - **Import** : `import { StructuredPage } from "@/features/structured/structured-page"`.
-- **Rôle** : écran de la route `routes.structured` (`/app/structured`). Crée le formulaire (`FormProvider`, schéma traduit, saisie de départ `structuredDefaults`), branche `useMarketPrefill`, `useProductName` et `useStructuredPricing`, garde l'étape courante et compose `StructuredHeader`, `StepTabs`, `StructuredCards`, l'erreur éventuelle, le corps de l'étape et `StepButtons`. « Réinitialiser » remet la saisie, la demande et l'étape au départ.
-- **Props** : aucune.
+- **Rôle** : parcours en six étapes, route `routes.structuredNew` (`/app/structured/new`) ou, pour un brouillon rouvert, `routes.structuredProduct(id)` (`ProductPage`). Crée le formulaire (`FormProvider`, schéma traduit, saisie de départ `structuredDefaults`, ou `valuesOfProduct` pour un brouillon), branche `useMarketPrefill`, `useProductName`, `useStructuredPricing` et `useSaveProduct`, garde l'étape courante et compose `StructuredHeader`, `StepTabs`, `StructuredCards`, l'erreur éventuelle, le corps de l'étape et `StepButtons` (à l'étape Résultat : `ProductActions`). « Réinitialiser » remet la saisie, la demande et l'étape au départ (celle du brouillon rouvert).
+- **Props** : `product` (`StructuredProductDto`, optionnel) : brouillon rouvert, dont les valeurs ne sont pas réécrites par le marché ni par le nom proposé.
 - **Source** : `src/features/structured/structured-page.tsx`.
 
 ### StructuredHeader
@@ -32,8 +32,8 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 ### StepTabs · StepButtons
 
 - **Import** : `import { StepButtons, StepTabs } from "@/features/structured/step-navigation"`.
-- **Rôle** : `StepTabs` : barre `FilterTabs` « 1 · Besoin … 6 · Résultat », navigation libre. `StepButtons` : « Précédent · étape » et « Suivant · étape », absents aux extrémités.
-- **Props** : `step` (`StructuredStep`), `onChange(step)`.
+- **Rôle** : `StepTabs` : barre `FilterTabs` « 1 · Besoin … 6 · Résultat », navigation libre. `StepButtons` : « Précédent · étape » et « Suivant · étape », absents aux extrémités ; à la dernière étape, `actions` prend la place de « Suivant ».
+- **Props** : `step` (`StructuredStep`), `onChange(step)` ; `StepButtons` : `actions` (`ReactNode`, optionnel).
 - **Source** : `src/features/structured/step-navigation.tsx`.
 
 ### StepLayout
@@ -96,6 +96,20 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 - **Rôle** : étape 5. `MarginCard` : marge cible et coût de couverture (% du nominal). `TradeOffCard` : compromis marge · coupon du moteur (`tradeOff`, D33), colonnes selon le produit (participation, coupon de période puis annuel, ou annuel), ligne retenue surlignée, ligne inatteignable sans prix.
 - **Props** : `MarginStep` et `TradeOffCard` : `result`, `input` ; `MarginCard` : aucune.
 
+### ProductActions
+
+- **Import** : `import { ProductActions } from "@/features/structured/product-actions"`.
+- **Rôle** : boutons de fin de parcours (maquette 39, étape 6) : « Enregistrer en brouillon » et « Émettre le produit » (confirmation `AppAlertDialog` : émettre fige les termes) ; « Brouillon enregistré » à côté après la mise à jour d'un brouillon ouvert.
+- **Props** : `onSave()`, `onIssue()`, `pending` (désactive les deux boutons), `saved`.
+- **Source** : `src/features/structured/product-actions.tsx`.
+
+### ProductsPage · ProductPage
+
+- **Import** : `import { ProductsPage } from "@/features/structured/products/products-page"` (page : `products/product-page.tsx`).
+- **Rôle** : `ProductsPage` : écran de la route `routes.structured` (maquette 39.1 « Mes produits »), compteurs (`ProductStats` : total, brouillons, émis), tableau filtré tous / brouillons / émis (`useProductColumns` : nom, type, sous-jacents, statut, juste valeur et marge du dernier résultat, `<Dash />` sans résultat, date), ouvrir, dupliquer (nouveau brouillon « nom (copie) ») et supprimer avec confirmation ; « Nouveau produit » ouvre `routes.structuredNew`. `ProductPage` : route `routes.structuredProduct(id)` ; un brouillon rouvre `StructuredPage`, un produit émis ou remboursé affiche un message en attendant la fiche (T-23).
+- **Props** : `ProductsPage` aucune ; `ProductPage` : `id` (string).
+- **Source** : `src/features/structured/products/`.
+
 ### ChoiceField
 
 - **Import** : `import { ChoiceField } from "@/features/structured/choice-field"`.
@@ -147,12 +161,15 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 
 ### `features/structured/api.ts`
 
-- **Import** : `import { getBasketInputs, getSuitability } from "@/features/structured/api"`.
+- **Import** : `import { getBasketInputs, getSuitability, listProducts, … } from "@/features/structured/api"`.
 
 | Export | Rôle |
 | --- | --- |
 | `getBasketInputs(symbols)` | `GET /api/market/basket-inputs` : corrélations historiques (1 an) d'un panier de 2 à 5 symboles. |
 | `getSuitability(input)` | `POST /api/structured/suitability` : adéquation de chaque produit au besoin, codes de raison sans texte. |
+| `listProducts()`, `getProduct(id)` | `GET /api/structured-products` (du plus récent au plus ancien) et `GET /api/structured-products/:id`. |
+| `createProduct(body)`, `updateProduct(id, body)` | `POST` et `PUT /api/structured-products` : brouillon créé ou mis à jour (`name`, `input`, `pricingId` optionnel qui rattache le résultat calculé). |
+| `issueProduct(id)`, `deleteProduct(id)` | `POST /api/structured-products/:id/issue` (fige les termes) et `DELETE`. |
 
 ### `features/structured/hook.ts`
 
@@ -160,11 +177,29 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 
 | Export | Rôle |
 | --- | --- |
-| `useStructuredPricing(form, schema)` | Relance `POST /api/pricing` quand la saisie, posée 800 ms, change et reste valide (seul le nom peut manquer) ; lit la demande ; renvoie `view`, `input`, `result` (le dernier reste affiché pendant le calcul suivant), `readFailed`, `createError`, `pending` et `reset()`. |
-| `useMarketPrefill(form)` | Remplit le formulaire une fois par symbole (cours, devise, volatilité implicite sinon historique, dividende), le taux à 5 ans et les corrélations historiques ; renvoie `historicalCorrelations` et `correlationsFailed`. |
-| `useProductName(form)` | Nom « type · sous-jacents » tant que l'utilisateur ne l'a pas saisi (D22). |
+| `useStructuredPricing(form, schema)` | Relance `POST /api/pricing` quand la saisie, posée 800 ms, change et reste valide (seul le nom peut manquer) ; lit la demande ; renvoie `view`, `input`, `result` (le dernier reste affiché pendant le calcul suivant), `readFailed`, `createError`, `pending`, `pricingIdOf(values)` (identifiant de la demande terminée sur ces valeurs, `null` si le calcul n'est pas à jour) et `reset()`. |
+| `useMarketPrefill(form, saved?)` | Remplit le formulaire une fois par symbole (cours, devise, volatilité implicite sinon historique, dividende), le taux à 5 ans et les corrélations historiques ; renvoie `historicalCorrelations` et `correlationsFailed` ; `saved` : un produit enregistré garde ses valeurs. |
+| `useProductName(form, saved?)` | Nom « type · sous-jacents » tant que l'utilisateur ne l'a pas saisi (D22) ; un produit enregistré (`saved`) garde le sien. |
 | `useSuitability(need)` | Adéquation des produits au besoin (clé `["structured", "suitability", besoin]`). |
 | `useBasketInputs(symbols)` | Corrélations historiques d'un panier (sans requête sous 2 symboles). |
+
+### `features/structured/products/product-hook.ts`
+
+- **Import** : `import { useStructuredProducts, useSaveProduct, … } from "@/features/structured/products/product-hook"`.
+
+| Export | Rôle |
+| --- | --- |
+| `useStructuredProducts()`, `useStructuredProduct(id)` | Liste (clé `["structured", "products", "list"]`) et fiche (`…, "detail", id`) ; un `404` n'est pas relancé. |
+| `useCreateProduct()`, `useDeleteProduct()` | Création (ou copie) d'un brouillon et suppression ; la liste est relue. |
+| `useSaveProduct({ form, product?, pricingIdOf })` | « Enregistrer » (crée puis ouvre le brouillon, ou met à jour celui qui est ouvert) et « Émettre » (enregistre, émet, revient à la liste) ; une saisie invalide n'envoie rien. Renvoie `save`, `issue`, `invalid`, `error`, `saved`, `pending`. |
+
+### `features/structured/product-values.ts`
+
+- **Import** : `import { valuesOfProduct } from "@/features/structured/product-values"`.
+
+| Export | Rôle |
+| --- | --- |
+| `valuesOfProduct(name, input)` | Saisie du parcours d'un produit enregistré : l'inverse de `toStructuredPricingInput` (ratios → points) ; les choix du besoin, non enregistrés, reprennent leur départ. |
 
 ### `features/structured/basket-actions.ts`
 
@@ -210,6 +245,8 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 | `structuredOf(view)` | Entrée et résultat (`COMPLETED`) d'une vue `STRUCTURED` ; `null` pour un autre kind. |
 | `payoffRows(payoff, nominal)` | Lignes du graphique : le payoff reçu et la diagonale du sous-jacent. |
 | `barSegments(result)` | Segments de la barre de décomposition. |
+| `symbolsOf(input)` | Symboles du sous-jacent ou du panier d'un produit. |
+| `copyName(name, suffix)` | Nom d'une copie, raccourci pour tenir dans 80 caractères. |
 
 ### `features/structured/constants.ts`
 
@@ -224,3 +261,4 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 | `DEFAULT_STRUCTURED`, `DEFAULT_UNDERLYING`, `STRUCTURED_RATE_SYMBOL` | Saisie de départ ; sous-jacent de départ ; indice Yahoo du taux à 5 ans. |
 | `PRODUCT_FIELDS`, `FIT_BADGES`, `VOLATILITY_SOURCES` | Champs de chaque produit ; variant de `Badge` par adéquation ; origine de la volatilité. |
 | `STRUCTURED_CURRENCY`, `SEGMENT_COLORS`, `PAYOFF_COLORS` | Devise de repli et couleurs des graphiques. |
+| `PRODUCT_FILTERS`, `PRODUCT_STATUS_VARIANTS` | Filtres de la liste « Mes produits » ; variant de `Badge` par statut. |

@@ -36,8 +36,9 @@ export function useSuitability(need: StructuredSuitabilityInput) {
  * Remplit le formulaire depuis le marché, une fois par symbole : cours, devise, volatilité (implicite, sinon historique) et dividende de chaque
  * sous-jacent, taux à 5 ans, corrélations historiques du panier. Une valeur préremplie reste modifiable : elle n'est jamais réécrite.
  * Retourne les corrélations historiques (pour y revenir après un stress) et l'échec de leur lecture.
+ * `saved` : le formulaire reprend un produit enregistré, dont les valeurs sont déjà posées : le marché ne les réécrit pas, il ne sert qu'aux corrélations de retour.
  */
-export function useMarketPrefill(form: StructuredForm) {
+export function useMarketPrefill(form: StructuredForm, saved = false) {
     const { control, setValue } = form
     const underlyings = useWatch({ control, name: "underlyings" })
     const symbols = underlyings.map(({ symbol }) => symbol)
@@ -54,8 +55,9 @@ export function useMarketPrefill(form: StructuredForm) {
     })
     const curve = useRateCurve()
     const basket = useBasketInputs(symbols)
-    const applied = useRef(new Set<string>())
-    const rateApplied = useRef(false)
+    const applied = useRef(new Set<string>(saved ? symbols : []))
+    const rateApplied = useRef(saved)
+    const correlationsKept = useRef(saved)
 
     useEffect(() => {
         for (const symbol of applied.current) if (!symbols.includes(symbol)) applied.current.delete(symbol)
@@ -80,7 +82,9 @@ export function useMarketPrefill(form: StructuredForm) {
 
     const historical = useMemo(() => (basket.data ? roundCorrelations(basket.data.correlations) : null), [basket.data])
     useEffect(() => {
-        if (historical) setValue("correlations", historical)
+        if (!historical) return
+        if (correlationsKept.current) correlationsKept.current = false
+        else setValue("correlations", historical)
     }, [historical, setValue])
 
     return { historicalCorrelations: historical, correlationsFailed: basket.isError }
@@ -102,6 +106,7 @@ export function useStructuredPricing(form: StructuredForm, schema: ReturnType<ty
     const query = usePricing(id)
     const lastSent = useRef<string | null>(null)
     const { mutate } = create
+    const status = id ? query.data?.status : undefined
 
     useEffect(() => {
         const parsed = schema.safeParse(settled)
@@ -125,6 +130,11 @@ export function useStructuredPricing(form: StructuredForm, schema: ReturnType<ty
         readFailed: query.isError,
         createError: create.isError ? create.error : null,
         pending: create.isPending || view?.status === "PENDING",
+        /** Identifiant de la demande terminée sur ces valeurs, `null` si le calcul n'a pas fini ou si la saisie a changé depuis : l'enregistrement y rattache le résultat. */
+        pricingIdOf: (values: StructuredFormValues) =>
+            id && status === "COMPLETED" && JSON.stringify(toStructuredPricingInput(values)) === lastSent.current
+                ? id
+                : null,
         reset: () => {
             setId(null)
             setKept(null)
@@ -133,15 +143,15 @@ export function useStructuredPricing(form: StructuredForm, schema: ReturnType<ty
     }
 }
 
-/** Nom du produit préremplie « type · sous-jacents » (D22) tant que l'utilisateur ne l'a pas saisi ; vidé, il reprend le nom proposé. */
-export function useProductName(form: StructuredForm) {
+/** Nom du produit préremplie « type · sous-jacents » (D22) tant que l'utilisateur ne l'a pas saisi ; vidé, il reprend le nom proposé. Un produit enregistré (`saved`) garde le sien. */
+export function useProductName(form: StructuredForm, saved = false) {
     const t = useTranslations("pages.structured")
     const { control, setValue, formState } = form
     const product = useWatch({ control, name: "product" })
     const symbols = useWatch({ control, name: "underlyings" })
         .map(({ symbol }) => symbol)
         .join(" · ")
-    const touched = formState.dirtyFields.name
+    const touched = saved || formState.dirtyFields.name
 
     useEffect(() => {
         if (!touched) setValue("name", `${t(`products.${product}`)} · ${symbols}`.slice(0, PRODUCT_NAME_LENGTH.max))

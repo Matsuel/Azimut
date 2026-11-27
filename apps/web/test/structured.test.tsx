@@ -7,7 +7,7 @@ import { FormProvider, useForm } from "react-hook-form"
 import fr from "../messages/fr.json"
 import type { PricingInput, PricingView } from "../src/features/pricing/types"
 import { toStructuredPricingInput } from "../src/features/structured/pricing-input"
-import type { StructuredResult } from "../src/features/structured/types"
+import type { StructuredProductDto, StructuredResult } from "../src/features/structured/types"
 import { equalWeights, structuredDefaults, underlyingDefaults } from "../src/features/structured/utils"
 
 const createPricing = mock<(input: PricingInput) => Promise<PricingView>>()
@@ -17,7 +17,18 @@ const getOptionInputs = mock()
 mock.module("../src/features/pricing/api", () => ({ createPricing, getPricing, getRateCurve, getOptionInputs }))
 const getBasketInputs = mock()
 const getSuitability = mock()
-mock.module("../src/features/structured/api", () => ({ getBasketInputs, getSuitability }))
+const noop = mock()
+mock.module("../src/features/structured/api", () => ({
+    getBasketInputs,
+    getSuitability,
+    listProducts: noop,
+    getProduct: noop,
+    createProduct: noop,
+    updateProduct: noop,
+    issueProduct: noop,
+    deleteProduct: noop,
+}))
+mock.module("next/navigation", () => ({ useRouter: () => ({ push: noop, replace: noop }) }))
 
 const { StructuredPage } = await import("../src/features/structured/structured-page")
 const { CorrelationsCard } = await import("../src/features/structured/correlations-card")
@@ -79,14 +90,14 @@ const autocallable: StructuredResult = {
     maturityCumulativeCoupon: 0.42,
 }
 
-function renderPage() {
+function renderPage(product?: StructuredProductDto) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     const wrapper = ({ children }: { children: ReactNode }) => (
         <NextIntlClientProvider locale="fr" messages={fr}>
             <QueryClientProvider client={client}>{children}</QueryClientProvider>
         </NextIntlClientProvider>
     )
-    return render(<StructuredPage />, { wrapper })
+    return render(<StructuredPage product={product} />, { wrapper })
 }
 
 const sentStructured = () => {
@@ -200,6 +211,26 @@ test("étape 1 : nom préremplie, adéquation rendue depuis les codes du backend
     fireEvent.click(screen.getByRole("button", { name: "Suivant · Sous-jacents" }))
     expect(await screen.findByText("Panier et nominal")).toBeTruthy()
     expect(screen.getByText("Étape 2 sur 6")).toBeTruthy()
+})
+
+test("brouillon rouvert : ses termes reprennent le parcours, le marché lu ne les réécrit pas", async () => {
+    const values = structuredDefaults()
+    values.name = "Mon autocall"
+    values.underlyings[0]!.spot = 4200
+    values.underlyings[0]!.volatility = 25
+    const saved = {
+        id: "p1",
+        name: values.name,
+        status: "DRAFT",
+        input: toStructuredPricingInput(values).structured,
+        result: null,
+    } as unknown as StructuredProductDto
+    renderPage(saved)
+
+    await waitFor(() => expect(getOptionInputs).toHaveBeenCalled(), slow)
+    await waitFor(() => expect(createPricing).toHaveBeenCalled(), slow)
+    expect((screen.getByLabelText("Nom du produit") as HTMLInputElement).value).toBe("Mon autocall")
+    expect(sentStructured()).toMatchObject({ spot: 4200, volatility: 0.25 })
 })
 
 test("marché lu : le produit se recalcule avec les valeurs préremplies, une seule demande, et les cartes affichent le résultat reçu", async () => {

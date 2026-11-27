@@ -1,6 +1,6 @@
 import type { OptionInputs, RateCurve } from "@azimut/contracts"
 import { toPercent } from "../pricing/utils"
-import { DEFAULT_STRUCTURED, STRUCTURED_CURRENCY, STRUCTURED_RATE_SYMBOL } from "./constants"
+import { DEFAULT_STRUCTURED, PRODUCT_NAME_LENGTH, STRUCTURED_CURRENCY, STRUCTURED_RATE_SYMBOL } from "./constants"
 import type { StructuredFormValues } from "./schema"
 import type {
     PricingView,
@@ -96,4 +96,14 @@ export function underlyingDefaults(
 export function rateDefault(curve: RateCurve | undefined): number | undefined {
     const rate = curve?.points.find((point) => point.symbol === STRUCTURED_RATE_SYMBOL)?.rate
     return rate == null ? undefined : toInputPercent(rate)
+}
+
+/** Symboles du sous-jacent ou du panier d'un produit, dans l'ordre saisi. */
+export function symbolsOf(input: StructuredInput): string[] {
+    return input.basket ? input.basket.underlyings.map(({ symbol }) => symbol) : [input.underlying]
+}
+
+/** Nom d'une copie : le nom suivi de `suffix`, le nom raccourci pour que le tout tienne dans `PRODUCT_NAME_LENGTH.max` caractères. */
+export function copyName(name: string, suffix: string): string {
+    return `${name.slice(0, PRODUCT_NAME_LENGTH.max - suffix.length)}${suffix}`
 }

@@ -12,11 +12,15 @@ import { MarginStep } from "./margin-step"
 import { MarketStep } from "./market-step"
 import { NeedStep } from "./need-step"
 import { PayoffStep } from "./payoff-step"
+import { ProductActions } from "./product-actions"
+import { valuesOfProduct } from "./product-values"
+import { useSaveProduct } from "./products/product-hook"
 import { ResultStep } from "./result-step"
 import { createStructuredSchema, type StructuredFormValues } from "./schema"
 import { StepButtons, StepTabs } from "./step-navigation"
 import { StructuredCards } from "./structured-cards"
 import { StructuredHeader } from "./structured-header"
+import type { StructuredProductDto } from "./types"
 import { UnderlyingsStep } from "./underlyings-step"
 import { structuredDefaults } from "./utils"
 
@@ -35,16 +39,21 @@ function StepBody({ step, result, input }: { step: StructuredStep } & PricingSho
 /**
  * Page Structuration (maquette 39 v3) : parcours de structureur en six étapes (D19) sur un seul formulaire. Le produit se recalcule à chaque
  * changement valide (`POST` puis `GET /api/pricing/:id`) ; les cartes du haut et le résumé le suivent à toute étape, valeurs telles que calculées par le moteur.
+ * `product` : brouillon rouvert, dont les termes reprennent le parcours ; « Enregistrer » le met à jour au lieu d'en créer un.
  */
-export function StructuredPage() {
+export function StructuredPage({ product }: { product?: StructuredProductDto }) {
     const t = useTranslations("pages.structured")
     const { errorMessage } = useApiErrorMessages()
     const schema = useMemo(() => createStructuredSchema(t), [t])
-    const form = useForm<StructuredFormValues>({ resolver: zodResolver(schema), defaultValues: structuredDefaults() })
+    const form = useForm<StructuredFormValues>({
+        resolver: zodResolver(schema),
+        defaultValues: product ? valuesOfProduct(product.name, product.input) : structuredDefaults(),
+    })
     const [step, setStep] = useState<StructuredStep>("need")
-    useMarketPrefill(form)
-    useProductName(form)
+    useMarketPrefill(form, !!product)
+    useProductName(form, !!product)
     const pricing = useStructuredPricing(form, schema)
+    const saving = useSaveProduct({ form, product, pricingIdOf: pricing.pricingIdOf })
     const values = useWatch({ control: form.control }) as StructuredFormValues
     const problem = pricing.createError
         ? errorMessage(pricing.createError)
@@ -52,9 +61,13 @@ export function StructuredPage() {
           ? t("states.readError")
           : pricing.view?.status === "FAILED"
             ? t("states.failed", { reason: pricing.view.error ?? "" })
-            : null
+            : saving.error
+              ? errorMessage(saving.error)
+              : saving.invalid
+                ? t("save.invalid")
+                : null
     const reset = () => {
-        form.reset(structuredDefaults())
+        form.reset(product ? valuesOfProduct(product.name, product.input) : structuredDefaults())
         pricing.reset()
         setStep("need")
     }
@@ -71,7 +84,18 @@ export function StructuredPage() {
             <StructuredCards result={pricing.result} input={pricing.input} />
             {problem && <StateCard error message={problem} />}
             <StepBody step={step} result={pricing.result} input={pricing.input} />
-            <StepButtons step={step} onChange={setStep} />
+            <StepButtons
+                step={step}
+                onChange={setStep}
+                actions={
+                    <ProductActions
+                        onSave={saving.save}
+                        onIssue={saving.issue}
+                        pending={saving.pending}
+                        saved={saving.saved}
+                    />
+                }
+            />
         </FormProvider>
     )
 }

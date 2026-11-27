@@ -2452,6 +2452,62 @@
                     "note": "Each sensitivity is the change in fair value when one parameter moves, the others and the random draws staying the same.",
                     "missing": "Risk not computed for this earlier result."
                 }
+            },
+            "list": {
+                "title": "My products",
+                "description": "Structured products you built, saved as drafts or issued",
+                "new": "New product",
+                "tableTitle": "All products",
+                "tableDescription": "Sorted by creation date",
+                "filters": {
+                    "all": "All",
+                    "DRAFT": "Drafts",
+                    "ISSUED": "Issued"
+                },
+                "columns": {
+                    "name": "Name",
+                    "type": "Type",
+                    "underlyings": "Underlyings",
+                    "status": "Status",
+                    "fairValue": "Fair value",
+                    "margin": "Margin",
+                    "date": "Date",
+                    "actions": "Actions"
+                },
+                "status": {
+                    "DRAFT": "Draft",
+                    "ISSUED": "Issued",
+                    "REDEEMED": "Redeemed"
+                },
+                "open": "Open",
+                "duplicate": "Duplicate",
+                "delete": "Delete",
+                "deleteTitle": {
+                    "DRAFT": "Delete this draft?",
+                    "OTHER": "Delete this product?"
+                },
+                "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
+                "copySuffix": " (copy)",
+                "empty": "No saved product: build one with “New product”.",
+                "detailSoon": "The issued product page is coming soon: duplicate it as a draft to edit it.",
+                "stats": {
+                    "total": "Products in total",
+                    "totalCaption": "Since creation",
+                    "drafts": "Drafts",
+                    "draftsCaption": "Editable, not issued",
+                    "issued": "Issued",
+                    "issuedCaption": "Terms frozen",
+                    "issuedOf": "{issued} of {total}"
+                }
+            },
+            "save": {
+                "draft": "Save as draft",
+                "issue": "Issue the product",
+                "issueTitle": "Issue this product?",
+                "issueDescription": "Issuing freezes the terms: the product can no longer be edited, only duplicated as a draft.",
+                "issueConfirm": "Issue",
+                "saved": "Draft saved",
+                "invalid": "Some fields of the journey are invalid or the market is not loaded yet: fix the steps concerned before saving."
             }
         }
     },

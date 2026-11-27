@@ -2452,6 +2452,62 @@
                     "note": "Chaque sensibilité est la variation de la juste valeur quand un paramètre bouge, les autres et les tirages restant identiques.",
                     "missing": "Risque non calculé pour ce résultat antérieur."
                 }
+            },
+            "list": {
+                "title": "Mes produits",
+                "description": "Produits structurés construits, enregistrés en brouillon ou émis",
+                "new": "Nouveau produit",
+                "tableTitle": "Tous les produits",
+                "tableDescription": "Triés par date de création",
+                "filters": {
+                    "all": "Tous",
+                    "DRAFT": "Brouillons",
+                    "ISSUED": "Émis"
+                },
+                "columns": {
+                    "name": "Nom",
+                    "type": "Type",
+                    "underlyings": "Sous-jacents",
+                    "status": "Statut",
+                    "fairValue": "Juste valeur",
+                    "margin": "Marge",
+                    "date": "Date",
+                    "actions": "Actions"
+                },
+                "status": {
+                    "DRAFT": "Brouillon",
+                    "ISSUED": "Émis",
+                    "REDEEMED": "Remboursé"
+                },
+                "open": "Ouvrir",
+                "duplicate": "Dupliquer",
+                "delete": "Supprimer",
+                "deleteTitle": {
+                    "DRAFT": "Supprimer ce brouillon ?",
+                    "OTHER": "Supprimer ce produit ?"
+                },
+                "deleteDescription": "« {name} » sera supprimé définitivement, avec ses valorisations.",
+                "copySuffix": " (copie)",
+                "empty": "Aucun produit enregistré : construisez-en un avec « Nouveau produit ».",
+                "detailSoon": "La fiche d’un produit émis arrive bientôt : dupliquez-le en brouillon pour le modifier.",
+                "stats": {
+                    "total": "Produits au total",
+                    "totalCaption": "Depuis la création",
+                    "drafts": "Brouillons",
+                    "draftsCaption": "Modifiables, non émis",
+                    "issued": "Émis",
+                    "issuedCaption": "Termes figés",
+                    "issuedOf": "{issued} sur {total}"
+                }
+            },
+            "save": {
+                "draft": "Enregistrer en brouillon",
+                "issue": "Émettre le produit",
+                "issueTitle": "Émettre ce produit ?",
+                "issueDescription": "Émettre fige les termes : le produit ne sera plus modifiable, seulement dupliquable en brouillon.",
+                "issueConfirm": "Émettre",
+                "saved": "Brouillon enregistré",
+                "invalid": "Des champs du parcours sont invalides ou le marché n’est pas encore lu : corrigez les étapes concernées avant d’enregistrer."
             }
         }
     },

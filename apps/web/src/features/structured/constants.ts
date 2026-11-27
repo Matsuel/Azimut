@@ -1,6 +1,6 @@
 import type { GlossaryKey } from "@/constants/glossary"
 import type { StructuredFormValues } from "./schema"
-import type { StructuredProduct } from "./types"
+import type { StructuredProduct, StructuredProductStatus } from "./types"
 
 // Types de produit proposés, dans l'ordre du sélecteur : miroir de STRUCTURED_PRODUCTS (contracts), que le web n'importe pas à l'exécution
 export const STRUCTURED_PRODUCT_TYPES = [
@@ -138,3 +138,14 @@ export const SUMMARY_FOCUS: Record<StructuredStep, readonly SummaryRow[]> = {
     margin: ["margin"],
     result: [],
 }
+
+// Filtres de la liste « Mes produits » : tous, ou un statut ; clé de `pages.structured.list.filters.<clé>`
+export const PRODUCT_FILTERS = ["all", "DRAFT", "ISSUED"] as const
+export type ProductFilter = (typeof PRODUCT_FILTERS)[number]
+
+// Variante du badge de chaque statut (libellé `pages.structured.list.status.<statut>`)
+export const PRODUCT_STATUS_VARIANTS = {
+    DRAFT: "secondary",
+    ISSUED: "success",
+    REDEEMED: "outline",
+} as const satisfies Record<StructuredProductStatus, "secondary" | "success" | "outline">

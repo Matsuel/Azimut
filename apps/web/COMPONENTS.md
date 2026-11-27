@@ -225,12 +225,16 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [MarketStep · RateCard · VolatilityCard · CorrelationsCard · DividendsCard](src/features/structured/COMPONENTS.md#marketstep--ratecard--volatilitycard--correlationscard--dividendscard) : étape 4, taux, volatilité, corrélations modifiables, dividendes
   - [MarginStep · MarginCard · TradeOffCard](src/features/structured/COMPONENTS.md#marginstep--margincard--tradeoffcard) : étape 5, marge cible et compromis marge · coupon
   - [ResultStep · BasketCorrelationsCard · RiskCard](src/features/structured/COMPONENTS.md#resultstep--basketcorrelationscard--riskcard) : étape 6, décomposition, payoff, corrélations du panier, risque et observations
+  - [ProductActions](src/features/structured/COMPONENTS.md#productactions) : « Enregistrer en brouillon » et « Émettre le produit » de l'étape Résultat
+  - [ProductsPage · ProductPage](src/features/structured/COMPONENTS.md#productspage--productpage) : liste « Mes produits » et page d'un produit enregistré
   - [ChoiceField](src/features/structured/COMPONENTS.md#choicefield) : choix court en `FilterTabs` branché sur le formulaire
   - [DecompositionCard](src/features/structured/COMPONENTS.md#decompositioncard) : barre empilée, briques, marge et note de calcul
   - [PayoffCard](src/features/structured/COMPONENTS.md#payoffcard) : payoff à l'échéance face au sous-jacent
   - [ObservationsCard](src/features/structured/COMPONENTS.md#observationscard) : dates d'observation de l'autocallable
   - [`features/structured/hook.ts`](src/features/structured/COMPONENTS.md#featuresstructuredhookts) : exports `useStructuredPricing`, `useMarketPrefill`, `useProductName`, `useSuitability`
-  - [`features/structured/api.ts`](src/features/structured/COMPONENTS.md#featuresstructuredapits) : exports `getBasketInputs`, `getSuitability`
+  - [`features/structured/api.ts`](src/features/structured/COMPONENTS.md#featuresstructuredapits) : exports `getBasketInputs`, `getSuitability`, `listProducts`, `createProduct`…
+  - [`features/structured/products/product-hook.ts`](src/features/structured/COMPONENTS.md#featuresstructuredproductsproduct-hookts) : exports `useStructuredProducts`, `useSaveProduct`, `useCreateProduct`…
+  - [`features/structured/product-values.ts`](src/features/structured/COMPONENTS.md#featuresstructuredproduct-valuests) : exports `valuesOfProduct`
   - [`features/structured/basket-actions.ts`](src/features/structured/COMPONENTS.md#featuresstructuredbasket-actionsts) : exports `useBasketActions`
   - [`features/structured/pricing-input.ts`](src/features/structured/COMPONENTS.md#featuresstructuredpricing-inputts) : exports `toStructuredPricingInput`
   - [`features/structured/schema.ts`](src/features/structured/COMPONENTS.md#featuresstructuredschemats) : exports `createStructuredSchema`

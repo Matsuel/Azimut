@@ -8,7 +8,7 @@ const calcul = { timeout: 30_000 }
 test("le parcours Structuration price l'autocallable : cartes, réglages, niveaux, payoff, marché et compromis marge · coupon", async ({
     page,
 }) => {
-    await page.goto("/app/structured")
+    await page.goto("/app/structured/new")
 
     await expect(page.getByRole("heading", { name: "Constructeur de produit" })).toBeVisible()
     await expect(page.getByText("Produits envisagés")).toBeVisible()
@@ -36,7 +36,7 @@ test("le parcours Structuration price l'autocallable : cartes, réglages, niveau
 test("le capital garanti remplace les réglages de l'autocallable et le coupon par la participation", async ({
     page,
 }) => {
-    await page.goto("/app/structured")
+    await page.goto("/app/structured/new")
     await page.getByRole("tab", { name: /Payoff/ }).click()
     await page.getByRole("tab", { name: "Capital garanti" }).click()
 
@@ -45,4 +45,26 @@ test("le capital garanti remplace les réglages de l'autocallable et le coupon p
 
     await page.getByRole("tab", { name: /Marge/ }).click()
     await expect(page.getByRole("columnheader", { name: "Participation" })).toBeVisible(calcul)
+})
+
+test("un produit s'enregistre en brouillon, se retrouve dans Mes produits puis se supprime après confirmation", async ({
+    page,
+}) => {
+    await page.goto("/app/structured/new")
+    await page.getByLabel("Nom du produit").fill("Produit E2E")
+    await page.getByRole("tab", { name: /Résultat/ }).click()
+    await expect(page.getByText("Décomposition", { exact: true })).toBeVisible(calcul)
+
+    await page.getByRole("button", { name: "Enregistrer en brouillon" }).click()
+    await page.waitForURL(/\/app\/structured\/(?!new)[^/]+$/)
+
+    await page.goto("/app/structured")
+    await expect(page.getByRole("heading", { name: "Mes produits" })).toBeVisible()
+    const row = page.getByRole("row", { name: /Produit E2E/ })
+    await expect(row).toBeVisible()
+    await expect(row.getByText("Brouillon")).toBeVisible()
+
+    await row.getByRole("button", { name: "Supprimer" }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click()
+    await expect(row).toHaveCount(0)
 })

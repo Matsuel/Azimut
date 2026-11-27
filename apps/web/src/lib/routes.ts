@@ -25,6 +25,8 @@ export const routes = {
     optionsSmile: `${prefix}/options/smile`,
     symbolOptionsSmile: (symbol: string) => `${prefix}/options/smile?symbol=${encodeURIComponent(symbol)}`,
     structured: `${prefix}/structured`,
+    structuredNew: `${prefix}/structured/new`,
+    structuredProduct: (id: string) => `${prefix}/structured/${id}`,
     paperTrading: `${prefix}/paper-trading`,
     risk: `${prefix}/risk`,
     backtestProjection: (backtestId: string) => `${prefix}/projection?backtest=${encodeURIComponent(backtestId)}`,

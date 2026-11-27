@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 import { FilterTabs } from "@/components/filter-tabs"
 import { Button } from "@/components/ui/button"
 import { STRUCTURED_STEPS, type StructuredStep } from "./constants"
@@ -20,8 +21,11 @@ export function StepTabs({ step, onChange }: StepProps) {
     )
 }
 
-/** Boutons « Précédent · étape » et « Suivant · étape » sous l'étape ; chacun nomme l'étape où il mène, absent à la première ou à la dernière. */
-export function StepButtons({ step, onChange }: StepProps) {
+/**
+ * Boutons « Précédent · étape » et « Suivant · étape » sous l'étape ; chacun nomme l'étape où il mène, absent à la première ou à la dernière.
+ * `actions` prend la place de « Suivant » à la dernière étape (enregistrer, émettre).
+ */
+export function StepButtons({ step, onChange, actions }: StepProps & { actions?: ReactNode }) {
     const t = useTranslations("pages.structured.steps")
     const index = STRUCTURED_STEPS.indexOf(step)
     const previous = STRUCTURED_STEPS[index - 1]
@@ -36,7 +40,7 @@ export function StepButtons({ step, onChange }: StepProps) {
             ) : (
                 <span />
             )}
-            {next && <Button onClick={() => onChange(next)}>{t("next", { step: t(next) })}</Button>}
+            {next ? <Button onClick={() => onChange(next)}>{t("next", { step: t(next) })}</Button> : actions}
         </div>
     )
 }
