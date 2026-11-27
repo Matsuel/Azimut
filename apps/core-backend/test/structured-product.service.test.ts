@@ -1,13 +1,22 @@
 import { expect, test } from "bun:test"
+import type { NotificationRequestedPayload, StructuredEvent } from "@azimut/contracts"
 import { BadRequestError, ConflictError, NotFoundError } from "@azimut/http"
 import type { IPricingRepository } from "../repositories/pricing.repository"
 import type { IStructuredProductRepository } from "../repositories/structured-product.repository"
-import type { StructuredProductRecord } from "../interfaces/structured-product.interface"
+import type { EnableTrackingOutcome, StructuredProductRecord } from "../interfaces/structured-product.interface"
 import StructuredProductService from "../services/structured-product.service"
 import { productInput, productRecord } from "./structured-product.fixture"
 
-function setup(stored: StructuredProductRecord | null = productRecord(), transition = true) {
+// Événements ajoutés par la prochaine écriture du faux dépôt
+const outcome = { productId: "s1", userId: "u1", name: "Mon produit", added: [] as StructuredEvent[] }
+
+function setup(
+    stored: StructuredProductRecord | null = productRecord(),
+    transition = true,
+    { tracked = [] as StructuredProductRecord[], enable = "ENABLED" as EnableTrackingOutcome, claim = true } = {},
+) {
     const calls: string[] = []
+    const published: NotificationRequestedPayload[] = []
     const service = new StructuredProductService()
     service.now = () => new Date("2026-11-27T23:30:00Z")
     service.repo = {
@@ -18,9 +27,15 @@ function setup(stored: StructuredProductRecord | null = productRecord(), transit
         rename: async (_id: string, name: string) => void calls.push(`rename:${name}`),
         issue: async (_id: string, date: Date) => (calls.push(`issue:${date.toISOString().slice(0, 10)}`), transition),
         remove: async () => void calls.push("remove"),
-        attachRevaluation: async () => (calls.push("attach"), transition),
-    } as IStructuredProductRepository
-    return { service, calls }
+        attachRevaluation: async () => (calls.push("attach"), transition ? outcome : null),
+        addEvent: async (_id: string, event: StructuredEvent) => (calls.push(`event:${event.type}`), { ...outcome, added: [event] }),
+        listTracked: async () => tracked,
+        enableTracking: async () => (calls.push("enable"), enable),
+        disableTracking: async () => void calls.push("disable"),
+        claimTracking: async () => (calls.push("claim"), claim),
+    } as unknown as IStructuredProductRepository
+    service.notify = async (payload) => void published.push(payload)
+    return { service, calls, published }
 }
 
 // Demande de pricing STRUCTURED terminée de `productInput`, de l'utilisateur u1
@@ -162,4 +177,96 @@ test("applyRevaluation : un résultat de revalorisation s'attache au produit, un
     await service.applyRevaluation({ kind: "BOND" } as never)
 
     expect(calls).toEqual(["attach"])
+})
+
+test("applyRevaluation : un rappel et une barrière touchée publient une notification par événement ajouté, un rejeu (rien d'ajouté) n'en publie pas", async () => {
+    const revaluation = { productId: "s1", snapshot: { date: "2027-06-01", fairValue: 1060, fairValueRatio: 1.06, margin: -60, barrierTouched: true }, redeemedOn: "2027-01-15", barrierTouchedOn: null }
+    const { service, published } = setup()
+    service.repo.attachRevaluation = async () => ({ ...outcome, added: [{ type: "RECALLED", date: "2027-01-15" }] })
+
+    await service.applyRevaluation({ kind: "STRUCTURED", structured: autocallResult, revaluation } as never)
+    expect(published).toEqual([
+        {
+            userId: "u1",
+            type: "STRUCTURED_PRODUCT_EVENT",
+            dedupKey: "STRUCTURED_PRODUCT_EVENT:s1:RECALLED:2027-01-15",
+            occurredAt: "2026-11-27T23:30:00.000Z",
+            params: { productId: "s1", name: "Mon produit", event: "RECALLED", date: "2027-01-15" },
+        },
+    ])
+
+    service.repo.attachRevaluation = async () => ({ ...outcome, added: [] })
+    await service.applyRevaluation({ kind: "STRUCTURED", structured: autocallResult, revaluation } as never)
+    service.repo.attachRevaluation = async () => null
+    await service.applyRevaluation({ kind: "STRUCTURED", structured: autocallResult, revaluation } as never)
+    expect(published).toHaveLength(1)
+})
+
+test("setTracking : activer exige un autocallable émis avec résultat, le plafond refuse en ConflictError, couper est permis à tout statut", async () => {
+    const ok = setup(issuedAutocall())
+    expect(await ok.service.setTracking("s1", "u1", true)).toMatchObject({ id: "s1" })
+    expect(ok.calls).toEqual(["enable"])
+
+    for (const stored of [productRecord(), issuedAutocall({ status: "REDEEMED" }), issuedAutocall({ result: null })]) {
+        const refused = setup(stored)
+        await expect(refused.service.setTracking("s1", "u1", true)).rejects.toBeInstanceOf(ConflictError)
+        expect(refused.calls).toEqual([])
+    }
+    await expect(setup(issuedAutocall(), true, { enable: "LIMIT" }).service.setTracking("s1", "u1", true)).rejects.toMatchObject({ code: "STRUCTURED_TRACKING_LIMIT_REACHED" })
+    await expect(setup(issuedAutocall(), true, { enable: "NOT_ISSUED" }).service.setTracking("s1", "u1", true)).rejects.toMatchObject({ code: "STRUCTURED_PRODUCT_NOT_REVALUABLE" })
+    await expect(setup(null).service.setTracking("s1", "u1", true)).rejects.toBeInstanceOf(NotFoundError)
+
+    const off = setup(issuedAutocall({ status: "REDEEMED" }))
+    await off.service.setTracking("s1", "u1", false)
+    expect(off.calls).toEqual(["disable"])
+})
+
+// Autocallable émis suivi dont l'échéance est `maturityDate`
+const trackedProduct = (maturityDate: string) => issuedAutocall({ autoTracking: true, result: { ...autocallResult, maturityDate } as never })
+
+function trackSetup(maturityDate: string, claim = true, at = "2026-11-27T22:30:00Z") {
+    const run = setup(undefined, true, { tracked: [trackedProduct(maturityDate)], claim })
+    run.service.now = () => new Date(at)
+    const requested: unknown[] = []
+    run.service.pricing = { createRevaluation: async (...args: unknown[]) => (requested.push(args), { id: "p1" }) } as never
+    return { ...run, requested }
+}
+
+test("trackAll : avant l'heure de clôture rien ne part ; après, une revalorisation est publiée pour le produit suivi, une fois par jour", async () => {
+    const early = trackSetup("2030-11-27", true, "2026-11-27T10:00:00Z")
+    await early.service.trackAll()
+    expect(early.calls).toEqual([])
+    expect(early.requested).toEqual([])
+
+    const run = trackSetup("2030-11-27")
+    await run.service.trackAll()
+    expect(run.calls).toEqual(["claim"])
+    expect(run.requested).toEqual([["u1", autocallInput, { productId: "s1", result: { ...autocallResult, maturityDate: "2030-11-27" } }]])
+
+    const replay = trackSetup("2030-11-27", false)
+    await replay.service.trackAll()
+    expect(replay.requested).toEqual([])
+})
+
+test("trackAll : échéance dans 30 jours, l'événement « échéance proche » est notifié ; échu ou plus revalorisable, le produit sort du suivi", async () => {
+    const near = trackSetup("2026-12-20")
+    await near.service.trackAll()
+    expect(near.calls).toEqual(["event:MATURITY_NEAR", "claim"])
+    expect(near.published).toMatchObject([{ type: "STRUCTURED_PRODUCT_EVENT", dedupKey: "STRUCTURED_PRODUCT_EVENT:s1:MATURITY_NEAR:2026-12-20", params: { event: "MATURITY_NEAR", date: "2026-12-20" } }])
+    expect(near.requested).toHaveLength(1)
+
+    const matured = trackSetup("2026-11-26")
+    await matured.service.trackAll()
+    expect(matured.calls).toEqual(["disable"])
+    expect(matured.requested).toEqual([])
+})
+
+test("trackAll : l'échec d'un produit n'arrête pas les suivants", async () => {
+    const run = setup(undefined, true, { tracked: [trackedProduct("2030-11-27"), trackedProduct("2030-11-27")] })
+    run.service.now = () => new Date("2026-11-27T22:30:00Z")
+    let attempts = 0
+    run.service.pricing = { createRevaluation: async () => { attempts++; throw new Error("kafka down") } } as never
+
+    await run.service.trackAll()
+    expect(attempts).toBe(2)
 })

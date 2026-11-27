@@ -532,6 +532,16 @@ Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT
 - **Appelant** : « Revaloriser » de la fiche produit (T-23, à venir).
 - **Source** : `controller/structured-product.controller.ts`, `services/structured-product.service.ts` (`revalue`, `applyRevaluation`), `consumers/pricing.consumer.ts`, `repositories/structured-product.repository.ts` (`attachRevaluation`).
 
+### PATCH /api/structured-products/:id/tracking
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; body `{ "autoTracking": boolean }`.
+- **Réponse** : `200`, `StructuredProductDto` avec `autoTracking` à jour.
+- **Erreurs** : `400 INVALID_STRUCTURED_PRODUCT` ; `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; en activation seulement : `409 STRUCTURED_PRODUCT_NOT_REVALUABLE` (pas un autocallable `ISSUED` avec résultat) et `409 { "code": "STRUCTURED_TRACKING_LIMIT_REACHED", "data": { "limit": n } }` (plafond `STRUCTURED_TRACKING_MAX_PER_USER` d'autres produits suivis atteint). Couper est permis à tout statut.
+- **Effets** : active (éteint par défaut) ou coupe le suivi quotidien (D25). Un job de core-backend, une fois passée l'heure `STRUCTURED_TRACKING_HOUR_UTC`, publie la même demande que `POST /:id/revalue` pour chaque produit suivi, au plus une fois par jour (colonne `lastTrackedOn`). Un produit échu ou plus revalorisable sort du suivi ; un rappel le coupe aussi. Chaque événement du contrat (`RECALLED`, `BARRIER_TOUCHED`, `MATURITY_NEAR` à 30 jours de l'échéance) publie `notification.requested` (type `STRUCTURED_PRODUCT_EVENT`, catégorie `RISK`, `dedupKey` `STRUCTURED_PRODUCT_EVENT:<produit>:<événement>:<date>`, params `productId`, `name`, `event`, `date`).
+- **Appelant** : interrupteur « Suivi automatique » de la fiche produit (T-26, à venir).
+- **Source** : `controller/structured-product.controller.ts`, `services/structured-product.service.ts` (`setTracking`, `trackAll`), `repositories/structured-product.repository.ts` (`enableTracking`, `claimTracking`).
+
 ### DELETE /api/structured-products/:id
 
 - **Auth** : session requise ; le produit doit appartenir à l'utilisateur.

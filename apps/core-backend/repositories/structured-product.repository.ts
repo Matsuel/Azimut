@@ -2,7 +2,7 @@ import type { StructuredEvent, StructuredInput, StructuredResult, StructuredReva
 import { STRUCTURED_MAX_SNAPSHOTS } from "../constants/structured.constants"
 import { Prisma } from "../generated/prisma/client"
 import { prisma } from "../prisma"
-import type { StructuredProductRecord } from "../interfaces/structured-product.interface"
+import type { EnableTrackingOutcome, StructuredEventsOutcome, StructuredProductRecord } from "../interfaces/structured-product.interface"
 
 export interface IStructuredProductRepository {
     create(userId: string, name: string, input: StructuredInput, result: StructuredResult | null): Promise<StructuredProductRecord>
@@ -11,12 +11,29 @@ export interface IStructuredProductRepository {
     updateDraft(id: string, name: string, input: StructuredInput, result: StructuredResult | null): Promise<boolean>
     rename(id: string, name: string): Promise<void>
     issue(id: string, issueDate: Date): Promise<boolean>
-    attachRevaluation(revaluation: StructuredRevaluation): Promise<boolean>
+    attachRevaluation(revaluation: StructuredRevaluation): Promise<StructuredEventsOutcome | null>
+    addEvent(id: string, event: StructuredEvent): Promise<StructuredEventsOutcome | null>
+    listTracked(): Promise<StructuredProductRecord[]>
+    enableTracking(id: string, userId: string, limit: number): Promise<EnableTrackingOutcome>
+    disableTracking(id: string): Promise<void>
+    claimTracking(id: string, day: Date): Promise<boolean>
     remove(id: string): Promise<void>
 }
 
 // Lectures-écritures tentées avant de rendre la main à Kafka, qui rejoue le message
 const ATTACH_ATTEMPTS = 3
+
+// Événements existants plus les nouveaux (un événement de même type et date n'est jamais doublé) ; `added` : ceux réellement ajoutés
+function mergeEvents(existing: StructuredEvent[], candidates: StructuredEvent[]) {
+    const events = [...existing]
+    const added: StructuredEvent[] = []
+    for (const event of candidates) {
+        if (events.some(({ type, date }) => type === event.type && date === event.date)) continue
+        events.push(event)
+        added.push(event)
+    }
+    return { events, added }
+}
 
 class StructuredProductRepository implements IStructuredProductRepository {
     async create(userId: string, name: string, input: StructuredInput, result: StructuredResult | null): Promise<StructuredProductRecord> {
@@ -54,33 +71,75 @@ class StructuredProductRepository implements IStructuredProductRepository {
         return count > 0
     }
 
-    // Transition gardée : seul un ISSUED reçoit un instantané. Lecture puis écriture gardée par `updatedAt` (une revalorisation concurrente
-    // relance la lecture) ; 0 ligne = produit inconnu, brouillon, remboursé ou supprimé : rejeu ou message tardif
-    async attachRevaluation({ productId, snapshot, redeemedOn, barrierTouchedOn }: StructuredRevaluation): Promise<boolean> {
-        for (let attempt = 0; attempt < ATTACH_ATTEMPTS; attempt++) {
-            const row = await prisma.structuredProduct.findUnique({ where: { id: productId } })
-            if (!row || row.status !== "ISSUED") return false
-
+    // Transition gardée : seul un ISSUED reçoit un instantané. `null` = produit inconnu, brouillon, remboursé ou supprimé : rejeu ou message tardif
+    async attachRevaluation({ productId, snapshot, redeemedOn, barrierTouchedOn }: StructuredRevaluation): Promise<StructuredEventsOutcome | null> {
+        return this.updateIssued(productId, (row) => {
             // Un instantané du même jour est remplacé (rejeu) ; les plus anciens au-delà du plafond sont purgés (D26)
             const snapshots = [...(row.snapshots as StructuredSnapshot[]).filter(({ date }) => date !== snapshot.date), snapshot]
                 .sort((a, b) => a.date.localeCompare(b.date))
                 .slice(-STRUCTURED_MAX_SNAPSHOTS)
-            const events = [...(row.events as StructuredEvent[])]
-            for (const event of [
+            const { events, added } = mergeEvents(row.events as StructuredEvent[], [
                 ...(barrierTouchedOn ? [{ type: "BARRIER_TOUCHED", date: barrierTouchedOn } as const] : []),
                 ...(redeemedOn ? [{ type: "RECALLED", date: redeemedOn } as const] : []),
-            ]) {
-                if (!events.some(({ type, date }) => type === event.type && date === event.date)) events.push(event)
-            }
+            ])
+            // Un rappel arrête le produit (D26) : REDEEMED, suivi automatique coupé
+            return { data: { snapshots, events, ...(redeemedOn ? { status: "REDEEMED", autoTracking: false } : {}) }, added }
+        })
+    }
 
-            const { count } = await prisma.structuredProduct.updateMany({
-                where: { id: productId, status: "ISSUED", updatedAt: row.updatedAt },
-                // Un rappel arrête le produit (D26) : REDEEMED, suivi automatique coupé
-                data: { snapshots, events, ...(redeemedOn ? { status: "REDEEMED", autoTracking: false } : {}) },
-            })
-            if (count > 0) return true
+    // Événement posé hors revalorisation (échéance proche) ; même garde que `attachRevaluation`, `added` vide s'il existe déjà
+    async addEvent(id: string, event: StructuredEvent): Promise<StructuredEventsOutcome | null> {
+        return this.updateIssued(id, (row) => {
+            const { events, added } = mergeEvents(row.events as StructuredEvent[], [event])
+            return { data: { events }, added }
+        })
+    }
+
+    async listTracked(): Promise<StructuredProductRecord[]> {
+        return prisma.structuredProduct.findMany({ where: { status: "ISSUED", autoTracking: true }, orderBy: { id: "asc" } })
+    }
+
+    // Transition gardée : seul un ISSUED se suit, et au plus `limit` produits par utilisateur. Le compte et l'écriture partagent une transaction
+    // sérialisable : deux activations simultanées ne dépassent pas le plafond (l'une échoue, le client réessaie)
+    async enableTracking(id: string, userId: string, limit: number): Promise<EnableTrackingOutcome> {
+        return prisma.$transaction(
+            async (tx) => {
+                const others = await tx.structuredProduct.count({ where: { userId, autoTracking: true, id: { not: id } } })
+                if (others >= limit) return "LIMIT"
+                const { count } = await tx.structuredProduct.updateMany({ where: { id, status: "ISSUED" }, data: { autoTracking: true } })
+                return count > 0 ? "ENABLED" : "NOT_ISSUED"
+            },
+            { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        )
+    }
+
+    async disableTracking(id: string): Promise<void> {
+        await prisma.structuredProduct.updateMany({ where: { id }, data: { autoTracking: false } })
+    }
+
+    // Réserve la revalorisation du jour : une seule ligne modifiée par produit et par jour, même avec plusieurs instances ou un rejeu du job
+    async claimTracking(id: string, day: Date): Promise<boolean> {
+        const { count } = await prisma.structuredProduct.updateMany({
+            where: { id, status: "ISSUED", autoTracking: true, OR: [{ lastTrackedOn: null }, { lastTrackedOn: { lt: day } }] },
+            data: { lastTrackedOn: day },
+        })
+        return count > 0
+    }
+
+    // Lecture puis écriture d'un produit ISSUED gardée par `updatedAt` (une écriture concurrente relance la lecture) ; `null` si le produit n'est
+    // plus ISSUED. `change` rend les colonnes à écrire et les événements réellement ajoutés
+    private async updateIssued(
+        id: string,
+        change: (row: StructuredProductRecord) => { data: Prisma.StructuredProductUncheckedUpdateManyInput; added: StructuredEvent[] },
+    ): Promise<StructuredEventsOutcome | null> {
+        for (let attempt = 0; attempt < ATTACH_ATTEMPTS; attempt++) {
+            const row = await prisma.structuredProduct.findUnique({ where: { id } })
+            if (!row || row.status !== "ISSUED") return null
+            const { data, added } = change(row)
+            const { count } = await prisma.structuredProduct.updateMany({ where: { id, status: "ISSUED", updatedAt: row.updatedAt }, data })
+            if (count > 0) return { productId: id, userId: row.userId, name: row.name, added }
         }
-        throw new Error(`Structured product ${productId} changed concurrently`)
+        throw new Error(`Structured product ${id} changed concurrently`)
     }
 
     async remove(id: string): Promise<void> {

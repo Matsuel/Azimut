@@ -24,6 +24,7 @@ export const productRecord = (over: Partial<StructuredProductRecord> = {}): Stru
     result: null,
     issueDate: null,
     autoTracking: false,
+    lastTrackedOn: null,
     snapshots: [],
     events: [],
     createdAt: new Date("2026-11-27T10:00:00Z"),

@@ -17,6 +17,7 @@ const createStructuredProductRoutes = (): RouteDescriptor[] => {
         { method: "patch", path: `${prefix}/:id/name`, middlewares, handler: asyncHandler(controller.rename) },
         { method: "post", path: `${prefix}/:id/issue`, middlewares, handler: asyncHandler(controller.issue) },
         { method: "post", path: `${prefix}/:id/revalue`, middlewares, handler: asyncHandler(controller.revalue) },
+        { method: "patch", path: `${prefix}/:id/tracking`, middlewares, handler: asyncHandler(controller.tracking) },
         { method: "delete", path: `${prefix}/:id`, middlewares, handler: asyncHandler(controller.remove) }
     ]
 }

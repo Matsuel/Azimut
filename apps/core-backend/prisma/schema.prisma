@@ -335,25 +335,27 @@ model PricingRequest {
 
 // Produit structuré enregistré par l'utilisateur (feature 21, D22) ; les calculs restent sur le pipeline `pricing.*`
 model StructuredProduct {
-  id           String                  @id @default(cuid())
-  userId       String
+  id            String                  @id @default(cuid())
+  userId        String
   // 1 à 80 caractères choisis par l'utilisateur, doublon accepté
-  name         String
-  status       StructuredProductStatus @default(DRAFT)
+  name          String
+  status        StructuredProductStatus @default(DRAFT)
   // StructuredInput (contrat) : modifiable en DRAFT, figé ensuite (D23)
-  input        Json
+  input         Json
   // StructuredResult (contrat) du dernier calcul ; null tant qu'aucun calcul n'est rattaché
-  result       Json?
+  result        Json?
   // Fixée par l'émission (jour UTC) ; null pour un brouillon
-  issueDate    DateTime?               @db.Date
+  issueDate     DateTime?               @db.Date
   // Suivi quotidien (D25) : faux par défaut
-  autoTracking Boolean                 @default(false)
+  autoTracking  Boolean                 @default(false)
+  // Jour UTC de la dernière demande du job de suivi : garde « au plus une revalorisation par jour » ; null tant qu'il n'a pas tourné
+  lastTrackedOn DateTime?               @db.Date
   // StructuredSnapshot[] (contrat), du plus ancien au plus récent
-  snapshots    Json                    @default("[]")
+  snapshots     Json                    @default("[]")
   // StructuredEvent[] (contrat)
-  events       Json                    @default("[]")
-  createdAt    DateTime                @default(now())
-  updatedAt    DateTime                @updatedAt
+  events        Json                    @default("[]")
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

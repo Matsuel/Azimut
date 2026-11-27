@@ -27,3 +27,9 @@ export const SUITABILITY_PRODUCTS: readonly StructuredProduct[] = ["AUTOCALLABLE
 
 // Instantanés conservés par produit (D26) : à l'insertion, les plus anciens au-delà sont purgés
 export const STRUCTURED_MAX_SNAPSHOTS = 90
+
+// Fréquence de vérification du job de suivi (ms) : il tourne dès l'heure de clôture atteinte, la garde par jour empêche tout doublon (D25)
+export const STRUCTURED_TRACKING_INTERVAL_MS = 15 * 60_000
+
+// Jours avant l'échéance où l'événement « échéance proche » est publié (D25)
+export const STRUCTURED_MATURITY_NEAR_DAYS = 30

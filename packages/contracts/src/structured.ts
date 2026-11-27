@@ -402,6 +402,9 @@ export const structuredProductWriteSchema = z.object({
 });
 
 // Renommage, permis à tout statut (D22)
+// Interrupteur du suivi automatique (D25)
+export const structuredProductTrackingSchema = z.object({ autoTracking: z.boolean() });
+
 export const structuredProductRenameSchema = z.object({ name: structuredProductNameSchema });
 
 // Événement du contrat, détecté en rejouant le produit depuis l'émission (D24)

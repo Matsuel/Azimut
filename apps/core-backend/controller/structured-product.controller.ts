@@ -1,5 +1,5 @@
 import type { Request, Response } from "express"
-import { API_ERROR_CODES, structuredProductRenameSchema, structuredProductWriteSchema } from "@azimut/contracts"
+import { API_ERROR_CODES, structuredProductRenameSchema, structuredProductTrackingSchema, structuredProductWriteSchema } from "@azimut/contracts"
 import { BadRequestError } from "@azimut/http"
 import type { z } from "zod"
 import StructuredProductService from "../services/structured-product.service"
@@ -36,6 +36,11 @@ class StructuredProductController {
 
     revalue = async (req: Request, res: Response) => {
         res.status(202).json(await this.service.revalue(req.params.id as string, req.userId!))
+    }
+
+    tracking = async (req: Request, res: Response) => {
+        const { autoTracking } = this.parse(structuredProductTrackingSchema, req.body)
+        res.json(await this.service.setTracking(req.params.id as string, req.userId!, autoTracking))
     }
 
     remove = async (req: Request, res: Response) => {

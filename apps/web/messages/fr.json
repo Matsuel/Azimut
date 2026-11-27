@@ -40,7 +40,8 @@
         "IDS_NOT_DISTINCT": "Choisissez deux backtests différents.",
         "START_DATES_NOT_UNIQUE": "Les dates de départ doivent être distinctes.",
         "START_TOO_CLOSE_TO_END": "Un départ doit précéder la fin d’au moins un an.",
-        "SYMBOL_NOT_FOUND": "Ce symbole est introuvable."
+        "SYMBOL_NOT_FOUND": "Ce symbole est introuvable.",
+        "STRUCTURED_TRACKING_LIMIT_REACHED": "Trop de produits suivis automatiquement : coupez le suivi d’un autre produit."
     },
     "notFound": {
         "title": "Page introuvable",
