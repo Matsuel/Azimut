@@ -381,3 +381,72 @@ export const structuredSuitabilitySchema = z.object({
 export type StructuredSuitabilityInput = z.infer<typeof structuredSuitabilityInputSchema>;
 export type StructuredSuitability = z.infer<typeof structuredSuitabilitySchema>;
 export type StructuredFit = (typeof STRUCTURED_FITS)[number];
+
+// Produit enregistré (D22 à D26) : entité de la base `trading`, créée depuis l'étape Résultat
+export const STRUCTURED_PRODUCT_STATUSES = ["DRAFT", "ISSUED", "REDEEMED"] as const;
+
+// Longueur du nom choisi par l'utilisateur, en caractères (doublon accepté)
+export const STRUCTURED_NAME_LENGTH = { min: 1, max: 80 } as const;
+
+// Événements du contrat suivis après l'émission (D24, D25) : rappel déclenché, barrière touchée, échéance proche
+export const STRUCTURED_EVENT_TYPES = ["RECALLED", "BARRIER_TOUCHED", "MATURITY_NEAR"] as const;
+
+export const structuredProductNameSchema = z.string().trim().min(STRUCTURED_NAME_LENGTH.min).max(STRUCTURED_NAME_LENGTH.max);
+
+// Corps de création et de modification d'un brouillon : seuls le nom et les paramètres s'écrivent, le statut suit les transitions
+export const structuredProductWriteSchema = z.object({
+    name: structuredProductNameSchema,
+    input: structuredInputSchema,
+});
+
+// Renommage, permis à tout statut (D22)
+export const structuredProductRenameSchema = z.object({ name: structuredProductNameSchema });
+
+// Événement du contrat, détecté en rejouant le produit depuis l'émission (D24)
+export const structuredEventSchema = z.object({
+    type: z.enum(STRUCTURED_EVENT_TYPES),
+    // YYYY-MM-DD : date de l'observation ou de l'échéance concernée
+    date: z.iso.date(),
+});
+
+// Instantané daté d'une revalorisation (D24) ; au plus 90 conservés par produit (D26)
+export const structuredSnapshotSchema = z.object({
+    // YYYY-MM-DD : date des cours utilisés
+    date: z.iso.date(),
+    // Devise du nominal : juste valeur à cette date
+    fairValue: z.number(),
+    // Ratio du nominal : juste valeur à cette date
+    fairValueRatio: z.number(),
+    // Devise du nominal : marge à cette date
+    margin: z.number(),
+    // Risque à cette date, absent d'un instantané sans risque calculé
+    risk: structuredRiskSchema.optional(),
+    // Barrière de protection touchée à cette date ou avant : repère rouge de la courbe (D26)
+    barrierTouched: z.boolean(),
+});
+
+export const structuredProductSchema = z.object({
+    id: z.string(),
+    name: structuredProductNameSchema,
+    status: z.enum(STRUCTURED_PRODUCT_STATUSES),
+    // ISO 8601 UTC : création du produit
+    createdAt: z.iso.datetime(),
+    // YYYY-MM-DD : date d'émission, fixée par « Émettre » ; null pour un brouillon
+    issueDate: z.iso.date().nullable(),
+    // Termes du produit, figés à l'émission (D23)
+    input: structuredInputSchema,
+    // Dernier résultat calculé ; null tant qu'aucun calcul n'est rattaché
+    result: structuredResultSchema.nullable(),
+    // Suivi automatique quotidien (D25) : faux par défaut, toujours faux hors statut ISSUED
+    autoTracking: z.boolean(),
+    // Du plus ancien au plus récent
+    snapshots: z.array(structuredSnapshotSchema),
+    events: z.array(structuredEventSchema),
+});
+
+export type StructuredProductStatus = (typeof STRUCTURED_PRODUCT_STATUSES)[number];
+export type StructuredEventType = (typeof STRUCTURED_EVENT_TYPES)[number];
+export type StructuredProductWrite = z.infer<typeof structuredProductWriteSchema>;
+export type StructuredEvent = z.infer<typeof structuredEventSchema>;
+export type StructuredSnapshot = z.infer<typeof structuredSnapshotSchema>;
+export type StructuredProductDto = z.infer<typeof structuredProductSchema>;

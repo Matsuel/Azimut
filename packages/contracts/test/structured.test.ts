@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { structuredInputSchema, structuredResultSchema } from "../src/structured"
+import { structuredInputSchema, structuredProductSchema, structuredProductWriteSchema, structuredResultSchema } from "../src/structured"
 
 const common = { underlying: "^STOXX50E", nominal: 1000, maturityYears: 5, rate: 0.03, volatility: 0.18, dividendYield: 0.02, valueDate: "2026-10-28" }
 const guaranteed = { product: "CAPITAL_GUARANTEED" as const, ...common, guarantee: 1, callStrike: 1 }
@@ -101,4 +101,28 @@ test("résultat : risque, corrélations et coupon effectif sont optionnels", () 
     const risk = { underlyings: [{ symbol: "A", delta: -3.2, vega: 1.1 }], correlationSensitivity: null, hedgingCost: 5, netMargin: 35, netMarginRatio: 0.035 }
     expect(structuredResultSchema.safeParse({ ...result, couponRate: 0.05, correlations: [[1]], risk }).success).toBe(true)
     expect(structuredResultSchema.safeParse({ ...result, risk: { ...risk, underlyings: [] } }).success).toBe(false)
+})
+
+test("produit enregistré : nom de 1 à 80 caractères, statuts DRAFT, ISSUED, REDEEMED", () => {
+    const write = (name: string) => structuredProductWriteSchema.safeParse({ name, input: autocall }).success
+    expect(write("Autocall Stoxx")).toBe(true)
+    expect(write("")).toBe(false)
+    expect(write("   ")).toBe(false)
+    expect(write("x".repeat(81))).toBe(false)
+    expect(write("x".repeat(80))).toBe(true)
+    const product = {
+        id: "p1",
+        name: "Autocall",
+        status: "ISSUED",
+        createdAt: "2026-11-27T10:00:00.000Z",
+        issueDate: "2026-11-27",
+        input: autocall,
+        result: null,
+        autoTracking: false,
+        snapshots: [{ date: "2026-11-28", fairValue: 990, fairValueRatio: 0.99, margin: 10, barrierTouched: false }],
+        events: [{ type: "BARRIER_TOUCHED", date: "2026-11-28" }],
+    }
+    expect(structuredProductSchema.safeParse(product).success).toBe(true)
+    expect(structuredProductSchema.safeParse({ ...product, status: "CLOSED" }).success).toBe(false)
+    expect(structuredProductSchema.safeParse({ ...product, issueDate: null, status: "DRAFT" }).success).toBe(true)
 })
