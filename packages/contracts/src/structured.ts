@@ -182,7 +182,7 @@ export const structuredSensitivitySchema = z.object({
 
 export const structuredRiskSchema = z.object({
     underlyings: z.array(structuredSensitivitySchema).min(1),
-    // EUR : variation de la juste valeur pour +10 points de corrélation entre tous les sous-jacents ; null pour un sous-jacent unique
+    // EUR : variation de la juste valeur pour +10 points de corrélation en moyenne entre les sous-jacents (D31) ; null pour un sous-jacent unique
     correlationSensitivity: z.number().nullable(),
     // EUR : coût de couverture saisi (`hedgingCost` × nominal)
     hedgingCost: z.number(),

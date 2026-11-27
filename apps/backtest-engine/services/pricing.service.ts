@@ -6,6 +6,7 @@ import { priceOption } from "../engine/options";
 import { priceOptionMonteCarlo } from "../engine/options.mc";
 import { priceCapitalGuaranteed, priceReverseConvertible } from "../engine/structured";
 import { priceAutocallable } from "../engine/structured-mc";
+import { structuredRisk } from "../engine/structured-risk";
 import { analyseChain } from "../engine/options.chain";
 import { HISTORICAL_VOLATILITY_DAYS, HISTORICAL_VOLATILITY_LOOKBACK_DAYS, MONTE_CARLO_SEED, SMILE_MIN_DAYS } from "../constants/pricing.constants";
 import type { IPricingPublisher } from "../publishers/pricing.publisher";
@@ -55,11 +56,15 @@ class PricingService {
         return { kind: "BOND", bond: priceBond(bond, curve) };
     }
 
-    /** Produit structuré (21) : calcul pur sur ses seuls paramètres, graine fixe pour l'autocallable. */
+    /** Produit structuré (21) : calcul pur sur ses seuls paramètres, graine fixe ; le résultat porte son risque (D20). */
     private computeStructured(input: StructuredInput): StructuredResult {
-        if (input.product === "CAPITAL_GUARANTEED") return priceCapitalGuaranteed(input, MONTE_CARLO_SEED);
-        if (input.product === "REVERSE_CONVERTIBLE") return priceReverseConvertible(input, MONTE_CARLO_SEED);
-        return priceAutocallable(input, MONTE_CARLO_SEED);
+        const result =
+            input.product === "CAPITAL_GUARANTEED"
+                ? priceCapitalGuaranteed(input, MONTE_CARLO_SEED)
+                : input.product === "REVERSE_CONVERTIBLE"
+                  ? priceReverseConvertible(input, MONTE_CARLO_SEED)
+                  : priceAutocallable(input, MONTE_CARLO_SEED);
+        return { ...result, risk: structuredRisk(input, result, MONTE_CARLO_SEED) };
     }
 
     /**

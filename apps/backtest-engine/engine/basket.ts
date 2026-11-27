@@ -6,6 +6,8 @@ import { PayoffStats } from "./options.mc";
 export interface Asset {
     volatility: number;
     dividendYield: number;
+    /** Niveau de départ en ratio du niveau initial (1 si absent) : le risque (D20) le déplace pour mesurer le delta, les niveaux du produit restent fixes. */
+    start?: number;
 }
 
 /** Sous-jacents d'un produit, qu'il soit sur un titre ou sur un panier (D13) : la forme que lit tout le calcul. */
@@ -87,10 +89,11 @@ export function basketOptions(
 
     const calls = new PayoffStats();
     const puts = new PayoffStats();
+    const starts = assets.map(({ start }) => start ?? 1);
     const levels = new Array<number>(assets.length).fill(0);
     for (let path = 0; path < paths; path++) {
         const z = draw();
-        for (let i = 0; i < assets.length; i++) levels[i] = Math.exp(drifts[i]! + diffusions[i]! * z[i]!);
+        for (let i = 0; i < assets.length; i++) levels[i] = starts[i]! * Math.exp(drifts[i]! + diffusions[i]! * z[i]!);
         const level = aggregate(mode, levels);
         calls.add(Math.max(level - strike, 0));
         puts.add(Math.max(strike - level, 0));

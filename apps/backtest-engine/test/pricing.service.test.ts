@@ -191,6 +191,7 @@ test("produit structuré : prix sur les seuls paramètres, courbe jamais lue ; c
 
     const result = completed[0]!.result
     expect(result.kind === "STRUCTURED" && result.structured).toMatchObject({ product: "REVERSE_CONVERTIBLE", clientPrice: 1000 })
+    expect(result.kind === "STRUCTURED" && result.structured.risk).toMatchObject({ hedgingCost: 0, netMargin: result.kind === "STRUCTURED" && result.structured.margin })
     expect(failed[0]!.reason).toContain("Option budget")
     expect(curveReads()).toBe(0)
 })

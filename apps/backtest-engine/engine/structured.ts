@@ -10,7 +10,7 @@ import type {
 } from "@azimut/contracts";
 import { round } from "@azimut/utils";
 import { AUTOCALL_PATHS, MONTE_CARLO_SEED, STRUCTURED_PAYOFF_GRID, STRUCTURING_MARGIN } from "../constants/pricing.constants";
-import { basketOptions, resolveUnderlyings } from "./basket";
+import { basketOptions, resolveUnderlyings, type Underlyings } from "./basket";
 import { blackScholes } from "./options";
 
 /** Taux continu équivalent au taux annuel composé du contrat : Black-Scholes actualise en continu, les coupons et le zéro-coupon en composé. */
@@ -66,15 +66,17 @@ export function payoffGrid(payoffAt: (level: number) => number): StructuredPayof
 
 /**
  * Call et put de strike `strike` (ratio du niveau initial) sur le nominal. Un sous-jacent unique garde la formule fermée de
- * Black-Scholes ; un panier passe en Monte Carlo sur l'agrégat (D13, graine fixe). Lève si le prix sort de la plage numérique.
+ * Black-Scholes ; un panier passe en Monte Carlo sur l'agrégat (D13, graine fixe). `underlyings` remplace ceux de l'entrée : le risque
+ * (D20) y décale le départ, la volatilité ou les corrélations. Lève si le prix sort de la plage numérique.
  */
-function vanillaOptions(input: StructuredInput, strike: number, seed: number): { call: number; put: number } {
-    const { nominal, maturityYears, rate, dividendYield, volatility } = input;
+export function vanillaOptions(input: StructuredInput, strike: number, seed: number, underlyings: Underlyings = resolveUnderlyings(input)): { call: number; put: number } {
+    const { nominal, maturityYears, rate } = input;
     if (!input.basket) {
-        const { call, put } = blackScholes({ spot: nominal, strike: strike * nominal, maturityYears, rate: continuousRate(rate), dividendYield, volatility });
+        const { volatility, dividendYield, start = 1 } = underlyings.assets[0]!;
+        const { call, put } = blackScholes({ spot: nominal * start, strike: strike * nominal, maturityYears, rate: continuousRate(rate), dividendYield, volatility });
         return { call, put };
     }
-    const { call, put } = basketOptions(resolveUnderlyings(input), { rate: continuousRate(rate), years: maturityYears, strike, seed, paths: AUTOCALL_PATHS });
+    const { call, put } = basketOptions(underlyings, { rate: continuousRate(rate), years: maturityYears, strike, seed, paths: AUTOCALL_PATHS });
     return { call: call * nominal, put: put * nominal };
 }
 

@@ -1,7 +1,7 @@
 import { STRUCTURED_OBSERVATIONS_PER_YEAR, type AutocallableInput, type AutocallableResult, type AutocallObservation } from "@azimut/contracts";
 import { addYears, mulberry32, round, standardNormal } from "@azimut/utils";
 import { AUTOCALL_PATHS } from "../constants/pricing.constants";
-import { aggregate, cholesky, correlatedDraws, resolveUnderlyings } from "./basket";
+import { aggregate, cholesky, correlatedDraws, resolveUnderlyings, type Underlyings } from "./basket";
 import { PayoffStats } from "./options.mc";
 import { assemble, basketCorrelations, brick, continuousRate, discountFactor, fundingRate, levelOf, payoffGrid } from "./structured";
 
@@ -27,10 +27,10 @@ function observationDate(valueDate: string, index: number, perYear: number): str
  *
  * Le flux d'une trajectoire est linéaire en le coupon : `a + coupon × b`. La simulation cumule les sommes de `a` et `b` une fois ; avec une
  * marge cible (D12) le coupon est résolu exactement sur ces mêmes tirages (graine fixe : reproductible), sans itération.
- * Fonction pure : mêmes paramètres et même `seed`, mêmes sorties. Lève si la volatilité sort de la plage numérique ou si la marge cible
+ * `underlyings` remplace ceux de l'entrée (risque, D20). Fonction pure : mêmes paramètres et même `seed`, mêmes sorties. Lève si la volatilité sort de la plage numérique ou si la marge cible
  * est inatteignable (coupon négatif).
  */
-export function priceAutocallable(input: AutocallableInput, seed: number, paths = AUTOCALL_PATHS): AutocallableResult {
+export function priceAutocallable(input: AutocallableInput, seed: number, paths = AUTOCALL_PATHS, underlyings: Underlyings = resolveUnderlyings(input)): AutocallableResult {
     const { nominal, maturityYears, rate, valueDate } = input;
     const recallLevel = levelOf(input.recallLevel, input.recallPrice, input.spot);
     const protectionBarrier = levelOf(input.protectionBarrier, input.protectionBarrierPrice, input.spot);
@@ -43,7 +43,8 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
     // Années de coupon versées à la période `index` : toutes les périodes écoulées avec mémoire, la seule période courante sans
     const couponYears = (index: number) => (memory ? index * step : step);
 
-    const { assets, correlations, mode } = resolveUnderlyings(input);
+    const { assets, correlations, mode } = underlyings;
+    const starts = assets.map(({ start }) => start ?? 1);
     const draw = correlatedDraws(standardNormal(mulberry32(seed)), cholesky(correlations));
     const drifts = assets.map(({ volatility, dividendYield }) => (continuousRate(rate) - dividendYield - (volatility * volatility) / 2) * step);
     const diffusions = assets.map(({ volatility }) => volatility * Math.sqrt(step));
@@ -63,7 +64,7 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
             const z = draw();
             for (let i = 0; i < assets.length; i++) {
                 logs[i]! += drifts[i]! + diffusions[i]! * z[i]!;
-                levels[i] = Math.exp(logs[i]!);
+                levels[i] = starts[i]! * Math.exp(logs[i]!);
             }
             const level = aggregate(mode, levels);
             const discount = discountFactor(funding, index * step);
