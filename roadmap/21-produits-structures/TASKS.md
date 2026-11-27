@@ -30,9 +30,9 @@
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | `2f9ce19` |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | `ee02ca1` |
 | T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | `178a05a` |
-| T-20 | 5c | Contrat : produit enregistré, statut et instantanés | US-09, US-10 | contracts | MUST | 3 | T-10 | — |
-| T-19a | 5c | Engine : vie du produit, observations, rappel et barrière | US-10 | backtest-engine | MUST | 5 | T-08, T-15, T-17 | — |
-| T-19b | 5c | Engine : vie du produit, valeur à date | US-10 | backtest-engine | MUST | 3 | T-19a | — |
+| T-20 | 5c | Contrat : produit enregistré, statut et instantanés | US-09, US-10 | contracts | MUST | 3 | T-10 | `831b46a` |
+| T-19a | 5c | Engine : vie du produit, observations, rappel et barrière | US-10 | backtest-engine | MUST | 5 | T-08, T-15, T-17 | `863a047` |
+| T-19b | 5c | Engine : vie du produit, valeur à date | US-10 | backtest-engine | MUST | 3 | T-19a | `3a719f4` |
 | T-24 | 5d | Maquette : liste « Mes produits » et fiche produit | US-09, US-10 | design | MUST | 3 | T-14 | — |
 | T-21a | 5d | Core-backend : table produit, CRUD, renommage et émission | US-09 | core-backend | MUST | 5 | T-11b, T-20 | — |
 | T-21b | 5d | Core-backend : revalorisation, instantanés et remboursement | US-10 | core-backend | MUST | 5 | T-21a, T-19b | — |
@@ -51,7 +51,7 @@
 | 4. Écrans | T-06 → T-07 | 8 | livré |
 | 5a. Fondations moteur | T-10, T-14, T-08, T-09, T-15, T-16, T-11a | 27 | fait (`9abc61b` → `b354d9a`) |
 | 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-30, T-12a, T-12b, T-13, T-18 | 31 | fait (T-18 faite) |
-| 5c. Vie du produit | T-20, T-19a, T-19b | 11 | à faire |
+| 5c. Vie du produit | T-20, T-19a, T-19b | 11 | fait |
 | 5d. Mes produits | T-24, T-21a, T-21b, T-22, T-23 | 23 | à faire |
 | 5e. Suivi automatique | T-25, T-26 | 7 | à faire |
 
@@ -405,29 +405,29 @@ Critères d’acceptation :
 
 ### T-20 · Contrat : produit enregistré, statut et instantanés
 
-- **US** : US-09, US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-10 · **Commits** : —
+- **US** : US-09, US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-10 · **Commits** : `831b46a`
 - **Fichiers** : `packages/contracts/src/structured.ts`
 
 Critères d’acceptation :
-- [ ] DTO du produit (nom de 1 à 80 caractères choisi par l'utilisateur, statut `DRAFT`, `ISSUED` ou `REDEEMED` (D26), date d'émission, paramètres, dernier résultat), instantané daté, événements du contrat ; unités commentées.
+- [x] DTO du produit (nom de 1 à 80 caractères choisi par l'utilisateur, statut `DRAFT`, `ISSUED` ou `REDEEMED` (D26), date d'émission, paramètres, dernier résultat), instantané daté, événements du contrat ; unités commentées.
 
 ### T-19a · Engine : vie du produit, observations, rappel et barrière
 
-- **US** : US-10 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-08, T-15, T-17 · **Commits** : —
+- **US** : US-10 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-08, T-15, T-17 · **Commits** : `863a047`
 - **Fichiers** : `apps/backtest-engine/engine/structured-life.ts` (nouveau), tests
 
 Critères d’acceptation :
-- [ ] Rejoue un produit depuis la date d'émission avec les cours reçus : observations passées, rappel, barrière touchée, flux déjà payés (D24).
-- [ ] Pur, sans I/O ; tests : rappel au premier jour d'observation, barrière touchée puis remontée.
+- [x] Rejoue un produit depuis la date d'émission avec les cours reçus : observations passées, rappel, barrière touchée, flux déjà payés (D24).
+- [x] Pur, sans I/O ; tests : rappel au premier jour d'observation, barrière touchée puis remontée.
 
 ### T-19b · Engine : vie du produit, valeur à date
 
-- **US** : US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-19a · **Commits** : —
+- **US** : US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-19a · **Commits** : `3a719f4`
 - **Fichiers** : `apps/backtest-engine/engine/structured-life.ts`, tests
 
 Critères d’acceptation :
-- [ ] Valeur à date = flux acquis + juste valeur restante (maturité restante, cours à date) ; gain à date ; produit non encore observé = pricing actuel (D24).
-- [ ] Tests : produit arrivé à l'échéance, produit remboursé (valeur figée au rappel).
+- [x] Valeur à date = flux acquis + juste valeur restante (maturité restante, cours à date) ; gain à date ; produit non encore observé = pricing actuel (D24).
+- [x] Tests : produit arrivé à l'échéance, produit remboursé (valeur figée au rappel).
 
 ## Lot 5d — Mes produits
 
