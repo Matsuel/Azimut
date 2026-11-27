@@ -50,6 +50,14 @@ export function useNotificationText() {
                         lossProbability: f.formatRate(n.params.lossProbability),
                     }),
                 }
+            case "STRUCTURED_PRODUCT_EVENT":
+                return {
+                    title,
+                    detail: t(`types.STRUCTURED_PRODUCT_EVENT.detail.${n.params.event}`, {
+                        name: n.params.name,
+                        date: f.formatMediumDate(n.params.date),
+                    }),
+                }
         }
     }
 }

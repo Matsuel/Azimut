@@ -2686,3 +2686,11 @@
         }
     }
 }
+            },
+            "STRUCTURED_PRODUCT_EVENT": {
+                "title": "Produit structuré",
+                "detail": {
+                    "RECALLED": "{name} · rappelé le {date}, le produit est remboursé",
+                    "BARRIER_TOUCHED": "{name} · barrière de protection touchée le {date}",
+                    "MATURITY_NEAR": "{name} · arrive à échéance le {date}"
+                }

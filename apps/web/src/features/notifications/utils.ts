@@ -29,6 +29,7 @@ export function groupByDay(items: NotificationView[], now: Date): { group: DayGr
 /** Page qui affiche le résultat concerné par la notification. */
 export function notificationRoute(n: NotificationView): string {
     if (n.type === "RISK_CONSTRAINT_VIOLATED") return routes.backtestRisk(n.params.backtestId)
+    if (n.type === "STRUCTURED_PRODUCT_EVENT") return routes.structuredProduct(n.params.productId)
     if (n.type === "PROJECTION_COMPLETED") return routes.backtestProjection(n.params.backtestId)
     return routes.backtest(n.params.backtestId)
 }

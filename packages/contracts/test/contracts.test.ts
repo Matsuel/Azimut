@@ -58,10 +58,13 @@ test("notification.requested : un payload par type accepté, type inconnu ou par
         { type: "BACKTEST_FAILED", params: { ...ref, errorCode: null } },
         { type: "RISK_CONSTRAINT_VIOLATED", params: { ...ref, maxDrawdown: 0.3, limit: 0.15 } },
         { type: "PROJECTION_COMPLETED", params: { ...ref, scenarios: 1000, lossProbability: 0.2 } },
+        { type: "STRUCTURED_PRODUCT_EVENT", params: { productId: "p1", name: "Autocall", event: "RECALLED", date: "2026-11-27" } },
     ]
     for (const v of valid) expect(notificationRequestedPayloadSchema.safeParse({ ...notif, ...v }).success).toBe(true)
     expect(notificationRequestedPayloadSchema.safeParse({ ...notif, type: "OTHER", params: ref }).success).toBe(false)
     expect(notificationRequestedPayloadSchema.safeParse({ ...notif, type: "BACKTEST_COMPLETED", params: ref }).success).toBe(false)
+    const badEvent = { productId: "p1", name: "Autocall", event: "UNKNOWN", date: "2026-11-27" }
+    expect(notificationRequestedPayloadSchema.safeParse({ ...notif, type: "STRUCTURED_PRODUCT_EVENT", params: badEvent }).success).toBe(false)
 })
 
 test("readiness : checks partiels acceptés, valeur de dépendance inconnue refusée", () => {

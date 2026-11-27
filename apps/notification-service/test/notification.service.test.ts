@@ -224,3 +224,20 @@ test("resetUserData : une base indisponible lève (kafkajs rejoue)", async () =>
 
     await expect(service.resetUserData("u1")).rejects.toThrow("db down")
 })
+
+test("record : un événement de produit structuré est rangé en catégorie RISK, un rejeu ne l'enregistre pas deux fois", async () => {
+    const event: NotificationRequestedPayload = {
+        userId: "u1",
+        type: "STRUCTURED_PRODUCT_EVENT",
+        dedupKey: "STRUCTURED_PRODUCT_EVENT:s1:RECALLED:2027-01-15",
+        occurredAt: "2027-01-15T22:30:00.000Z",
+        params: { productId: "s1", name: "Autocall", event: "RECALLED", date: "2027-01-15" },
+    }
+    const { repo, rows } = fakeRepo()
+    const service = new NotificationService()
+    service.repo = repo
+
+    expect(await service.record(event)).toMatchObject({ type: "STRUCTURED_PRODUCT_EVENT", category: "RISK" })
+    expect(rows.get(event.dedupKey)?.category).toBe("RISK")
+    expect(await service.record(event)).toBeNull()
+})
