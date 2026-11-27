@@ -17,12 +17,15 @@ export interface Underlyings {
     correlations: number[][];
     /** Agrégat du panier ; `null` pour un sous-jacent unique, dont le niveau est celui de l'agrégat. */
     mode: StructuredBasketMode | null;
+    /** Poids de la moyenne (ratios, somme 1), dans l'ordre des sous-jacents (D35) ; `null` : poids égaux. */
+    weights: number[] | null;
 }
 
 /** Sous-jacents du produit : le panier s'il y en a un, sinon le sous-jacent unique des champs communs. */
 export function resolveUnderlyings({ basket, volatility, dividendYield }: StructuredInput): Underlyings {
-    if (!basket) return { assets: [{ volatility, dividendYield }], correlations: [[1]], mode: null };
-    return { assets: basket.underlyings.map(({ volatility, dividendYield }) => ({ volatility, dividendYield })), correlations: basket.correlations, mode: basket.mode };
+    if (!basket) return { assets: [{ volatility, dividendYield }], correlations: [[1]], mode: null, weights: null };
+    const weights = basket.underlyings.every(({ weight }) => weight !== undefined) ? basket.underlyings.map(({ weight }) => weight!) : null;
+    return { assets: basket.underlyings.map(({ volatility, dividendYield }) => ({ volatility, dividendYield })), correlations: basket.correlations, mode: basket.mode, weights };
 }
 
 /**
@@ -47,10 +50,11 @@ export function cholesky(matrix: number[][]): number[][] {
     return lower;
 }
 
-/** Niveau de l'agrégat du panier, en ratio du niveau initial de chaque sous-jacent : pire, meilleur ou moyenne. */
-export function aggregate(mode: StructuredBasketMode | null, levels: number[]): number {
+/** Niveau de l'agrégat du panier, en ratio du niveau initial de chaque sous-jacent : pire, meilleur ou moyenne (pondérée par `weights`, simple si `null`). */
+export function aggregate(mode: StructuredBasketMode | null, levels: number[], weights: number[] | null = null): number {
     if (mode === "WORST_OF") return Math.min(...levels);
     if (mode === "BEST_OF") return Math.max(...levels);
+    if (mode === "AVERAGE" && weights) return levels.reduce((total, level, i) => total + level * weights[i]!, 0);
     if (mode === "AVERAGE") return levels.reduce((total, level) => total + level, 0) / levels.length;
     return levels[0]!;
 }
@@ -80,7 +84,7 @@ export function correlatedDraws(draw: () => number, lower: number[][]): () => nu
  * Mêmes paramètres et même `seed`, mêmes sorties.
  */
 export function basketOptions(
-    { assets, correlations, mode }: Underlyings,
+    { assets, correlations, mode, weights }: Underlyings,
     { rate, years, strike, seed, paths }: { rate: number; years: number; strike: number; seed: number; paths: number },
 ): { call: number; put: number } {
     const draw = correlatedDraws(standardNormal(mulberry32(seed)), cholesky(correlations));
@@ -94,7 +98,7 @@ export function basketOptions(
     for (let path = 0; path < paths; path++) {
         const z = draw();
         for (let i = 0; i < assets.length; i++) levels[i] = starts[i]! * Math.exp(drifts[i]! + diffusions[i]! * z[i]!);
-        const level = aggregate(mode, levels);
+        const level = aggregate(mode, levels, weights);
         calls.add(Math.max(level - strike, 0));
         puts.add(Math.max(strike - level, 0));
     }

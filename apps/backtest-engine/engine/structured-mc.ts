@@ -43,7 +43,7 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
     // Années de coupon versées à la période `index` : toutes les périodes écoulées avec mémoire, la seule période courante sans
     const couponYears = (index: number) => (memory ? index * step : step);
 
-    const { assets, correlations, mode } = underlyings;
+    const { assets, correlations, mode, weights } = underlyings;
     const starts = assets.map(({ start }) => start ?? 1);
     const draw = correlatedDraws(standardNormal(mulberry32(seed)), cholesky(correlations));
     const drifts = assets.map(({ volatility, dividendYield }) => (continuousRate(rate) - dividendYield - (volatility * volatility) / 2) * step);
@@ -66,7 +66,7 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
                 logs[i]! += drifts[i]! + diffusions[i]! * z[i]!;
                 levels[i] = starts[i]! * Math.exp(logs[i]!);
             }
-            const level = aggregate(mode, levels);
+            const level = aggregate(mode, levels, weights);
             const discount = discountFactor(funding, index * step);
             let a: number;
             let b = 0;

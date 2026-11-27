@@ -25,7 +25,8 @@
 | T-27 | 5b | Core-backend : adéquation du produit au besoin | US-04 | core-backend | MUST | 3 | T-11b | `394428b` |
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
-| T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27 | — |
+| T-30 | 5b | Contrat et engine : poids du panier (moyenne pondérée) | US-05, US-06 | contracts, backtest-engine | MUST | 2 | T-08 | `PENDING` |
+| T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27, T-30 | — |
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | — |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
 | T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | — |
@@ -350,6 +351,15 @@ Critères d’acceptation :
 Critères d’acceptation :
 - [x] Validation de l'entrée au contrat, relue par le contrôleur (2 à 5 sous-jacents, devise unique si `currency` fournie, marge cible, niveaux, coupon requis sans marge cible, D30) ; matrice non semi-définie positive : `FAILED` avec la cause par l'engine ; publication sur le pipeline `pricing.*` (D15).
 - [x] Anciens résultats `STRUCTURED` toujours affichables.
+
+### T-30 · Contrat et engine : poids du panier (moyenne pondérée)
+
+- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-08 · **Commits** : `PENDING`
+- **Fichiers** : `packages/contracts/src/structured.ts`, `apps/backtest-engine/engine/basket.ts`, `structured-mc.ts`, tests, `apps/core-backend/API.md`
+
+Critères d’acceptation :
+- [x] `weight` facultatif par sous-jacent (D35) : tous présents avec une somme de 1, ou tous absents ; refusé au contrat sinon.
+- [x] La moyenne suit les poids ; poids égaux = résultat sans poids, sans effet en pire-de et meilleur-de.
 
 ### T-12a · Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier)
 

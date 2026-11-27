@@ -67,6 +67,14 @@ test("panier : une seule devise (D13), devise absente acceptée", () => {
     expect(parses(priced(["EUR", undefined]))).toBe(true)
 })
 
+test("panier : poids présents partout et de somme 1, ou absents (D35)", () => {
+    const weighted = (weights: (number | undefined)[]) => ({ ...basket, underlyings: weights.map((weight, i) => ({ ...asset(`W${i}`), weight })) })
+    expect(parses({ ...guaranteed, basket: weighted([0.6, 0.4]) })).toBe(true)
+    expect(parses({ ...guaranteed, basket: weighted([0.6, 0.6]) })).toBe(false)
+    expect(parses({ ...guaranteed, basket: weighted([0.6, undefined]) })).toBe(false)
+    expect(parses({ ...guaranteed, basket: weighted([undefined, undefined]) })).toBe(true)
+})
+
 test("marge cible, spread et coût de couverture bornés", () => {
     expect(parses({ ...guaranteed, targetMargin: 0.04, fundingSpreadBps: 150, hedgingCost: 0.005 })).toBe(true)
     expect(parses({ ...guaranteed, targetMargin: -0.01 })).toBe(false)

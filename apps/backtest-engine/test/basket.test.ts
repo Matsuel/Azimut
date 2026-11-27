@@ -15,6 +15,7 @@ const options = (correlation: number, mode: "WORST_OF" | "BEST_OF" | "AVERAGE") 
                 [correlation, 1],
             ],
             mode,
+            weights: null,
         },
         { rate, years: 3, strike: 1, seed: 42, paths: 50_000 },
     )
@@ -54,6 +55,11 @@ test("aggregate : pire, meilleur, moyenne ; sous-jacent unique : son niveau", ()
     expect(aggregate(null, [0.9])).toBe(0.9)
 })
 
+test("aggregate : la moyenne suit les poids, sans effet en pire-de", () => {
+    expect(aggregate("AVERAGE", [1.2, 0.8, 1], [0.5, 0.3, 0.2])).toBeCloseTo(1.04, 12)
+    expect(aggregate("WORST_OF", [1.2, 0.8, 1], [0.5, 0.3, 0.2])).toBe(0.8)
+})
+
 test("tirages corrélés : un seul sous-jacent redonne exactement les tirages du générateur", () => {
     const plain = standardNormal(mulberry32(42))
     const correlated = correlatedDraws(standardNormal(mulberry32(42)), cholesky([[1]]))
@@ -77,9 +83,11 @@ test("tirages corrélés : la corrélation empirique suit la matrice", () => {
 
 test("resolveUnderlyings : sous-jacent unique des champs communs, ou panier", () => {
     const common = { volatility: 0.18, dividendYield: 0.02 }
-    expect(resolveUnderlyings({ ...common } as never)).toEqual({ assets: [common], correlations: [[1]], mode: null })
+    expect(resolveUnderlyings({ ...common } as never)).toEqual({ assets: [common], correlations: [[1]], mode: null, weights: null })
     const basket = { mode: "BEST_OF", underlyings: [{ symbol: "A", spot: 1, volatility: 0.3, dividendYield: 0 }], correlations: [[1]] }
-    expect(resolveUnderlyings({ ...common, basket } as never)).toEqual({ assets: [{ volatility: 0.3, dividendYield: 0 }], correlations: [[1]], mode: "BEST_OF" })
+    expect(resolveUnderlyings({ ...common, basket } as never)).toEqual({ assets: [{ volatility: 0.3, dividendYield: 0 }], correlations: [[1]], mode: "BEST_OF", weights: null })
+    const weighted = { ...basket, underlyings: [{ ...basket.underlyings[0], weight: 1 }] }
+    expect(resolveUnderlyings({ ...common, basket: weighted } as never).weights).toEqual([1])
 })
 
 test("panier de deux sous-jacents identiques corrélés à 1 : l'option vaut celle du sous-jacent (Black-Scholes)", () => {

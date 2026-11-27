@@ -30,6 +30,8 @@ export const basketUnderlyingSchema = z.object({
     dividendYield: z.number().min(0).max(1),
     // Devise de cotation (EUR, USD…), lue par le web sur market-service : tous les sous-jacents d'un panier partagent la même (D13, change hors périmètre) ; absente d'un panier antérieur à D13
     currency: z.string().trim().min(1).optional(),
+    // Ratio (0.4 = 40 %) : poids du sous-jacent dans la moyenne du panier (D35) ; sans effet en pire-de et meilleur-de ; absent : poids égaux. Tous présents (somme = 1) ou tous absents
+    weight: z.number().gt(0).max(1).optional(),
 });
 
 export const basketSchema = z.object({
@@ -133,6 +135,10 @@ export const structuredInputSchema = z
         if (basket) {
             const currencies = new Set(basket.underlyings.map(({ currency }) => currency).filter((currency) => currency !== undefined));
             if (currencies.size > 1) issue("basket", "Underlyings of a basket must share one currency (D13)");
+            const weights = basket.underlyings.map(({ weight }) => weight);
+            const given = weights.filter((weight) => weight !== undefined);
+            const total = given.reduce((sum, weight) => sum + weight, 0);
+            if (given.length > 0 && (given.length !== weights.length || Math.abs(total - 1) > 1e-6)) issue("basket", "Weights must be given for every underlying and sum to 1 (D35)");
             const size = basket.underlyings.length;
             const square = basket.correlations.length === size && basket.correlations.every((row) => row.length === size);
             const unit = square && basket.correlations.every((row, i) => row[i] === 1);

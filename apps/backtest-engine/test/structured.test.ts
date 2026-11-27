@@ -234,6 +234,18 @@ test("panier, reverse convertible : le put sur le pire titre est plus cher, donc
     expect(average.putPrice).toBeLessThan(single.putPrice)
 })
 
+test("panier, moyenne pondérée : poids égaux = sans poids, poids déséquilibrés changent le prix (D35)", () => {
+    const withWeights = (weights: number[]) => {
+        const basket = pair("AVERAGE", 0.3)
+        return { ...basket, underlyings: basket.underlyings.map((asset, i) => ({ ...asset, weight: weights[i]! })) }
+    }
+    const plain = priceReverseConvertible({ ...convertible, targetMargin: 0.03, basket: pair("AVERAGE", 0.3) })
+    const equal = priceReverseConvertible({ ...convertible, targetMargin: 0.03, basket: withWeights([0.5, 0.5]) })
+    const skewed = priceReverseConvertible({ ...convertible, targetMargin: 0.03, basket: withWeights([0.9, 0.1]) })
+    expect(equal.putPrice).toBe(plain.putPrice)
+    expect(skewed.putPrice).not.toBe(plain.putPrice)
+})
+
 test("panier, autocallable : worst-of moins cher que le titre seul, la corrélation relève la valeur, même graine même résultat", () => {
     const single = priceAutocallable(autocall, MONTE_CARLO_SEED, 20_000)
     const low = priceAutocallable({ ...autocall, basket: pair("WORST_OF", 0.1) }, MONTE_CARLO_SEED, 20_000)
