@@ -5,7 +5,7 @@
 - **Période** : 2026-11-25
 - **Branche / PR** : `feat/21-produits-structures`, une seule PR vers `develop` ; l'évolution se développe en cinq lots (5a à 5e) sur cette branche (décision du 2026-11-27)
 - **Points** : 128 (MUST 128, SHOULD 0) — 29 livrés (T-01 à T-07), 99 prévus (T-08 à T-30, lots 5a à 5e)
-- **Maquettes** : `39 · Constructeur de produit` (créée, node `465:13338`, état Capital garanti) ; états `· Reverse convertible` (node `689:16456`) et `· Autocallable` (node `689:16894`) dessinés et validés le 2026-11-25 (état livré). Maquette 39 v2 (T-14, `proposée`, à valider) : parcours en six étapes, cadres nommés `39 · Constructeur de produit v3 (parcours) · <n> <étape>` dans la section de la feature, voir « Écarts de la maquette 39 v2 »
+- **Maquettes** : `39 · Constructeur de produit` (créée, node `465:13338`, état Capital garanti) ; états `· Reverse convertible` (node `689:16456`) et `· Autocallable` (node `689:16894`) dessinés et validés le 2026-11-25 (état livré). Maquette 39 v2 (T-14, validée le 2026-11-27 ; cadres T-24 « Mes produits » et fiche validés le 2026-11-27, voir `US.md`) : parcours en six étapes, cadres nommés `39 · Constructeur de produit v3 (parcours) · <n> <étape>` dans la section de la feature, voir « Écarts de la maquette 39 v2 »
 - **Écrans modifiés** : aucun (page `Structuration` de la sidebar existante)
 - **Dépend de** : 17 (obligation), 19 (grecques, IV), 20 (Monte Carlo, barrière).
 
