@@ -470,9 +470,9 @@ Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT
 ### POST /api/structured-products
 
 - **Auth** : session requise.
-- **Entrée** : body `{ name, input }` : `name` (1 à 80 caractères après `trim`, doublon accepté) et `input` (`StructuredInput`, mêmes règles que `POST /api/pricing`).
-- **Réponse** : `201`, `StructuredProductDto` en `DRAFT`, sans résultat.
-- **Erreurs** : `400 { "code": "INVALID_STRUCTURED_PRODUCT", "issues": [ZodIssue] }` ; `401`.
+- **Entrée** : body `{ name, input, pricingId? }` : `name` (1 à 80 caractères après `trim`, doublon accepté), `input` (`StructuredInput`, mêmes règles que `POST /api/pricing`) et `pricingId`, l'identifiant de la demande `POST /api/pricing` terminée qui a calculé ces termes (celui que le web lit déjà pour l'étape Résultat). Le web n'envoie jamais le résultat : le serveur lit celui de la demande.
+- **Réponse** : `201`, `StructuredProductDto` en `DRAFT` ; `result` = résultat de la demande `pricingId`, `null` sans `pricingId`.
+- **Erreurs** : `400 { "code": "INVALID_STRUCTURED_PRODUCT", "issues": [ZodIssue] }` ou `{ "pricingId" }` → demande `pricingId` inconnue, d'un autre utilisateur, pas encore `COMPLETED`, d'un autre `kind` ou calculée sur d'autres termes que `input` ; `401`.
 - **Effets** : crée la ligne ; aucun événement.
 - **Appelant** : « Enregistrer » de l'étape Résultat (T-22, à venir).
 - **Source** : `routes/structured-product/structured-product.routes.ts`, `controller/structured-product.controller.ts`, `services/structured-product.service.ts`.
@@ -498,8 +498,8 @@ Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT
 ### PUT /api/structured-products/:id
 
 - **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
-- **Entrée** : param `id` ; body `{ name, input }` comme à la création.
-- **Réponse** : `200`, `StructuredProductDto`. Le résultat est remis à `null` : il avait été calculé sur d'anciens termes.
+- **Entrée** : param `id` ; body `{ name, input, pricingId? }` comme à la création.
+- **Réponse** : `200`, `StructuredProductDto`. Le résultat est remplacé par celui de `pricingId`, ou remis à `null` sans `pricingId` : il avait été calculé sur d'anciens termes.
 - **Erreurs** : `400 INVALID_STRUCTURED_PRODUCT` ; `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 { "code": "STRUCTURED_PRODUCT_NOT_DRAFT" }` → produit émis ou remboursé (garde par statut, y compris un produit émis entre la lecture et l'écriture).
 - **Effets** : met à jour le brouillon.
 - **Appelant** : « Enregistrer » d'un brouillon existant (T-22, à venir).

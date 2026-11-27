@@ -1,37 +1,37 @@
-import type { StructuredInput } from "@azimut/contracts"
+import type { StructuredInput, StructuredResult } from "@azimut/contracts"
 import { Prisma } from "../generated/prisma/client"
 import { prisma } from "../prisma"
 import type { StructuredProductRecord } from "../interfaces/structured-product.interface"
 
 export interface IStructuredProductRepository {
-    create(userId: string, name: string, input: StructuredInput): Promise<StructuredProductRecord>
+    create(userId: string, name: string, input: StructuredInput, result: StructuredResult | null): Promise<StructuredProductRecord>
     listByUser(userId: string): Promise<StructuredProductRecord[]>
     getById(id: string): Promise<StructuredProductRecord | null>
-    updateDraft(id: string, name: string, input: StructuredInput): Promise<boolean>
+    updateDraft(id: string, name: string, input: StructuredInput, result: StructuredResult | null): Promise<boolean>
     rename(id: string, name: string): Promise<void>
     issue(id: string, issueDate: Date): Promise<boolean>
     remove(id: string): Promise<void>
 }
 
 class StructuredProductRepository implements IStructuredProductRepository {
-    async create(userId: string, name: string, input: StructuredInput): Promise<StructuredProductRecord> {
-        return prisma.structuredProduct.create({ data: { userId, name, input } })
+    async create(userId: string, name: string, input: StructuredInput, result: StructuredResult | null): Promise<StructuredProductRecord> {
+        return prisma.structuredProduct.create({ data: { userId, name, input, result: result ?? Prisma.JsonNull } })
     }
 
-    // Du plus récent au plus ancien
+    // Du plus récent au plus ancien ; `id` (cuid croissant) départage deux créations de la même milliseconde
     async listByUser(userId: string): Promise<StructuredProductRecord[]> {
-        return prisma.structuredProduct.findMany({ where: { userId }, orderBy: { createdAt: "desc" } })
+        return prisma.structuredProduct.findMany({ where: { userId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] })
     }
 
     async getById(id: string): Promise<StructuredProductRecord | null> {
         return prisma.structuredProduct.findUnique({ where: { id } })
     }
 
-    // Transition gardée : seul un DRAFT change ; le résultat, calculé sur d'anciens termes, est effacé. 0 ligne = produit émis entre-temps
-    async updateDraft(id: string, name: string, input: StructuredInput): Promise<boolean> {
+    // Transition gardée : seul un DRAFT change ; le résultat, calculé sur d'anciens termes, est remplacé (ou effacé sans nouveau calcul). 0 ligne = produit émis entre-temps
+    async updateDraft(id: string, name: string, input: StructuredInput, result: StructuredResult | null): Promise<boolean> {
         const { count } = await prisma.structuredProduct.updateMany({
             where: { id, status: "DRAFT" },
-            data: { name, input, result: Prisma.JsonNull },
+            data: { name, input, result: result ?? Prisma.JsonNull },
         })
         return count > 0
     }

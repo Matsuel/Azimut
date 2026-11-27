@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
-import { ConflictError, NotFoundError } from "@azimut/http"
+import { BadRequestError, ConflictError, NotFoundError } from "@azimut/http"
+import type { IPricingRepository } from "../repositories/pricing.repository"
 import type { IStructuredProductRepository } from "../repositories/structured-product.repository"
 import type { StructuredProductRecord } from "../interfaces/structured-product.interface"
 import StructuredProductService from "../services/structured-product.service"
@@ -20,6 +21,58 @@ function setup(stored: StructuredProductRecord | null = productRecord(), transit
     } as IStructuredProductRepository
     return { service, calls }
 }
+
+// Demande de pricing STRUCTURED terminée de `productInput`, de l'utilisateur u1
+const structuredResult = { product: "CAPITAL_GUARANTEED", fairValue: 9500 }
+const pricingRecord = (over: Record<string, unknown> = {}) => ({
+    id: "p1",
+    userId: "u1",
+    kind: "STRUCTURED",
+    status: "COMPLETED",
+    input: { kind: "STRUCTURED", structured: productInput },
+    result: { kind: "STRUCTURED", structured: structuredResult },
+    ...over,
+})
+
+function setupPricing(stored: unknown) {
+    const { service, calls } = setup()
+    const attached: unknown[] = []
+    service.pricingRepo = { getById: async () => stored } as unknown as IPricingRepository
+    service.repo.create = (async (_u: string, _n: string, _i: unknown, result: unknown) => (attached.push(result), productRecord())) as never
+    return { service, attached, calls }
+}
+
+test("create : avec pricingId, le résultat du calcul de l'utilisateur est rattaché, sans pricingId rien", async () => {
+    const withResult = setupPricing(pricingRecord())
+    await withResult.service.create("u1", "N", productInput, "p1")
+    expect(withResult.attached).toEqual([structuredResult])
+
+    const without = setupPricing(null)
+    await without.service.create("u1", "N", productInput)
+    expect(without.attached).toEqual([null])
+})
+
+test("create : demande inconnue, d'un autre, en cours, d'un autre kind ou de termes différents : BadRequestError, rien d'écrit", async () => {
+    for (const stored of [
+        null,
+        pricingRecord({ userId: "autre" }),
+        pricingRecord({ status: "PENDING", result: null }),
+        pricingRecord({ input: { kind: "OPTION", option: {} }, result: { kind: "OPTION" } }),
+        pricingRecord({ input: { kind: "STRUCTURED", structured: { ...productInput, nominal: 1 } } }),
+    ]) {
+        const { service, attached } = setupPricing(stored)
+        await expect(service.create("u1", "N", productInput, "p1")).rejects.toBeInstanceOf(BadRequestError)
+        expect(attached).toEqual([])
+    }
+})
+
+test("updateDraft : le résultat du calcul remplace l'ancien", async () => {
+    const { service } = setupPricing(pricingRecord())
+    const written: unknown[] = []
+    service.repo.updateDraft = (async (_i: string, _n: string, _in: unknown, result: unknown) => (written.push(result), true)) as never
+    await service.updateDraft("s1", "u1", "N", productInput, "p1")
+    expect(written).toEqual([structuredResult])
+})
 
 test("get : le DTO porte la date d'émission en YYYY-MM-DD ; produit d'un autre ou inconnu : NotFoundError", async () => {
     const issued = setup(productRecord({ status: "ISSUED", issueDate: new Date("2026-11-27") }))

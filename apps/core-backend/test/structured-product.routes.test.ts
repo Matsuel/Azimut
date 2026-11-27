@@ -47,7 +47,10 @@ test("POST : 201 avec le DTO, le service reçoit l'utilisateur, le nom et les te
 
     expect(response.status).toBe(201)
     expect(await response.json()).toEqual({ id: "s1" })
-    expect(create.mock.calls[0]).toEqual(["u1", "Mon produit", productInput])
+    expect(create.mock.calls[0]).toEqual(["u1", "Mon produit", productInput, undefined])
+
+    await send("POST", "", { name: "Mon produit", input: productInput, pricingId: "p1" })
+    expect(create.mock.calls[1]).toEqual(["u1", "Mon produit", productInput, "p1"])
 })
 
 test("POST et PUT invalides (nom vide ou de plus de 80 caractères, termes absents) : 400 INVALID_STRUCTURED_PRODUCT", async () => {

@@ -8,8 +8,8 @@ class StructuredProductController {
     private service = new StructuredProductService()
 
     create = async (req: Request, res: Response) => {
-        const { name, input } = this.parse(structuredProductWriteSchema, req.body)
-        res.status(201).json(await this.service.create(req.userId!, name, input))
+        const { name, input, pricingId } = this.parse(structuredProductWriteSchema, req.body)
+        res.status(201).json(await this.service.create(req.userId!, name, input, pricingId))
     }
 
     list = async (req: Request, res: Response) => {
@@ -21,8 +21,8 @@ class StructuredProductController {
     }
 
     update = async (req: Request, res: Response) => {
-        const { name, input } = this.parse(structuredProductWriteSchema, req.body)
-        res.json(await this.service.updateDraft(req.params.id as string, req.userId!, name, input))
+        const { name, input, pricingId } = this.parse(structuredProductWriteSchema, req.body)
+        res.json(await this.service.updateDraft(req.params.id as string, req.userId!, name, input, pricingId))
     }
 
     rename = async (req: Request, res: Response) => {

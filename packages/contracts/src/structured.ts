@@ -397,6 +397,8 @@ export const structuredProductNameSchema = z.string().trim().min(STRUCTURED_NAME
 export const structuredProductWriteSchema = z.object({
     name: structuredProductNameSchema,
     input: structuredInputSchema,
+    // Demande `POST /api/pricing` terminée de ces mêmes termes : son résultat est rattaché au produit (« Enregistrer » depuis l'étape Résultat). Absent : produit sans résultat
+    pricingId: z.string().min(1).optional(),
 });
 
 // Renommage, permis à tout statut (D22)
