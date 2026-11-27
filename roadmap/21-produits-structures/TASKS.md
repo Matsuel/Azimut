@@ -20,10 +20,13 @@
 | T-15 | 5a | Engine : spread de financement, fréquence d'observation et coupon mémoire | US-04, US-07 | backtest-engine | MUST | 5 | T-10 | `40b8625` |
 | T-16 | 5a | Volatilité implicite préremplie par sous-jacent | US-05 | market-service | MUST | 3 | T-10 | `1505fc9` |
 | T-11a | 5a | Market-service : historique du panier (volatilités, dividendes, corrélations) | US-05 | market-service | MUST | 3 | T-10, T-16 | `2e9c2dd` |
+| T-29 | 5b | Engine : niveaux en prix, taux d'actualisation et coupon par période du résultat | US-05, US-06 | backtest-engine | MUST | 3 | T-08, T-15 | — |
+| T-28 | 5b | Engine : compromis marge · coupon | US-04 | backtest-engine | MUST | 3 | T-09, T-29 | — |
+| T-27 | 5b | Core-backend : adéquation du produit au besoin | US-04 | core-backend | MUST | 3 | T-11b | — |
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
-| T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
-| T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a | — |
+| T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27 | — |
+| T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | — |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
 | T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | — |
 | T-20 | 5c | Contrat : produit enregistré, statut et instantanés | US-09, US-10 | contracts | MUST | 3 | T-10 | — |
@@ -37,7 +40,7 @@
 | T-25 | 5e | Core-backend : job quotidien de suivi et alertes d'événements | US-11 | core-backend | MUST | 5 | T-21b | — |
 | T-26 | 5e | Interrupteur de suivi automatique et alertes sur la fiche | US-11 | web | MUST | 2 | T-23, T-25 | — |
 
-**Total** : 117 points — MUST 117, SHOULD 0 (29 livrés, 88 de l'évolution du 2026-11-25 ; 84 avant le découpage en lots, T-11, T-12 et T-21 gagnent chacune 1 à 2 points une fois scindées).
+**Total** : 126 points — MUST 126, SHOULD 0 (29 livrés, 97 de l'évolution du 2026-11-25 ; 84 avant le découpage en lots, T-11, T-12 et T-21 gagnent chacune 1 à 2 points une fois scindées).
 
 | Lot | Tâches | Points | État |
 | --- | --- | --- | --- |
@@ -46,7 +49,7 @@
 | 3. Service | T-05 | 5 | livré |
 | 4. Écrans | T-06 → T-07 | 8 | livré |
 | 5a. Fondations moteur | T-10, T-14, T-08, T-09, T-15, T-16, T-11a | 27 | fait (`9abc61b` → `b354d9a`) |
-| 5b. Parcours six étapes et risque | T-17, T-11b, T-12a, T-12b, T-13, T-18 | 20 | à faire |
+| 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-12a, T-12b, T-13, T-18 | 29 | en cours (T-17, T-11b faites) |
 | 5c. Vie du produit | T-20, T-19a, T-19b | 11 | à faire |
 | 5d. Mes produits | T-24, T-21a, T-21b, T-22, T-23 | 23 | à faire |
 | 5e. Suivi automatique | T-25, T-26 | 7 | à faire |
@@ -302,6 +305,33 @@ Critères d’acceptation :
 ## Lot 5b — Parcours six étapes et risque
 
 > Lot de développement, après le lot 5a. **Livre** : le constructeur en six étapes avec panier, marge cible et carte Risque. **Utilisable seul** : l'utilisateur structure un panier du besoin au résultat ; « Enregistrer » n'existe pas encore (lot 5d), le résultat reste dans l'historique des calculs (D8). **Redémarrer** : backtest-engine, core-backend. **Avant le code web** : T-14 mergée dans Figma (`apps/web/AGENTS.md`).
+
+### T-29 · Engine : niveaux en prix, taux d'actualisation et coupon par période du résultat
+
+- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-15 · **Commits** : —
+- **Fichiers** : `packages/contracts/src/structured.ts`, `apps/backtest-engine/engine/structured.ts`, `structured-mc.ts`, tests, `apps/core-backend/API.md`
+
+Critères d’acceptation :
+- [ ] Résultat : `levels` par sous-jacent (`initial`, `strike`, `recall`, `protection`, devise ; absent sans cours), `discountRate` (taux + spread, ratio annuel), `periodCoupon` de l'autocallable (ratio du nominal par observation) ; tous optionnels, unités commentées (D34).
+- [ ] Tests : un sous-jacent avec niveaux en prix, un panier, un résultat sans cours ; `API.md` à jour.
+
+### T-28 · Engine : compromis marge · coupon
+
+- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-09, T-29 · **Commits** : —
+- **Fichiers** : `packages/contracts/src/structured.ts`, `apps/backtest-engine/engine/structured.ts`, `structured-mc.ts`, `constants/pricing.constants.ts`, tests, `apps/core-backend/API.md`
+
+Critères d’acceptation :
+- [ ] Avec une marge cible, `tradeOff` : une ligne par marge de la grille (1, 2, 3, 4, 9 %) et de la marge cible, triées, avec juste valeur visée, condition offerte (coupon annuel et par période, participation) et statut `SELECTED`, `POSSIBLE` ou `UNREACHABLE` ; sans marge cible, absent (D33).
+- [ ] Autocallable : mêmes tirages que le prix, pas de nouvelle simulation ; marge inatteignable : ligne `UNREACHABLE`, jamais d'erreur ; la ligne retenue redonne le coupon du résultat.
+
+### T-27 · Core-backend : adéquation du produit au besoin
+
+- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b · **Commits** : —
+- **Fichiers** : `packages/contracts/src/structured.ts`, `apps/core-backend/services/structured-suitability.service.ts`, `constants/`, `controller/`, `routes/`, `API.md`, tests
+
+Critères d’acceptation :
+- [ ] `POST /api/structured/suitability` : vue, profil de risque, besoin, horizon et perte maximale tolérée en entrée ; adéquation (`RECOMMENDED`, `POSSIBLE`, `POOR`) et codes de raison par type de produit en sortie, sans texte (D32).
+- [ ] Règles en constantes, pures, testées ; `API.md` à jour.
 
 ### T-17 · Engine : risque du produit (delta, vega, corrélation, marge nette)
 
