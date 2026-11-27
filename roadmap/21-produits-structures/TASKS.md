@@ -21,7 +21,7 @@
 | T-16 | 5a | Volatilité implicite préremplie par sous-jacent | US-05 | market-service | MUST | 3 | T-10 | `1505fc9` |
 | T-11a | 5a | Market-service : historique du panier (volatilités, dividendes, corrélations) | US-05 | market-service | MUST | 3 | T-10, T-16 | `2e9c2dd` |
 | T-29 | 5b | Engine : niveaux en prix, taux d'actualisation et coupon par période du résultat | US-05, US-06 | backtest-engine | MUST | 3 | T-08, T-15 | `575a3d1` |
-| T-28 | 5b | Engine : compromis marge · coupon | US-04 | backtest-engine | MUST | 3 | T-09, T-29 | — |
+| T-28 | 5b | Engine : compromis marge · coupon | US-04 | backtest-engine | MUST | 3 | T-09, T-29 | `bb6ab9c` |
 | T-27 | 5b | Core-backend : adéquation du produit au besoin | US-04 | core-backend | MUST | 3 | T-11b | — |
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
@@ -317,12 +317,12 @@ Critères d’acceptation :
 
 ### T-28 · Engine : compromis marge · coupon
 
-- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-09, T-29 · **Commits** : —
+- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-09, T-29 · **Commits** : `bb6ab9c`
 - **Fichiers** : `packages/contracts/src/structured.ts`, `apps/backtest-engine/engine/structured.ts`, `structured-mc.ts`, `constants/pricing.constants.ts`, tests, `apps/core-backend/API.md`
 
 Critères d’acceptation :
-- [ ] Avec une marge cible, `tradeOff` : une ligne par marge de la grille (1, 2, 3, 4, 9 %) et de la marge cible, triées, avec juste valeur visée, condition offerte (coupon annuel et par période, participation) et statut `SELECTED`, `POSSIBLE` ou `UNREACHABLE` ; sans marge cible, absent (D33).
-- [ ] Autocallable : mêmes tirages que le prix, pas de nouvelle simulation ; marge inatteignable : ligne `UNREACHABLE`, jamais d'erreur ; la ligne retenue redonne le coupon du résultat.
+- [x] Avec une marge cible, `tradeOff` : une ligne par marge de la grille (1, 2, 3, 4, 9 %) et de la marge cible, triées, avec juste valeur visée, condition offerte (coupon annuel et par période, participation) et statut `SELECTED`, `POSSIBLE` ou `UNREACHABLE` ; sans marge cible, absent (D33).
+- [x] Autocallable : mêmes tirages que le prix, pas de nouvelle simulation ; marge inatteignable : ligne `UNREACHABLE`, jamais d'erreur ; la ligne retenue redonne le coupon du résultat.
 
 ### T-27 · Core-backend : adéquation du produit au besoin
 
