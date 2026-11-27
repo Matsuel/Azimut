@@ -21,7 +21,7 @@
 | T-16 | 5a | Volatilité implicite préremplie par sous-jacent | US-05 | market-service | MUST | 3 | T-10 | `1505fc9` |
 | T-11a | 5a | Market-service : historique du panier (volatilités, dividendes, corrélations) | US-05 | market-service | MUST | 3 | T-10, T-16 | `2e9c2dd` |
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
-| T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | — |
+| T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
 | T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a | — |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
@@ -314,12 +314,12 @@ Critères d’acceptation :
 
 ### T-11b · Core-backend : validation, pipeline et anciens résultats
 
-- **US** : US-04, US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-09, T-10, T-15, T-17, T-11a · **Commits** : —
+- **US** : US-04, US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-09, T-10, T-15, T-17, T-11a · **Commits** : `3e9e581`
 - **Fichiers** : `apps/core-backend/services/`, `API.md`, `prisma/schema.prisma` si besoin
 
 Critères d’acceptation :
-- [ ] Validation de l'entrée (2 à 5 sous-jacents, même devise, marge cible, niveaux) ; publication sur le pipeline `pricing.*` (D15).
-- [ ] Anciens résultats `STRUCTURED` toujours affichables.
+- [x] Validation de l'entrée au contrat, relue par le contrôleur (2 à 5 sous-jacents, devise unique si `currency` fournie, marge cible, niveaux, coupon requis sans marge cible, D30) ; matrice non semi-définie positive : `FAILED` avec la cause par l'engine ; publication sur le pipeline `pricing.*` (D15).
+- [x] Anciens résultats `STRUCTURED` toujours affichables.
 
 ### T-12a · Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier)
 
