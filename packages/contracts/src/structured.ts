@@ -200,6 +200,19 @@ export const structuredRiskSchema = z.object({
     netMarginRatio: z.number(),
 });
 
+// Niveaux d'un sous-jacent en prix (D34), ramenés du ratio du niveau initial par l'engine : le web n'effectue aucune conversion
+export const structuredLevelsSchema = z.object({
+    symbol: z.string(),
+    // Devise du sous-jacent : cours initial
+    initial: z.number(),
+    // Devise du sous-jacent : strike du call (capital garanti) ou du put vendu (reverse convertible)
+    strike: z.number().optional(),
+    // Devise du sous-jacent : seuil de rappel (autocallable)
+    recall: z.number().optional(),
+    // Devise du sous-jacent : barrière de protection du capital (autocallable)
+    protection: z.number().optional(),
+});
+
 const commonResult = {
     // EUR : somme des briques (rendue telle quelle, jamais recalculée côté web)
     fairValue: z.number(),
@@ -218,6 +231,10 @@ const commonResult = {
     correlations: z.array(z.array(z.number())).optional(),
     // Risque du produit (D20) ; absent d'un résultat antérieur : l'écran affiche un tiret
     risk: structuredRiskSchema.optional(),
+    // Niveaux en prix par sous-jacent, dans l'ordre du panier (D34) ; absent sans cours en entrée ou d'un résultat antérieur
+    levels: z.array(structuredLevelsSchema).optional(),
+    // Ratio annuel composé : taux d'actualisation du zéro-coupon, taux + spread de financement (D17, D34) ; absent d'un résultat antérieur
+    discountRate: z.number().optional(),
 };
 
 export const capitalGuaranteedResultSchema = z.object({
@@ -245,6 +262,8 @@ export const autocallableResultSchema = z.object({
     ...commonResult,
     // Ratio annuel du nominal : coupon effectif, celui saisi ou celui qui donne la marge cible (D12)
     couponRate: z.number().optional(),
+    // Ratio du nominal : coupon versé par période d'observation, `couponRate` ÷ observations par an (D34) ; absent d'un résultat antérieur
+    periodCoupon: z.number().optional(),
     // EUR : erreur standard du prix simulé
     standardError: z.number().min(0),
     paths: z.number().int().gt(0),
@@ -277,6 +296,7 @@ export type StructuredBasketMode = (typeof STRUCTURED_BASKET_MODES)[number];
 export type StructuredObservationFrequency = (typeof STRUCTURED_OBSERVATION_FREQUENCIES)[number];
 export type StructuredBasket = z.infer<typeof basketSchema>;
 export type StructuredBasketUnderlying = z.infer<typeof basketUnderlyingSchema>;
+export type StructuredLevels = z.infer<typeof structuredLevelsSchema>;
 export type StructuredRisk = z.infer<typeof structuredRiskSchema>;
 export type StructuredSensitivity = z.infer<typeof structuredSensitivitySchema>;
 export type StructuredBrick = z.infer<typeof structuredBrickSchema>;

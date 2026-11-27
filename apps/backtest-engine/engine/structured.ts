@@ -6,6 +6,7 @@ import type {
     StructuredBrick,
     StructuredBrickType,
     StructuredInput,
+    StructuredLevels,
     StructuredPayoffPoint,
 } from "@azimut/contracts";
 import { round } from "@azimut/utils";
@@ -80,6 +81,28 @@ export function vanillaOptions(input: StructuredInput, strike: number, seed: num
     return { call: call * nominal, put: put * nominal };
 }
 
+/**
+ * Valeurs déduites de l'entrée que l'écran affiche (D34) : taux d'actualisation et niveaux en prix, chaque ratio du niveau initial
+ * multiplié par le cours du sous-jacent. Sans cours (ni `spot` ni panier), pas de niveaux : le produit reste calculé en % du niveau initial.
+ */
+export function derivedValues(input: StructuredInput, ratios: { strike?: number; recall?: number; protection?: number }): { discountRate: number; levels?: StructuredLevels[] } {
+    const discountRate = round(fundingRate(input), 6);
+    const spots = input.basket ? input.basket.underlyings.map(({ symbol, spot }) => ({ symbol, spot })) : input.spot === undefined ? [] : [{ symbol: input.underlying, spot: input.spot }];
+    if (spots.length === 0) return { discountRate };
+    // Champ absent (undefined) quand le produit n'a pas ce niveau : JSON l'omet
+    const priced = (ratio: number | undefined, spot: number) => (ratio === undefined ? undefined : round(ratio * spot, 4));
+    return {
+        discountRate,
+        levels: spots.map(({ symbol, spot }) => ({
+            symbol,
+            initial: round(spot, 4),
+            strike: priced(ratios.strike, spot),
+            recall: priced(ratios.recall, spot),
+            protection: priced(ratios.protection, spot),
+        })),
+    };
+}
+
 /** Matrice de corrélations du panier, publiée avec le résultat ; absente d'un sous-jacent unique. */
 export const basketCorrelations = ({ basket }: StructuredInput) => (basket ? { correlations: basket.correlations } : {});
 
@@ -107,6 +130,7 @@ export function priceCapitalGuaranteed(input: CapitalGuaranteedInput, seed = MON
         callPrice: round(callPrice, 2),
         participation: round(participation, 4),
         payoff: payoffGrid((level) => nominal * (guarantee + participation * Math.max(level - callStrike, 0))),
+        ...derivedValues(input, { strike: callStrike }),
         ...basketCorrelations(input),
     };
 }
@@ -138,6 +162,7 @@ export function priceReverseConvertible(input: ReverseConvertibleInput, seed = M
         putPrice: round(putPrice, 2),
         couponRate: round(couponRate, 6),
         payoff: payoffGrid((level) => nominal * (1 + couponRate * maturityYears - Math.max(putStrike - level, 0))),
+        ...derivedValues(input, { strike: putStrike }),
         ...basketCorrelations(input),
     };
 }

@@ -3,7 +3,7 @@ import { addYears, mulberry32, round, standardNormal } from "@azimut/utils";
 import { AUTOCALL_PATHS } from "../constants/pricing.constants";
 import { aggregate, cholesky, correlatedDraws, resolveUnderlyings, type Underlyings } from "./basket";
 import { PayoffStats } from "./options.mc";
-import { assemble, basketCorrelations, brick, continuousRate, discountFactor, fundingRate, levelOf, payoffGrid } from "./structured";
+import { assemble, basketCorrelations, brick, derivedValues, continuousRate, discountFactor, fundingRate, levelOf, payoffGrid } from "./structured";
 
 const yearDate = (valueDate: string, years: number): string => addYears(new Date(`${valueDate}T00:00:00Z`), years).toISOString().slice(0, 10);
 
@@ -130,6 +130,8 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
         maturityDate: yearDate(valueDate, maturityYears),
         maturityCumulativeCoupon: round(maturityCoupon, 4),
         payoff: payoffGrid((level) => nominal * (level >= recallLevel ? 1 + maturityCoupon : level >= protectionBarrier ? 1 : level)),
+        periodCoupon: round(couponRate * step, 6),
+        ...derivedValues(input, { recall: recallLevel, protection: protectionBarrier }),
         ...basketCorrelations(input),
     };
 }

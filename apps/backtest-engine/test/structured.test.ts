@@ -120,11 +120,14 @@ const pair = (mode: "WORST_OF" | "BEST_OF" | "AVERAGE", correlation: number) => 
     ],
 })
 
+// Les niveaux en prix ajoutent `levels` (D34) : on compare le reste du résultat
+const withoutLevels = <T extends { levels?: unknown }>({ levels: _levels, ...rest }: T) => rest
+
 test("niveaux en prix : un strike en prix redonne le ratio correspondant", () => {
-    expect(priceCapitalGuaranteed({ ...guaranteed, callStrike: 1, spot: 4000, callStrikePrice: 4400 })).toEqual(priceCapitalGuaranteed({ ...guaranteed, callStrike: 1.1 }))
-    expect(priceReverseConvertible({ ...convertible, putStrike: 1, spot: 80, putStrikePrice: 72 })).toEqual(priceReverseConvertible({ ...convertible, putStrike: 0.9 }))
+    expect(withoutLevels(priceCapitalGuaranteed({ ...guaranteed, callStrike: 1, spot: 4000, callStrikePrice: 4400 }))).toEqual(withoutLevels(priceCapitalGuaranteed({ ...guaranteed, callStrike: 1.1 })))
+    expect(withoutLevels(priceReverseConvertible({ ...convertible, putStrike: 1, spot: 80, putStrikePrice: 72 }))).toEqual(withoutLevels(priceReverseConvertible({ ...convertible, putStrike: 0.9 })))
     const priced = priceAutocallable({ ...autocall, recallLevel: 1, protectionBarrier: 1, spot: 200, recallPrice: 200, protectionBarrierPrice: 120 }, MONTE_CARLO_SEED, 5_000)
-    expect(priced).toEqual(priceAutocallable(autocall, MONTE_CARLO_SEED, 5_000))
+    expect(withoutLevels(priced)).toEqual(withoutLevels(priceAutocallable(autocall, MONTE_CARLO_SEED, 5_000)))
 })
 
 test("spread de financement : le zéro-coupon est escompté plus bas, le budget d'option et la participation baissent", () => {
@@ -242,3 +245,27 @@ test("panier, autocallable : worst-of moins cher que le titre seul, la corrélat
     expect(() => priceAutocallable({ ...autocall, basket: pair("WORST_OF", 1.2) }, MONTE_CARLO_SEED, 1_000)).toThrow("positive semi-definite")
 })
 
+
+test("valeurs déduites (D34) : niveaux en prix par sous-jacent, taux d'actualisation, coupon par période", () => {
+    const priced = priceAutocallable({ ...autocall, spot: 4500, observationFrequency: "QUARTERLY", fundingSpreadBps: 100 }, MONTE_CARLO_SEED, 5_000)
+    expect(priced.levels).toEqual([{ symbol: "^STOXX50E", initial: 4500, strike: undefined, recall: 4500, protection: 2700 }])
+    expect(priced.discountRate).toBeCloseTo(0.04, 6)
+    expect(priced.periodCoupon).toBeCloseTo(0.015, 6)
+
+    const basketResult = priceCapitalGuaranteed({
+        ...guaranteed,
+        callStrike: 1.1,
+        basket: {
+            mode: "WORST_OF",
+            underlyings: [
+                { symbol: "A", spot: 100, volatility: 0.2, dividendYield: 0 },
+                { symbol: "B", spot: 50, volatility: 0.2, dividendYield: 0 },
+            ],
+            correlations: [[1, 0.5], [0.5, 1]],
+        },
+    })
+    expect(basketResult.levels?.map(({ symbol, initial, strike }) => [symbol, initial, strike])).toEqual([["A", 100, 110], ["B", 50, 55]])
+
+    expect(priceReverseConvertible(convertible).levels).toBeUndefined()
+    expect(priceReverseConvertible(convertible).discountRate).toBe(0.03)
+})
