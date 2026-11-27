@@ -100,6 +100,26 @@ test("POST STRUCTURED : produit transmis au service, prix client ignoré ; produ
     expect(create).not.toHaveBeenCalled()
 })
 
+test("POST STRUCTURED panier et marge cible : accepté sans coupon ; un seul sous-jacent, deux devises ou ni coupon ni marge : 400", async () => {
+    create.mockResolvedValue({ id: "p5" } as never)
+    const asset = (symbol: string, currency: string) => ({ symbol, currency, spot: 100, volatility: 0.2, dividendYield: 0.02 })
+    const basket = (currencies: string[]) => ({
+        mode: "WORST_OF",
+        underlyings: currencies.map((currency, i) => asset(`S${i}`, currency)),
+        correlations: currencies.map((_, i) => currencies.map((__, j) => (i === j ? 1 : 0.5))),
+    })
+    const structured = { product: "AUTOCALLABLE" as const, underlying: "S0", nominal: 100_000, maturityYears: 5, rate: 0.03, volatility: 0.2, dividendYield: 0, valueDate: "2026-10-28", recallLevel: 1, protectionBarrier: 0.6, targetMargin: 0.04, basket: basket(["EUR", "EUR"]) }
+
+    expect((await post({ kind: "STRUCTURED", structured })).status).toBe(202)
+    create.mockClear()
+    for (const bad of [{ basket: basket(["EUR"]) }, { basket: basket(["EUR", "USD"]) }, { targetMargin: undefined }]) {
+        const response = await post({ kind: "STRUCTURED", structured: { ...structured, ...bad } })
+        expect(response.status).toBe(400)
+        expect(((await response.json()) as { code: string }).code).toBe("INVALID_PRICING")
+    }
+    expect(create).not.toHaveBeenCalled()
+})
+
 test("GET /api/pricing/:id : le service reçoit l'id et l'utilisateur ; autre propriétaire : 403", async () => {
     get.mockResolvedValueOnce({ id: "p1" } as never)
     expect((await app.request("/api/pricing/p1")).status).toBe(200)

@@ -88,7 +88,8 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
         }
     }
 
-    let couponRate = input.couponRate;
+    // Le contrat exige le coupon sans marge cible : NaN n'arrive que d'une entrée non validée et échoue au contrôle ci-dessous
+    let couponRate = input.couponRate ?? Number.NaN;
     if (input.targetMargin !== undefined) {
         couponRate = (nominal * (1 - input.targetMargin) - sumA / paths) / (sumB / paths);
         if (!(couponRate > 0)) throw new Error("Target margin unreachable: the coupon would not be positive");

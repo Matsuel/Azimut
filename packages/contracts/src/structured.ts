@@ -28,6 +28,8 @@ export const basketUnderlyingSchema = z.object({
     volatility: z.number().gt(0).max(5),
     // Ratio annuel continu (0.03 = 3 %)
     dividendYield: z.number().min(0).max(1),
+    // Devise de cotation (EUR, USD…), lue par le web sur market-service : tous les sous-jacents d'un panier partagent la même (D13, change hors périmètre) ; absente d'un panier antérieur à D13
+    currency: z.string().trim().min(1).optional(),
 });
 
 export const basketSchema = z.object({
@@ -78,8 +80,8 @@ export const capitalGuaranteedInputSchema = z.object({
 export const reverseConvertibleInputSchema = z.object({
     product: z.literal("REVERSE_CONVERTIBLE"),
     ...commonInput,
-    // Ratio annuel du nominal (0.04 = 4 %) : coupon versé chaque année
-    couponRate: z.number().gt(0).max(1),
+    // Ratio annuel du nominal (0.04 = 4 %) : coupon versé chaque année ; requis sans `targetMargin`, ignoré avec elle (D12, D30)
+    couponRate: z.number().gt(0).max(1).optional(),
     // Ratio du niveau initial (1 = à la monnaie) : strike du put vendu
     putStrike: z.number().gt(0).max(2),
     // Devise du sous-jacent : strike en prix (D27), remplace `putStrike` ; exige `spot`, un seul sous-jacent
@@ -89,8 +91,8 @@ export const reverseConvertibleInputSchema = z.object({
 export const autocallableInputSchema = z.object({
     product: z.literal("AUTOCALLABLE"),
     ...commonInput,
-    // Ratio annuel du nominal (0.06 = 6 %) : coupon cumulé à chaque année écoulée, versé au rappel ou à l'échéance
-    couponRate: z.number().gt(0).max(1),
+    // Ratio annuel du nominal (0.06 = 6 %) : coupon cumulé à chaque année écoulée, versé au rappel ou à l'échéance ; requis sans `targetMargin`, ignoré avec elle (D12, D30)
+    couponRate: z.number().gt(0).max(1).optional(),
     // Ratio du niveau initial (1 = 100 %) : seuil de rappel observé chaque année
     recallLevel: z.number().gt(0).max(2),
     // Ratio du niveau initial (0.6 = 60 %) : barrière de protection du capital, observée à l'échéance
@@ -109,7 +111,7 @@ export const autocallableInputSchema = z.object({
 
 /**
  * Contrôles entre champs, sur l'union plutôt que sur chaque produit (les schémas de produit restent des objets simples) : niveaux en
- * prix (D27), forme de la matrice de corrélations (D13), période de non-rappel. La définie-positivité de la matrice reste à l'engine.
+ * prix (D27), coupon ou marge cible (D12), forme de la matrice de corrélations et devise unique du panier (D13), période de non-rappel. La définie-positivité de la matrice reste à l'engine.
  */
 export const structuredInputSchema = z
     .discriminatedUnion("product", [capitalGuaranteedInputSchema, reverseConvertibleInputSchema, autocallableInputSchema])
@@ -123,8 +125,14 @@ export const structuredInputSchema = z
             if (input.spot === undefined) issue("spot", "Price levels need the spot");
         }
 
+        if ((input.product === "REVERSE_CONVERTIBLE" || input.product === "AUTOCALLABLE") && input.couponRate === undefined && input.targetMargin === undefined) {
+            issue("couponRate", "Coupon rate is required without a target margin (D12)");
+        }
+
         const { basket } = input;
         if (basket) {
+            const currencies = new Set(basket.underlyings.map(({ currency }) => currency).filter((currency) => currency !== undefined));
+            if (currencies.size > 1) issue("basket", "Underlyings of a basket must share one currency (D13)");
             const size = basket.underlyings.length;
             const square = basket.correlations.length === size && basket.correlations.every((row) => row.length === size);
             const unit = square && basket.correlations.every((row, i) => row[i] === 1);

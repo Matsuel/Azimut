@@ -25,7 +25,7 @@ export function useStructuredNotes() {
             }
             if (result.product === "REVERSE_CONVERTIBLE") {
                 return t("decomposition.notes.REVERSE_CONVERTIBLE", {
-                    coupon: f.formatPercent1("couponRate" in input ? input.couponRate : 0),
+                    coupon: f.formatPercent1("couponRate" in input ? (input.couponRate ?? 0) : 0),
                     bond: money(brick(result, "BOND")),
                     put: money(result.putPrice),
                     fairValue: money(result.fairValue),
@@ -50,7 +50,7 @@ export function useStructuredNotes() {
             if (input.product === "REVERSE_CONVERTIBLE") {
                 return t("payoff.notes.REVERSE_CONVERTIBLE", {
                     years,
-                    coupon: f.formatPercent1(input.couponRate),
+                    coupon: f.formatPercent1(input.couponRate ?? 0),
                     total: money(result.payoff.at(-1)?.payoff ?? 0),
                     strike: f.formatRate(input.putStrike),
                 })
@@ -58,7 +58,7 @@ export function useStructuredNotes() {
             if (input.product !== "AUTOCALLABLE") return ""
             return t("payoff.notes.AUTOCALLABLE", {
                 years,
-                coupon: f.formatPercent1(input.couponRate),
+                coupon: f.formatPercent1(input.couponRate ?? 0),
                 barrier: f.formatRate(input.protectionBarrier),
                 recall: f.formatRate(input.recallLevel),
             })

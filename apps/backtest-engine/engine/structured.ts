@@ -128,7 +128,7 @@ export function priceReverseConvertible(input: ReverseConvertibleInput, seed = M
     const putPrice = vanillaOptions(input, putStrike, seed).put;
     if (!Number.isFinite(putPrice)) throw new Error("Put price out of numeric range");
 
-    const couponRate = input.targetMargin === undefined ? input.couponRate : (nominal * (1 - input.targetMargin) + putPrice - zeroCoupon) / (nominal * annuity);
+    const couponRate = input.targetMargin === undefined ? (input.couponRate ?? Number.NaN) : (nominal * (1 - input.targetMargin) + putPrice - zeroCoupon) / (nominal * annuity);
     if (!(couponRate > 0)) throw new Error("Target margin unreachable: the coupon would not be positive");
     const bond = zeroCoupon + nominal * couponRate * annuity;
 

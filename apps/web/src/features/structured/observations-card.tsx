@@ -67,7 +67,7 @@ export function ObservationsCard({ result, input }: { result: AutocallableResult
                 <CardTitle>{t("title")}</CardTitle>
                 <CardDescription>
                     {t("subtitle", {
-                        coupon: f.formatPercent1(input.couponRate),
+                        coupon: f.formatPercent1(input.couponRate ?? 0),
                         recall: f.formatRate(input.recallLevel),
                         barrier: f.formatRate(input.protectionBarrier),
                     })}

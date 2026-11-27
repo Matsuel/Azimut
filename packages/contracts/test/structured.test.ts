@@ -49,6 +49,24 @@ test("autocallable : fréquence, coupon mémoire, période de non-rappel qui lai
     expect(parses({ ...autocall, observationFrequency: "SEMI_ANNUAL", nonCallObservations: 10 })).toBe(false)
 })
 
+test("coupon : requis sans marge cible, facultatif avec elle (D12, D30)", () => {
+    const { couponRate: _coupon, ...withoutCoupon } = autocall
+    expect(parses(withoutCoupon)).toBe(false)
+    expect(parses({ ...withoutCoupon, targetMargin: 0.04 })).toBe(true)
+    expect(parses({ ...withoutCoupon, product: "REVERSE_CONVERTIBLE", putStrike: 1 })).toBe(false)
+    expect(parses({ ...withoutCoupon, product: "REVERSE_CONVERTIBLE", putStrike: 1, targetMargin: 0.04 })).toBe(true)
+})
+
+test("panier : une seule devise (D13), devise absente acceptée", () => {
+    const priced = (currencies: (string | undefined)[]) => ({
+        ...guaranteed,
+        basket: { ...basket, underlyings: currencies.map((currency, i) => ({ ...asset(`S${i}`), currency })), correlations: [[1, 0.5], [0.5, 1]] },
+    })
+    expect(parses(priced(["EUR", "EUR"]))).toBe(true)
+    expect(parses(priced(["EUR", "USD"]))).toBe(false)
+    expect(parses(priced(["EUR", undefined]))).toBe(true)
+})
+
 test("marge cible, spread et coût de couverture bornés", () => {
     expect(parses({ ...guaranteed, targetMargin: 0.04, fundingSpreadBps: 150, hedgingCost: 0.005 })).toBe(true)
     expect(parses({ ...guaranteed, targetMargin: -0.01 })).toBe(false)

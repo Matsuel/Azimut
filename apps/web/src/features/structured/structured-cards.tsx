@@ -34,7 +34,7 @@ function ProductCard({ result, input }: { result: StructuredResult; input: Struc
         return (
             <StatCard
                 label={t("coupon")}
-                value={f.formatPercent2("couponRate" in input ? input.couponRate : 0)}
+                value={f.formatPercent2("couponRate" in input ? (input.couponRate ?? 0) : 0)}
                 delta={t("couponBadge")}
                 caption={t("couponCaption", { put: money(result.putPrice) })}
             />
