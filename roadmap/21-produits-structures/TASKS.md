@@ -368,7 +368,7 @@ Critères d’acceptation :
 
 Critères d’acceptation :
 - [x] Navigation libre entre les six étapes, résumé du produit toujours visible (D19) ; champ « Nom du produit » à l'étape 1, prérempli (D22) ; aucune valeur métier calculée côté web.
-- [x] Étape 1 : besoin du client, propose un type de produit ; étape 2 : sous-jacents (`SymbolPicker`) et mode du panier, corrélations modifiables avec pastille « modifiée » (D13).
+- [x] Étape 1 : besoin du client, propose un type de produit ; étape 2 : sous-jacents (`SymbolPicker`), poids et mode du panier ; les corrélations modifiables avec pastille « modifiée » sont à l'étape 4 (maquette, écart 12a), donc dans T-12b (D13).
 - [x] `InfoHint` par champ ; glossaire FR et EN : mode du panier, corrélation.
 
 ### T-12b · Parcours : étapes 3 à 5 (payoff, marché, marge)
@@ -377,6 +377,7 @@ Critères d’acceptation :
 - **Fichiers** : `apps/web/src/features/structured/`, `messages/`, `COMPONENTS.md`
 
 Critères d’acceptation :
+- [ ] Étape 4 : corrélations modifiables avec pastille « modifiée » et retour à l'historique (`useMarketPrefill` renvoie `historicalCorrelations`), `InfoHint` `structuredCorrelation` (D13).
 - [ ] Étape 3 : payoff et réglages des trois produits, nominal en devise et niveaux en prix (D14) ; étape 4 : volatilité (implicite préremplie), spread de financement, coupon mémoire ; étape 5 : marge cible.
 - [ ] `InfoHint` par champ ; glossaire FR et EN : marge cible, spread de financement, coupon mémoire, volatilité implicite.
 
