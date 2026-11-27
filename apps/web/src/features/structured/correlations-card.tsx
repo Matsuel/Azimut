@@ -82,7 +82,9 @@ export function CorrelationsCard() {
                     <p className="text-small text-muted-foreground">{t("single")}</p>
                 ) : (
                     <>
-                        <InfoHint entry="structuredCorrelation">{t("label")}</InfoHint>
+                        <span className="self-start">
+                            <InfoHint entry="structuredCorrelation">{t("label")}</InfoHint>
+                        </span>
                         {pairs.map(([row, column]) => (
                             <CorrelationRow
                                 key={`${row}-${column}`}

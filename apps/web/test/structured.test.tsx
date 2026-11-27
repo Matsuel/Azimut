@@ -305,9 +305,9 @@ test("étape 5 : le compromis marge · coupon rend les lignes du moteur, une mar
     expect(await screen.findByText("Retenue", {}, slow)).toBeTruthy()
     expect(screen.getByText(/2,0\D%\D·\Dcible/)).toBeTruthy()
     expect(screen.getByText("Inatteignable")).toBeTruthy()
-    expect(screen.getAllByText("négatif")).toHaveLength(2)
-    // Fréquence annuelle par défaut : coupon de période et coupon annuel portent le même libellé
-    expect(screen.getAllByText("Coupon annuel")).toHaveLength(2)
+    expect(screen.getByText("négatif")).toBeTruthy()
+    // Fréquence annuelle par défaut : la colonne du coupon de période est masquée
+    expect(screen.getAllByText("Coupon annuel")).toHaveLength(1)
 })
 
 function CorrelationsHarness() {

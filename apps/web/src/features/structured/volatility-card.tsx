@@ -20,7 +20,9 @@ export function VolatilityCard() {
                 <CardDescription>{t("description")}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-                <InfoHint entry="structuredImpliedVolatility">{t("label")}</InfoHint>
+                <span className="self-start">
+                    <InfoHint entry="structuredImpliedVolatility">{t("label")}</InfoHint>
+                </span>
                 {underlyings.map(({ symbol, volatility, volatilitySource }, index) => (
                     <div key={symbol} className="grid grid-cols-[minmax(0,8rem)_1fr_6rem] items-center gap-4">
                         <div className="flex flex-col">

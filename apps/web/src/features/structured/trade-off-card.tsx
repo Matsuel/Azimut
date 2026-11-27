@@ -41,10 +41,14 @@ export function TradeOffCard({ result, input }: { result: StructuredResult | nul
     const t = useTranslations("pages.structured.marginStep.tradeOff")
     const f = useFormatters()
     if (!result?.tradeOff || !input) return <StateCard message={t("pending")} />
-    const columns = conditionColumns(result.product)
+    const frequency = ("observationFrequency" in input && input.observationFrequency) || "ANNUAL"
+    // Coupon par période et coupon annuel se confondent en fréquence annuelle : une seule colonne
+    const columns = conditionColumns(result.product).filter(
+        (column) => frequency !== "ANNUAL" || column !== "periodCoupon",
+    )
     const heading = (column: (typeof columns)[number]) =>
         column === "periodCoupon"
-            ? t(`periodCoupon.${("observationFrequency" in input && input.observationFrequency) || "ANNUAL"}`)
+            ? t(`periodCoupon.${frequency}`)
             : t(column === "couponRate" ? "annualCoupon" : "participation")
     return (
         <Card className="xl:col-span-2">

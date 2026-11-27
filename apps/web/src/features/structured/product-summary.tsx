@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl"
 import { type ReactNode } from "react"
 import { useWatch } from "react-hook-form"
-import { DetailRow } from "@/components/detail-row"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useFormatters } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -62,10 +61,17 @@ export function ProductSummary({ step }: { step: StructuredStep }) {
                 <CardDescription>{t("summary.description")}</CardDescription>
             </CardHeader>
             <CardContent>
-                <dl className="flex flex-col gap-1">
+                <dl className="flex flex-col gap-1.5">
                     {SUMMARY_ROWS.map((row) => (
-                        <div key={row} className={cn("rounded-md px-2 py-1.5", focus.includes(row) && "bg-muted")}>
-                            <DetailRow label={t(`summary.rows.${row}`)}>{rows[row]}</DetailRow>
+                        <div
+                            key={row}
+                            className={cn(
+                                "grid gap-x-4 rounded-md px-2 py-1.5 sm:grid-cols-[9.5rem_1fr]",
+                                focus.includes(row) && "bg-muted",
+                            )}
+                        >
+                            <dt className="text-muted-foreground">{t(`summary.rows.${row}`)}</dt>
+                            <dd className="text-body-medium">{rows[row]}</dd>
                         </div>
                     ))}
                 </dl>

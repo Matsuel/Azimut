@@ -12,7 +12,12 @@ export function StepTabs({ step, onChange }: StepProps) {
     const t = useTranslations("pages.structured.steps")
     const options = STRUCTURED_STEPS.map((value, index) => ({ value, label: `${index + 1} · ${t(value)}` }))
 
-    return <FilterTabs value={step} onChange={onChange} options={options} className="self-start" />
+    // Six onglets dépassent la largeur d'un mobile : la barre défile dans son conteneur au lieu d'élargir la page
+    return (
+        <div className="max-w-full self-start overflow-x-auto">
+            <FilterTabs value={step} onChange={onChange} options={options} />
+        </div>
+    )
 }
 
 /** Boutons « Précédent · étape » et « Suivant · étape » sous l'étape ; chacun nomme l'étape où il mène, absent à la première ou à la dernière. */
