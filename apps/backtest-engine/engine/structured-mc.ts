@@ -3,7 +3,7 @@ import { addYears, mulberry32, round, standardNormal } from "@azimut/utils";
 import { AUTOCALL_PATHS } from "../constants/pricing.constants";
 import { aggregate, cholesky, correlatedDraws, resolveUnderlyings, type Underlyings } from "./basket";
 import { PayoffStats } from "./options.mc";
-import { assemble, basketCorrelations, brick, derivedValues, continuousRate, discountFactor, fundingRate, levelOf, payoffGrid } from "./structured";
+import { assemble, basketCorrelations, brick, derivedValues, tradeOff, continuousRate, discountFactor, fundingRate, levelOf, payoffGrid } from "./structured";
 
 const yearDate = (valueDate: string, years: number): string => addYears(new Date(`${valueDate}T00:00:00Z`), years).toISOString().slice(0, 10);
 
@@ -132,6 +132,11 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
         payoff: payoffGrid((level) => nominal * (level >= recallLevel ? 1 + maturityCoupon : level >= protectionBarrier ? 1 : level)),
         periodCoupon: round(couponRate * step, 6),
         ...derivedValues(input, { recall: recallLevel, protection: protectionBarrier }),
+        // Le flux est linéaire en le coupon : le coupon de chaque marge se tire des mêmes sommes, sans nouvelle simulation
+        ...tradeOff(input, (margin) => {
+            const coupon = (nominal * (1 - margin) - sumA / paths) / (sumB / paths);
+            return coupon > 0 ? { couponRate: round(coupon, 6), periodCoupon: round(coupon * step, 6) } : null;
+        }),
         ...basketCorrelations(input),
     };
 }

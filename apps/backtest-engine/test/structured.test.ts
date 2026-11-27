@@ -147,7 +147,9 @@ test("marge cible, capital garanti : le budget d'option suit la marge, la partic
     const base = priceCapitalGuaranteed(guaranteed)
     const wider = priceCapitalGuaranteed({ ...guaranteed, targetMargin: 0.06 })
 
-    expect(priceCapitalGuaranteed({ ...guaranteed, targetMargin: STRUCTURING_MARGIN })).toEqual(base)
+    // Avec une marge cible, le résultat porte en plus le tableau de compromis (D33)
+    const { tradeOff: _tradeOff, ...targeted } = priceCapitalGuaranteed({ ...guaranteed, targetMargin: STRUCTURING_MARGIN })
+    expect(targeted).toEqual(base)
     expect(wider.margin).toBeCloseTo(60, 2)
     expect(wider.participation).toBeLessThan(base.participation)
     expect(() => priceCapitalGuaranteed({ ...guaranteed, maturityYears: 1, targetMargin: 0.05 })).toThrow("Option budget")
@@ -268,4 +270,37 @@ test("valeurs déduites (D34) : niveaux en prix par sous-jacent, taux d'actualis
 
     expect(priceReverseConvertible(convertible).levels).toBeUndefined()
     expect(priceReverseConvertible(convertible).discountRate).toBe(0.03)
+})
+
+test("compromis marge · coupon (D33) : sans marge cible absent ; la ligne retenue redonne le coupon du résultat ; marge inatteignable en ligne", () => {
+    expect(priceReverseConvertible(convertible).tradeOff).toBeUndefined()
+
+    const result = priceReverseConvertible({ ...convertible, targetMargin: 0.02 })
+    expect(result.tradeOff!.map((row) => row.targetMargin)).toEqual([0.01, 0.02, 0.03, 0.04, 0.09])
+    const selected = result.tradeOff!.filter((row) => row.status === "SELECTED")
+    expect(selected).toHaveLength(1)
+    expect(selected[0]!.couponRate).toBe(result.couponRate)
+    expect(selected[0]!.fairValue).toBe(980)
+    // Plus la marge est haute, moins le coupon est élevé
+    const coupons = result.tradeOff!.filter((row) => row.couponRate !== undefined).map((row) => row.couponRate!)
+    expect(coupons).toEqual([...coupons].sort((a, b) => b - a))
+
+    const inserted = priceReverseConvertible({ ...convertible, targetMargin: 0.05 })
+    expect(inserted.tradeOff!.map((row) => row.targetMargin)).toEqual([0.01, 0.02, 0.03, 0.04, 0.05, 0.09])
+    const hard = priceReverseConvertible({ ...convertible, rate: 0, targetMargin: 0.0 })
+    expect(hard.tradeOff!.at(-1)).toMatchObject({ targetMargin: 0.09, status: expect.stringMatching(/POSSIBLE|UNREACHABLE/) })
+})
+
+test("compromis marge · coupon : capital garanti (participation) et autocallable (coupon par période, mêmes tirages)", () => {
+    const guaranteedResult = priceCapitalGuaranteed({ ...guaranteed, guarantee: 0.9, targetMargin: 0.03 })
+    const selectedParticipation = guaranteedResult.tradeOff!.find((row) => row.status === "SELECTED")!
+    expect(selectedParticipation.participation).toBe(guaranteedResult.participation)
+    // Garantie élevée, marge de 9 % : le budget d'option disparaît
+    const tight = priceCapitalGuaranteed({ ...guaranteed, guarantee: 1, rate: 0.05, maturityYears: 1, targetMargin: 0.01 })
+    expect(tight.tradeOff!.find((row) => row.targetMargin === 0.09)!.status).toBe("UNREACHABLE")
+
+    const result = priceAutocallable({ ...autocall, observationFrequency: "QUARTERLY", targetMargin: 0.02 }, MONTE_CARLO_SEED, 5_000)
+    const row = result.tradeOff!.find((item) => item.status === "SELECTED")!
+    expect(row.couponRate).toBe(result.couponRate)
+    expect(row.periodCoupon).toBeCloseTo(result.couponRate! / 4, 5)
 })

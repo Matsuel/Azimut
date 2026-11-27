@@ -21,6 +21,9 @@ export const MONTE_CARLO_ZERO_ERROR_TOLERANCE = 1e-6;
 // Produits structurés (21) : marge de structuration conservée par l'émetteur sur un capital garanti, en ratio du nominal (4 % : ordre de grandeur de la rémunération d'un émetteur sur une note à capital garanti, hypothèse de pédagogie) ; le budget d'option est ce qui reste du nominal après le zéro-coupon et cette marge (D2)
 export const STRUCTURING_MARGIN = 0.04;
 
+// Marges (ratio du nominal) du tableau « compromis marge · coupon » (D33) ; la marge cible s'y ajoute
+export const STRUCTURED_TRADE_OFF_MARGINS = [0.01, 0.02, 0.03, 0.04, 0.09] as const;
+
 // Produits structurés simulés (autocallable, option sur panier) : trajectoires simulées ; 100 000 trajectoires × 10 ans d'observations annuelles reste sous la seconde
 export const AUTOCALL_PATHS = 100_000;
 

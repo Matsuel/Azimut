@@ -213,6 +213,24 @@ export const structuredLevelsSchema = z.object({
     protection: z.number().optional(),
 });
 
+// Statut d'une ligne du compromis marge · coupon (D33)
+export const STRUCTURED_TRADE_OFF_STATUSES = ["SELECTED", "POSSIBLE", "UNREACHABLE"] as const;
+
+// Ligne du compromis marge · coupon : ce que l'engine offrirait pour une autre marge, mêmes hypothèses de marché (D33)
+export const structuredTradeOffRowSchema = z.object({
+    // Ratio du nominal : marge visée de la ligne
+    targetMargin: z.number(),
+    // EUR : juste valeur visée, nominal × (1 − marge)
+    fairValue: z.number(),
+    // Ratio annuel du nominal : coupon offert (reverse convertible, autocallable) ; absent d'une ligne inatteignable et du capital garanti
+    couponRate: z.number().optional(),
+    // Ratio du nominal : coupon par période d'observation (autocallable)
+    periodCoupon: z.number().optional(),
+    // Ratio : participation à la hausse (capital garanti) ; absente d'une ligne inatteignable
+    participation: z.number().optional(),
+    status: z.enum(STRUCTURED_TRADE_OFF_STATUSES),
+});
+
 const commonResult = {
     // EUR : somme des briques (rendue telle quelle, jamais recalculée côté web)
     fairValue: z.number(),
@@ -235,6 +253,8 @@ const commonResult = {
     levels: z.array(structuredLevelsSchema).optional(),
     // Ratio annuel composé : taux d'actualisation du zéro-coupon, taux + spread de financement (D17, D34) ; absent d'un résultat antérieur
     discountRate: z.number().optional(),
+    // Compromis marge · coupon (D33), trié par marge croissante ; présent seulement avec une marge cible
+    tradeOff: z.array(structuredTradeOffRowSchema).optional(),
 };
 
 export const capitalGuaranteedResultSchema = z.object({
@@ -296,6 +316,7 @@ export type StructuredBasketMode = (typeof STRUCTURED_BASKET_MODES)[number];
 export type StructuredObservationFrequency = (typeof STRUCTURED_OBSERVATION_FREQUENCIES)[number];
 export type StructuredBasket = z.infer<typeof basketSchema>;
 export type StructuredBasketUnderlying = z.infer<typeof basketUnderlyingSchema>;
+export type StructuredTradeOffRow = z.infer<typeof structuredTradeOffRowSchema>;
 export type StructuredLevels = z.infer<typeof structuredLevelsSchema>;
 export type StructuredRisk = z.infer<typeof structuredRiskSchema>;
 export type StructuredSensitivity = z.infer<typeof structuredSensitivitySchema>;

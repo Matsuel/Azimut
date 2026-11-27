@@ -8,9 +8,10 @@ import type {
     StructuredInput,
     StructuredLevels,
     StructuredPayoffPoint,
+    StructuredTradeOffRow,
 } from "@azimut/contracts";
 import { round } from "@azimut/utils";
-import { AUTOCALL_PATHS, MONTE_CARLO_SEED, STRUCTURED_PAYOFF_GRID, STRUCTURING_MARGIN } from "../constants/pricing.constants";
+import { AUTOCALL_PATHS, MONTE_CARLO_SEED, STRUCTURED_PAYOFF_GRID, STRUCTURED_TRADE_OFF_MARGINS, STRUCTURING_MARGIN } from "../constants/pricing.constants";
 import { basketOptions, resolveUnderlyings, type Underlyings } from "./basket";
 import { blackScholes } from "./options";
 
@@ -103,6 +104,31 @@ export function derivedValues(input: StructuredInput, ratios: { strike?: number;
     };
 }
 
+/**
+ * Compromis marge · coupon (D33) : une ligne par marge de la grille et par marge cible, triées. `offer` donne la condition offerte pour une
+ * marge, ou `null` si elle est inatteignable (le coupon ou le budget d'option ne serait pas positif) : la ligne est alors `UNREACHABLE`,
+ * jamais une erreur. Sans marge cible, pas de tableau.
+ */
+export function tradeOff(
+    input: StructuredInput,
+    offer: (margin: number) => Pick<StructuredTradeOffRow, "couponRate" | "periodCoupon" | "participation"> | null,
+): { tradeOff?: StructuredTradeOffRow[] } {
+    const { targetMargin, nominal } = input;
+    if (targetMargin === undefined) return {};
+    const margins = [...new Set([...STRUCTURED_TRADE_OFF_MARGINS, targetMargin])].sort((a, b) => a - b);
+    return {
+        tradeOff: margins.map((margin) => {
+            const condition = offer(margin);
+            return {
+                targetMargin: margin,
+                fairValue: round(nominal * (1 - margin), 2),
+                ...condition,
+                status: condition === null ? "UNREACHABLE" : margin === targetMargin ? "SELECTED" : "POSSIBLE",
+            };
+        }),
+    };
+}
+
 /** Matrice de corrélations du panier, publiée avec le résultat ; absente d'un sous-jacent unique. */
 export const basketCorrelations = ({ basket }: StructuredInput) => (basket ? { correlations: basket.correlations } : {});
 
@@ -131,6 +157,10 @@ export function priceCapitalGuaranteed(input: CapitalGuaranteedInput, seed = MON
         participation: round(participation, 4),
         payoff: payoffGrid((level) => nominal * (guarantee + participation * Math.max(level - callStrike, 0))),
         ...derivedValues(input, { strike: callStrike }),
+        ...tradeOff(input, (margin) => {
+            const budget = nominal - zeroCoupon - margin * nominal;
+            return budget > 0 ? { participation: round(budget / callPrice, 4) } : null;
+        }),
         ...basketCorrelations(input),
     };
 }
@@ -163,6 +193,10 @@ export function priceReverseConvertible(input: ReverseConvertibleInput, seed = M
         couponRate: round(couponRate, 6),
         payoff: payoffGrid((level) => nominal * (1 + couponRate * maturityYears - Math.max(putStrike - level, 0))),
         ...derivedValues(input, { strike: putStrike }),
+        ...tradeOff(input, (margin) => {
+            const coupon = (nominal * (1 - margin) + putPrice - zeroCoupon) / (nominal * annuity);
+            return coupon > 0 ? { couponRate: round(coupon, 6) } : null;
+        }),
         ...basketCorrelations(input),
     };
 }
