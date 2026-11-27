@@ -25,7 +25,7 @@
 | T-27 | 5b | Core-backend : adéquation du produit au besoin | US-04 | core-backend | MUST | 3 | T-11b | `394428b` |
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
-| T-30 | 5b | Contrat et engine : poids du panier (moyenne pondérée) | US-05, US-06 | contracts, backtest-engine | MUST | 2 | T-08 | `PENDING` |
+| T-30 | 5b | Contrat et engine : poids du panier (moyenne pondérée) | US-05, US-06 | contracts, backtest-engine | MUST | 2 | T-08 | `99efbd3` |
 | T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27, T-30 | — |
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | — |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
@@ -354,7 +354,7 @@ Critères d’acceptation :
 
 ### T-30 · Contrat et engine : poids du panier (moyenne pondérée)
 
-- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-08 · **Commits** : `PENDING`
+- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-08 · **Commits** : `99efbd3`
 - **Fichiers** : `packages/contracts/src/structured.ts`, `apps/backtest-engine/engine/basket.ts`, `structured-mc.ts`, tests, `apps/core-backend/API.md`
 
 Critères d’acceptation :
