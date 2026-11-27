@@ -22,7 +22,7 @@
 | T-11a | 5a | Market-service : historique du panier (volatilités, dividendes, corrélations) | US-05 | market-service | MUST | 3 | T-10, T-16 | `2e9c2dd` |
 | T-29 | 5b | Engine : niveaux en prix, taux d'actualisation et coupon par période du résultat | US-05, US-06 | backtest-engine | MUST | 3 | T-08, T-15 | `575a3d1` |
 | T-28 | 5b | Engine : compromis marge · coupon | US-04 | backtest-engine | MUST | 3 | T-09, T-29 | `bb6ab9c` |
-| T-27 | 5b | Core-backend : adéquation du produit au besoin | US-04 | core-backend | MUST | 3 | T-11b | — |
+| T-27 | 5b | Core-backend : adéquation du produit au besoin | US-04 | core-backend | MUST | 3 | T-11b | `394428b` |
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
 | T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27 | — |
@@ -326,12 +326,12 @@ Critères d’acceptation :
 
 ### T-27 · Core-backend : adéquation du produit au besoin
 
-- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b · **Commits** : —
+- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b · **Commits** : `394428b`
 - **Fichiers** : `packages/contracts/src/structured.ts`, `apps/core-backend/services/structured-suitability.service.ts`, `constants/`, `controller/`, `routes/`, `API.md`, tests
 
 Critères d’acceptation :
-- [ ] `POST /api/structured/suitability` : vue, profil de risque, besoin, horizon et perte maximale tolérée en entrée ; adéquation (`RECOMMENDED`, `POSSIBLE`, `POOR`) et codes de raison par type de produit en sortie, sans texte (D32).
-- [ ] Règles en constantes, pures, testées ; `API.md` à jour.
+- [x] `POST /api/structured/suitability` : vue, profil de risque, besoin, horizon et perte maximale tolérée en entrée ; adéquation (`RECOMMENDED`, `POSSIBLE`, `POOR`) et codes de raison par type de produit en sortie, sans texte (D32).
+- [x] Règles en constantes, pures, testées ; `API.md` à jour.
 
 ### T-17 · Engine : risque du produit (delta, vega, corrélation, marge nette)
 
