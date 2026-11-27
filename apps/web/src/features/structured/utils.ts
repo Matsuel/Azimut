@@ -33,6 +33,10 @@ export function equalWeights(count: number): number[] {
 export const identityCorrelations = (size: number): number[][] =>
     Array.from({ length: size }, (_, row) => Array.from({ length: size }, (_, column) => (row === column ? 1 : 0)))
 
+/** Corrélations à 2 décimales, comme elles se saisissent : le marché en donne davantage, et l'écart « modifiée » se juge sur la valeur arrondie. */
+export const roundCorrelations = (matrix: number[][]): number[][] =>
+    matrix.map((row) => row.map((value) => Math.round(value * 100) / 100))
+
 /** Demande `STRUCTURED` d'une vue : son entrée, et son résultat une fois `COMPLETED` ; `null` pour une vue d'un autre kind. */
 export function structuredOf(
     view: PricingView | undefined,

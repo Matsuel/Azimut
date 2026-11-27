@@ -1,6 +1,6 @@
 # Catalogue web : `features/structured`
 
-Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parcours)`) : parcours de structureur en six étapes (besoin, sous-jacents, payoff, marché, marge, résultat) sur un seul formulaire `react-hook-form` (`StructuredFormValues`). Le produit se recalcule à chaque saisie valide : `POST /api/pricing` (kind `STRUCTURED`), lu par `GET /api/pricing/:id` (calculé par backtest-engine, stocké par core-backend). Le web convertit les pourcentages saisis en ratios et affiche les valeurs reçues sans rien calculer (corrélations, niveaux, adéquation, coupon viennent du backend et du moteur). Lot 5b en cours : les étapes 3 à 6 ne portent encore que le résumé du produit (T-12b, T-13, T-18) ; `DecompositionCard`, `PayoffCard` et `ObservationsCard` n'y sont pas encore branchés. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parcours)`) : parcours de structureur en six étapes (besoin, sous-jacents, payoff, marché, marge, résultat) sur un seul formulaire `react-hook-form` (`StructuredFormValues`). Le produit se recalcule à chaque saisie valide : `POST /api/pricing` (kind `STRUCTURED`), lu par `GET /api/pricing/:id` (calculé par backtest-engine, stocké par core-backend). Le web convertit les pourcentages saisis en ratios et affiche les valeurs reçues sans rien calculer (corrélations, niveaux, adéquation, coupon viennent du backend et du moteur). Lot 5b en cours : l'étape 6 ne porte encore que le résumé du produit (T-13, T-18) ; `DecompositionCard` et `ObservationsCard` n'y sont pas encore branchés. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### StructuredPage
 
@@ -77,6 +77,24 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 - **Rôle** : `WeightsCard` : poids de la moyenne (champ en points et barre `Progress`), total saisi, ajout d'un sous-jacent par `SymbolPicker` jusqu'à 5. `UnderlyingsCard` : une ligne par sous-jacent avec le symbole (ouvre la recherche pour le remplacer), son niveau initial modifiable et le retrait.
 - **Props** : aucune (lisent le formulaire courant et `useBasketActions`).
 - **Source** : `src/features/structured/weights-card.tsx`, `underlyings-card.tsx`.
+
+### PayoffStep · PayoffSettingsCard · LevelsCard
+
+- **Import** : `import { PayoffStep } from "@/features/structured/payoff-step"` (cartes : `payoff-settings-card.tsx`, `levels-card.tsx`).
+- **Rôle** : étape 3. `PayoffSettingsCard` : type de produit (`ChoiceField`, produit « recommandé » lu de `useSuitability`), maturité, et les champs du produit choisi (`PRODUCT_FIELDS` ; fréquence, non-rappel et coupon mémoire pour l'autocallable) ; le coupon n'est jamais saisi. `LevelsCard` : strike, rappel et protection en prix par sous-jacent, tels que le moteur les rend (`levels`, D34). `PayoffCard` : payoff à l'échéance.
+- **Props** : `PayoffStep` et `LevelsCard` : `result` (`StructuredResult | null`), `input` (`StructuredInput | null`) ; `PayoffSettingsCard` : aucune.
+
+### MarketStep · RateCard · VolatilityCard · CorrelationsCard · DividendsCard
+
+- **Import** : `import { MarketStep } from "@/features/structured/market-step"` (cartes : `rate-card.tsx`, `volatility-card.tsx`, `correlations-card.tsx`, `dividends-card.tsx`).
+- **Rôle** : étape 4. `RateCard` : taux sans risque, spread de financement, courbe de référence et taux d'actualisation lu dans le résultat (`discountRate`, `prop` seule). `VolatilityCard` : volatilité par sous-jacent (barre 0 à 100 %, saisie) et sa source. `CorrelationsCard` : une ligne par paire, modifiable (écrite des deux côtés de la matrice), pastille « modifiée » et « Revenir à l'historique » (lit `useBasketInputs`). `DividendsCard` : dividende continu modifiable, source de la volatilité, niveau initial.
+- **Props** : `MarketStep` : `result` (`StructuredResult | null`) ; `RateCard` : `discountRate` (`number | undefined`, ratio annuel composé) ; les autres : aucune.
+
+### MarginStep · MarginCard · TradeOffCard
+
+- **Import** : `import { MarginStep } from "@/features/structured/margin-step"` (cartes : `margin-card.tsx`, `trade-off-card.tsx`).
+- **Rôle** : étape 5. `MarginCard` : marge cible et coût de couverture (% du nominal). `TradeOffCard` : compromis marge · coupon du moteur (`tradeOff`, D33), colonnes selon le produit (participation, coupon de période puis annuel, ou annuel), ligne retenue surlignée, ligne inatteignable sans prix.
+- **Props** : `MarginStep` et `TradeOffCard` : `result`, `input` ; `MarginCard` : aucune.
 
 ### ChoiceField
 
@@ -175,6 +193,7 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 
 | Export | Rôle |
 | --- | --- |
+| `roundCorrelations(matrix)` | Corrélations à 2 décimales, comme saisies. |
 | `structuredDefaults()` | Copie de la saisie de départ. |
 | `currencyOf(valuesOrInput)` | Devise du produit : celle de cotation du premier sous-jacent, l'euro à défaut. |
 | `equalWeights(count)` | Poids égaux en points, le dernier absorbe l'arrondi. |

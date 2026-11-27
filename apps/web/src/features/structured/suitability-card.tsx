@@ -6,7 +6,7 @@ import { StateCard } from "@/components/state-card"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { FIT_BADGES } from "./constants"
+import { FIT_BADGES } from "./badges"
 import type { StructuredSuitability } from "./types"
 
 /** Carte « Produits envisagés » (étape 1) : adéquation de chaque produit au besoin et ses raisons, telles que classées par le backend (D32) ; le web n'en rend que le texte. */

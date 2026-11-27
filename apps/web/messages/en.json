@@ -1487,6 +1487,40 @@
             "computation": "Pearson correlation of daily log returns over 1 year, on the shared trading dates; editable for a stress test.",
             "unit": "Ratio from −1 to 1.",
             "readingTip": "The higher it is, the less the worst underlying drifts from the basket."
+        },
+        "structuredMemoryCoupon": {
+            "title": "Memory coupon",
+            "purpose": "Coupons skipped because the underlying was too low are not lost: they are caught up as soon as an observation allows.",
+            "computation": "At each observation where the level clears the coupon barrier, the engine pays the period coupon plus those left pending.",
+            "unit": "Yes or no.",
+            "readingTip": "Memory has a cost: at equal margin, the coupon offered is lower."
+        },
+        "structuredTargetMargin": {
+            "title": "Target margin",
+            "purpose": "The share of the nominal the issuer wants to keep. The client price stays the nominal; the coupon or the participation adjusts.",
+            "computation": "Target fair value = nominal × (1 − target margin). The engine solves the coupon or participation that uses exactly that fair value.",
+            "unit": "Percentage of the nominal.",
+            "readingTip": "A margin too high makes the coupon negative: the engine refuses it."
+        },
+        "structuredFundingSpread": {
+            "title": "Funding spread",
+            "purpose": "The rate gap the issuer pays over the government. It lowers the value of the zero-coupon that returns the capital, hence the option budget.",
+            "computation": "Discount rate = risk-free rate + spread; it discounts the zero-coupon.",
+            "unit": "Basis points (100 bp = 1 %).",
+            "readingTip": "The higher the spread, the higher the coupon can go, at the price of more issuer risk."
+        },
+        "structuredImpliedVolatility": {
+            "title": "Implied volatility",
+            "purpose": "The volatility the options market expects for the underlying; it sets the price of the product's options.",
+            "computation": "Read from the nearest option chain, otherwise falls back to one-year historical volatility. Editable.",
+            "unit": "Annualised percentage.",
+            "readingTip": "A historical fallback is not a market volatility: the price is less reliable."
+        },
+        "structuredDiscountRate": {
+            "title": "Discount rate",
+            "purpose": "The rate that discounts the zero-coupon returning the capital at maturity.",
+            "computation": "Risk-free rate + funding spread, as the engine used it.",
+            "unit": "Compounded annual percentage."
         }
     },
     "pages": {
@@ -2257,6 +2291,106 @@
                 "symbol": "Underlying (search)",
                 "initialLevel": "Initial level",
                 "remove": "Remove {symbol}"
+            },
+            "payoffStep": {
+                "settings": {
+                    "title": "Payoff and settings",
+                    "description": "Product type and parameters of the chosen product"
+                },
+                "productType": "Product type",
+                "recommended": "Recommended for this need: {product}",
+                "frequency": "Observation frequency",
+                "nonCall": "Non-call (observations)",
+                "nonCallYears": "i.e. {years}",
+                "memory": "Memory coupon",
+                "memoryYes": "Yes",
+                "memoryNo": "No",
+                "solved": {
+                    "CAPITAL_GUARANTEED": "The participation is not entered: the engine solves it at step 5.",
+                    "REVERSE_CONVERTIBLE": "The coupon is not entered: the engine solves it at step 5.",
+                    "AUTOCALLABLE": "The coupon is not entered: the engine solves it at step 5."
+                },
+                "levels": {
+                    "title": "Price levels",
+                    "description": "Derived from the percentages and each underlying's initial level",
+                    "underlying": "Underlying",
+                    "initial": "Initial",
+                    "strike": "Strike",
+                    "recall": "Recall",
+                    "protection": "Protection",
+                    "pending": "Levels appear once the product is priced."
+                },
+                "chartPending": "The payoff appears once the product is priced."
+            },
+            "marketStep": {
+                "rate": {
+                    "title": "Rates and funding",
+                    "description": "Rate curve and issuer spread",
+                    "riskFree": "5-year risk-free rate (%)",
+                    "spread": "Funding spread (bp)",
+                    "curve": "Reference curve",
+                    "curveValue": "US Treasury · 5 years",
+                    "discount": "Discount rate",
+                    "help": "Discount rate = risk-free rate + spread. It discounts the zero-coupon that returns the capital."
+                },
+                "volatility": {
+                    "title": "Implied volatility",
+                    "description": "One value per underlying · scale from 0 to 100 %",
+                    "label": "Volatility per underlying",
+                    "IMPLIED": "implied",
+                    "HISTORICAL": "historical (fallback)"
+                },
+                "correlations": {
+                    "title": "Correlations",
+                    "description": "1-year history · scale from −1 to 1 · editable for a stress",
+                    "label": "Correlation per pair",
+                    "historical": "historical {value}",
+                    "modified": "edited",
+                    "revert": "Back to history",
+                    "note": "An edited value replaces the history in the calculation.",
+                    "single": "A single underlying: no correlation to enter.",
+                    "failed": "Historical correlations unavailable: enter them."
+                },
+                "dividends": {
+                    "title": "Dividends and sources",
+                    "description": "Continuous dividend, volatility source and starting level",
+                    "underlying": "Underlying",
+                    "dividend": "Continuous dividend (%)",
+                    "source": "Volatility source",
+                    "initial": "Initial level"
+                }
+            },
+            "marginStep": {
+                "target": {
+                    "title": "Target margin",
+                    "description": "Share of the nominal the issuer keeps",
+                    "margin": "Target margin (% of nominal)",
+                    "hedging": "Hedging cost (% of nominal)",
+                    "help": "The higher the margin, the lower the coupon offered. The hedging cost is not part of the price: it feeds the net margin at step 6."
+                },
+                "tradeOff": {
+                    "title": "Margin · coupon trade-off",
+                    "description": "Recomputed by the engine for each margin, same market assumptions",
+                    "margin": "Target margin",
+                    "fairValue": "Target fair value",
+                    "participation": "Participation",
+                    "annualCoupon": "Annual coupon",
+                    "periodCoupon": {
+                        "ANNUAL": "Annual coupon",
+                        "SEMI_ANNUAL": "Semi-annual coupon",
+                        "QUARTERLY": "Quarterly coupon"
+                    },
+                    "status": "Status",
+                    "target": "{margin} · target",
+                    "negative": "negative",
+                    "note": "Unreachable margin: if the computed coupon would turn negative, the engine refuses the margin and says so, without showing a price.",
+                    "pending": "The trade-off appears once the product is priced.",
+                    "statuses": {
+                        "SELECTED": "Selected",
+                        "POSSIBLE": "Possible",
+                        "UNREACHABLE": "Unreachable"
+                    }
+                }
             }
         }
     },

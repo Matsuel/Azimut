@@ -221,6 +221,9 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [SuitabilityCard](src/features/structured/COMPONENTS.md#suitabilitycard) : adéquation de chaque produit au besoin
   - [UnderlyingsStep](src/features/structured/COMPONENTS.md#underlyingsstep) : étape 2, panier et nominal
   - [WeightsCard · UnderlyingsCard](src/features/structured/COMPONENTS.md#weightscard--underlyingscard) : poids du panier, sous-jacents et niveaux initiaux
+  - [PayoffStep · PayoffSettingsCard · LevelsCard](src/features/structured/COMPONENTS.md#payoffstep--payoffsettingscard--levelscard) : étape 3, réglages du produit et niveaux en prix
+  - [MarketStep · RateCard · VolatilityCard · CorrelationsCard · DividendsCard](src/features/structured/COMPONENTS.md#marketstep--ratecard--volatilitycard--correlationscard--dividendscard) : étape 4, taux, volatilité, corrélations modifiables, dividendes
+  - [MarginStep · MarginCard · TradeOffCard](src/features/structured/COMPONENTS.md#marginstep--margincard--tradeoffcard) : étape 5, marge cible et compromis marge · coupon
   - [ChoiceField](src/features/structured/COMPONENTS.md#choicefield) : choix court en `FilterTabs` branché sur le formulaire
   - [DecompositionCard](src/features/structured/COMPONENTS.md#decompositioncard) : barre empilée, briques, marge et note de calcul
   - [PayoffCard](src/features/structured/COMPONENTS.md#payoffcard) : payoff à l'échéance face au sous-jacent

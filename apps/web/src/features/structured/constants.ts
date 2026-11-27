@@ -1,6 +1,6 @@
 import type { GlossaryKey } from "@/constants/glossary"
 import type { StructuredFormValues } from "./schema"
-import type { StructuredFit, StructuredProduct } from "./types"
+import type { StructuredProduct } from "./types"
 
 // Types de produit proposés, dans l'ordre du sélecteur : miroir de STRUCTURED_PRODUCTS (contracts), que le web n'importe pas à l'exécution
 export const STRUCTURED_PRODUCT_TYPES = [
@@ -138,10 +138,3 @@ export const SUMMARY_FOCUS: Record<StructuredStep, readonly SummaryRow[]> = {
     margin: ["margin"],
     result: [],
 }
-
-// Variant de `Badge` de chaque niveau d'adéquation d'un produit au besoin (D32)
-export const FIT_BADGES = {
-    RECOMMENDED: { variant: "success" },
-    POSSIBLE: { variant: "outline" },
-    POOR: { variant: "secondary" },
-} as const satisfies Record<StructuredFit, { variant: "success" | "outline" | "secondary" }>

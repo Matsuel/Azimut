@@ -5,10 +5,10 @@ import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "rec
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { type ChartConfig, ChartContainer } from "@/components/ui/chart"
 import { useFormatters } from "@/lib/format"
-import { PAYOFF_COLORS, STRUCTURED_CURRENCY } from "./constants"
+import { PAYOFF_COLORS } from "./constants"
 import { useStructuredNotes } from "./notes"
 import type { StructuredInput, StructuredResult } from "./types"
-import { payoffRows } from "./utils"
+import { currencyOf, payoffRows } from "./utils"
 
 // Repères de l'axe des variations du sous-jacent (ratios), lus par la maquette : de −50 % à +60 %
 const PAYOFF_TICKS = [-0.5, -0.25, 0, 0.25, 0.6]
@@ -43,7 +43,7 @@ function PayoffPlot({ result, input }: { result: StructuredResult; input: Struct
                     tickLine={false}
                     axisLine={false}
                     domain={["auto", "auto"]}
-                    tickFormatter={(v) => f.formatWholePrice(v, STRUCTURED_CURRENCY)}
+                    tickFormatter={(v) => f.formatWholePrice(v, currencyOf(input))}
                 />
                 <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
                 <Line
@@ -77,7 +77,7 @@ export function PayoffCard({ result, input }: { result: StructuredResult; input:
             <CardHeader>
                 <CardTitle>{t("payoff.title")}</CardTitle>
                 <CardDescription>
-                    {t("payoff.subtitle", { nominal: f.formatPrice(input.nominal, STRUCTURED_CURRENCY) })}
+                    {t("payoff.subtitle", { nominal: f.formatPrice(input.nominal, currencyOf(input)) })}
                 </CardDescription>
                 <CardAction className="flex gap-4 text-small text-muted-foreground">
                     <span className="flex items-center gap-1.5">

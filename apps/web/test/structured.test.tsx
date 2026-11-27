@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
+import { FormProvider, useForm } from "react-hook-form"
 import fr from "../messages/fr.json"
 import type { PricingInput, PricingView } from "../src/features/pricing/types"
 import { toStructuredPricingInput } from "../src/features/structured/pricing-input"
@@ -19,6 +20,7 @@ const getSuitability = mock()
 mock.module("../src/features/structured/api", () => ({ getBasketInputs, getSuitability }))
 
 const { StructuredPage } = await import("../src/features/structured/structured-page")
+const { CorrelationsCard } = await import("../src/features/structured/correlations-card")
 
 afterEach(cleanup)
 beforeEach(() => {
@@ -238,4 +240,117 @@ test("Réinitialiser : le parcours repart de la première étape", async () => {
     fireEvent.click(screen.getByRole("button", { name: "Réinitialiser" }))
 
     expect(await screen.findByText("Étape 1 sur 6")).toBeTruthy()
+})
+
+// Résultat complet d'un autocallable : niveaux en prix, taux d'actualisation et compromis marge · coupon, tels que le moteur les rend
+const detailed: StructuredResult = {
+    ...autocallable,
+    discountRate: 0.0285,
+    levels: [{ symbol: "^STOXX50E", initial: 5000, recall: 5000, protection: 3000 }],
+    tradeOff: [
+        { targetMargin: 0.01, fairValue: 99000, couponRate: 0.089, periodCoupon: 0.0223, status: "POSSIBLE" },
+        { targetMargin: 0.02, fairValue: 98000, couponRate: 0.084, periodCoupon: 0.021, status: "SELECTED" },
+        { targetMargin: 0.09, fairValue: 91000, status: "UNREACHABLE" },
+    ],
+}
+
+function completePricing() {
+    getPricing.mockImplementation(async () => ({
+        id: "s1",
+        kind: "STRUCTURED",
+        status: "COMPLETED",
+        input: createPricing.mock.calls.at(-1)![0],
+        result: { kind: "STRUCTURED", structured: detailed },
+        error: null,
+        createdAt: "2026-11-27T10:00:00.000Z",
+    }))
+}
+
+const goTo = (...steps: string[]) => {
+    for (const step of steps) fireEvent.click(screen.getByRole("button", { name: `Suivant · ${step}` }))
+}
+
+test("étape 3 : les réglages suivent le produit, les niveaux en prix sont ceux du moteur", async () => {
+    completePricing()
+    renderPage()
+    goTo("Sous-jacents", "Payoff")
+
+    expect(screen.getByText("Barrière de protection (%)")).toBeTruthy()
+    expect(screen.getByText("Coupon mémoire")).toBeTruthy()
+    expect(await screen.findByText(/3\D000,00\D€/, {}, slow)).toBeTruthy()
+    expect(screen.getByText("Recommandé pour ce besoin : Autocallable")).toBeTruthy()
+
+    fireEvent.click(screen.getByRole("tab", { name: "Capital garanti" }))
+    expect(await screen.findByText("Garantie du capital (%)")).toBeTruthy()
+    expect(screen.queryByText("Barrière de protection (%)")).toBeNull()
+    expect(screen.queryByText("Coupon mémoire")).toBeNull()
+    expect(screen.getByText(/La participation n’est pas saisie/)).toBeTruthy()
+})
+
+test("étape 4 : taux d'actualisation lu dans le résultat, source de la volatilité, dividende modifiable", async () => {
+    completePricing()
+    renderPage()
+    goTo("Sous-jacents", "Payoff", "Marché")
+
+    expect(await screen.findByDisplayValue(/2,85\D%/, {}, slow)).toBeTruthy()
+    expect(screen.getAllByText("implicite").length).toBeGreaterThan(0)
+    expect(screen.getByText(/Un seul sous-jacent : aucune corrélation/)).toBeTruthy()
+})
+
+test("étape 5 : le compromis marge · coupon rend les lignes du moteur, une marge inatteignable est dite sans prix", async () => {
+    completePricing()
+    renderPage()
+    goTo("Sous-jacents", "Payoff", "Marché", "Marge")
+
+    expect(await screen.findByText("Retenue", {}, slow)).toBeTruthy()
+    expect(screen.getByText(/2,0\D%\D·\Dcible/)).toBeTruthy()
+    expect(screen.getByText("Inatteignable")).toBeTruthy()
+    expect(screen.getAllByText("négatif")).toHaveLength(2)
+    // Fréquence annuelle par défaut : coupon de période et coupon annuel portent le même libellé
+    expect(screen.getAllByText("Coupon annuel")).toHaveLength(2)
+})
+
+function CorrelationsHarness() {
+    const form = useForm({
+        defaultValues: {
+            ...structuredDefaults(),
+            underlyings: ["A", "B"].map((symbol) => ({ ...structuredDefaults().underlyings[0]!, symbol, spot: 10 })),
+            correlations: [
+                [1, 0.52],
+                [0.52, 1],
+            ],
+        },
+    })
+    return (
+        <FormProvider {...form}>
+            <CorrelationsCard />
+        </FormProvider>
+    )
+}
+
+test("corrélations : modifier une paire la marque « modifiée » des deux côtés de la matrice, « Revenir à l'historique » la rétablit", async () => {
+    getBasketInputs.mockResolvedValue({
+        symbols: ["A", "B"],
+        correlations: [
+            [1, 0.5234],
+            [0.5234, 1],
+        ],
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+        <NextIntlClientProvider locale="fr" messages={fr}>
+            <QueryClientProvider client={client}>
+                <CorrelationsHarness />
+            </QueryClientProvider>
+        </NextIntlClientProvider>,
+    )
+
+    expect(await screen.findByText("historique 0,52")).toBeTruthy()
+    expect(screen.queryByText("modifiée")).toBeNull()
+    fireEvent.change(screen.getByDisplayValue("0.52"), { target: { value: "0.8" } })
+    expect(await screen.findByText("modifiée")).toBeTruthy()
+
+    fireEvent.click(screen.getByRole("button", { name: "Revenir à l’historique" }))
+    await waitFor(() => expect(screen.queryByText("modifiée")).toBeNull())
+    expect(screen.getByDisplayValue("0.52")).toBeTruthy()
 })

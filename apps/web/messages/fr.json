@@ -1487,6 +1487,40 @@
             "computation": "Corrélation de Pearson des rendements logarithmiques journaliers sur 1 an, sur les dates de cotation communes ; modifiable pour un stress.",
             "unit": "Ratio de −1 à 1.",
             "readingTip": "Plus elle est haute, moins le pire sous-jacent s’éloigne du panier."
+        },
+        "structuredMemoryCoupon": {
+            "title": "Coupon mémoire",
+            "purpose": "Les coupons non versés parce que le sous-jacent était trop bas ne sont pas perdus : ils sont rattrapés dès qu’une observation le permet.",
+            "computation": "À chaque observation où le niveau passe la barrière de coupon, le moteur verse le coupon de la période plus ceux restés en attente.",
+            "unit": "Oui ou non.",
+            "readingTip": "La mémoire a un coût : à marge égale, le coupon offert baisse."
+        },
+        "structuredTargetMargin": {
+            "title": "Marge cible",
+            "purpose": "La part du nominal que l’émetteur veut garder. Le prix client reste le nominal ; c’est le coupon ou la participation qui s’ajuste.",
+            "computation": "Juste valeur visée = nominal × (1 − marge cible). Le moteur résout le coupon ou la participation qui consomme exactement cette juste valeur.",
+            "unit": "Pourcentage du nominal.",
+            "readingTip": "Une marge trop haute rend le coupon négatif : le moteur la refuse."
+        },
+        "structuredFundingSpread": {
+            "title": "Spread de financement",
+            "purpose": "L’écart de taux que paie l’émetteur par rapport à l’État. Il baisse la valeur du zéro-coupon qui rend le capital, donc le budget des options.",
+            "computation": "Taux d’actualisation = taux sans risque + spread ; il escompte le zéro-coupon.",
+            "unit": "Points de base (100 pb = 1 %).",
+            "readingTip": "Plus le spread est élevé, plus le coupon offert peut monter, au prix d’un risque émetteur plus grand."
+        },
+        "structuredImpliedVolatility": {
+            "title": "Volatilité implicite",
+            "purpose": "La volatilité que le marché des options anticipe pour le sous-jacent ; elle fixe le prix des options du produit.",
+            "computation": "Lue sur la chaîne d’options la plus proche, sinon repli sur la volatilité historique d’un an. Modifiable.",
+            "unit": "Pourcentage annualisé.",
+            "readingTip": "Un repli historique n’est pas une volatilité de marché : le prix est moins fiable."
+        },
+        "structuredDiscountRate": {
+            "title": "Taux d’actualisation",
+            "purpose": "Le taux qui escompte le zéro-coupon rendant le capital à l’échéance.",
+            "computation": "Taux sans risque + spread de financement, tel que le moteur l’a utilisé.",
+            "unit": "Pourcentage annuel composé."
         }
     },
     "pages": {
@@ -2257,6 +2291,106 @@
                 "symbol": "Sous-jacent (recherche)",
                 "initialLevel": "Niveau initial",
                 "remove": "Retirer {symbol}"
+            },
+            "payoffStep": {
+                "settings": {
+                    "title": "Payoff et réglages",
+                    "description": "Type de produit et paramètres du produit choisi"
+                },
+                "productType": "Type de produit",
+                "recommended": "Recommandé pour ce besoin : {product}",
+                "frequency": "Fréquence d’observation",
+                "nonCall": "Non-rappel (observations)",
+                "nonCallYears": "soit {years}",
+                "memory": "Coupon mémoire",
+                "memoryYes": "Oui",
+                "memoryNo": "Non",
+                "solved": {
+                    "CAPITAL_GUARANTEED": "La participation n’est pas saisie : le moteur la résout à l’étape 5.",
+                    "REVERSE_CONVERTIBLE": "Le coupon n’est pas saisi : le moteur le résout à l’étape 5.",
+                    "AUTOCALLABLE": "Le coupon n’est pas saisi : le moteur le résout à l’étape 5."
+                },
+                "levels": {
+                    "title": "Niveaux en prix",
+                    "description": "Déduits des pourcentages et du niveau initial de chaque sous-jacent",
+                    "underlying": "Sous-jacent",
+                    "initial": "Initial",
+                    "strike": "Strike",
+                    "recall": "Rappel",
+                    "protection": "Protection",
+                    "pending": "Les niveaux apparaissent une fois le produit calculé."
+                },
+                "chartPending": "Le payoff apparaît une fois le produit calculé."
+            },
+            "marketStep": {
+                "rate": {
+                    "title": "Taux et financement",
+                    "description": "Courbe des taux et spread de l’émetteur",
+                    "riskFree": "Taux sans risque 5 ans (%)",
+                    "spread": "Spread de financement (pb)",
+                    "curve": "Courbe de référence",
+                    "curveValue": "US Treasury · 5 ans",
+                    "discount": "Taux d’actualisation",
+                    "help": "Taux d’actualisation = taux sans risque + spread. Il escompte le zéro-coupon qui rend le capital."
+                },
+                "volatility": {
+                    "title": "Volatilité implicite",
+                    "description": "Une valeur par sous-jacent · échelle de 0 à 100 %",
+                    "label": "Volatilité par sous-jacent",
+                    "IMPLIED": "implicite",
+                    "HISTORICAL": "historique (repli)"
+                },
+                "correlations": {
+                    "title": "Corrélations",
+                    "description": "Historique 1 an · échelle de −1 à 1 · modifiables pour un stress",
+                    "label": "Corrélation par paire",
+                    "historical": "historique {value}",
+                    "modified": "modifiée",
+                    "revert": "Revenir à l’historique",
+                    "note": "Une valeur modifiée remplace l’historique dans le calcul.",
+                    "single": "Un seul sous-jacent : aucune corrélation à saisir.",
+                    "failed": "Corrélations historiques indisponibles : saisissez-les."
+                },
+                "dividends": {
+                    "title": "Dividendes et sources",
+                    "description": "Dividende continu, source de la volatilité et niveau de départ",
+                    "underlying": "Sous-jacent",
+                    "dividend": "Dividende continu (%)",
+                    "source": "Source de la volatilité",
+                    "initial": "Niveau initial"
+                }
+            },
+            "marginStep": {
+                "target": {
+                    "title": "Marge cible",
+                    "description": "Part du nominal que garde l’émetteur",
+                    "margin": "Marge cible (% du nominal)",
+                    "hedging": "Coût de couverture (% du nominal)",
+                    "help": "Plus la marge est élevée, plus le coupon offert baisse. Le coût de couverture n’entre pas dans le prix : il sert à la marge nette, à l’étape 6."
+                },
+                "tradeOff": {
+                    "title": "Compromis marge · coupon",
+                    "description": "Recalculé par le moteur pour chaque marge, mêmes hypothèses de marché",
+                    "margin": "Marge cible",
+                    "fairValue": "Juste valeur visée",
+                    "participation": "Participation",
+                    "annualCoupon": "Coupon annuel",
+                    "periodCoupon": {
+                        "ANNUAL": "Coupon annuel",
+                        "SEMI_ANNUAL": "Coupon semestriel",
+                        "QUARTERLY": "Coupon trimestriel"
+                    },
+                    "status": "Statut",
+                    "target": "{margin} · cible",
+                    "negative": "négatif",
+                    "note": "Marge inatteignable : si le coupon calculé devenait négatif, le moteur refuse la marge et le dit, sans afficher de prix.",
+                    "pending": "Le compromis apparaît une fois le produit calculé.",
+                    "statuses": {
+                        "SELECTED": "Retenue",
+                        "POSSIBLE": "Possible",
+                        "UNREACHABLE": "Inatteignable"
+                    }
+                }
             }
         }
     },

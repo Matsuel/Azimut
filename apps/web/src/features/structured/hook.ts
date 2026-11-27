@@ -1,6 +1,6 @@
 import { keepPreviousData, skipToken, useQueries, useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { type UseFormReturn, useWatch } from "react-hook-form"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { getOptionInputs } from "../pricing/api"
@@ -10,7 +10,7 @@ import { PRODUCT_NAME_LENGTH, STRUCTURED_RECALC_DELAY_MS } from "./constants"
 import { toStructuredPricingInput } from "./pricing-input"
 import type { createStructuredSchema, StructuredFormValues } from "./schema"
 import type { StructuredSuitabilityInput } from "./types"
-import { rateDefault, structuredOf, underlyingDefaults } from "./utils"
+import { rateDefault, roundCorrelations, structuredOf, underlyingDefaults } from "./utils"
 
 type StructuredForm = UseFormReturn<StructuredFormValues>
 
@@ -78,7 +78,7 @@ export function useMarketPrefill(form: StructuredForm) {
         setValue("rate", rate)
     }, [curve.data, setValue])
 
-    const historical = basket.data?.correlations ?? null
+    const historical = useMemo(() => (basket.data ? roundCorrelations(basket.data.correlations) : null), [basket.data])
     useEffect(() => {
         if (historical) setValue("correlations", historical)
     }, [historical, setValue])
