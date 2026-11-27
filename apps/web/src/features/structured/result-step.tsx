@@ -6,10 +6,11 @@ import { BasketCorrelationsCard } from "./basket-correlations-card"
 import { DecompositionCard } from "./decomposition-card"
 import { ObservationsCard } from "./observations-card"
 import { PayoffCard } from "./payoff-card"
+import { RiskCard } from "./risk-card"
 import { StepLayout } from "./step-layout"
 import type { StructuredInput, StructuredResult } from "./types"
 
-/** Étape 6 · Résultat : décomposition du produit, payoff à l'échéance, corrélations du panier et, pour l'autocallable, ses dates d'observation (D19). */
+/** Étape 6 · Résultat : décomposition du produit, payoff à l'échéance, corrélations du panier, risque et, pour l'autocallable, ses dates d'observation (D19). */
 export function ResultStep({ result, input }: { result: StructuredResult | null; input: StructuredInput | null }) {
     const t = useTranslations("pages.structured.resultStep")
     if (!result || !input) return <StepLayout step="result" main={<StateCard message={t("pending")} />} />
@@ -25,6 +26,9 @@ export function ResultStep({ result, input }: { result: StructuredResult | null;
                         <PayoffCard result={result} input={input} />
                     </div>
                     <BasketCorrelationsCard result={result} input={input} />
+                    <div className="min-w-0 xl:col-span-2">
+                        <RiskCard result={result} input={input} />
+                    </div>
                     {result.product === "AUTOCALLABLE" && (
                         <div className="min-w-0 xl:col-span-2">
                             <ObservationsCard result={result} input={input} />

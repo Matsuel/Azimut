@@ -1521,6 +1521,34 @@
             "purpose": "Le taux qui escompte le zéro-coupon rendant le capital à l’échéance.",
             "computation": "Taux sans risque + spread de financement, tel que le moteur l’a utilisé.",
             "unit": "Pourcentage annuel composé."
+        },
+        "structuredDelta": {
+            "title": "Delta",
+            "purpose": "De combien varie la valeur du produit quand un sous-jacent monte.",
+            "computation": "Juste valeur repricée avec le cours du sous-jacent +1 %, mêmes tirages, moins la juste valeur de départ.",
+            "unit": "Devise, pour +1 % du sous-jacent.",
+            "readingTip": "Un delta de −120 € : si le sous-jacent monte de 1 %, le produit perd environ 120 €."
+        },
+        "structuredVega": {
+            "title": "Vega",
+            "purpose": "De combien varie la valeur du produit quand la volatilité d’un sous-jacent monte.",
+            "computation": "Juste valeur repricée avec la volatilité +1 point, mêmes tirages, moins la juste valeur de départ.",
+            "unit": "Devise, pour +1 point de volatilité.",
+            "readingTip": "Un vega négatif : le produit vaut moins quand la volatilité monte, ce qui avantage l’émetteur."
+        },
+        "structuredCorrelationSensitivity": {
+            "title": "Sensibilité à la corrélation",
+            "purpose": "Ce que coûte ou rapporte une corrélation plus forte entre les sous-jacents du panier.",
+            "computation": "Juste valeur repricée avec la corrélation moyenne augmentée de 10 points (matrice gardée valide), moins la juste valeur de départ.",
+            "unit": "Devise, pour +10 points de corrélation.",
+            "readingTip": "Pour un worst-of, une corrélation plus haute rapproche le pire sous-jacent du panier."
+        },
+        "structuredNetMargin": {
+            "title": "Marge nette",
+            "purpose": "Ce qui reste au structureur une fois la couverture payée.",
+            "computation": "Marge moins le coût de couverture saisi (% du nominal).",
+            "unit": "Devise, et part du prix client.",
+            "readingTip": "Une marge nette négative : la couverture coûte plus que la marge prélevée."
         }
     },
     "pages": {
@@ -2403,6 +2431,22 @@
                         "BEST_OF": "Plus la corrélation est haute, plus les sous-jacents se ressemblent : l’avantage du meilleur s’amenuise.",
                         "AVERAGE": "Plus la corrélation est haute, moins la moyenne diversifie : elle bouge comme chaque sous-jacent."
                     }
+                },
+                "risk": {
+                    "title": "Risque du produit",
+                    "description": "Sensibilités du prix, en devise · conditions offertes fixes",
+                    "underlying": "Sous-jacent",
+                    "delta": "Delta (+1 %)",
+                    "vega": "Vega (+1 point)",
+                    "netMargin": "Marge nette",
+                    "netMarginCaption": "{ratio} du prix client, après coût de couverture",
+                    "hedgingCost": "Coût de couverture",
+                    "hedgingCostCaption": "Saisi à l’étape Marge",
+                    "correlation": "Corrélation (+10 points)",
+                    "correlationCaption": "Variation de la juste valeur",
+                    "correlationSingle": "Sans objet pour un sous-jacent seul",
+                    "note": "Chaque sensibilité est la variation de la juste valeur quand un paramètre bouge, les autres et les tirages restant identiques.",
+                    "missing": "Risque non calculé pour ce résultat antérieur."
                 }
             }
         }

@@ -22,6 +22,7 @@ mock.module("../src/features/structured/api", () => ({ getBasketInputs, getSuita
 const { StructuredPage } = await import("../src/features/structured/structured-page")
 const { CorrelationsCard } = await import("../src/features/structured/correlations-card")
 const { BasketCorrelationsCard } = await import("../src/features/structured/basket-correlations-card")
+const { RiskCard } = await import("../src/features/structured/risk-card")
 
 afterEach(cleanup)
 beforeEach(() => {
@@ -402,4 +403,33 @@ test("corrélations du panier : la matrice du moteur est lue telle quelle, un r�
 
     renderCard(detailed)
     expect(screen.getByText(/non conservées pour ce résultat antérieur/)).toBeTruthy()
+})
+
+test("carte Risque : delta, vega, corrélation et marge nette viennent de l'engine, un résultat antérieur sans risque affiche un tiret", () => {
+    const view = (result: StructuredResult) =>
+        render(
+            <NextIntlClientProvider locale="fr" messages={fr}>
+                <RiskCard result={result} input={basketInput} />
+            </NextIntlClientProvider>,
+        )
+    view({
+        ...detailed,
+        risk: {
+            underlyings: [
+                { symbol: "AIR.PA", delta: -120, vega: -45 },
+                { symbol: "MC.PA", delta: -80, vega: -30 },
+            ],
+            correlationSensitivity: 15,
+            hedgingCost: 500,
+            netMargin: 1500,
+            netMarginRatio: 0.015,
+        },
+    })
+    expect(screen.getByText("AIR.PA")).toBeTruthy()
+    expect(screen.getByText("MC.PA")).toBeTruthy()
+    expect(screen.getByText(/1,5 % du prix client/)).toBeTruthy()
+    cleanup()
+
+    view(detailed)
+    expect(screen.getByText(/Risque non calculé pour ce résultat antérieur/)).toBeTruthy()
 })

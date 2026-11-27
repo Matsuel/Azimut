@@ -1521,6 +1521,34 @@
             "purpose": "The rate that discounts the zero-coupon returning the capital at maturity.",
             "computation": "Risk-free rate + funding spread, as the engine used it.",
             "unit": "Compounded annual percentage."
+        },
+        "structuredDelta": {
+            "title": "Delta",
+            "purpose": "How much the product’s value changes when an underlying rises.",
+            "computation": "Fair value repriced with the underlying +1%, same draws, minus the starting fair value.",
+            "unit": "Currency, per +1% of the underlying.",
+            "readingTip": "A delta of −120 €: if the underlying rises 1%, the product loses about 120 €."
+        },
+        "structuredVega": {
+            "title": "Vega",
+            "purpose": "How much the product’s value changes when an underlying’s volatility rises.",
+            "computation": "Fair value repriced with volatility +1 point, same draws, minus the starting fair value.",
+            "unit": "Currency, per +1 point of volatility.",
+            "readingTip": "A negative vega: the product is worth less when volatility rises, which favours the issuer."
+        },
+        "structuredCorrelationSensitivity": {
+            "title": "Correlation sensitivity",
+            "purpose": "What a stronger correlation between the basket’s underlyings costs or earns.",
+            "computation": "Fair value repriced with the average correlation up 10 points (matrix kept valid), minus the starting fair value.",
+            "unit": "Currency, per +10 points of correlation.",
+            "readingTip": "For a worst-of, higher correlation brings the worst underlying closer to the basket."
+        },
+        "structuredNetMargin": {
+            "title": "Net margin",
+            "purpose": "What the structurer keeps once hedging is paid.",
+            "computation": "Margin minus the entered hedging cost (% of the nominal).",
+            "unit": "Currency, and share of the client price.",
+            "readingTip": "A negative net margin: hedging costs more than the margin taken."
         }
     },
     "pages": {
@@ -2403,6 +2431,22 @@
                         "BEST_OF": "The higher the correlation, the more alike the underlyings: the best one's edge shrinks.",
                         "AVERAGE": "The higher the correlation, the less the average diversifies: it moves like each underlying."
                     }
+                },
+                "risk": {
+                    "title": "Product risk",
+                    "description": "Price sensitivities, in currency · offered terms held fixed",
+                    "underlying": "Underlying",
+                    "delta": "Delta (+1%)",
+                    "vega": "Vega (+1 point)",
+                    "netMargin": "Net margin",
+                    "netMarginCaption": "{ratio} of the client price, after hedging cost",
+                    "hedgingCost": "Hedging cost",
+                    "hedgingCostCaption": "Entered in the Margin step",
+                    "correlation": "Correlation (+10 points)",
+                    "correlationCaption": "Change in fair value",
+                    "correlationSingle": "Not applicable to a single underlying",
+                    "note": "Each sensitivity is the change in fair value when one parameter moves, the others and the random draws staying the same.",
+                    "missing": "Risk not computed for this earlier result."
                 }
             }
         }

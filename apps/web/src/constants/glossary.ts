@@ -69,6 +69,12 @@ export const GLOSSARY = {
     },
     structuredBasketMode: { source: "apps/backtest-engine/engine/basket.ts · aggregate" },
     structuredCorrelation: { source: "apps/backtest-engine/engine/basket.ts · cholesky" },
+    structuredDelta: { source: "apps/backtest-engine/engine/structured-risk.ts · structuredRisk (delta)" },
+    structuredVega: { source: "apps/backtest-engine/engine/structured-risk.ts · structuredRisk (vega)" },
+    structuredCorrelationSensitivity: {
+        source: "apps/backtest-engine/engine/structured-risk.ts · structuredRisk (correlationSensitivity)",
+    },
+    structuredNetMargin: { source: "apps/backtest-engine/engine/structured-risk.ts · structuredRisk (netMargin)" },
     structuredMargin: { source: `${STRUCTURED} · assemble (margin)` },
     structuredParticipation: { source: `${STRUCTURED} · priceCapitalGuaranteed (participation)` },
     structuredOptionBudget: { source: `${STRUCTURED} · priceCapitalGuaranteed (optionBudget)` },

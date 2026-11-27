@@ -29,7 +29,7 @@
 | T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27, T-30 | `8bd4f3e` |
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | `2f9ce19` |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | `ee02ca1` |
-| T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | — |
+| T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | `HASH` |
 | T-20 | 5c | Contrat : produit enregistré, statut et instantanés | US-09, US-10 | contracts | MUST | 3 | T-10 | — |
 | T-19a | 5c | Engine : vie du produit, observations, rappel et barrière | US-10 | backtest-engine | MUST | 5 | T-08, T-15, T-17 | — |
 | T-19b | 5c | Engine : vie du produit, valeur à date | US-10 | backtest-engine | MUST | 3 | T-19a | — |
@@ -50,7 +50,7 @@
 | 3. Service | T-05 | 5 | livré |
 | 4. Écrans | T-06 → T-07 | 8 | livré |
 | 5a. Fondations moteur | T-10, T-14, T-08, T-09, T-15, T-16, T-11a | 27 | fait (`9abc61b` → `b354d9a`) |
-| 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-30, T-12a, T-12b, T-13, T-18 | 31 | en cours (T-12a, T-12b, T-13 faites ; reste T-18) |
+| 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-30, T-12a, T-12b, T-13, T-18 | 31 | fait (T-18 faite) |
 | 5c. Vie du produit | T-20, T-19a, T-19b | 11 | à faire |
 | 5d. Mes produits | T-24, T-21a, T-21b, T-22, T-23 | 23 | à faire |
 | 5e. Suivi automatique | T-25, T-26 | 7 | à faire |
@@ -392,12 +392,12 @@ Critères d’acceptation :
 
 ### T-18 · Étape Résultat : carte Risque
 
-- **US** : US-08 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b, T-14, T-17 · **Commits** : —
+- **US** : US-08 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b, T-14, T-17 · **Commits** : `HASH`
 - **Fichiers** : `apps/web/src/features/structured/`, `COMPONENTS.md`, `messages/`
 
 Critères d’acceptation :
-- [ ] Carte construite avec `StatCard`, tableau et `InfoHint` comme `GreeksCard` (D21) ; valeurs reçues, rien de calculé côté web.
-- [ ] `<Dash />` pour un résultat antérieur sans risque.
+- [x] Carte construite avec `StatCard`, tableau et `InfoHint` comme `GreeksCard` (D21) ; valeurs reçues, rien de calculé côté web.
+- [x] `<Dash />` pour un résultat antérieur sans risque.
 
 ## Lot 5c — Vie du produit
 

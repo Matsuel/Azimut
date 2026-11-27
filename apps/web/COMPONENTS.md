@@ -224,7 +224,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [PayoffStep · PayoffSettingsCard · LevelsCard](src/features/structured/COMPONENTS.md#payoffstep--payoffsettingscard--levelscard) : étape 3, réglages du produit et niveaux en prix
   - [MarketStep · RateCard · VolatilityCard · CorrelationsCard · DividendsCard](src/features/structured/COMPONENTS.md#marketstep--ratecard--volatilitycard--correlationscard--dividendscard) : étape 4, taux, volatilité, corrélations modifiables, dividendes
   - [MarginStep · MarginCard · TradeOffCard](src/features/structured/COMPONENTS.md#marginstep--margincard--tradeoffcard) : étape 5, marge cible et compromis marge · coupon
-  - [ResultStep · BasketCorrelationsCard](src/features/structured/COMPONENTS.md#resultstep--basketcorrelationscard) : étape 6, décomposition, payoff, corrélations du panier et observations
+  - [ResultStep · BasketCorrelationsCard · RiskCard](src/features/structured/COMPONENTS.md#resultstep--basketcorrelationscard--riskcard) : étape 6, décomposition, payoff, corrélations du panier, risque et observations
   - [ChoiceField](src/features/structured/COMPONENTS.md#choicefield) : choix court en `FilterTabs` branché sur le formulaire
   - [DecompositionCard](src/features/structured/COMPONENTS.md#decompositioncard) : barre empilée, briques, marge et note de calcul
   - [PayoffCard](src/features/structured/COMPONENTS.md#payoffcard) : payoff à l'échéance face au sous-jacent
