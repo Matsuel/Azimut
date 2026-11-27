@@ -1,73 +1,37 @@
 import type { OptionInputs, RateCurve } from "@azimut/contracts"
-import { toDay, toPercent } from "../pricing/utils"
-import { DEFAULT_COUPON_RATE, DEFAULT_STRUCTURED, STRUCTURED_RATE_SYMBOL } from "./constants"
+import { toPercent } from "../pricing/utils"
+import { DEFAULT_STRUCTURED, STRUCTURED_CURRENCY, STRUCTURED_RATE_SYMBOL } from "./constants"
 import type { StructuredFormValues } from "./schema"
 import type {
     PricingView,
     StructuredBrickType,
     StructuredInput,
     StructuredPayoffPoint,
-    StructuredProduct,
     StructuredResult,
 } from "./types"
 
-/** Saisie initiale d'un produit : les valeurs de la maquette, avec le coupon propre au produit (aucun coupon pour un capital garanti). */
-export function structuredDefaults(product: StructuredProduct): StructuredFormValues {
-    const coupon = product === "CAPITAL_GUARANTEED" ? undefined : DEFAULT_COUPON_RATE[product]
-    return { ...DEFAULT_STRUCTURED, product, couponRate: coupon }
+/** Saisie initiale du parcours : une copie, le formulaire modifie ses tableaux. */
+export function structuredDefaults(): StructuredFormValues {
+    return structuredClone(DEFAULT_STRUCTURED)
 }
 
-/**
- * Saisie du formulaire → corps de `POST /api/pricing` : pourcentages en ratios, date de départ = aujourd'hui, seuls les champs du produit
- * choisi sont envoyés. Le prix client n'est pas saisi : le moteur le fixe au nominal (D5).
- */
-export function toStructuredPricingInput(
-    values: StructuredFormValues,
-    today: Date = new Date(),
-): { kind: "STRUCTURED"; structured: StructuredInput } {
-    const ratio = (percent: number | undefined) => (percent ?? 0) / 100
-    const common = {
-        underlying: values.underlying,
-        nominal: values.nominal,
-        maturityYears: values.maturityYears,
-        rate: ratio(values.rate),
-        volatility: ratio(values.volatility),
-        dividendYield: ratio(values.dividendYield),
-        valueDate: toDay(today),
-    }
-    if (values.product === "CAPITAL_GUARANTEED") {
-        return {
-            kind: "STRUCTURED",
-            structured: {
-                product: values.product,
-                ...common,
-                guarantee: ratio(values.guarantee),
-                callStrike: ratio(values.callStrike),
-            },
-        }
-    }
-    if (values.product === "REVERSE_CONVERTIBLE") {
-        return {
-            kind: "STRUCTURED",
-            structured: {
-                product: values.product,
-                ...common,
-                couponRate: ratio(values.couponRate),
-                putStrike: ratio(values.putStrike),
-            },
-        }
-    }
-    return {
-        kind: "STRUCTURED",
-        structured: {
-            product: values.product,
-            ...common,
-            couponRate: ratio(values.couponRate),
-            recallLevel: ratio(values.recallLevel),
-            protectionBarrier: ratio(values.protectionBarrier),
-        },
-    }
+/** Devise du produit : celle de cotation des sous-jacents (le nominal et les prix y sont exprimés), l'euro sans sous-jacent lu. */
+export function currencyOf(values: Pick<StructuredFormValues, "underlyings"> | StructuredInput): string {
+    if ("underlyings" in values) return values.underlyings[0]?.currency ?? STRUCTURED_CURRENCY
+    return values.basket?.underlyings[0]?.currency ?? STRUCTURED_CURRENCY
 }
+
+/** Poids égaux en points, le dernier absorbe l'arrondi pour que la somme fasse 100 (ex. 33,33 · 33,33 · 33,34). */
+export function equalWeights(count: number): number[] {
+    const each = Math.floor((100 / count) * 100) / 100
+    return Array.from({ length: count }, (_, index) =>
+        index === count - 1 ? Math.round((100 - each * (count - 1)) * 100) / 100 : each,
+    )
+}
+
+/** Matrice d'identité n × n : corrélations de départ d'un panier dont l'historique n'est pas encore lu. */
+export const identityCorrelations = (size: number): number[][] =>
+    Array.from({ length: size }, (_, row) => Array.from({ length: size }, (_, column) => (row === column ? 1 : 0)))
 
 /** Demande `STRUCTURED` d'une vue : son entrée, et son résultat une fois `COMPLETED` ; `null` pour une vue d'un autre kind. */
 export function structuredOf(
@@ -101,20 +65,31 @@ export function barSegments(result: StructuredResult): BarSegment[] {
 }
 
 // Pourcentage saisi à 2 décimales : une volatilité lue sur le marché (0,162495) n'a pas à s'afficher à 4 décimales
-const toInputPercent = (ratio: number) => Math.round(toPercent(ratio) * 100) / 100
+export const toInputPercent = (ratio: number) => Math.round(toPercent(ratio) * 100) / 100
 
 /**
- * Paramètres de marché du sous-jacent choisi, en pourcentages saisis : volatilité 1 an et dividende des 12 derniers mois
- * (`GET /api/market/option-inputs`), taux à 5 ans de la courbe US ; une valeur absente est omise et laisse la saisie en l'état.
+ * Paramètres de marché d'un sous-jacent, en pourcentages saisis : cours et devise, volatilité implicite (D16) ou, en repli, historique 1 an,
+ * dividende des 12 derniers mois (`GET /api/market/option-inputs`). La volatilité est omise sans aucune des deux : la saisie reste en l'état.
  */
-export function marketDefaults(
-    inputs: OptionInputs | undefined,
-    curve: RateCurve | undefined,
-): Partial<Pick<StructuredFormValues, "volatility" | "dividendYield" | "rate">> {
-    const rate = curve?.points.find((point) => point.symbol === STRUCTURED_RATE_SYMBOL)?.rate
+export function underlyingDefaults(
+    inputs: OptionInputs,
+): Pick<StructuredFormValues["underlyings"][number], "spot" | "currency" | "dividendYield"> &
+    Partial<Pick<StructuredFormValues["underlyings"][number], "volatility" | "volatilitySource">> {
+    const implied = inputs.impliedVolatility ?? null
+    const volatility = implied ?? inputs.volatility
     return {
-        ...(inputs?.volatility != null && { volatility: toInputPercent(inputs.volatility) }),
-        ...(inputs && { dividendYield: toInputPercent(inputs.dividendYield) }),
-        ...(rate != null && { rate: toInputPercent(rate) }),
+        spot: inputs.spot,
+        currency: inputs.currency,
+        dividendYield: toInputPercent(inputs.dividendYield),
+        ...(volatility != null && {
+            volatility: toInputPercent(volatility),
+            volatilitySource: implied != null ? ("IMPLIED" as const) : ("HISTORICAL" as const),
+        }),
     }
+}
+
+/** Taux d'actualisation de départ en pourcentage saisi : taux à 5 ans de la courbe US ; `undefined` si la courbe ne le donne pas. */
+export function rateDefault(curve: RateCurve | undefined): number | undefined {
+    const rate = curve?.points.find((point) => point.symbol === STRUCTURED_RATE_SYMBOL)?.rate
+    return rate == null ? undefined : toInputPercent(rate)
 }

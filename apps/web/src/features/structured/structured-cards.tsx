@@ -1,81 +1,80 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { Dash } from "@/components/dash"
 import { InfoHint } from "@/components/info-hint"
 import { StatCard } from "@/components/stat-card"
 import { useFormatters } from "@/lib/format"
-import { STRUCTURED_CURRENCY } from "./constants"
 import type { StructuredInput, StructuredResult } from "./types"
+import { currencyOf } from "./utils"
 
-/** Quatrième carte, propre au produit : participation (capital garanti), coupon (reverse convertible) ou probabilité de rappel (autocallable). */
-function ProductCard({ result, input }: { result: StructuredResult; input: StructuredInput }) {
+type StructuredCardsProps = {
+    result: StructuredResult | null // dernier résultat du moteur ; absent avant le premier calcul : les cartes affichent un tiret
+    input: StructuredInput | null
+}
+
+/** Quatrième carte : condition offerte au client, déduite de la marge cible par le moteur (D12) : participation du capital garanti, coupon sinon. */
+function OfferedCard({ result, input }: StructuredCardsProps) {
     const f = useFormatters()
     const t = useTranslations("pages.structured.cards")
-    const money = (value: number) => f.formatPrice(value, STRUCTURED_CURRENCY)
+    const label = <InfoHint entry="structuredOfferedCoupon">{t("offered")}</InfoHint>
 
-    if (result.product === "CAPITAL_GUARANTEED") {
+    if (result?.product === "CAPITAL_GUARANTEED") {
         return (
             <StatCard
-                label={<InfoHint entry="structuredParticipation">{t("participation")}</InfoHint>}
+                label={label}
                 value={f.formatRate(result.participation)}
                 delta={t("participationBadge")}
-                caption={
-                    <InfoHint entry="structuredOptionBudget">
-                        {t("participationCaption", {
-                            budget: money(result.optionBudget),
-                            call: money(result.callPrice),
-                        })}
-                    </InfoHint>
-                }
+                caption={t("offeredCaption")}
             />
         )
     }
-    if (result.product === "REVERSE_CONVERTIBLE") {
-        return (
-            <StatCard
-                label={t("coupon")}
-                value={f.formatPercent2("couponRate" in input ? (input.couponRate ?? 0) : 0)}
-                delta={t("couponBadge")}
-                caption={t("couponCaption", { put: money(result.putPrice) })}
-            />
-        )
-    }
+    const coupon = result?.couponRate
+    const period = result?.product === "AUTOCALLABLE" ? result.periodCoupon : undefined
+    const frequency = input?.product === "AUTOCALLABLE" ? (input.observationFrequency ?? "ANNUAL") : "ANNUAL"
     return (
         <StatCard
-            label={<InfoHint entry="structuredRecallProbability">{t("recall")}</InfoHint>}
-            value={f.formatRate(result.recallProbability)}
-            delta={f.formatYears(input.maturityYears)}
-            caption={t("recallCaption")}
+            label={label}
+            value={
+                coupon == null ? (
+                    <Dash />
+                ) : (
+                    `${f.formatPercent2(period ?? coupon)} / ${t(`periodUnit.${period == null ? "ANNUAL" : frequency}`)}`
+                )
+            }
+            delta={coupon == null ? undefined : t("perYear", { annual: f.formatPercent1(coupon) })}
+            caption={t("offeredCaption")}
         />
     )
 }
 
-/** Quatre `StatCard` (maquette 39) : juste valeur, prix client, marge et la carte du produit, telles que reçues du moteur (aucun calcul côté web). */
-export function StructuredCards({ result, input }: { result: StructuredResult; input: StructuredInput }) {
+/** Quatre `StatCard` toujours visibles (maquette 39 v3) : juste valeur, prix client, marge et condition offerte, telles que reçues du moteur (aucun calcul côté web). */
+export function StructuredCards({ result, input }: StructuredCardsProps) {
     const f = useFormatters()
     const t = useTranslations("pages.structured.cards")
+    const money = (value: number) => (result && input ? f.formatPrice(value, currencyOf(input)) : <Dash />)
 
     return (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
                 label={<InfoHint entry="structuredFairValue">{t("fairValue")}</InfoHint>}
-                value={f.formatPrice(result.fairValue, STRUCTURED_CURRENCY)}
-                delta={f.formatPercent1(result.fairValueRatio)}
+                value={money(result?.fairValue ?? 0)}
+                delta={result && f.formatPercent1(result.fairValueRatio)}
                 caption={t("fairValueCaption")}
             />
             <StatCard
-                label={t("clientPrice")}
-                value={f.formatPrice(result.clientPrice, STRUCTURED_CURRENCY)}
-                delta={t("clientRatio")}
+                label={<InfoHint entry="structuredClientPrice">{t("clientPrice")}</InfoHint>}
+                value={money(result?.clientPrice ?? 0)}
+                delta={result && t("clientRatio")}
                 caption={t("clientCaption")}
             />
             <StatCard
                 label={<InfoHint entry="structuredMargin">{t("margin")}</InfoHint>}
-                value={f.formatPrice(result.margin, STRUCTURED_CURRENCY)}
-                delta={f.formatPercent1(result.marginRatio)}
+                value={money(result?.margin ?? 0)}
+                delta={result && f.formatPercent1(result.marginRatio)}
                 caption={t("marginCaption")}
             />
-            <ProductCard result={result} input={input} />
+            <OfferedCard result={result} input={input} />
         </div>
     )
 }

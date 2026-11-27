@@ -1,52 +1,89 @@
 # Catalogue web : `features/structured`
 
-Page Structuration (feature 21, maquette `39 · Constructeur de produit`, trois états : capital garanti, reverse convertible, autocallable). Le formulaire lance une demande `STRUCTURED` (`POST /api/pricing`), lue par `GET /api/pricing/:id` (calculée par backtest-engine, stockée par core-backend) : le web convertit les pourcentages saisis en ratios et affiche juste valeur, marge, briques, participation et probabilités telles que reçues. La seule valeur dérivée côté web est la diagonale du sous-jacent du graphique de payoff (`nominal × (1 + variation)`, repère visuel). Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parcours)`) : parcours de structureur en six étapes (besoin, sous-jacents, payoff, marché, marge, résultat) sur un seul formulaire `react-hook-form` (`StructuredFormValues`). Le produit se recalcule à chaque saisie valide : `POST /api/pricing` (kind `STRUCTURED`), lu par `GET /api/pricing/:id` (calculé par backtest-engine, stocké par core-backend). Le web convertit les pourcentages saisis en ratios et affiche les valeurs reçues sans rien calculer (corrélations, niveaux, adéquation, coupon viennent du backend et du moteur). Lot 5b en cours : les étapes 3 à 6 ne portent encore que le résumé du produit (T-12b, T-13, T-18) ; `DecompositionCard`, `PayoffCard` et `ObservationsCard` n'y sont pas encore branchés. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### StructuredPage
 
 - **Import** : `import { StructuredPage } from "@/features/structured/structured-page"`.
-- **Rôle** : écran de la route `routes.structured` (`/app/structured`) : `StructuredHeader`, `StructuredCards` (après un résultat), `StructuredForm` à côté de `DecompositionCard`, puis `PayoffCard` (précédée d'`ObservationsCard` pour l'autocallable). Avant un résultat, la zone de décomposition n'affiche qu'un état : rien demandé, calcul en cours, échec (cause reçue) ou lecture impossible. Instancie `useStructuredPricing` et garde le type choisi.
+- **Rôle** : écran de la route `routes.structured` (`/app/structured`). Crée le formulaire (`FormProvider`, schéma traduit, saisie de départ `structuredDefaults`), branche `useMarketPrefill`, `useProductName` et `useStructuredPricing`, garde l'étape courante et compose `StructuredHeader`, `StepTabs`, `StructuredCards`, l'erreur éventuelle, le corps de l'étape et `StepButtons`. « Réinitialiser » remet la saisie, la demande et l'étape au départ.
 - **Props** : aucune.
 - **Source** : `src/features/structured/structured-page.tsx`.
 
 ### StructuredHeader
 
 - **Import** : `import { StructuredHeader } from "@/features/structured/structured-header"`.
-- **Rôle** : titre « Constructeur de produit », badge du type de produit, description de la demande (sous-jacent, maturité, nominal, date des données, mention « pas un conseil »).
+- **Rôle** : titre, badge « Étape n sur 6 », description du produit (type et mode du panier, sous-jacents, nominal, date des données, mention « pas un conseil ») et bouton « Réinitialiser ».
 - **Props** :
-  - `product` : `StructuredProduct`, type affiché en badge.
-  - `input` : `StructuredInput | null`, demande affichée.
+  - `values` : `StructuredFormValues`, saisie courante.
+  - `step` : `StructuredStep` courante.
+  - `valueDate` : date de départ du calcul affiché (`YYYY-MM-DD`), `null` avant un résultat.
+  - `onReset()` : remise à zéro.
 - **Source** : `src/features/structured/structured-header.tsx`.
 
 ### StructuredCards
 
 - **Import** : `import { StructuredCards } from "@/features/structured/structured-cards"`.
-- **Rôle** : quatre `StatCard` : juste valeur, prix client (nominal à 100 %), marge, puis participation (capital garanti), coupon (reverse convertible) ou probabilité de rappel (autocallable). Valeurs lues du résultat, avec leur aide (`InfoHint`).
+- **Rôle** : quatre `StatCard` toujours visibles : juste valeur, prix client (nominal, 100 %), marge et condition offerte (participation du capital garanti, coupon sinon, par période d'observation pour l'autocallable), avec leur `InfoHint`. `<Dash />` tant qu'aucun résultat n'existe.
 - **Props** :
-  - `result` : `StructuredResult` reçu.
-  - `input` : `StructuredInput` de la même demande.
+  - `result` : `StructuredResult | null`, dernier résultat du moteur.
+  - `input` : `StructuredInput | null`, entrée de la même demande.
 - **Source** : `src/features/structured/structured-cards.tsx`.
 
-### UnderlyingField
+### StepTabs · StepButtons
 
-- **Import** : `import { UnderlyingField } from "@/features/structured/underlying-field"`.
-- **Rôle** : champ « Sous-jacent » du formulaire : le symbole choisi et un bouton qui ouvre `SymbolPicker` (n'importe quel symbole de market-service).
-- **Props** : `onChange(symbol)`, appelé après la mise à jour du champ.
-- **Source** : `src/features/structured/underlying-field.tsx`.
+- **Import** : `import { StepButtons, StepTabs } from "@/features/structured/step-navigation"`.
+- **Rôle** : `StepTabs` : barre `FilterTabs` « 1 · Besoin … 6 · Résultat », navigation libre. `StepButtons` : « Précédent · étape » et « Suivant · étape », absents aux extrémités.
+- **Props** : `step` (`StructuredStep`), `onChange(step)`.
+- **Source** : `src/features/structured/step-navigation.tsx`.
 
-### StructuredForm
+### StepLayout
 
-- **Import** : `import { StructuredForm } from "@/features/structured/structured-form"`.
-- **Rôle** : carte « Produit » : onglets de type, sous-jacent, maturité, nominal, champs du produit (`PRODUCT_FIELDS`), taux et volatilité. Aucun champ « Prix client » (D5). Changer de type garde la saisie commune et remet le coupon à sa valeur de départ.
-- **Props** :
-  - `product` : `StructuredProduct` choisi (état de l'écran).
-  - `onProductChange(product)` : changement de type.
-  - `onUnderlyingChange(symbol)` : appelé quand l'utilisateur choisit un autre sous-jacent (l'écran relit alors son marché).
-  - `market` : volatilité, dividende et taux en pourcentages (`marketDefaults`), écrits dans le formulaire dès qu'ils changent.
-  - `onSubmit(values)` : `StructuredFormValues` validées ; l'écran les convertit par `toStructuredPricingInput`.
-  - `pending` : calcul en cours (bouton désactivé).
-  - `error` : message de l'API, non requis.
-- **Source** : `src/features/structured/structured-form.tsx`.
+- **Import** : `import { StepLayout } from "@/features/structured/step-layout"`.
+- **Rôle** : disposition commune d'une étape : carte principale (`main`) à gauche, `ProductSummary` à droite, puis cartes secondaires (`extra`) sur deux colonnes.
+- **Props** : `step`, `main` (optionnel), `extra` (optionnel).
+- **Source** : `src/features/structured/step-layout.tsx`.
+
+### ProductSummary
+
+- **Import** : `import { ProductSummary } from "@/features/structured/product-summary"`.
+- **Rôle** : « Résumé du produit », visible à toute étape : nom, produit et mode, sous-jacents, nominal et maturité, observation, barrières, marché, marge cible. Suit la saisie (`useWatch`) ; les lignes que l'étape courante modifie (`SUMMARY_FOCUS`) sont surlignées.
+- **Props** : `step` (`StructuredStep`).
+- **Source** : `src/features/structured/product-summary.tsx`.
+
+### NeedStep
+
+- **Import** : `import { NeedStep } from "@/features/structured/need-step"`.
+- **Rôle** : étape 1 : carte « Besoin du client » (nom du produit prérempli, vue, profil de risque, besoin principal, horizon, perte tolérée) et `SuitabilityCard` alimentée par `useSuitability`.
+- **Props** : aucune (lit le formulaire courant).
+- **Source** : `src/features/structured/need-step.tsx`.
+
+### SuitabilityCard
+
+- **Import** : `import { SuitabilityCard } from "@/features/structured/suitability-card"`.
+- **Rôle** : tableau « Produits envisagés » : adéquation (`Badge` par niveau) et raisons de chaque type de produit, rendues depuis les codes du backend (`pages.structured.suitability.reasons.<code>`). État de chargement ou d'erreur sans réponse.
+- **Props** : `suitability` (`StructuredSuitability | undefined`), `failed` (lecture en erreur).
+- **Source** : `src/features/structured/suitability-card.tsx`.
+
+### UnderlyingsStep
+
+- **Import** : `import { UnderlyingsStep } from "@/features/structured/underlyings-step"`.
+- **Rôle** : étape 2 : carte « Panier et nominal » (nominal, devise lue sur le marché, mode du panier dès deux sous-jacents), puis `WeightsCard` et `UnderlyingsCard`.
+- **Props** : aucune (lit le formulaire courant).
+- **Source** : `src/features/structured/underlyings-step.tsx`.
+
+### WeightsCard · UnderlyingsCard
+
+- **Import** : `import { WeightsCard } from "@/features/structured/weights-card"` ; `import { UnderlyingsCard } from "@/features/structured/underlyings-card"`.
+- **Rôle** : `WeightsCard` : poids de la moyenne (champ en points et barre `Progress`), total saisi, ajout d'un sous-jacent par `SymbolPicker` jusqu'à 5. `UnderlyingsCard` : une ligne par sous-jacent avec le symbole (ouvre la recherche pour le remplacer), son niveau initial modifiable et le retrait.
+- **Props** : aucune (lisent le formulaire courant et `useBasketActions`).
+- **Source** : `src/features/structured/weights-card.tsx`, `underlyings-card.tsx`.
+
+### ChoiceField
+
+- **Import** : `import { ChoiceField } from "@/features/structured/choice-field"`.
+- **Rôle** : choix court en `FilterTabs` branché sur un champ du formulaire (vue, profil, besoin, mode du panier, type de produit, fréquence).
+- **Props** : `name`, `label`, `options` (`{ value, label }[]`), `hint` (entrée de glossaire, optionnel), `onChange(value)` (optionnel, après l'écriture dans le formulaire).
+- **Source** : `src/features/structured/choice-field.tsx`.
 
 ### DecompositionCard
 
@@ -71,37 +108,6 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit`, trois 
   - `input` : `StructuredInput`.
 - **Source** : `src/features/structured/observations-card.tsx`.
 
-### `features/structured/hook.ts`
-
-- **Import** : `import { useStructuredPricing } from "@/features/structured/hook"`.
-
-| Export | Rôle |
-| --- | --- |
-| `useStructuredPricing()` | Lance la demande (`useCreatePricing`), la lit (`usePricing`) et renvoie `view`, `input`, `result` (`COMPLETED` seulement), `readFailed`, `createError`, `pending` et `submit(values)`. |
-
-### `features/structured/schema.ts`
-
-- **Import** : `import { createStructuredSchema, type StructuredFormValues } from "@/features/structured/schema"`.
-
-| Export | Rôle |
-| --- | --- |
-| `createStructuredSchema(t)` | Schéma zod traduit : nominal > 0, maturité entière de 1 à 10, taux de 0 à 100 %, volatilité > 0 et ≤ 500 %, niveaux et coupon en pourcentage ; les champs du produit choisi sont exigés. |
-| `StructuredFormValues` | Type de la saisie, dérivé du schéma. |
-| `StructuredTranslator` | Traducteur de `pages.structured`. |
-
-### `features/structured/utils.ts`
-
-- **Import** : `import { structuredDefaults, toStructuredPricingInput, structuredOf, payoffRows, barSegments } from "@/features/structured/utils"`.
-
-| Export | Rôle |
-| --- | --- |
-| `structuredDefaults(product)` | Saisie de départ (valeurs de la maquette), coupon propre au produit. |
-| `marketDefaults(inputs, curve)` | Volatilité 1 an, dividende 12 mois (`option-inputs`) et taux à 5 ans de la courbe US d'un sous-jacent, en pourcentages saisis ; une valeur absente est omise. |
-| `toStructuredPricingInput(values, today?)` | Saisie → corps de `POST /api/pricing` : pourcentages en ratios, date du jour, champs du seul produit choisi, jamais de prix client. |
-| `structuredOf(view)` | Entrée et résultat (`COMPLETED`) d'une vue `STRUCTURED` ; `null` pour un autre kind. |
-| `payoffRows(payoff, nominal)` | Lignes du graphique : le payoff reçu et la diagonale du sous-jacent. |
-| `barSegments(result)` | Segments de la barre de décomposition : briques positives, ou la juste valeur seule si une brique est négative, puis la marge positive. |
-
 ### `features/structured/notes.ts`
 
 - **Import** : `import { useStructuredNotes } from "@/features/structured/notes"`.
@@ -110,22 +116,86 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit`, trois 
 | --- | --- |
 | `useStructuredNotes()` | `{ decomposition(result, input), payoff(result, input) }` : phrases de bas de carte composées des valeurs du moteur. |
 
-### `features/structured/constants.ts`
-
-- **Import** : `import { STRUCTURED_PRODUCT_TYPES, PRODUCT_FIELDS, … } from "@/features/structured/constants"`.
-
-| Export | Rôle (et unité) |
-| --- | --- |
-| `STRUCTURED_PRODUCT_TYPES` | Types proposés, dans l'ordre du sélecteur. |
-| `STRUCTURED_MATURITY_YEARS` | Bornes de la maturité, en années (miroir du contrat). |
-| `STRUCTURED_CURRENCY` | Devise d'affichage (`EUR`). |
-| `DEFAULT_UNDERLYING`, `STRUCTURED_RATE_SYMBOL` | Sous-jacent de départ (`^STOXX50E`) ; indice Yahoo du taux à 5 ans qui préremplit le taux. |
-| `DEFAULT_STRUCTURED`, `DEFAULT_COUPON_RATE` | Saisie de départ en pourcentages. |
-| `PRODUCT_FIELDS` | Champs propres à chaque produit. |
-| `FIELD_HINTS` | Entrée de glossaire de l'aide d'un champ. |
-| `SEGMENT_COLORS`, `PAYOFF_COLORS` | Couleurs de la barre et du graphique. |
-
 ### `features/structured/types.ts`
 
 - **Import** : `import type { StructuredInput, StructuredResult, … } from "@/features/structured/types"`.
 - **Rôle** : réexporte les types du contrat `STRUCTURED` (entrée, résultat par produit, brique, point de payoff, observation) ; montants en EUR, niveaux en ratios.
+
+### `features/structured/api.ts`
+
+- **Import** : `import { getBasketInputs, getSuitability } from "@/features/structured/api"`.
+
+| Export | Rôle |
+| --- | --- |
+| `getBasketInputs(symbols)` | `GET /api/market/basket-inputs` : corrélations historiques (1 an) d'un panier de 2 à 5 symboles. |
+| `getSuitability(input)` | `POST /api/structured/suitability` : adéquation de chaque produit au besoin, codes de raison sans texte. |
+
+### `features/structured/hook.ts`
+
+- **Import** : `import { useStructuredPricing, useMarketPrefill, … } from "@/features/structured/hook"`.
+
+| Export | Rôle |
+| --- | --- |
+| `useStructuredPricing(form, schema)` | Relance `POST /api/pricing` quand la saisie, posée 800 ms, change et reste valide (seul le nom peut manquer) ; lit la demande ; renvoie `view`, `input`, `result` (le dernier reste affiché pendant le calcul suivant), `readFailed`, `createError`, `pending` et `reset()`. |
+| `useMarketPrefill(form)` | Remplit le formulaire une fois par symbole (cours, devise, volatilité implicite sinon historique, dividende), le taux à 5 ans et les corrélations historiques ; renvoie `historicalCorrelations` et `correlationsFailed`. |
+| `useProductName(form)` | Nom « type · sous-jacents » tant que l'utilisateur ne l'a pas saisi (D22). |
+| `useSuitability(need)` | Adéquation des produits au besoin (clé `["structured", "suitability", besoin]`). |
+| `useBasketInputs(symbols)` | Corrélations historiques d'un panier (sans requête sous 2 symboles). |
+
+### `features/structured/basket-actions.ts`
+
+- **Import** : `import { useBasketActions } from "@/features/structured/basket-actions"`.
+
+| Export | Rôle |
+| --- | --- |
+| `useBasketActions(form)` | `add(symbol)`, `replace(index, symbol)`, `remove(index)` et `canAdd` : chaque changement remet des poids égaux et une corrélation nulle jusqu'à la lecture de l'historique. |
+
+### `features/structured/schema.ts`
+
+- **Import** : `import { createStructuredSchema, type StructuredFormValues } from "@/features/structured/schema"`.
+
+| Export | Rôle |
+| --- | --- |
+| `createStructuredSchema(t)` | Schéma zod traduit du parcours entier : nom (1 à 80), besoin, nominal > 0, panier de 1 à 5 sous-jacents, corrélations de −1 à 1, produit et ses niveaux, marché, marge cible ; poids de la moyenne de somme 100, non-rappel inférieur au nombre d'observations. |
+| `StructuredFormValues` | Type de la saisie, dérivé du schéma (pourcentages en points). |
+| `WEIGHT_TOLERANCE` | Écart toléré sur la somme des poids, en points. |
+| `StructuredTranslator` | Traducteur de `pages.structured`. |
+
+### `features/structured/pricing-input.ts`
+
+- **Import** : `import { toStructuredPricingInput } from "@/features/structured/pricing-input"`.
+
+| Export | Rôle |
+| --- | --- |
+| `toStructuredPricingInput(values, today?)` | Saisie → corps de `POST /api/pricing` : pourcentages en ratios, date du jour, un sous-jacent sans panier ou un panier avec corrélations (poids pour la moyenne seulement), champs du seul produit choisi, marge cible envoyée, jamais de coupon ni de prix client. |
+
+### `features/structured/utils.ts`
+
+- **Import** : `import { structuredDefaults, structuredOf, payoffRows, … } from "@/features/structured/utils"`.
+
+| Export | Rôle |
+| --- | --- |
+| `structuredDefaults()` | Copie de la saisie de départ. |
+| `currencyOf(valuesOrInput)` | Devise du produit : celle de cotation du premier sous-jacent, l'euro à défaut. |
+| `equalWeights(count)` | Poids égaux en points, le dernier absorbe l'arrondi. |
+| `identityCorrelations(size)` | Matrice d'identité (corrélations d'attente). |
+| `underlyingDefaults(inputs)` | Cours, devise, dividende et volatilité (implicite, sinon historique) d'un sous-jacent, en pourcentages saisis. |
+| `rateDefault(curve)` | Taux à 5 ans de la courbe US en pourcentage saisi. |
+| `toInputPercent(ratio)` | Ratio → pourcentage saisi à 2 décimales. |
+| `structuredOf(view)` | Entrée et résultat (`COMPLETED`) d'une vue `STRUCTURED` ; `null` pour un autre kind. |
+| `payoffRows(payoff, nominal)` | Lignes du graphique : le payoff reçu et la diagonale du sous-jacent. |
+| `barSegments(result)` | Segments de la barre de décomposition. |
+
+### `features/structured/constants.ts`
+
+- **Import** : `import { STRUCTURED_STEPS, PRODUCT_FIELDS, … } from "@/features/structured/constants"`.
+
+| Export | Rôle (et unité) |
+| --- | --- |
+| `STRUCTURED_STEPS`, `SUMMARY_ROWS`, `SUMMARY_FOCUS` | Les six étapes, les lignes du résumé et celles que chaque étape surligne. |
+| `STRUCTURED_PRODUCT_TYPES`, `NEED_VIEWS`, `NEED_RISK_PROFILES`, `NEED_CHOICES`, `BASKET_MODES`, `OBSERVATION_FREQUENCIES`, `OBSERVATIONS_PER_YEAR` | Choix proposés, miroirs du contrat (le web n'importe pas zod à l'exécution). |
+| `BASKET_SIZE`, `PRODUCT_NAME_LENGTH`, `MAX_LOSS_OPTIONS`, `STRUCTURED_MATURITY_YEARS` | Bornes de saisie (pourcentages en points, maturités en années). |
+| `STRUCTURED_RECALC_DELAY_MS` | Attente avant de recalculer le produit (ms). |
+| `DEFAULT_STRUCTURED`, `DEFAULT_UNDERLYING`, `STRUCTURED_RATE_SYMBOL` | Saisie de départ ; sous-jacent de départ ; indice Yahoo du taux à 5 ans. |
+| `PRODUCT_FIELDS`, `FIT_BADGES`, `VOLATILITY_SOURCES` | Champs de chaque produit ; variant de `Badge` par adéquation ; origine de la volatilité. |
+| `STRUCTURED_CURRENCY`, `SEGMENT_COLORS`, `PAYOFF_COLORS` | Devise de repli et couleurs des graphiques. |

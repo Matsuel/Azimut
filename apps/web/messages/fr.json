@@ -1453,6 +1453,40 @@
             "purpose": "Le niveau du sous-jacent à partir duquel le produit est remboursé avant l’échéance, avec ses coupons cumulés.",
             "computation": "Observé chaque année : un niveau au-dessus du seuil rembourse le nominal plus le coupon cumulé et arrête le produit.",
             "unit": "Pourcentage du niveau initial."
+        },
+        "structuredClientPrice": {
+            "title": "Prix client",
+            "purpose": "Ce que paie le client pour acheter le produit à l’émission.",
+            "computation": "Le nominal, à 100 % : c’est la marge cible qui fixe la juste valeur et la condition offerte, pas le prix.",
+            "unit": "Devise du panier, et part du nominal."
+        },
+        "structuredOfferedCoupon": {
+            "title": "Condition offerte",
+            "purpose": "Ce que le client reçoit en échange de son prix : le coupon (reverse convertible, autocallable) ou la participation à la hausse (capital garanti).",
+            "computation": "Déduite par le moteur de la marge cible : le coupon ou la participation qui laisse exactement cette marge au structureur, mêmes tirages pour un produit Monte Carlo.",
+            "unit": "Coupon : ratio du nominal par an et par période d’observation ; participation : ratio de la hausse.",
+            "readingTip": "Une marge cible plus haute baisse la condition offerte : c’est le compromis de l’étape Marge."
+        },
+        "structuredSuitability": {
+            "title": "Adéquation du produit",
+            "purpose": "Dit si un type de produit répond au besoin décrit : recommandé, possible ou peu adapté.",
+            "computation": "Règles pédagogiques du backend : un score de départ selon le besoin principal, moins un point par réserve (vue, profil, perte tolérée sous la barrière usuelle de 60 %, horizon sous 2 ans).",
+            "unit": "Aucune unité : trois niveaux et des raisons.",
+            "readingTip": "Ce n’est pas un conseil en investissement : l’outil montre le raisonnement d’un structureur."
+        },
+        "structuredBasketMode": {
+            "title": "Mode du panier",
+            "purpose": "Règle qui transforme les niveaux des sous-jacents en un seul niveau, celui qui fait le payoff, la barrière et le rappel.",
+            "computation": "Worst-of : le plus bas des niveaux, en ratio du niveau initial de chacun. Best-of : le plus haut. Moyenne pondérée : la somme des niveaux multipliés par leur poids.",
+            "unit": "Ratio du niveau initial.",
+            "readingTip": "Un worst-of coûte moins cher au client mais l’expose au pire sous-jacent : le coupon offert est plus élevé."
+        },
+        "structuredCorrelation": {
+            "title": "Corrélation",
+            "purpose": "Mesure si deux sous-jacents bougent ensemble ; elle fait varier le prix d’un panier worst-of.",
+            "computation": "Corrélation de Pearson des rendements logarithmiques journaliers sur 1 an, sur les dates de cotation communes ; modifiable pour un stress.",
+            "unit": "Ratio de −1 à 1.",
+            "readingTip": "Plus elle est haute, moins le pire sous-jacent s’éloigne du panier."
         }
     },
     "pages": {
@@ -1935,30 +1969,26 @@
                 "REVERSE_CONVERTIBLE": "Reverse convertible",
                 "AUTOCALLABLE": "Autocallable"
             },
-            "description": "{underlying} · {maturity} · nominal {nominal} · données au {date} · prix indicatifs, pas un conseil",
-            "descriptionEmpty": "Choisissez un type de produit, puis pricez-le · prix indicatifs, pas un conseil",
+            "description": "{product} · {underlyings} · nominal {nominal} · données au {date} · prix indicatifs, pas un conseil",
             "cards": {
                 "fairValue": "Juste valeur",
-                "fairValueCaption": "Somme des briques",
+                "fairValueCaption": "Somme des briques, avant marge",
                 "clientPrice": "Prix client",
                 "clientRatio": "100 %",
-                "clientCaption": "Prix proposé au client",
+                "clientCaption": "Prix d’émission, déduit de la marge",
                 "margin": "Marge",
-                "marginCaption": "Calculée automatiquement",
-                "participation": "Participation",
+                "marginCaption": "Prix client – juste valeur",
                 "participationBadge": "hausse",
-                "participationCaption": "Budget {budget} ÷ call {call}",
-                "coupon": "Coupon",
-                "couponBadge": "par an",
-                "couponCaption": "Prime du put {put}",
-                "recall": "Rappel anticipé",
-                "recallCaption": "Probabilité avant l’échéance"
+                "offered": "Coupon offert",
+                "offeredCaption": "Résolu pour la marge cible",
+                "perYear": "{annual} / an",
+                "periodUnit": {
+                    "ANNUAL": "an",
+                    "SEMI_ANNUAL": "sem.",
+                    "QUARTERLY": "trim."
+                }
             },
             "form": {
-                "title": "Produit",
-                "description": "Choisissez un type, puis ses paramètres",
-                "type": "Type",
-                "underlying": "Sous-jacent",
                 "maturity": "Maturité",
                 "maturityOption": "{years, plural, one {# an} other {# ans}}",
                 "nominal": "Nominal (€)",
@@ -1971,7 +2001,6 @@
                 "rate": "Taux du zéro-coupon (%)",
                 "volatility": "Volatilité (%)",
                 "dividendYield": "Rendement du dividende (%)",
-                "submit": "Pricer le produit",
                 "validation": {
                     "underlying": "Choisissez un sous-jacent.",
                     "nominal": "Le nominal doit être strictement positif.",
@@ -1984,8 +2013,32 @@
                     "coupon": "Coupon : strictement positif, au plus 100 %.",
                     "recallLevel": "Seuil de rappel : strictement positif, au plus 200 %.",
                     "barrier": "Barrière : strictement positive, au plus 100 %.",
-                    "required": "Champ obligatoire."
-                }
+                    "required": "Champ obligatoire.",
+                    "spot": "Niveau initial : strictement positif.",
+                    "weight": "Poids : de 0 (exclu) à 100 %.",
+                    "weightsTotal": "Les poids de la moyenne doivent faire 100 %.",
+                    "name": "Nom : de 1 à 80 caractères.",
+                    "maxLoss": "Choisissez une perte maximale.",
+                    "correlation": "Corrélation : de −1 à 1.",
+                    "nonCall": "Le non-rappel doit laisser au moins une observation.",
+                    "fundingSpread": "Spread : de 0 à 1 000 pb.",
+                    "targetMargin": "Marge cible : de 0 à 50 %.",
+                    "hedgingCost": "Coût de couverture : de 0 à 100 %."
+                },
+                "frequencies": {
+                    "ANNUAL": "Annuelle",
+                    "SEMI_ANNUAL": "Semestrielle",
+                    "QUARTERLY": "Trimestrielle"
+                },
+                "memory": {
+                    "yes": "oui",
+                    "no": "non"
+                },
+                "guaranteeShort": "Garantie",
+                "callStrikeShort": "strike call",
+                "putStrikeShort": "strike put",
+                "recallLevelShort": "rappel",
+                "protectionBarrierShort": "protection"
             },
             "decomposition": {
                 "title": "Décomposition",
@@ -2069,10 +2122,141 @@
                 "note": "Pas de formule fermée : prix par simulation, {paths} trajectoires, seed {seed}."
             },
             "states": {
-                "empty": "Pricez un produit pour voir sa décomposition.",
-                "pending": "Calcul en cours…",
                 "failed": "Le calcul a échoué : {reason}",
                 "readError": "Impossible de lire le résultat de la demande."
+            },
+            "reset": "Réinitialiser",
+            "steps": {
+                "badge": "Étape {step} sur {total}",
+                "need": "Besoin",
+                "underlyings": "Sous-jacents",
+                "payoff": "Payoff",
+                "market": "Marché",
+                "margin": "Marge",
+                "result": "Résultat",
+                "previous": "Précédent · {step}",
+                "next": "Suivant · {step}"
+            },
+            "summary": {
+                "title": "Résumé du produit",
+                "description": "Recalculé à chaque changement, à toute étape",
+                "rows": {
+                    "name": "Nom",
+                    "product": "Produit",
+                    "underlyings": "Sous-jacents",
+                    "nominal": "Nominal · maturité",
+                    "observation": "Observation",
+                    "barriers": "Barrières",
+                    "market": "Marché",
+                    "margin": "Marge cible"
+                },
+                "level": "{name} {value}",
+                "observation": "{frequency} · mémoire {memory} · non-rappel {nonCall}",
+                "atMaturity": "À l’échéance",
+                "market": "Vol. {volatility} · spread {spread} pb",
+                "volatility": {
+                    "implied": "implicite",
+                    "historical": "historique"
+                },
+                "margin": "{margin} · couverture {hedging}"
+            },
+            "need": {
+                "title": "Besoin du client",
+                "description": "Ce que le client cherche, avant tout produit",
+                "name": "Nom du produit",
+                "nameHelp": "1 à 80 caractères · prérempli « type · sous-jacents », modifiable",
+                "view": "Vue sur le marché",
+                "riskProfile": "Profil de risque",
+                "mainNeed": "Besoin principal",
+                "horizon": "Horizon",
+                "maxLoss": "Perte maximale tolérée",
+                "horizonOption": "{years, plural, one {# an} other {# ans}}",
+                "lossOption": "−{loss} %",
+                "noLoss": "Aucune perte",
+                "views": {
+                    "BULLISH": "Haussière",
+                    "NEUTRAL": "Neutre",
+                    "CAUTIOUS": "Prudente"
+                },
+                "riskProfiles": {
+                    "PRUDENT": "Prudent",
+                    "BALANCED": "Équilibré",
+                    "DYNAMIC": "Dynamique"
+                },
+                "needs": {
+                    "PROTECTION": "Protection",
+                    "INCOME": "Revenu",
+                    "PARTICIPATION": "Participation"
+                }
+            },
+            "suitability": {
+                "title": "Produits envisagés",
+                "description": "Adéquation avec le besoin décrit ci-dessus",
+                "product": "Produit",
+                "fit": "Adéquation",
+                "why": "Pourquoi",
+                "loading": "Calcul de l’adéquation…",
+                "error": "Impossible de calculer l’adéquation des produits.",
+                "fits": {
+                    "RECOMMENDED": "Recommandé",
+                    "POSSIBLE": "Possible",
+                    "POOR": "Peu adapté"
+                },
+                "reasons": {
+                    "CAPITAL_PROTECTED": "capital protégé",
+                    "PARTICIPATION_TO_RISE": "participation à la hausse",
+                    "NO_COUPON": "pas de coupon",
+                    "FIXED_COUPON": "coupon fixe",
+                    "REGULAR_COUPON": "coupon régulier",
+                    "EARLY_RECALL": "rappel anticipé possible",
+                    "NO_EARLY_RECALL": "pas de rappel anticipé",
+                    "CAPITAL_EXPOSED_FROM_START": "capital exposé dès le départ",
+                    "CAPITAL_EXPOSED_BELOW_BARRIER": "capital exposé sous la barrière",
+                    "VIEW_CAUTIOUS": "adapté à une vue prudente",
+                    "VIEW_BULLISH_CAPPED": "hausse plafonnée",
+                    "PROFILE_PRUDENT": "convient à un profil prudent",
+                    "PROFILE_DYNAMIC": "convient à un profil dynamique",
+                    "LOSS_BELOW_BARRIER": "perte possible sous la barrière",
+                    "SHORT_HORIZON": "horizon court"
+                }
+            },
+            "underlyings": {
+                "modes": {
+                    "WORST_OF": "Worst-of",
+                    "BEST_OF": "Best-of",
+                    "AVERAGE": "Moyenne pondérée"
+                },
+                "modesShort": {
+                    "WORST_OF": "worst-of",
+                    "BEST_OF": "best-of",
+                    "AVERAGE": "moyenne"
+                },
+                "modeHelp": {
+                    "WORST_OF": "Worst-of : le payoff suit le pire sous-jacent. Les poids ne servent que pour la moyenne pondérée.",
+                    "BEST_OF": "Best-of : le payoff suit le meilleur sous-jacent. Les poids ne servent que pour la moyenne pondérée.",
+                    "AVERAGE": "Moyenne pondérée : le payoff suit la moyenne des sous-jacents selon leurs poids, qui font 100 %."
+                },
+                "singleHelp": "Un seul sous-jacent : le produit se calcule par formule fermée. Ajoutez-en un pour former un panier.",
+                "basket": {
+                    "title": "Panier et nominal",
+                    "description": "Montant investi et règle qui fait le payoff"
+                },
+                "nominal": "Nominal",
+                "currency": "Devise du panier",
+                "mode": "Mode du panier",
+                "weights": {
+                    "title": "Poids du panier",
+                    "description": "Sans effet en worst-of et en best-of",
+                    "add": "Ajouter un sous-jacent ({count} sur {max})",
+                    "total": "Total"
+                },
+                "list": {
+                    "title": "Sous-jacents",
+                    "description": "Recherche de symbole · niveau initial = dernier cours, modifiable"
+                },
+                "symbol": "Sous-jacent (recherche)",
+                "initialLevel": "Niveau initial",
+                "remove": "Retirer {symbol}"
             }
         }
     },

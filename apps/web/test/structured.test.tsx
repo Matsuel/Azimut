@@ -5,118 +5,75 @@ import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
 import fr from "../messages/fr.json"
 import type { PricingInput, PricingView } from "../src/features/pricing/types"
+import { toStructuredPricingInput } from "../src/features/structured/pricing-input"
 import type { StructuredResult } from "../src/features/structured/types"
-import { toStructuredPricingInput } from "../src/features/structured/utils"
+import { equalWeights, structuredDefaults, underlyingDefaults } from "../src/features/structured/utils"
 
 const createPricing = mock<(input: PricingInput) => Promise<PricingView>>()
 const getPricing = mock<(id: string) => Promise<PricingView>>()
 const getRateCurve = mock()
 const getOptionInputs = mock()
-mock.module("../src/features/pricing/api", () => ({
-    createPricing,
-    getPricing,
-    getRateCurve,
-    getOptionInputs,
-}))
+mock.module("../src/features/pricing/api", () => ({ createPricing, getPricing, getRateCurve, getOptionInputs }))
+const getBasketInputs = mock()
+const getSuitability = mock()
+mock.module("../src/features/structured/api", () => ({ getBasketInputs, getSuitability }))
 
 const { StructuredPage } = await import("../src/features/structured/structured-page")
 
 afterEach(cleanup)
 beforeEach(() => {
-    createPricing.mockReset()
-    getPricing.mockReset()
-    getRateCurve.mockReset()
-    getOptionInputs.mockReset()
-    // Sans marché lisible, le formulaire garde ses valeurs de départ
+    for (const fake of [createPricing, getPricing, getRateCurve, getOptionInputs, getBasketInputs, getSuitability])
+        fake.mockReset()
     getRateCurve.mockRejectedValue(new Error("no curve"))
-    getOptionInputs.mockRejectedValue(new Error("no inputs"))
+    getOptionInputs.mockResolvedValue({
+        symbol: "^STOXX50E",
+        currency: "EUR",
+        spot: 5000,
+        dividendYield: 0.031,
+        volatility: 0.152,
+        impliedVolatility: 0.2,
+    })
+    getSuitability.mockResolvedValue({
+        products: [
+            { product: "AUTOCALLABLE", fit: "RECOMMENDED", reasons: ["REGULAR_COUPON", "EARLY_RECALL"] },
+            { product: "CAPITAL_GUARANTEED", fit: "POOR", reasons: ["NO_COUPON"] },
+        ],
+    })
+    // Le calcul rend l'entrée reçue : le résultat affiché est celui de la saisie
+    createPricing.mockImplementation(async (input) => ({
+        id: "s1",
+        kind: "STRUCTURED",
+        status: "PENDING",
+        input,
+        result: null,
+        error: null,
+        createdAt: "2026-11-27T10:00:00.000Z",
+    }))
 })
 
-const common = {
-    underlying: "^STOXX50E",
-    nominal: 1000,
-    maturityYears: 5,
-    rate: 0.03,
-    volatility: 0.18,
-    dividendYield: 0,
-    valueDate: "2026-10-28",
-}
-const totals = {
-    clientPrice: 1000,
-    payoff: [
-        { underlyingChange: -0.5, payoff: 1000 },
-        { underlyingChange: 0.6, payoff: 1432 },
-    ],
-}
-
-const guaranteed: StructuredResult = {
-    product: "CAPITAL_GUARANTEED",
-    ...totals,
-    fairValue: 962.4,
-    fairValueRatio: 0.9624,
-    margin: 37.6,
-    marginRatio: 0.0376,
-    bricks: [
-        { type: "ZERO_COUPON", value: 862.61, ratio: 0.8626 },
-        { type: "CALL", value: 99.79, ratio: 0.0998 },
-    ],
-    optionBudget: 99.79,
-    callPrice: 138.6,
-    participation: 0.72,
-}
-const convertible: StructuredResult = {
-    product: "REVERSE_CONVERTIBLE",
-    ...totals,
-    fairValue: 954.86,
-    fairValueRatio: 0.9549,
-    margin: 45.14,
-    marginRatio: 0.0451,
-    bricks: [
-        { type: "BOND", value: 1043.66, ratio: 1.0437 },
-        { type: "PUT", value: -88.8, ratio: -0.0888 },
-    ],
-    putPrice: 88.8,
-}
 const autocallable: StructuredResult = {
     product: "AUTOCALLABLE",
-    ...totals,
-    fairValue: 951.6,
-    fairValueRatio: 0.9516,
-    margin: 48.4,
-    marginRatio: 0.0484,
-    bricks: [
-        { type: "ZERO_COUPON", value: 860.71, ratio: 0.8607 },
-        { type: "AUTOCALL_NET_COUPONS", value: 90.89, ratio: 0.0909 },
+    fairValue: 98000,
+    fairValueRatio: 0.98,
+    clientPrice: 100000,
+    margin: 2000,
+    marginRatio: 0.02,
+    bricks: [{ type: "ZERO_COUPON", value: 98000, ratio: 0.98 }],
+    payoff: [
+        { underlyingChange: -0.5, payoff: 50000 },
+        { underlyingChange: 0.6, payoff: 100000 },
     ],
-    standardError: 1.1,
+    couponRate: 0.084,
+    periodCoupon: 0.084,
+    standardError: 10,
     paths: 100_000,
     seed: 42,
-    observations: [{ year: 1, date: "2027-10-28", recallLevel: 1, cumulativeCoupon: 0.06, recallProbability: 0.41 }],
-    maturityProbability: 0.27,
-    recallProbability: 0.73,
-    maturityDate: "2031-10-28",
-    maturityCumulativeCoupon: 0.3,
+    observations: [],
+    maturityProbability: 0.3,
+    recallProbability: 0.7,
+    maturityDate: "2031-11-27",
+    maturityCumulativeCoupon: 0.42,
 }
-const structuredInputs = {
-    CAPITAL_GUARANTEED: { product: "CAPITAL_GUARANTEED", ...common, guarantee: 1, callStrike: 1 },
-    REVERSE_CONVERTIBLE: { product: "REVERSE_CONVERTIBLE", ...common, couponRate: 0.04, putStrike: 1 },
-    AUTOCALLABLE: { product: "AUTOCALLABLE", ...common, couponRate: 0.06, recallLevel: 1, protectionBarrier: 0.6 },
-} as const
-
-const view = (
-    status: PricingView["status"],
-    product: StructuredResult["product"],
-    extra: Partial<PricingView> = {},
-): PricingView => ({
-    id: "s1",
-    kind: "STRUCTURED",
-    status,
-    input: { kind: "STRUCTURED", structured: structuredInputs[product] },
-    result: null,
-    error: null,
-    createdAt: "2026-10-28T10:00:00.000Z",
-    ...extra,
-})
 
 function renderPage() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -128,162 +85,157 @@ function renderPage() {
     return render(<StructuredPage />, { wrapper })
 }
 
-const price = () => fireEvent.click(screen.getByRole("button", { name: "Pricer le produit" }))
 const sentStructured = () => {
-    const sent = createPricing.mock.calls[0]![0]
+    const sent = createPricing.mock.calls.at(-1)![0]
     return sent.kind === "STRUCTURED" ? sent.structured : null
 }
+const slow = { timeout: 4000 }
 
-test("capital garanti : envoie les ratios sans prix client, puis affiche juste valeur, marge, participation et briques telles que reçues", async () => {
-    createPricing.mockResolvedValue(view("PENDING", "CAPITAL_GUARANTEED"))
-    getPricing.mockResolvedValue(
-        view("COMPLETED", "CAPITAL_GUARANTEED", { result: { kind: "STRUCTURED", structured: guaranteed } }),
-    )
-    renderPage()
+test("toStructuredPricingInput : un seul sous-jacent sans panier, pourcentages en ratios, marge cible envoyée, aucun coupon saisi", () => {
+    const values = structuredDefaults()
+    values.underlyings[0]!.spot = 5000
+    const { structured } = toStructuredPricingInput(values, new Date("2026-11-27T12:00:00Z"))
 
-    price()
-
-    await waitFor(() => expect(screen.getAllByText(/962,40/).length).toBeGreaterThan(0))
-    const sent = sentStructured()
-    expect(sent).toMatchObject({
-        product: "CAPITAL_GUARANTEED",
-        nominal: 1000,
-        maturityYears: 5,
-        rate: 0.03,
-        volatility: 0.18,
-        dividendYield: 0,
-        guarantee: 1,
-        callStrike: 1,
-    })
-    expect(sent && "clientPrice" in sent).toBe(false)
-    expect(screen.getAllByText(/37,60/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/72\s?%/).length).toBeGreaterThan(0)
-    expect(screen.getByText("Zéro-coupon 5 ans")).toBeTruthy()
-    expect(screen.getByText(/862,61/)).toBeTruthy()
-    expect(screen.queryByLabelText(/Prix client/)).toBeNull()
-})
-
-test("reverse convertible : coupon et strike du put envoyés en ratios, put vendu en négatif dans les briques", async () => {
-    createPricing.mockResolvedValue(view("PENDING", "REVERSE_CONVERTIBLE"))
-    getPricing.mockResolvedValue(
-        view("COMPLETED", "REVERSE_CONVERTIBLE", { result: { kind: "STRUCTURED", structured: convertible } }),
-    )
-    renderPage()
-
-    fireEvent.click(screen.getByRole("tab", { name: "Reverse convertible" }))
-    price()
-
-    await waitFor(() => expect(screen.getByText("Vente de put")).toBeTruthy())
-    expect(sentStructured()).toMatchObject({ product: "REVERSE_CONVERTIBLE", couponRate: 0.04, putStrike: 1 })
-    expect(screen.getAllByText(/954,86/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/[-−]88,80/).length).toBeGreaterThan(0)
-})
-
-test("autocallable : niveaux envoyés en ratios, dates d'observation, probabilités et prix simulé affichés", async () => {
-    createPricing.mockResolvedValue(view("PENDING", "AUTOCALLABLE"))
-    getPricing.mockResolvedValue(
-        view("COMPLETED", "AUTOCALLABLE", { result: { kind: "STRUCTURED", structured: autocallable } }),
-    )
-    renderPage()
-
-    fireEvent.click(screen.getByRole("tab", { name: "Autocallable" }))
-    price()
-
-    await waitFor(() => expect(screen.getByText("Autocallable · dates d’observation")).toBeTruthy())
-    expect(sentStructured()).toMatchObject({
+    expect(structured).toMatchObject({
         product: "AUTOCALLABLE",
-        couponRate: 0.06,
+        nominal: 100000,
+        rate: 0.03,
+        spot: 5000,
+        targetMargin: 0.04,
+        fundingSpreadBps: 0,
+        hedgingCost: 0,
         recallLevel: 1,
         protectionBarrier: 0.6,
+        observationFrequency: "ANNUAL",
+        memoryCoupon: true,
+        valueDate: "2026-11-27",
     })
-    expect(screen.getByText(/41\s?%/)).toBeTruthy()
-    expect(screen.getByText(/27\s?%/)).toBeTruthy()
-    expect(screen.getByText(/seed 42/)).toBeTruthy()
-    expect(screen.getByText(/± .*1,10/)).toBeTruthy()
+    expect("basket" in structured).toBe(false)
+    expect("couponRate" in structured).toBe(false)
 })
 
-test("saisie hors bornes : refusée sans appel", async () => {
-    renderPage()
-
-    fireEvent.change(screen.getByRole("spinbutton", { name: /^Volatilité/ }), { target: { value: "600" } })
-    price()
-
-    await waitFor(() => expect(screen.getByText(/au plus 500 %/)).toBeTruthy())
-    expect(createPricing).not.toHaveBeenCalled()
-})
-
-test("calcul en échec : la cause est affichée", async () => {
-    createPricing.mockResolvedValue(view("PENDING", "CAPITAL_GUARANTEED"))
-    getPricing.mockResolvedValue(view("FAILED", "CAPITAL_GUARANTEED", { error: "Option budget is not positive" }))
-    renderPage()
-
-    price()
-
-    await waitFor(() => expect(screen.getByText(/Option budget is not positive/)).toBeTruthy())
-})
-
-test("toStructuredPricingInput : pourcentages en ratios, date du jour, champs du seul produit choisi", () => {
-    const sent = toStructuredPricingInput(
+test("toStructuredPricingInput : un panier envoie corrélations et devise, les poids seulement pour la moyenne", () => {
+    const values = structuredDefaults()
+    values.underlyings = [
         {
-            product: "AUTOCALLABLE",
-            underlying: "^FCHI",
-            nominal: 500,
-            maturityYears: 3,
-            rate: 2.5,
-            volatility: 20,
-            dividendYield: 3,
-            couponRate: 7,
-            recallLevel: 95,
-            protectionBarrier: 50,
-            guarantee: 100,
+            symbol: "AIR.PA",
+            currency: "EUR",
+            spot: 154.8,
+            weight: 60,
+            volatility: 27,
+            dividendYield: 1.8,
+            volatilitySource: "IMPLIED",
         },
-        new Date(2026, 9, 28),
-    )
+        {
+            symbol: "MC.PA",
+            currency: "EUR",
+            spot: 612.4,
+            weight: 40,
+            volatility: 30,
+            dividendYield: 2,
+            volatilitySource: "HISTORICAL",
+        },
+    ]
+    values.correlations = [
+        [1, 0.5],
+        [0.5, 1],
+    ]
+    values.product = "CAPITAL_GUARANTEED"
 
-    expect(sent).toEqual({
-        kind: "STRUCTURED",
-        structured: {
-            product: "AUTOCALLABLE",
-            underlying: "^FCHI",
-            nominal: 500,
-            maturityYears: 3,
-            rate: 0.025,
-            volatility: 0.2,
-            dividendYield: 0.03,
-            valueDate: "2026-10-28",
-            couponRate: 0.07,
-            recallLevel: 0.95,
-            protectionBarrier: 0.5,
-        },
-    })
+    const worst = toStructuredPricingInput(values).structured
+    expect(worst.basket?.mode).toBe("WORST_OF")
+    expect(worst.basket?.correlations).toEqual([
+        [1, 0.5],
+        [0.5, 1],
+    ])
+    expect(worst.basket?.underlyings[0]).toMatchObject({ symbol: "AIR.PA", volatility: 0.27, currency: "EUR" })
+    expect(worst.basket?.underlyings[0] && "weight" in worst.basket.underlyings[0]).toBe(false)
+    expect(worst).toMatchObject({ guarantee: 1, callStrike: 1, underlying: "AIR.PA · MC.PA" })
+
+    const average = toStructuredPricingInput({ ...values, basketMode: "AVERAGE" }).structured
+    expect(average.basket?.underlyings.map(({ weight }) => weight)).toEqual([0.6, 0.4])
 })
 
-test("sous-jacent : sa volatilité, son dividende et le taux à 5 ans préremplissent le formulaire, modifiables ensuite", async () => {
-    getOptionInputs.mockResolvedValue({
-        symbol: "^STOXX50E",
-        currency: "EUR",
-        spot: 5000,
-        dividendYield: 0.031,
-        volatility: 0.152,
-    })
-    getRateCurve.mockResolvedValue({
+test("poids égaux : la somme fait toujours 100, le dernier absorbe l'arrondi", () => {
+    expect(equalWeights(1)).toEqual([100])
+    expect(equalWeights(3)).toEqual([33.33, 33.33, 33.34])
+    for (const count of [2, 3, 4, 5])
+        expect(equalWeights(count).reduce((sum, weight) => sum + weight, 0)).toBeCloseTo(100, 10)
+})
+
+test("underlyingDefaults : l'implicite prime sur l'historique, qui sert de repli", () => {
+    const inputs = { symbol: "A", currency: "USD", spot: 10, dividendYield: 0.012, volatility: 0.162495 }
+    expect(underlyingDefaults({ ...inputs, impliedVolatility: 0.274 })).toEqual({
+        spot: 10,
         currency: "USD",
-        points: [
-            { symbol: "^IRX", maturityYears: 0.25, rate: 0.04, date: "2026-10-28" },
-            { symbol: "^FVX", maturityYears: 5, rate: 0.0385, date: "2026-10-28" },
-        ],
+        dividendYield: 1.2,
+        volatility: 27.4,
+        volatilitySource: "IMPLIED",
     })
-    createPricing.mockResolvedValue(view("PENDING", "CAPITAL_GUARANTEED"))
-    getPricing.mockResolvedValue(view("PENDING", "CAPITAL_GUARANTEED"))
+    expect(underlyingDefaults(inputs)).toMatchObject({ volatility: 16.25, volatilitySource: "HISTORICAL" })
+    expect(underlyingDefaults({ ...inputs, volatility: null })).not.toHaveProperty("volatility")
+})
+
+test("étape 1 : nom préremplie, adéquation rendue depuis les codes du backend, étapes navigables", async () => {
     renderPage()
 
     await waitFor(() =>
-        expect((screen.getByRole("spinbutton", { name: /^Volatilité/ }) as HTMLInputElement).value).toBe("15.2"),
+        expect((screen.getByLabelText("Nom du produit") as HTMLInputElement).value).toBe("Autocallable · ^STOXX50E"),
     )
-    expect((screen.getByRole("spinbutton", { name: /^Rendement du dividende/ }) as HTMLInputElement).value).toBe("3.1")
-    expect((screen.getByRole("spinbutton", { name: /^Taux/ }) as HTMLInputElement).value).toBe("3.85")
-    price()
+    expect(await screen.findByText("Recommandé")).toBeTruthy()
+    expect(screen.getByText(/coupon régulier · rappel anticipé possible/)).toBeTruthy()
+    expect(screen.getByText("Étape 1 sur 6")).toBeTruthy()
+    expect(getSuitability).toHaveBeenCalledWith({
+        view: "NEUTRAL",
+        riskProfile: "BALANCED",
+        need: "INCOME",
+        horizonYears: 5,
+        maxLoss: 0.4,
+    })
 
-    await waitFor(() => expect(createPricing).toHaveBeenCalled())
-    expect(sentStructured()).toMatchObject({ volatility: 0.152, dividendYield: 0.031, rate: 0.0385 })
+    fireEvent.click(screen.getByRole("button", { name: "Suivant · Sous-jacents" }))
+    expect(await screen.findByText("Panier et nominal")).toBeTruthy()
+    expect(screen.getByText("Étape 2 sur 6")).toBeTruthy()
+})
+
+test("marché lu : le produit se recalcule avec les valeurs préremplies, une seule demande, et les cartes affichent le résultat reçu", async () => {
+    getPricing.mockImplementation(async () => ({
+        id: "s1",
+        kind: "STRUCTURED",
+        status: "COMPLETED",
+        input: createPricing.mock.calls.at(-1)![0],
+        result: { kind: "STRUCTURED", structured: autocallable },
+        error: null,
+        createdAt: "2026-11-27T10:00:00.000Z",
+    }))
+    renderPage()
+
+    await waitFor(() => expect(createPricing).toHaveBeenCalled(), slow)
+    expect(sentStructured()).toMatchObject({ spot: 5000, volatility: 0.2, dividendYield: 0.031 })
+    expect((await screen.findAllByText(/98\D000/, {}, slow)).length).toBeGreaterThan(0)
+    expect(screen.getByText(/8,40\D%\D\/\Dan/)).toBeTruthy()
+    expect(createPricing).toHaveBeenCalledTimes(1)
+})
+
+test("calcul en échec : la cause est affichée", async () => {
+    getPricing.mockImplementation(async () => ({
+        id: "s1",
+        kind: "STRUCTURED",
+        status: "FAILED",
+        input: createPricing.mock.calls.at(-1)![0],
+        result: null,
+        error: "Correlation matrix is not positive semi-definite",
+        createdAt: "2026-11-27T10:00:00.000Z",
+    }))
+    renderPage()
+
+    expect(await screen.findByText(/not positive semi-definite/, {}, slow)).toBeTruthy()
+})
+
+test("Réinitialiser : le parcours repart de la première étape", async () => {
+    renderPage()
+    fireEvent.click(screen.getByRole("button", { name: "Suivant · Sous-jacents" }))
+    fireEvent.click(screen.getByRole("button", { name: "Réinitialiser" }))
+
+    expect(await screen.findByText("Étape 1 sur 6")).toBeTruthy()
 })

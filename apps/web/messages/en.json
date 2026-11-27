@@ -1453,6 +1453,40 @@
             "purpose": "The underlying level from which the product is redeemed early, with its accumulated coupons.",
             "computation": "Observed every year: a level above the threshold repays the nominal plus the accumulated coupon and ends the product.",
             "unit": "Percentage of the initial level."
+        },
+        "structuredClientPrice": {
+            "title": "Client price",
+            "purpose": "What the client pays to buy the product at issue.",
+            "computation": "The nominal, at 100 %: the target margin sets the fair value and the offered condition, not the price.",
+            "unit": "Basket currency, and share of the nominal."
+        },
+        "structuredOfferedCoupon": {
+            "title": "Offered condition",
+            "purpose": "What the client gets for the price: the coupon (reverse convertible, autocallable) or the participation in the upside (capital guaranteed).",
+            "computation": "Solved by the engine from the target margin: the coupon or participation that leaves exactly that margin to the structurer, same draws for a Monte Carlo product.",
+            "unit": "Coupon: ratio of the nominal per year and per observation period; participation: ratio of the upside.",
+            "readingTip": "A higher target margin lowers the offered condition: this is the trade-off of the Margin step."
+        },
+        "structuredSuitability": {
+            "title": "Product fit",
+            "purpose": "Tells whether a product type meets the described need: recommended, possible or poor fit.",
+            "computation": "Educational backend rules: a starting score from the main need, minus one point per reservation (view, profile, tolerated loss below the usual 60 % barrier, horizon under 2 years).",
+            "unit": "No unit: three levels and reasons.",
+            "readingTip": "This is not investment advice: the tool shows how a structurer reasons."
+        },
+        "structuredBasketMode": {
+            "title": "Basket mode",
+            "purpose": "Rule that turns the levels of the underlyings into a single level, the one that drives the payoff, the barrier and the recall.",
+            "computation": "Worst-of: the lowest level, as a ratio of each initial level. Best-of: the highest. Weighted average: the sum of the levels times their weights.",
+            "unit": "Ratio of the initial level.",
+            "readingTip": "A worst-of is cheaper for the client but exposes them to the worst underlying: the offered coupon is higher."
+        },
+        "structuredCorrelation": {
+            "title": "Correlation",
+            "purpose": "Measures whether two underlyings move together; it changes the price of a worst-of basket.",
+            "computation": "Pearson correlation of daily log returns over 1 year, on the shared trading dates; editable for a stress test.",
+            "unit": "Ratio from −1 to 1.",
+            "readingTip": "The higher it is, the less the worst underlying drifts from the basket."
         }
     },
     "pages": {
@@ -1935,30 +1969,26 @@
                 "REVERSE_CONVERTIBLE": "Reverse convertible",
                 "AUTOCALLABLE": "Autocallable"
             },
-            "description": "{underlying} · {maturity} · nominal {nominal} · data as of {date} · indicative prices, not advice",
-            "descriptionEmpty": "Pick a product type, then price it · indicative prices, not advice",
+            "description": "{product} · {underlyings} · nominal {nominal} · data as of {date} · indicative prices, not advice",
             "cards": {
                 "fairValue": "Fair value",
-                "fairValueCaption": "Sum of the bricks",
+                "fairValueCaption": "Sum of the bricks, before margin",
                 "clientPrice": "Client price",
                 "clientRatio": "100 %",
-                "clientCaption": "Price offered to the client",
+                "clientCaption": "Issue price, derived from the margin",
                 "margin": "Margin",
-                "marginCaption": "Computed automatically",
-                "participation": "Participation",
+                "marginCaption": "Client price – fair value",
                 "participationBadge": "upside",
-                "participationCaption": "Budget {budget} ÷ call {call}",
-                "coupon": "Coupon",
-                "couponBadge": "per year",
-                "couponCaption": "Put premium {put}",
-                "recall": "Early redemption",
-                "recallCaption": "Probability before maturity"
+                "offered": "Offered coupon",
+                "offeredCaption": "Solved for the target margin",
+                "perYear": "{annual} / year",
+                "periodUnit": {
+                    "ANNUAL": "yr",
+                    "SEMI_ANNUAL": "half",
+                    "QUARTERLY": "qtr"
+                }
             },
             "form": {
-                "title": "Product",
-                "description": "Pick a type, then its parameters",
-                "type": "Type",
-                "underlying": "Underlying",
                 "maturity": "Maturity",
                 "maturityOption": "{years, plural, one {# year} other {# years}}",
                 "nominal": "Nominal (€)",
@@ -1971,7 +2001,6 @@
                 "rate": "Zero-coupon rate (%)",
                 "volatility": "Volatility (%)",
                 "dividendYield": "Dividend yield (%)",
-                "submit": "Price the product",
                 "validation": {
                     "underlying": "Pick an underlying.",
                     "nominal": "The nominal must be strictly positive.",
@@ -1984,8 +2013,32 @@
                     "coupon": "Coupon: strictly positive, at most 100 %.",
                     "recallLevel": "Recall level: strictly positive, at most 200 %.",
                     "barrier": "Barrier: strictly positive, at most 100 %.",
-                    "required": "Required field."
-                }
+                    "required": "Required field.",
+                    "spot": "Initial level: strictly positive.",
+                    "weight": "Weight: above 0 up to 100 %.",
+                    "weightsTotal": "The weights of the average must sum to 100 %.",
+                    "name": "Name: 1 to 80 characters.",
+                    "maxLoss": "Pick a maximum loss.",
+                    "correlation": "Correlation: from −1 to 1.",
+                    "nonCall": "The non-call period must leave at least one observation.",
+                    "fundingSpread": "Spread: 0 to 1,000 bp.",
+                    "targetMargin": "Target margin: 0 to 50 %.",
+                    "hedgingCost": "Hedging cost: 0 to 100 %."
+                },
+                "frequencies": {
+                    "ANNUAL": "Annual",
+                    "SEMI_ANNUAL": "Semi-annual",
+                    "QUARTERLY": "Quarterly"
+                },
+                "memory": {
+                    "yes": "yes",
+                    "no": "no"
+                },
+                "guaranteeShort": "Guarantee",
+                "callStrikeShort": "call strike",
+                "putStrikeShort": "put strike",
+                "recallLevelShort": "recall",
+                "protectionBarrierShort": "protection"
             },
             "decomposition": {
                 "title": "Breakdown",
@@ -2069,10 +2122,141 @@
                 "note": "No closed formula: priced by simulation, {paths} paths, seed {seed}."
             },
             "states": {
-                "empty": "Price a product to see its breakdown.",
-                "pending": "Computing…",
                 "failed": "The computation failed: {reason}",
                 "readError": "Could not read the result of the request."
+            },
+            "reset": "Reset",
+            "steps": {
+                "badge": "Step {step} of {total}",
+                "need": "Need",
+                "underlyings": "Underlyings",
+                "payoff": "Payoff",
+                "market": "Market",
+                "margin": "Margin",
+                "result": "Result",
+                "previous": "Previous · {step}",
+                "next": "Next · {step}"
+            },
+            "summary": {
+                "title": "Product summary",
+                "description": "Recomputed at every change, at every step",
+                "rows": {
+                    "name": "Name",
+                    "product": "Product",
+                    "underlyings": "Underlyings",
+                    "nominal": "Nominal · maturity",
+                    "observation": "Observation",
+                    "barriers": "Barriers",
+                    "market": "Market",
+                    "margin": "Target margin"
+                },
+                "level": "{name} {value}",
+                "observation": "{frequency} · memory {memory} · non-call {nonCall}",
+                "atMaturity": "At maturity",
+                "market": "{volatility} vol. · spread {spread} bp",
+                "volatility": {
+                    "implied": "implied",
+                    "historical": "historical"
+                },
+                "margin": "{margin} · hedging {hedging}"
+            },
+            "need": {
+                "title": "Client need",
+                "description": "What the client is after, before any product",
+                "name": "Product name",
+                "nameHelp": "1 to 80 characters · prefilled “type · underlyings”, editable",
+                "view": "Market view",
+                "riskProfile": "Risk profile",
+                "mainNeed": "Main need",
+                "horizon": "Horizon",
+                "maxLoss": "Maximum tolerated loss",
+                "horizonOption": "{years, plural, one {# year} other {# years}}",
+                "lossOption": "−{loss} %",
+                "noLoss": "No loss",
+                "views": {
+                    "BULLISH": "Bullish",
+                    "NEUTRAL": "Neutral",
+                    "CAUTIOUS": "Cautious"
+                },
+                "riskProfiles": {
+                    "PRUDENT": "Prudent",
+                    "BALANCED": "Balanced",
+                    "DYNAMIC": "Dynamic"
+                },
+                "needs": {
+                    "PROTECTION": "Protection",
+                    "INCOME": "Income",
+                    "PARTICIPATION": "Participation"
+                }
+            },
+            "suitability": {
+                "title": "Products considered",
+                "description": "Fit with the need described above",
+                "product": "Product",
+                "fit": "Fit",
+                "why": "Why",
+                "loading": "Computing the fit…",
+                "error": "Could not compute the fit of the products.",
+                "fits": {
+                    "RECOMMENDED": "Recommended",
+                    "POSSIBLE": "Possible",
+                    "POOR": "Poor fit"
+                },
+                "reasons": {
+                    "CAPITAL_PROTECTED": "capital protected",
+                    "PARTICIPATION_TO_RISE": "participation in the upside",
+                    "NO_COUPON": "no coupon",
+                    "FIXED_COUPON": "fixed coupon",
+                    "REGULAR_COUPON": "regular coupon",
+                    "EARLY_RECALL": "early redemption possible",
+                    "NO_EARLY_RECALL": "no early redemption",
+                    "CAPITAL_EXPOSED_FROM_START": "capital exposed from the start",
+                    "CAPITAL_EXPOSED_BELOW_BARRIER": "capital exposed below the barrier",
+                    "VIEW_CAUTIOUS": "suits a cautious view",
+                    "VIEW_BULLISH_CAPPED": "upside capped",
+                    "PROFILE_PRUDENT": "suits a prudent profile",
+                    "PROFILE_DYNAMIC": "suits a dynamic profile",
+                    "LOSS_BELOW_BARRIER": "loss possible below the barrier",
+                    "SHORT_HORIZON": "short horizon"
+                }
+            },
+            "underlyings": {
+                "modes": {
+                    "WORST_OF": "Worst-of",
+                    "BEST_OF": "Best-of",
+                    "AVERAGE": "Weighted average"
+                },
+                "modesShort": {
+                    "WORST_OF": "worst-of",
+                    "BEST_OF": "best-of",
+                    "AVERAGE": "average"
+                },
+                "modeHelp": {
+                    "WORST_OF": "Worst-of: the payoff follows the worst underlying. Weights only apply to the weighted average.",
+                    "BEST_OF": "Best-of: the payoff follows the best underlying. Weights only apply to the weighted average.",
+                    "AVERAGE": "Weighted average: the payoff follows the average of the underlyings by their weights, which sum to 100 %."
+                },
+                "singleHelp": "A single underlying: the product is priced with a closed formula. Add one to form a basket.",
+                "basket": {
+                    "title": "Basket and nominal",
+                    "description": "Amount invested and the rule that drives the payoff"
+                },
+                "nominal": "Nominal",
+                "currency": "Basket currency",
+                "mode": "Basket mode",
+                "weights": {
+                    "title": "Basket weights",
+                    "description": "No effect in worst-of and best-of",
+                    "add": "Add an underlying ({count} of {max})",
+                    "total": "Total"
+                },
+                "list": {
+                    "title": "Underlyings",
+                    "description": "Symbol search · initial level = last price, editable"
+                },
+                "symbol": "Underlying (search)",
+                "initialLevel": "Initial level",
+                "remove": "Remove {symbol}"
             }
         }
     },

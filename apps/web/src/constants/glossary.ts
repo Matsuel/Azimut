@@ -62,6 +62,13 @@ export const GLOSSARY = {
     barrierOption: { source: `${OPTIONS_MC} · priceOptionMonteCarlo (knockOut, knockIn)` },
     monteCarloPaths: { source: `${OPTIONS_MC} · priceOptionMonteCarlo (paths)` },
     structuredFairValue: { source: `${STRUCTURED} · assemble (fairValue)` },
+    structuredClientPrice: { source: `${STRUCTURED} · assemble (clientPrice)` },
+    structuredOfferedCoupon: { source: `${STRUCTURED_MC} · priceAutocallable (couponRate, periodCoupon)` },
+    structuredSuitability: {
+        source: "apps/core-backend/services/structured-suitability.service.ts · assessSuitability",
+    },
+    structuredBasketMode: { source: "apps/backtest-engine/engine/basket.ts · aggregate" },
+    structuredCorrelation: { source: "apps/backtest-engine/engine/basket.ts · cholesky" },
     structuredMargin: { source: `${STRUCTURED} · assemble (margin)` },
     structuredParticipation: { source: `${STRUCTURED} · priceCapitalGuaranteed (participation)` },
     structuredOptionBudget: { source: `${STRUCTURED} · priceCapitalGuaranteed (optionBudget)` },
