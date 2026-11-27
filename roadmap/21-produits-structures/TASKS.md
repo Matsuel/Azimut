@@ -20,7 +20,7 @@
 | T-15 | 5a | Engine : spread de financement, fréquence d'observation et coupon mémoire | US-04, US-07 | backtest-engine | MUST | 5 | T-10 | `40b8625` |
 | T-16 | 5a | Volatilité implicite préremplie par sous-jacent | US-05 | market-service | MUST | 3 | T-10 | `1505fc9` |
 | T-11a | 5a | Market-service : historique du panier (volatilités, dividendes, corrélations) | US-05 | market-service | MUST | 3 | T-10, T-16 | `2e9c2dd` |
-| T-29 | 5b | Engine : niveaux en prix, taux d'actualisation et coupon par période du résultat | US-05, US-06 | backtest-engine | MUST | 3 | T-08, T-15 | — |
+| T-29 | 5b | Engine : niveaux en prix, taux d'actualisation et coupon par période du résultat | US-05, US-06 | backtest-engine | MUST | 3 | T-08, T-15 | `575a3d1` |
 | T-28 | 5b | Engine : compromis marge · coupon | US-04 | backtest-engine | MUST | 3 | T-09, T-29 | — |
 | T-27 | 5b | Core-backend : adéquation du produit au besoin | US-04 | core-backend | MUST | 3 | T-11b | — |
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
@@ -308,12 +308,12 @@ Critères d’acceptation :
 
 ### T-29 · Engine : niveaux en prix, taux d'actualisation et coupon par période du résultat
 
-- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-15 · **Commits** : —
+- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-15 · **Commits** : `575a3d1`
 - **Fichiers** : `packages/contracts/src/structured.ts`, `apps/backtest-engine/engine/structured.ts`, `structured-mc.ts`, tests, `apps/core-backend/API.md`
 
 Critères d’acceptation :
-- [ ] Résultat : `levels` par sous-jacent (`initial`, `strike`, `recall`, `protection`, devise ; absent sans cours), `discountRate` (taux + spread, ratio annuel), `periodCoupon` de l'autocallable (ratio du nominal par observation) ; tous optionnels, unités commentées (D34).
-- [ ] Tests : un sous-jacent avec niveaux en prix, un panier, un résultat sans cours ; `API.md` à jour.
+- [x] Résultat : `levels` par sous-jacent (`initial`, `strike`, `recall`, `protection`, devise ; absent sans cours), `discountRate` (taux + spread, ratio annuel), `periodCoupon` de l'autocallable (ratio du nominal par observation) ; tous optionnels, unités commentées (D34).
+- [x] Tests : un sous-jacent avec niveaux en prix, un panier, un résultat sans cours ; `API.md` à jour.
 
 ### T-28 · Engine : compromis marge · coupon
 
