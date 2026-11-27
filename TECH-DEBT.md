@@ -50,7 +50,7 @@ Registre de la dette connue, à corriger avant qu'elle ne grossisse. La règle q
 
 | ID | Fermée le | Commit |
 | --- | --- | --- |
-| TD-72 | 2026-11-27 | `COMMIT` |
+| TD-72 | 2026-11-27 | `72d571f` |
 | TD-49 | 2026-11-19 | `3f93cfd` |
 | TD-48 | 2026-11-19 | `226c8de` |
 | TD-51 | 2026-11-19 | `e567556` |
