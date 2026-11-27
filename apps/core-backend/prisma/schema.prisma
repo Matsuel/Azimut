@@ -24,6 +24,13 @@ enum PricingKind {
   STRUCTURED
 }
 
+// Cycle de vie d'un produit structuré enregistré : brouillon modifiable, émis figé, remboursé (rappel déclenché)
+enum StructuredProductStatus {
+  DRAFT
+  ISSUED
+  REDEEMED
+}
+
 enum PricingStatus {
   PENDING
   COMPLETED
@@ -68,11 +75,12 @@ model User {
   banReason     String?
   banExpires    DateTime? @db.Timestamptz(3)
 
-  accounts   Account[]
-  sessions   Session[]
-  portfolios Portfolio[]
-  backtests  Backtest[]
-  pricings   PricingRequest[]
+  accounts           Account[]
+  sessions           Session[]
+  portfolios         Portfolio[]
+  backtests          Backtest[]
+  pricings           PricingRequest[]
+  structuredProducts StructuredProduct[]
 
   @@map("user")
 }
@@ -169,22 +177,22 @@ model Backtest {
   updatedAt DateTime @updatedAt
 
   // Paramètres conservés pour relancer le même backtest
-  startDate           DateTime
-  endDate             DateTime
-  investmentMode      InvestmentMode
-  initialAmount       Decimal              @db.Decimal(18, 2)
-  recurringAmount     Decimal?             @db.Decimal(18, 2)
-  investmentFrequency InvestmentFrequency?
-  rebalanceFrequency  RebalanceFrequency   @default(NONE)
-  feeRate             Decimal              @default(0) @db.Decimal(8, 6)
+  startDate                DateTime
+  endDate                  DateTime
+  investmentMode           InvestmentMode
+  initialAmount            Decimal              @db.Decimal(18, 2)
+  recurringAmount          Decimal?             @db.Decimal(18, 2)
+  investmentFrequency      InvestmentFrequency?
+  rebalanceFrequency       RebalanceFrequency   @default(NONE)
+  feeRate                  Decimal              @default(0) @db.Decimal(8, 6)
   // Symbole rejoué 100 % avec les mêmes versements, dates et frais (D9) ; null sans benchmark
-  benchmarkSymbol     String?
+  benchmarkSymbol          String?
   // Lot de départs (D1) : les backtests créés ensemble pour comparer des dates d'entrée partagent cet identifiant ; null hors lot
-  batchId             String?
+  batchId                  String?
   // Drawdown maximal accepté (D9) : ratio au pourcent près (0.15 = 15 %), saisi sur la page Risque ; null sans limite
-  maxDrawdownLimit         Decimal? @db.Decimal(3, 2)
+  maxDrawdownLimit         Decimal?             @db.Decimal(3, 2)
   // Limite saisie avant la dernière (D12) ; null à la première vérification
-  previousMaxDrawdownLimit Decimal? @db.Decimal(3, 2)
+  previousMaxDrawdownLimit Decimal?             @db.Decimal(3, 2)
 
   // Dernière exécution créée : permet de filtrer/compter par statut courant avec Prisma (mise à jour à chaque création d'exécution)
   latestExecutionId String? @unique
@@ -319,6 +327,33 @@ model PricingRequest {
   error      String?
   createdAt  DateTime      @default(now())
   finishedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// Produit structuré enregistré par l'utilisateur (feature 21, D22) ; les calculs restent sur le pipeline `pricing.*`
+model StructuredProduct {
+  id           String                  @id @default(cuid())
+  userId       String
+  // 1 à 80 caractères choisis par l'utilisateur, doublon accepté
+  name         String
+  status       StructuredProductStatus @default(DRAFT)
+  // StructuredInput (contrat) : modifiable en DRAFT, figé ensuite (D23)
+  input        Json
+  // StructuredResult (contrat) du dernier calcul ; null tant qu'aucun calcul n'est rattaché
+  result       Json?
+  // Fixée par l'émission (jour UTC) ; null pour un brouillon
+  issueDate    DateTime?               @db.Date
+  // Suivi quotidien (D25) : faux par défaut
+  autoTracking Boolean                 @default(false)
+  // StructuredSnapshot[] (contrat), du plus ancien au plus récent
+  snapshots    Json                    @default("[]")
+  // StructuredEvent[] (contrat)
+  events       Json                    @default("[]")
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -36,6 +36,7 @@ Catalogue des routes HTTP exposées par core-backend (port 8000) et appelées pa
 - [Risque](#risque) : `GET /api/risk/:backtestId`, `PUT /api/risk/:backtestId/constraint`
 - [Projection](#projection) : `GET /api/projection/:backtestId`
 - [Pricing](#pricing) : `POST /api/pricing`, `GET /api/pricing/:id`
+- [Produits structurés enregistrés](#produits-structurés-enregistrés) : `POST`, `GET`, `GET /:id`, `PUT /:id`, `PATCH /:id/name`, `POST /:id/issue`, `DELETE /:id` sous `/api/structured-products`
 - [Produits structurés](#produits-structurés) : `POST /api/structured/suitability`
 - [Compte](#compte) : `POST /api/account/reset`
 - [Monitoring (admin)](#monitoring-admin) : `GET /api/admin/monitoring/services`
@@ -461,6 +462,74 @@ Parcours de structuration (feature 21) ; le prix passe par `POST /api/pricing` (
 - **Effets** : aucun (calcul pur, pas de base ni d'événement).
 - **Appelant** : étape 1 du parcours Structuration (lot 5b de la feature 21, à venir).
 - **Source** : `routes/structured/structured.routes.ts`, `controller/structured.controller.ts`, `services/structured-suitability.service.ts`.
+
+## Produits structurés enregistrés
+
+Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT`) se modifie, un produit émis (`ISSUED`) a ses termes figés, un produit remboursé (`REDEEMED`) est arrêté (T-21b). Toutes les routes exigent la session et n'atteignent que les produits de l'utilisateur : le produit d'un autre est indiscernable d'un produit inexistant (`404`). Réponse commune `StructuredProductDto` (`packages/contracts/src/structured.ts`) : `id`, `name`, `status`, `createdAt` (ISO 8601 UTC), `issueDate` (`YYYY-MM-DD`, `null` pour un brouillon), `input` (`StructuredInput`), `result` (`StructuredResult` du dernier calcul, `null` tant qu'aucun n'est rattaché), `autoTracking` (faux par défaut), `snapshots` et `events` (vides jusqu'à T-21b).
+
+### POST /api/structured-products
+
+- **Auth** : session requise.
+- **Entrée** : body `{ name, input }` : `name` (1 à 80 caractères après `trim`, doublon accepté) et `input` (`StructuredInput`, mêmes règles que `POST /api/pricing`).
+- **Réponse** : `201`, `StructuredProductDto` en `DRAFT`, sans résultat.
+- **Erreurs** : `400 { "code": "INVALID_STRUCTURED_PRODUCT", "issues": [ZodIssue] }` ; `401`.
+- **Effets** : crée la ligne ; aucun événement.
+- **Appelant** : « Enregistrer » de l'étape Résultat (T-22, à venir).
+- **Source** : `routes/structured-product/structured-product.routes.ts`, `controller/structured-product.controller.ts`, `services/structured-product.service.ts`.
+
+### GET /api/structured-products
+
+- **Auth** : session requise.
+- **Entrée** : aucune.
+- **Réponse** : `200`, `StructuredProductDto[]` de l'utilisateur, du plus récent au plus ancien.
+- **Erreurs** : `401`.
+- **Effets** : aucun.
+- **Appelant** : liste « Mes produits » (T-22, à venir).
+
+### GET /api/structured-products/:id
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` (string, cuid).
+- **Réponse** : `200`, `StructuredProductDto`.
+- **Erreurs** : `401` ; `404 { "code": "STRUCTURED_PRODUCT_NOT_FOUND" }`.
+- **Effets** : aucun.
+- **Appelant** : fiche produit (T-23, à venir).
+
+### PUT /api/structured-products/:id
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; body `{ name, input }` comme à la création.
+- **Réponse** : `200`, `StructuredProductDto`. Le résultat est remis à `null` : il avait été calculé sur d'anciens termes.
+- **Erreurs** : `400 INVALID_STRUCTURED_PRODUCT` ; `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 { "code": "STRUCTURED_PRODUCT_NOT_DRAFT" }` → produit émis ou remboursé (garde par statut, y compris un produit émis entre la lecture et l'écriture).
+- **Effets** : met à jour le brouillon.
+- **Appelant** : « Enregistrer » d'un brouillon existant (T-22, à venir).
+
+### PATCH /api/structured-products/:id/name
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; body `{ name }` (1 à 80 caractères).
+- **Réponse** : `200`, `StructuredProductDto`. Permis à tout statut : le nom n'est pas un terme du contrat.
+- **Erreurs** : `400 INVALID_STRUCTURED_PRODUCT` ; `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND`.
+- **Effets** : met à jour le nom seul.
+- **Appelant** : renommage depuis la liste et la fiche (T-22, T-23, à venir).
+
+### POST /api/structured-products/:id/issue
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; aucun body.
+- **Réponse** : `200`, `StructuredProductDto` en `ISSUED`, `issueDate` = jour UTC de l'émission.
+- **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 STRUCTURED_PRODUCT_NOT_DRAFT` → déjà émis (rejeu ou double clic) ou remboursé.
+- **Effets** : transition gardée `DRAFT` → `ISSUED` : fige les termes (`PUT` refusé ensuite) et fixe la date d'émission, une seule fois.
+- **Appelant** : « Émettre le produit » (T-22, à venir).
+
+### DELETE /api/structured-products/:id
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id`.
+- **Réponse** : `204`, sans corps. Permis à tout statut (D23).
+- **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND`.
+- **Effets** : supprime le produit et, avec lui, ses instantanés et événements.
+- **Appelant** : liste et fiche (T-22, T-23, à venir).
 
 ## Compte
 
