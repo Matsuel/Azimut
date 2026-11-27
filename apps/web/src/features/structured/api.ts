@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/api"
 import type {
     BasketInputs,
+    PricingView,
     StructuredProductDto,
     StructuredProductWrite,
     StructuredSuitability,
@@ -59,4 +60,18 @@ export async function issueProduct(id: string): Promise<StructuredProductDto> {
 /** `DELETE /api/structured-products/:id` : supprime un produit, ses instantanés et ses événements. */
 export async function deleteProduct(id: string): Promise<void> {
     return apiFetch<void>(`/structured-products/${id}`, { method: "DELETE" })
+}
+
+/** `PATCH /api/structured-products/:id/name` : renomme un produit à tout statut (les termes ne bougent pas). */
+export async function renameProduct(id: string, name: string): Promise<StructuredProductDto> {
+    return apiFetch<StructuredProductDto>(`/structured-products/${id}/name`, {
+        method: "PATCH",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ name }),
+    })
+}
+
+/** `POST /api/structured-products/:id/revalue` : demande la revalorisation d'un produit émis ; la demande de pricing `PENDING` est à suivre par `GET /api/pricing/:id`. */
+export async function revalueProduct(id: string): Promise<PricingView> {
+    return apiFetch<PricingView>(`/structured-products/${id}/revalue`, { method: "POST" })
 }

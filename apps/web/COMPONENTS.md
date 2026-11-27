@@ -227,12 +227,13 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [ResultStep · BasketCorrelationsCard · RiskCard](src/features/structured/COMPONENTS.md#resultstep--basketcorrelationscard--riskcard) : étape 6, décomposition, payoff, corrélations du panier, risque et observations
   - [ProductActions](src/features/structured/COMPONENTS.md#productactions) : « Enregistrer en brouillon » et « Émettre le produit » de l'étape Résultat
   - [ProductsPage · ProductPage](src/features/structured/COMPONENTS.md#productspage--productpage) : liste « Mes produits » et page d'un produit enregistré
+  - [ProductSheet](src/features/structured/COMPONENTS.md#productsheet) : fiche d'un produit émis ou remboursé (instantanés, termes, chronologie)
   - [ChoiceField](src/features/structured/COMPONENTS.md#choicefield) : choix court en `FilterTabs` branché sur le formulaire
   - [DecompositionCard](src/features/structured/COMPONENTS.md#decompositioncard) : barre empilée, briques, marge et note de calcul
   - [PayoffCard](src/features/structured/COMPONENTS.md#payoffcard) : payoff à l'échéance face au sous-jacent
   - [ObservationsCard](src/features/structured/COMPONENTS.md#observationscard) : dates d'observation de l'autocallable
   - [`features/structured/hook.ts`](src/features/structured/COMPONENTS.md#featuresstructuredhookts) : exports `useStructuredPricing`, `useMarketPrefill`, `useProductName`, `useSuitability`
-  - [`features/structured/api.ts`](src/features/structured/COMPONENTS.md#featuresstructuredapits) : exports `getBasketInputs`, `getSuitability`, `listProducts`, `createProduct`…
+  - [`features/structured/api.ts`](src/features/structured/COMPONENTS.md#featuresstructuredapits) : exports `getBasketInputs`, `getSuitability`, `listProducts`, `createProduct`, `renameProduct`, `revalueProduct`…
   - [`features/structured/products/product-hook.ts`](src/features/structured/COMPONENTS.md#featuresstructuredproductsproduct-hookts) : exports `useStructuredProducts`, `useSaveProduct`, `useCreateProduct`…
   - [`features/structured/product-values.ts`](src/features/structured/COMPONENTS.md#featuresstructuredproduct-valuests) : exports `valuesOfProduct`
   - [`features/structured/basket-actions.ts`](src/features/structured/COMPONENTS.md#featuresstructuredbasket-actionsts) : exports `useBasketActions`

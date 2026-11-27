@@ -1554,6 +1554,19 @@
             "computation": "Margin minus the entered hedging cost (% of the nominal).",
             "unit": "Currency, and share of the client price.",
             "readingTip": "A negative net margin: hedging costs more than the margin taken."
+        },
+        "structuredSnapshots": {
+            "title": "Snapshots",
+            "purpose": "A dated valuation of the product, added at each revaluation.",
+            "computation": "The engine replays the product with real prices since issue, then values the rest of its life on the offered terms; at most 90 snapshots are kept.",
+            "unit": "Base 100: fair value over the nominal.",
+            "readingTip": "Below 100, the product is worth less than the nominal invested."
+        },
+        "structuredGainToDate": {
+            "title": "Gain to date",
+            "purpose": "What the product has earned or lost since issue.",
+            "computation": "Value to date (cash already received plus fair value of the remaining life) minus the nominal.",
+            "unit": "Currency, and share of the nominal."
         }
     },
     "pages": {
@@ -2490,7 +2503,6 @@
                 "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
                 "copySuffix": " (copy)",
                 "empty": "No saved product: build one with “New product”.",
-                "detailSoon": "The issued product page is coming soon: duplicate it as a draft to edit it.",
                 "stats": {
                     "total": "Products in total",
                     "totalCaption": "Since creation",
@@ -2509,6 +2521,97 @@
                 "issueConfirm": "Issue",
                 "saved": "Draft saved",
                 "invalid": "Some fields of the journey are invalid or the market is not loaded yet: fix the steps concerned before saving."
+            },
+            "sheet": {
+                "subtitle": "{product} · {years} years · nominal {nominal} · issued {issued} · indicative prices, not advice",
+                "subtitleRedeemed": "{product} · {years} years · nominal {nominal} · issued {issued} · redeemed {redeemed} · indicative prices, not advice",
+                "actions": {
+                    "rename": "Rename",
+                    "save": "Save",
+                    "cancel": "Cancel",
+                    "duplicate": "Duplicate as draft",
+                    "revalue": "Revalue",
+                    "revaluing": "Revaluing…",
+                    "delete": "Delete",
+                    "deleteTitle": "Delete this product?",
+                    "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
+                    "nameLabel": "Product name",
+                    "nameHint": "The name can be changed at any time, even after issue · 1 to 80 characters · the contract terms stay frozen",
+                    "revalueFailed": "The revaluation failed (prices unavailable or timed out): no snapshot was added."
+                },
+                "stats": {
+                    "fairValue": "Fair value",
+                    "fairValueAt": "Valued on {date}",
+                    "fairValueIssue": "At issue",
+                    "netMargin": "Net margin",
+                    "netMarginCaption": "Margin − hedging cost, at issue",
+                    "delta": "Delta",
+                    "deltaMissing": "Not computed at each snapshot",
+                    "gain": "Gain to date",
+                    "gainMissing": "Not kept by the snapshot"
+                },
+                "snapshots": {
+                    "title": "Snapshot history",
+                    "description": "Base 100 at issue, one valuation per snapshot",
+                    "descriptionRedeemed": "Base 100 at issue · the curve stops at redemption",
+                    "empty": "No snapshot: “Revalue” adds today’s value.",
+                    "fairValue": "Fair value",
+                    "barrier": "Barrier touched · {date}",
+                    "recalled": "Called · {date}",
+                    "note": "Markers: red = barrier touched, green = called. The delta curve is not kept by snapshots."
+                },
+                "terms": {
+                    "title": "Contract terms",
+                    "description": "Frozen at issue, no longer editable",
+                    "product": "Product",
+                    "underlyings": "Underlyings",
+                    "nominal": "Nominal · maturity",
+                    "nominalValue": "{nominal} · {years} years",
+                    "observation": "Observation",
+                    "observationValue": "{frequency} · {memory} · non-call {nonCall}",
+                    "memoryOn": "memory",
+                    "memoryOff": "no memory",
+                    "nonCallCount": "{count, plural, =0 {none} other {# obs.}}",
+                    "barriers": "Barriers",
+                    "barriersValue": "Call {recall} · protection {protection}",
+                    "price": "Client price · margin",
+                    "priceValue": "{price} · {margin}",
+                    "coupon": "Offered coupon",
+                    "couponValue": "{coupon} per year",
+                    "periodCouponValue": "{coupon} per period",
+                    "participation": "Participation",
+                    "missing": "Not kept"
+                },
+                "timeline": {
+                    "title": "Contract timeline",
+                    "description": "Past observations, call, barrier touched and redemption",
+                    "date": "Date",
+                    "event": "Event",
+                    "status": "Status",
+                    "kind": {
+                        "issue": "Issue",
+                        "observation": "Observation {index}",
+                        "maturity": "Maturity",
+                        "barrier": "Protection barrier",
+                        "redemption": "Redemption"
+                    },
+                    "statuses": {
+                        "past": "Past",
+                        "upcoming": "Upcoming",
+                        "notRecalled": "Not called",
+                        "recalled": "Called",
+                        "barrierTouched": "Touched",
+                        "redeemed": "Redeemed"
+                    },
+                    "details": {
+                        "issue": "Terms frozen · client price {price}",
+                        "observation": "Called if the worst underlying is at {recall} or more · cumulative coupon {coupon}",
+                        "maturity": "Last observation · cumulative coupon {coupon}",
+                        "barrier": "Seen touched on this date",
+                        "redemption": "Capital {nominal} repaid, the product is stopped"
+                    },
+                    "detail": "Detail"
+                }
             }
         }
     },

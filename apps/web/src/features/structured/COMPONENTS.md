@@ -106,9 +106,16 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 ### ProductsPage · ProductPage
 
 - **Import** : `import { ProductsPage } from "@/features/structured/products/products-page"` (page : `products/product-page.tsx`).
-- **Rôle** : `ProductsPage` : écran de la route `routes.structured` (maquette 39.1 « Mes produits »), compteurs (`ProductStats` : total, brouillons, émis), tableau filtré tous / brouillons / émis (`useProductColumns` : nom, type, sous-jacents, statut, juste valeur et marge du dernier résultat, `<Dash />` sans résultat, date), ouvrir, dupliquer (nouveau brouillon « nom (copie) ») et supprimer avec confirmation ; « Nouveau produit » ouvre `routes.structuredNew`. `ProductPage` : route `routes.structuredProduct(id)` ; un brouillon rouvre `StructuredPage`, un produit émis ou remboursé affiche un message en attendant la fiche (T-23).
+- **Rôle** : `ProductsPage` : écran de la route `routes.structured` (maquette 39.1 « Mes produits »), compteurs (`ProductStats` : total, brouillons, émis), tableau filtré tous / brouillons / émis (`useProductColumns` : nom, type, sous-jacents, statut, juste valeur et marge du dernier résultat, `<Dash />` sans résultat, date), ouvrir, dupliquer (nouveau brouillon « nom (copie) ») et supprimer avec confirmation ; « Nouveau produit » ouvre `routes.structuredNew`. `ProductPage` : route `routes.structuredProduct(id)` ; un brouillon rouvre `StructuredPage`, un produit émis ou remboursé affiche `ProductSheet`.
 - **Props** : `ProductsPage` aucune ; `ProductPage` : `id` (string).
 - **Source** : `src/features/structured/products/`.
+
+### ProductSheet
+
+- **Import** : `import { ProductSheet } from "@/features/structured/products/product-sheet"`.
+- **Rôle** : fiche d'un produit émis ou remboursé (maquette 39.2) : `SheetHeader` (nom, badge de statut, description ; renommer en place à tout statut, dupliquer en brouillon, revaloriser pour un autocallable émis avec résultat, supprimer avec confirmation pour un produit remboursé), `SheetStats` (juste valeur du dernier instantané, marge nette de l'émission, delta et gain à date en `<Dash />` : non conservés par les instantanés, TD-73), `SnapshotsCard` (courbe de la juste valeur en base 100, repères rouge barrière touchée et vert rappel), `TermsCard` (termes figés, prix client, coupon ou participation) et `TimelineCard` (émission, observations, échéance, barrière, remboursement ; « passé » ou « à venir » jugé à la date du dernier instantané). Rien n'est calculé : les helpers de `sheet-utils.ts` (`snapshotPoints`, `timelineRows`, `eventDate`) ne font que ranger les dates et les statuts reçus. Le suivi automatique (T-26) n'y figure pas encore.
+- **Props** : `product` (`StructuredProductDto`).
+- **Source** : `src/features/structured/products/` (`product-sheet.tsx`, `sheet-header.tsx`, `sheet-stats.tsx`, `snapshots-card.tsx`, `terms-card.tsx`, `timeline-card.tsx`, `sheet-utils.ts`).
 
 ### ChoiceField
 
@@ -170,6 +177,7 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 | `listProducts()`, `getProduct(id)` | `GET /api/structured-products` (du plus récent au plus ancien) et `GET /api/structured-products/:id`. |
 | `createProduct(body)`, `updateProduct(id, body)` | `POST` et `PUT /api/structured-products` : brouillon créé ou mis à jour (`name`, `input`, `pricingId` optionnel qui rattache le résultat calculé). |
 | `issueProduct(id)`, `deleteProduct(id)` | `POST /api/structured-products/:id/issue` (fige les termes) et `DELETE`. |
+| `renameProduct(id, name)`, `revalueProduct(id)` | `PATCH /api/structured-products/:id/name` (tout statut) et `POST …/revalue` (`202`, demande de pricing `PENDING` à suivre par `GET /api/pricing/:id`). |
 
 ### `features/structured/hook.ts`
 
@@ -191,6 +199,7 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 | --- | --- |
 | `useStructuredProducts()`, `useStructuredProduct(id)` | Liste (clé `["structured", "products", "list"]`) et fiche (`…, "detail", id`) ; un `404` n'est pas relancé. |
 | `useCreateProduct()`, `useDeleteProduct()` | Création (ou copie) d'un brouillon et suppression ; la liste est relue. |
+| `useRenameProduct(id)`, `useRevaluation(id)` (`products/revaluation-hook.ts`) | Renommage ; revalorisation suivie par `usePricing` jusqu'à sa fin, qui relit la fiche et la liste (`revalue`, `pending`, `failed`, `error`). |
 | `useSaveProduct({ form, product?, pricingIdOf })` | « Enregistrer » (crée puis ouvre le brouillon, ou met à jour celui qui est ouvert) et « Émettre » (enregistre, émet, revient à la liste) ; une saisie invalide n'envoie rien. Renvoie `save`, `issue`, `invalid`, `error`, `saved`, `pending`. |
 
 ### `features/structured/product-values.ts`

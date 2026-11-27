@@ -8,7 +8,7 @@ import { toStructuredPricingInput } from "../pricing-input"
 import type { StructuredFormValues } from "../schema"
 import type { StructuredProductDto, StructuredProductWrite } from "../types"
 
-const PRODUCTS_KEY = ["structured", "products"] as const
+export const PRODUCTS_KEY = ["structured", "products"] as const
 
 /** Produits enregistrés de l'utilisateur (clé `["structured", "products", "list"]`), du plus récent au plus ancien. */
 export function useStructuredProducts() {

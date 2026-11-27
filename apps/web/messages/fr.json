@@ -1554,6 +1554,19 @@
             "computation": "Marge moins le coût de couverture saisi (% du nominal).",
             "unit": "Devise, et part du prix client.",
             "readingTip": "Une marge nette négative : la couverture coûte plus que la marge prélevée."
+        },
+        "structuredSnapshots": {
+            "title": "Instantanés",
+            "purpose": "Une valorisation datée du produit, ajoutée à chaque revalorisation.",
+            "computation": "Le moteur rejoue le produit avec les cours réels depuis l’émission puis valorise le reste de sa vie aux conditions offertes ; au plus 90 instantanés sont conservés.",
+            "unit": "Base 100 : juste valeur rapportée au nominal.",
+            "readingTip": "Sous 100, le produit vaut moins que le nominal investi."
+        },
+        "structuredGainToDate": {
+            "title": "Gain à date",
+            "purpose": "Ce que le produit a rapporté ou perdu depuis l’émission.",
+            "computation": "Valeur à date (flux déjà reçus plus juste valeur du reste de la vie) moins le nominal.",
+            "unit": "Devise, et part du nominal."
         }
     },
     "pages": {
@@ -2490,7 +2503,6 @@
                 "deleteDescription": "« {name} » sera supprimé définitivement, avec ses valorisations.",
                 "copySuffix": " (copie)",
                 "empty": "Aucun produit enregistré : construisez-en un avec « Nouveau produit ».",
-                "detailSoon": "La fiche d’un produit émis arrive bientôt : dupliquez-le en brouillon pour le modifier.",
                 "stats": {
                     "total": "Produits au total",
                     "totalCaption": "Depuis la création",
@@ -2509,6 +2521,97 @@
                 "issueConfirm": "Émettre",
                 "saved": "Brouillon enregistré",
                 "invalid": "Des champs du parcours sont invalides ou le marché n’est pas encore lu : corrigez les étapes concernées avant d’enregistrer."
+            },
+            "sheet": {
+                "subtitle": "{product} · {years} ans · nominal {nominal} · émis le {issued} · prix indicatifs, pas un conseil",
+                "subtitleRedeemed": "{product} · {years} ans · nominal {nominal} · émis le {issued} · remboursé le {redeemed} · prix indicatifs, pas un conseil",
+                "actions": {
+                    "rename": "Renommer",
+                    "save": "Enregistrer",
+                    "cancel": "Annuler",
+                    "duplicate": "Dupliquer en brouillon",
+                    "revalue": "Revaloriser",
+                    "revaluing": "Revalorisation…",
+                    "delete": "Supprimer",
+                    "deleteTitle": "Supprimer ce produit ?",
+                    "deleteDescription": "« {name} » sera supprimé définitivement, avec ses valorisations.",
+                    "nameLabel": "Nom du produit",
+                    "nameHint": "Le nom est modifiable à tout moment, y compris après l’émission · 1 à 80 caractères · les termes du contrat restent figés",
+                    "revalueFailed": "La revalorisation a échoué (cours indisponibles ou délai dépassé) : aucun instantané n’a été ajouté."
+                },
+                "stats": {
+                    "fairValue": "Juste valeur",
+                    "fairValueAt": "Valorisé le {date}",
+                    "fairValueIssue": "À l’émission",
+                    "netMargin": "Marge nette",
+                    "netMarginCaption": "Marge − coût de couverture, à l’émission",
+                    "delta": "Delta",
+                    "deltaMissing": "Non calculé à chaque instantané",
+                    "gain": "Gain à date",
+                    "gainMissing": "Non conservé par l’instantané"
+                },
+                "snapshots": {
+                    "title": "Évolution des instantanés",
+                    "description": "Base 100 à l’émission, une valorisation par instantané",
+                    "descriptionRedeemed": "Base 100 à l’émission · la courbe s’arrête au remboursement",
+                    "empty": "Aucun instantané : « Revaloriser » ajoute la valeur du jour.",
+                    "fairValue": "Juste valeur",
+                    "barrier": "Barrière touchée · {date}",
+                    "recalled": "Rappel déclenché · {date}",
+                    "note": "Repères : rouge = barrière touchée, vert = rappel déclenché. La courbe de delta n’est pas conservée par les instantanés."
+                },
+                "terms": {
+                    "title": "Termes du contrat",
+                    "description": "Figés à l’émission, plus modifiables",
+                    "product": "Produit",
+                    "underlyings": "Sous-jacents",
+                    "nominal": "Nominal · maturité",
+                    "nominalValue": "{nominal} · {years} ans",
+                    "observation": "Observation",
+                    "observationValue": "{frequency} · {memory} · non-rappel {nonCall}",
+                    "memoryOn": "mémoire",
+                    "memoryOff": "sans mémoire",
+                    "nonCallCount": "{count, plural, =0 {aucun} other {# obs.}}",
+                    "barriers": "Barrières",
+                    "barriersValue": "Rappel {recall} · protection {protection}",
+                    "price": "Prix client · marge",
+                    "priceValue": "{price} · {margin}",
+                    "coupon": "Coupon offert",
+                    "couponValue": "{coupon} par an",
+                    "periodCouponValue": "{coupon} par période",
+                    "participation": "Participation",
+                    "missing": "Non conservé"
+                },
+                "timeline": {
+                    "title": "Chronologie du contrat",
+                    "description": "Observations passées, rappel, barrière touchée et remboursement",
+                    "date": "Date",
+                    "event": "Événement",
+                    "status": "Statut",
+                    "kind": {
+                        "issue": "Émission",
+                        "observation": "Observation {index}",
+                        "maturity": "Échéance",
+                        "barrier": "Barrière de protection",
+                        "redemption": "Remboursement"
+                    },
+                    "statuses": {
+                        "past": "Passé",
+                        "upcoming": "À venir",
+                        "notRecalled": "Rappel non déclenché",
+                        "recalled": "Rappel déclenché",
+                        "barrierTouched": "Touchée",
+                        "redeemed": "Remboursé"
+                    },
+                    "details": {
+                        "issue": "Termes figés · prix client {price}",
+                        "observation": "Rappel si le pire sous-jacent est à {recall} ou plus · coupon cumulé {coupon}",
+                        "maturity": "Dernière observation · coupon cumulé {coupon}",
+                        "barrier": "Observée touchée à cette date",
+                        "redemption": "Capital {nominal} remboursé, le produit est arrêté"
+                    },
+                    "detail": "Détail"
+                }
             }
         }
     },
