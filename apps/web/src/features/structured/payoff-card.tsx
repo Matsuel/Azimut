@@ -79,7 +79,7 @@ export function PayoffCard({ result, input }: { result: StructuredResult; input:
                 <CardDescription>
                     {t("payoff.subtitle", { nominal: f.formatPrice(input.nominal, currencyOf(input)) })}
                 </CardDescription>
-                <CardAction className="flex gap-4 text-small text-muted-foreground">
+                <CardAction className="col-start-1 row-start-3 flex flex-wrap justify-self-start gap-x-4 gap-y-1 pt-2 text-small text-muted-foreground sm:col-start-2 sm:row-start-1 sm:justify-self-end sm:pt-0">
                     <span className="flex items-center gap-1.5">
                         <span className="size-2 rounded-full" style={{ backgroundColor: PAYOFF_COLORS.product }} />
                         {t(`products.${result.product}`)}

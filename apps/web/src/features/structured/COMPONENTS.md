@@ -1,6 +1,6 @@
 # Catalogue web : `features/structured`
 
-Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parcours)`) : parcours de structureur en six étapes (besoin, sous-jacents, payoff, marché, marge, résultat) sur un seul formulaire `react-hook-form` (`StructuredFormValues`). Le produit se recalcule à chaque saisie valide : `POST /api/pricing` (kind `STRUCTURED`), lu par `GET /api/pricing/:id` (calculé par backtest-engine, stocké par core-backend). Le web convertit les pourcentages saisis en ratios et affiche les valeurs reçues sans rien calculer (corrélations, niveaux, adéquation, coupon viennent du backend et du moteur). Lot 5b en cours : l'étape 6 ne porte encore que le résumé du produit (T-13, T-18) ; `DecompositionCard` et `ObservationsCard` n'y sont pas encore branchés. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parcours)`) : parcours de structureur en six étapes (besoin, sous-jacents, payoff, marché, marge, résultat) sur un seul formulaire `react-hook-form` (`StructuredFormValues`). Le produit se recalcule à chaque saisie valide : `POST /api/pricing` (kind `STRUCTURED`), lu par `GET /api/pricing/:id` (calculé par backtest-engine, stocké par core-backend). Le web convertit les pourcentages saisis en ratios et affiche les valeurs reçues sans rien calculer (corrélations, niveaux, adéquation, coupon viennent du backend et du moteur). Lot 5b en cours : l'étape 6 porte la décomposition, le payoff, les corrélations du panier et les observations ; la carte Risque y viendra avec T-18. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### StructuredPage
 
@@ -102,6 +102,12 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 - **Rôle** : choix court en `FilterTabs` branché sur un champ du formulaire (vue, profil, besoin, mode du panier, type de produit, fréquence).
 - **Props** : `name`, `label`, `options` (`{ value, label }[]`), `hint` (entrée de glossaire, optionnel), `onChange(value)` (optionnel, après l'écriture dans le formulaire).
 - **Source** : `src/features/structured/choice-field.tsx`.
+
+### ResultStep · BasketCorrelationsCard
+
+- **Import** : `import { ResultStep } from "@/features/structured/result-step"` (carte : `basket-correlations-card.tsx`).
+- **Rôle** : étape 6. `ResultStep` : `DecompositionCard` à côté du résumé, puis `PayoffCard`, `BasketCorrelationsCard` et, pour l'autocallable, `ObservationsCard` ; message d'attente tant qu'aucun résultat n'existe. `BasketCorrelationsCard` : la matrice que le moteur a utilisée (`result.correlations`, `CorrelationGrid` de `features/risk`) et une phrase de lecture selon le mode du panier ; `<Dash />` et un message pour un résultat antérieur sans matrice ; rien pour un sous-jacent seul.
+- **Props** : `result` (`StructuredResult | null`, requis non nul pour `BasketCorrelationsCard`), `input` (`StructuredInput | null`).
 
 ### DecompositionCard
 

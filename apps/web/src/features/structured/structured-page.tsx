@@ -12,8 +12,8 @@ import { MarginStep } from "./margin-step"
 import { MarketStep } from "./market-step"
 import { NeedStep } from "./need-step"
 import { PayoffStep } from "./payoff-step"
+import { ResultStep } from "./result-step"
 import { createStructuredSchema, type StructuredFormValues } from "./schema"
-import { StepLayout } from "./step-layout"
 import { StepButtons, StepTabs } from "./step-navigation"
 import { StructuredCards } from "./structured-cards"
 import { StructuredHeader } from "./structured-header"
@@ -22,14 +22,14 @@ import { structuredDefaults } from "./utils"
 
 type PricingShown = Pick<ReturnType<typeof useStructuredPricing>, "result" | "input">
 
-// Corps de l'étape courante ; l'étape 6 ne porte encore que le résumé du produit (T-13, T-18)
+// Corps de l'étape courante
 function StepBody({ step, result, input }: { step: StructuredStep } & PricingShown) {
     if (step === "need") return <NeedStep />
     if (step === "underlyings") return <UnderlyingsStep />
     if (step === "payoff") return <PayoffStep result={result} input={input} />
     if (step === "market") return <MarketStep result={result} />
     if (step === "margin") return <MarginStep result={result} input={input} />
-    return <StepLayout step={step} />
+    return <ResultStep result={result} input={input} />
 }
 
 /**

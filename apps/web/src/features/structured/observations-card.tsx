@@ -6,8 +6,8 @@ import { StatCard } from "@/components/stat-card"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useFormatters } from "@/lib/format"
-import { STRUCTURED_CURRENCY } from "./constants"
 import type { AutocallableResult, StructuredInput } from "./types"
+import { currencyOf } from "./utils"
 
 type AutocallableInput = Extract<StructuredInput, { product: "AUTOCALLABLE" }>
 
@@ -77,8 +77,8 @@ export function ObservationsCard({ result, input }: { result: AutocallableResult
                 <div className="grid gap-4 sm:grid-cols-2">
                     <StatCard
                         label={t("price")}
-                        value={f.formatPrice(result.fairValue, STRUCTURED_CURRENCY)}
-                        caption={t("priceCaption", { error: f.formatPrice(result.standardError, STRUCTURED_CURRENCY) })}
+                        value={f.formatPrice(result.fairValue, currencyOf(input))}
+                        caption={t("priceCaption", { error: f.formatPrice(result.standardError, currencyOf(input)) })}
                     />
                     <StatCard
                         label={<InfoHint entry="structuredProtectionBarrier">{t("barrier")}</InfoHint>}

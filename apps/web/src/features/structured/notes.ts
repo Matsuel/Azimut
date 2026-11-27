@@ -1,21 +1,22 @@
 import { useTranslations } from "next-intl"
 import { useFormatters } from "@/lib/format"
-import { STRUCTURED_CURRENCY } from "./constants"
 import type { StructuredInput, StructuredResult } from "./types"
+import { currencyOf } from "./utils"
 
 /**
  * Phrases de bas de carte de l'écran, composées des valeurs reçues du moteur (participation, briques, prime, probabilités) : le web
- * les formate sans les calculer. Un résultat et sa saisie de produits différents ne se croisent pas : `input.product === result.product`.
+ * les formate sans les calculer, montants dans la devise du panier de la saisie. Un résultat et sa saisie de produits différents ne se croisent pas : `input.product === result.product`.
  */
 export function useStructuredNotes() {
     const f = useFormatters()
     const t = useTranslations("pages.structured")
-    const money = (value: number) => f.formatPrice(value, STRUCTURED_CURRENCY)
+    const moneyOf = (input: StructuredInput) => (value: number) => f.formatPrice(value, currencyOf(input))
     const brick = (result: StructuredResult, type: string) => result.bricks.find((b) => b.type === type)?.value ?? 0
 
     return {
         /** Note de la carte Décomposition : le calcul de la participation, de la juste valeur du reverse convertible, ou des briques simulées. */
         decomposition(result: StructuredResult, input: StructuredInput): string {
+            const money = moneyOf(input)
             if (result.product === "CAPITAL_GUARANTEED") {
                 return t("decomposition.notes.CAPITAL_GUARANTEED", {
                     budget: money(result.optionBudget),
@@ -40,6 +41,7 @@ export function useStructuredNotes() {
         },
         /** Note de la carte Payoff : ce que reçoit le client selon le sous-jacent à l'échéance. */
         payoff(result: StructuredResult, input: StructuredInput): string {
+            const money = moneyOf(input)
             const years = input.maturityYears
             if (result.product === "CAPITAL_GUARANTEED") {
                 return t("payoff.notes.CAPITAL_GUARANTEED", {

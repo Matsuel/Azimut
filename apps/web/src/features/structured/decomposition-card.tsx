@@ -5,10 +5,10 @@ import { InfoHint } from "@/components/info-hint"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useFormatters } from "@/lib/format"
-import { SEGMENT_COLORS, STRUCTURED_CURRENCY } from "./constants"
+import { SEGMENT_COLORS } from "./constants"
 import { useStructuredNotes } from "./notes"
 import type { StructuredInput, StructuredResult } from "./types"
-import { type BarSegment, barSegments } from "./utils"
+import { type BarSegment, barSegments, currencyOf } from "./utils"
 
 type DecompositionCardProps = { result: StructuredResult; input: StructuredInput }
 
@@ -102,7 +102,7 @@ function BricksTable({ result, input }: DecompositionCardProps) {
                         </TableCell>
                         <TableCell className="text-muted-foreground">{row.role}</TableCell>
                         <TableCell className={row.strong ? "text-right text-body-semibold" : "text-right"}>
-                            {f.formatPrice(row.value, STRUCTURED_CURRENCY)}
+                            {f.formatPrice(row.value, currencyOf(input))}
                         </TableCell>
                         <TableCell className="text-right">{f.formatPercent1(row.ratio)}</TableCell>
                     </TableRow>
@@ -123,7 +123,7 @@ export function DecompositionCard({ result, input }: DecompositionCardProps) {
             <CardHeader>
                 <CardTitle>{t("title")}</CardTitle>
                 <CardDescription>{t("subtitle")}</CardDescription>
-                <CardAction className="flex gap-4 text-small text-muted-foreground">
+                <CardAction className="col-start-1 row-start-3 flex flex-wrap justify-self-start gap-x-4 gap-y-1 pt-2 text-small text-muted-foreground sm:col-start-2 sm:row-start-1 sm:justify-self-end sm:pt-0">
                     {segments.map(({ key }) => (
                         <span key={key} className="flex items-center gap-1.5">
                             <span className="size-2 rounded-full" style={{ backgroundColor: SEGMENT_COLORS[key] }} />

@@ -26,6 +26,11 @@ test("le parcours Structuration price l'autocallable : cartes, réglages, niveau
     await page.getByRole("tab", { name: /Marge/ }).click()
     await expect(page.getByText("Compromis marge · coupon", { exact: true })).toBeVisible()
     await expect(page.getByText("Retenue")).toBeVisible(calcul)
+
+    await page.getByRole("tab", { name: /Résultat/ }).click()
+    await expect(page.getByText("Décomposition", { exact: true })).toBeVisible(calcul)
+    await expect(page.getByText("Payoff à l’échéance")).toBeVisible()
+    await expect(page.getByText("Autocallable · dates d’observation")).toBeVisible()
 })
 
 test("le capital garanti remplace les réglages de l'autocallable et le coupon par la participation", async ({

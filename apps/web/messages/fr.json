@@ -2391,6 +2391,19 @@
                         "UNREACHABLE": "Inatteignable"
                     }
                 }
+            },
+            "resultStep": {
+                "pending": "Le résultat apparaît une fois le produit calculé.",
+                "correlations": {
+                    "title": "Corrélations du panier",
+                    "description": "Utilisées par le moteur · de −1 à 1",
+                    "missing": "Corrélations non conservées pour ce résultat antérieur.",
+                    "reading": {
+                        "WORST_OF": "Plus la corrélation est haute, moins le pire sous-jacent s’éloigne du panier.",
+                        "BEST_OF": "Plus la corrélation est haute, plus les sous-jacents se ressemblent : l’avantage du meilleur s’amenuise.",
+                        "AVERAGE": "Plus la corrélation est haute, moins la moyenne diversifie : elle bouge comme chaque sous-jacent."
+                    }
+                }
             }
         }
     },

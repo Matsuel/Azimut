@@ -224,6 +224,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [PayoffStep · PayoffSettingsCard · LevelsCard](src/features/structured/COMPONENTS.md#payoffstep--payoffsettingscard--levelscard) : étape 3, réglages du produit et niveaux en prix
   - [MarketStep · RateCard · VolatilityCard · CorrelationsCard · DividendsCard](src/features/structured/COMPONENTS.md#marketstep--ratecard--volatilitycard--correlationscard--dividendscard) : étape 4, taux, volatilité, corrélations modifiables, dividendes
   - [MarginStep · MarginCard · TradeOffCard](src/features/structured/COMPONENTS.md#marginstep--margincard--tradeoffcard) : étape 5, marge cible et compromis marge · coupon
+  - [ResultStep · BasketCorrelationsCard](src/features/structured/COMPONENTS.md#resultstep--basketcorrelationscard) : étape 6, décomposition, payoff, corrélations du panier et observations
   - [ChoiceField](src/features/structured/COMPONENTS.md#choicefield) : choix court en `FilterTabs` branché sur le formulaire
   - [DecompositionCard](src/features/structured/COMPONENTS.md#decompositioncard) : barre empilée, briques, marge et note de calcul
   - [PayoffCard](src/features/structured/COMPONENTS.md#payoffcard) : payoff à l'échéance face au sous-jacent
@@ -263,6 +264,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
 - [`features/risk`](src/features/risk/COMPONENTS.md)
   - [BacktestRisk](src/features/risk/COMPONENTS.md#backtestrisk) : écran Risque (maquette 33, route `routes.backtestRisk(id)`) et ses états
   - [RiskStats](src/features/risk/COMPONENTS.md#riskstats) : quatre cartes volatilité, VaR, CVaR, concentration
+  - [CorrelationGrid](src/features/risk/COMPONENTS.md#correlationgrid) : grille des corrélations, sans carte
   - [CorrelationMatrix](src/features/risk/COMPONENTS.md#correlationmatrix) : carte de chaleur des corrélations
   - [RiskContributions](src/features/risk/COMPONENTS.md#riskcontributions) : barres de contribution au risque
   - [DrawdownConstraint](src/features/risk/COMPONENTS.md#drawdownconstraint) : saisie et vérifications de la limite de drawdown

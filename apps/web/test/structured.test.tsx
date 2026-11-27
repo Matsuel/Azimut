@@ -21,6 +21,7 @@ mock.module("../src/features/structured/api", () => ({ getBasketInputs, getSuita
 
 const { StructuredPage } = await import("../src/features/structured/structured-page")
 const { CorrelationsCard } = await import("../src/features/structured/correlations-card")
+const { BasketCorrelationsCard } = await import("../src/features/structured/basket-correlations-card")
 
 afterEach(cleanup)
 beforeEach(() => {
@@ -353,4 +354,52 @@ test("corrélations : modifier une paire la marque « modifiée » des deux côt
     fireEvent.click(screen.getByRole("button", { name: "Revenir à l’historique" }))
     await waitFor(() => expect(screen.queryByText("modifiée")).toBeNull())
     expect(screen.getByDisplayValue("0.52")).toBeTruthy()
+})
+
+test("étape 6 : décomposition, payoff et dates d'observation de l'autocallable arrivent à l'écran", async () => {
+    completePricing()
+    renderPage()
+    goTo("Sous-jacents", "Payoff", "Marché", "Marge", "Résultat")
+
+    expect(await screen.findByText("Décomposition", {}, slow)).toBeTruthy()
+    expect(screen.getByText("Payoff à l’échéance")).toBeTruthy()
+    expect(screen.getByText("Autocallable · dates d’observation")).toBeTruthy()
+    // Un sous-jacent seul n'a pas de matrice
+    expect(screen.queryByText("Corrélations du panier")).toBeNull()
+})
+
+const basketInput = {
+    product: "AUTOCALLABLE",
+    basket: {
+        mode: "WORST_OF",
+        underlyings: [{ symbol: "AIR.PA" }, { symbol: "MC.PA" }],
+        correlations: [
+            [1, 0.65],
+            [0.65, 1],
+        ],
+    },
+} as never
+
+function renderCard(result: StructuredResult) {
+    render(
+        <NextIntlClientProvider locale="fr" messages={fr}>
+            <BasketCorrelationsCard result={result} input={basketInput} />
+        </NextIntlClientProvider>,
+    )
+}
+
+test("corrélations du panier : la matrice du moteur est lue telle quelle, un résultat antérieur sans matrice affiche un tiret", () => {
+    renderCard({
+        ...detailed,
+        correlations: [
+            [1, 0.65],
+            [0.65, 1],
+        ],
+    })
+    expect(screen.getAllByText("0,65")).toHaveLength(2)
+    expect(screen.getByText(/le pire sous-jacent s’éloigne du panier/)).toBeTruthy()
+    cleanup()
+
+    renderCard(detailed)
+    expect(screen.getByText(/non conservées pour ce résultat antérieur/)).toBeTruthy()
 })

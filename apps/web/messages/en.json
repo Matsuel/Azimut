@@ -2391,6 +2391,19 @@
                         "UNREACHABLE": "Unreachable"
                     }
                 }
+            },
+            "resultStep": {
+                "pending": "The result appears once the product is priced.",
+                "correlations": {
+                    "title": "Basket correlations",
+                    "description": "Used by the engine · from −1 to 1",
+                    "missing": "Correlations not kept for this earlier result.",
+                    "reading": {
+                        "WORST_OF": "The higher the correlation, the less the worst underlying strays from the basket.",
+                        "BEST_OF": "The higher the correlation, the more alike the underlyings: the best one's edge shrinks.",
+                        "AVERAGE": "The higher the correlation, the less the average diversifies: it moves like each underlying."
+                    }
+                }
             }
         }
     },
