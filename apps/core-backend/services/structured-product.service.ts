@@ -1,10 +1,11 @@
-import type { PricingInput, PricingResult, StructuredEvent, StructuredInput, StructuredProductDto, StructuredResult, StructuredSnapshot } from "@azimut/contracts"
+import type { PricingInput, PricingResult, PricingView, StructuredEvent, StructuredInput, StructuredProductDto, StructuredResult, StructuredSnapshot } from "@azimut/contracts"
 import { API_ERROR_CODES } from "@azimut/contracts"
 import { BadRequestError, ConflictError, NotFoundError } from "@azimut/http"
 import { isDeepStrictEqual } from "node:util"
 import { Logger } from "@azimut/utils"
 import type { StructuredProductRecord } from "../interfaces/structured-product.interface"
 import PricingRepository, { type IPricingRepository } from "../repositories/pricing.repository"
+import PricingService from "./pricing.service"
 import StructuredProductRepository, { type IStructuredProductRepository } from "../repositories/structured-product.repository"
 
 const logger = Logger.here()
@@ -12,6 +13,7 @@ const logger = Logger.here()
 class StructuredProductService {
     repo: IStructuredProductRepository = new StructuredProductRepository()
     pricingRepo: IPricingRepository = new PricingRepository()
+    pricing = new PricingService()
     // Horloge injectable pour tester la date d'émission
     now: () => Date = () => new Date()
 
@@ -61,6 +63,31 @@ class StructuredProductService {
         }
         logger.info("Structured product issued", { productId: id })
         return this.get(id, userId)
+    }
+
+    /**
+     * Lance la revalorisation d'un produit émis aux cours du jour (D24) : publie la demande de calcul, dont l'instantané s'attache à l'arrivée du
+     * résultat (`applyRevaluation`). Rend la demande à suivre par `GET /api/pricing/:id`. `ConflictError` si le produit n'est pas un autocallable
+     * `ISSUED` avec un résultat : un brouillon n'a pas de vie, un remboursé ne se revalorise plus (D26), les autres produits n'ont pas de moteur de vie.
+     */
+    async revalue(id: string, userId: string): Promise<PricingView> {
+        const record = await this.assertOwner(id, userId)
+        const { input, result } = this.toDto(record)
+        if (record.status !== "ISSUED" || input.product !== "AUTOCALLABLE" || result?.product !== "AUTOCALLABLE") {
+            throw new ConflictError(API_ERROR_CODES.STRUCTURED_PRODUCT_NOT_REVALUABLE)
+        }
+        return this.pricing.createRevaluation(userId, input, { productId: id, result })
+    }
+
+    /**
+     * `pricing.completed` : attache l'instantané d'une revalorisation (rien pour un calcul ordinaire). Idempotent : un instantané de la même date
+     * remplace le précédent, et un produit plus `ISSUED` (rejeu tardif, rappel déjà traité, supprimé) est ignoré. Un rappel passe le produit en `REDEEMED`.
+     */
+    async applyRevaluation(result: PricingResult): Promise<void> {
+        if (result.kind !== "STRUCTURED" || !result.revaluation) return
+        const { productId, redeemedOn } = result.revaluation
+        const applied = await this.repo.attachRevaluation(result.revaluation)
+        logger.info(applied ? "Structured product revalued" : "Structured product revaluation ignored", { productId, redeemed: redeemedOn !== null })
     }
 
     /** Supprime le produit, quel que soit son statut. */

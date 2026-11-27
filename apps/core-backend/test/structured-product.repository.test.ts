@@ -1,4 +1,6 @@
-import { beforeEach, expect, test } from "bun:test"
+import { beforeEach, describe, expect, test } from "bun:test"
+import { STRUCTURED_MAX_SNAPSHOTS } from "../constants/structured.constants"
+import { prisma } from "../prisma"
 import StructuredProductRepository from "../repositories/structured-product.repository"
 import { createUser, describeWithDb, resetDatabase } from "./database"
 import { productInput } from "./structured-product.fixture"
@@ -80,5 +82,58 @@ describeWithDb("StructuredProductRepository (base de test)", () => {
 
         await repo.remove(id)
         expect(await repo.getById(id)).toBeNull()
+    })
+
+    describe("attachRevaluation (D24, D26)", () => {
+        const snapshot = (date: string, fairValue = 1000) => ({ date, fairValue, fairValueRatio: fairValue / 1000, margin: 1000 - fairValue, barrierTouched: false })
+        const revaluation = (date: string, over: object = {}) => ({ productId: "", snapshot: snapshot(date), redeemedOn: null, barrierTouchedOn: null, ...over })
+        const issued = async () => {
+            const { id } = await repo.create(userId, "A", productInput, null)
+            await repo.issue(id, new Date("2026-11-27"))
+            return id
+        }
+
+        test("ISSUED : instantanés triés, un même jour remplacé, événements dédoublonnés ; brouillon, inconnu : ignorés", async () => {
+            const id = await issued()
+            expect(await repo.attachRevaluation({ ...revaluation("2026-12-02"), productId: id, barrierTouchedOn: "2026-12-01" })).toBe(true)
+            await repo.attachRevaluation({ ...revaluation("2026-12-01"), productId: id })
+            await repo.attachRevaluation({ ...revaluation("2026-12-02"), productId: id, snapshot: snapshot("2026-12-02", 900), barrierTouchedOn: "2026-12-01" })
+
+            const row = await repo.getById(id)
+            expect((row?.snapshots as { date: string; fairValue: number }[]).map(({ date, fairValue }) => [date, fairValue])).toEqual([["2026-12-01", 1000], ["2026-12-02", 900]])
+            expect(row?.events).toEqual([{ type: "BARRIER_TOUCHED", date: "2026-12-01" }])
+            expect(row).toMatchObject({ status: "ISSUED" })
+
+            const draft = await repo.create(userId, "B", productInput, null)
+            expect(await repo.attachRevaluation({ ...revaluation("2026-12-02"), productId: draft.id })).toBe(false)
+            expect(await repo.attachRevaluation({ ...revaluation("2026-12-02"), productId: "inconnu" })).toBe(false)
+            expect((await repo.getById(draft.id))?.snapshots).toEqual([])
+        })
+
+        test("plafond : au plus 90 instantanés, les plus anciens purgés", async () => {
+            const id = await issued()
+            for (let day = 0; day < STRUCTURED_MAX_SNAPSHOTS + 3; day++) {
+                const date = new Date(Date.UTC(2027, 0, 1 + day)).toISOString().slice(0, 10)
+                await repo.attachRevaluation({ ...revaluation(date), productId: id })
+            }
+
+            const snapshots = (await repo.getById(id))?.snapshots as { date: string }[]
+            expect(snapshots).toHaveLength(STRUCTURED_MAX_SNAPSHOTS)
+            expect(snapshots[0]!.date).toBe("2027-01-04")
+        })
+
+        test("rappel : ISSUED → REDEEMED, suivi coupé, événement RECALLED une fois ; un rejeu ou une revalorisation suivante est ignoré", async () => {
+            const id = await issued()
+            await prisma.structuredProduct.update({ where: { id }, data: { autoTracking: true } })
+
+            expect(await repo.attachRevaluation({ ...revaluation("2027-06-01"), productId: id, redeemedOn: "2027-01-15" })).toBe(true)
+            expect(await repo.attachRevaluation({ ...revaluation("2027-06-01"), productId: id, redeemedOn: "2027-01-15" })).toBe(false)
+            expect(await repo.attachRevaluation({ ...revaluation("2027-06-02"), productId: id })).toBe(false)
+
+            const row = await repo.getById(id)
+            expect(row).toMatchObject({ status: "REDEEMED", autoTracking: false })
+            expect(row?.events).toEqual([{ type: "RECALLED", date: "2027-01-15" }])
+            expect(row?.snapshots).toHaveLength(1)
+        })
     })
 })

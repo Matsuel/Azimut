@@ -9,6 +9,8 @@ import {
     type PricingRequestedPayload,
     type PricingResult,
     type PricingView,
+    type StructuredInput,
+    type StructuredRevaluationRequest,
 } from "@azimut/contracts"
 import { ForbiddenError, InternalError, NotFoundError } from "@azimut/http"
 import { PRICING_TIMEOUT_MS, PRICING_TIMEOUT_REASON } from "../constants/pricing.constants"
@@ -31,9 +33,22 @@ class PricingService {
      * Si la publication échoue, la demande passe `FAILED` et `PRICING_QUEUE_FAILED` est levée.
      */
     async create(userId: string, input: PricingInput): Promise<PricingView> {
+        return this.submit(userId, input, (requestId) => ({ requestId, ...input }))
+    }
+
+    /**
+     * Demande de revalorisation d'un produit structuré émis (D24) : comme `create`, mais `pricing.requested` porte la revalorisation, que
+     * seul ce chemin peut produire (jamais une saisie utilisateur). `structured` est enregistré comme demande ordinaire.
+     */
+    async createRevaluation(userId: string, structured: StructuredInput, revaluation: StructuredRevaluationRequest): Promise<PricingView> {
+        const input = { kind: "STRUCTURED", structured } as const
+        return this.submit(userId, input, (requestId) => ({ requestId, ...input, revaluation }))
+    }
+
+    private async submit(userId: string, input: PricingInput, payload: (requestId: string) => PricingRequestedPayload): Promise<PricingView> {
         const record = await this.repo.create(userId, input)
         try {
-            await this.publish({ requestId: record.id, ...input })
+            await this.publish(payload(record.id))
             logger.info("Pricing requested", { requestId: record.id, kind: input.kind })
         } catch (error) {
             logger.error("Failed to publish pricing request", { requestId: record.id, error })

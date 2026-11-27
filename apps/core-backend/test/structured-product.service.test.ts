@@ -18,6 +18,7 @@ function setup(stored: StructuredProductRecord | null = productRecord(), transit
         rename: async (_id: string, name: string) => void calls.push(`rename:${name}`),
         issue: async (_id: string, date: Date) => (calls.push(`issue:${date.toISOString().slice(0, 10)}`), transition),
         remove: async () => void calls.push("remove"),
+        attachRevaluation: async () => (calls.push("attach"), transition),
     } as IStructuredProductRepository
     return { service, calls }
 }
@@ -127,4 +128,38 @@ test("remove : un produit émis se supprime", async () => {
     const { service, calls } = setup(productRecord({ status: "ISSUED" }))
     await service.remove("s1", "u1")
     expect(calls).toEqual(["remove"])
+})
+
+// Autocallable émis avec résultat : seul produit revalorisable
+const autocallInput = { ...productInput, product: "AUTOCALLABLE", couponRate: 0.06, recallLevel: 1, protectionBarrier: 0.6 }
+const autocallResult = { product: "AUTOCALLABLE", fairValue: 990 }
+const issuedAutocall = (over: Partial<StructuredProductRecord> = {}) =>
+    productRecord({ status: "ISSUED", input: autocallInput as never, result: autocallResult as never, ...over })
+
+test("revalue : un autocallable émis publie la demande avec son résultat ; brouillon, remboursé, autre produit ou sans résultat : ConflictError", async () => {
+    const requested: unknown[] = []
+    const run = (stored: StructuredProductRecord) => {
+        const { service } = setup(stored)
+        service.pricing = { createRevaluation: async (...args: unknown[]) => (requested.push(args), { id: "p1" }) } as never
+        return service.revalue("s1", "u1")
+    }
+
+    expect(await run(issuedAutocall())).toEqual({ id: "p1" } as never)
+    expect(requested).toEqual([["u1", autocallInput, { productId: "s1", result: autocallResult }]])
+
+    for (const stored of [issuedAutocall({ status: "DRAFT" }), issuedAutocall({ status: "REDEEMED" }), productRecord({ status: "ISSUED", result: autocallResult as never }), issuedAutocall({ result: null })]) {
+        await expect(run(stored)).rejects.toBeInstanceOf(ConflictError)
+    }
+    expect(requested).toHaveLength(1)
+})
+
+test("applyRevaluation : un résultat de revalorisation s'attache au produit, un calcul ordinaire est ignoré sans toucher au dépôt", async () => {
+    const revaluation = { productId: "s1", snapshot: { date: "2027-06-01", fairValue: 1060, fairValueRatio: 1.06, margin: -60, barrierTouched: false }, redeemedOn: null, barrierTouchedOn: null }
+    const { service, calls } = setup()
+
+    await service.applyRevaluation({ kind: "STRUCTURED", structured: autocallResult, revaluation } as never)
+    await service.applyRevaluation({ kind: "STRUCTURED", structured: autocallResult } as never)
+    await service.applyRevaluation({ kind: "BOND" } as never)
+
+    expect(calls).toEqual(["attach"])
 })

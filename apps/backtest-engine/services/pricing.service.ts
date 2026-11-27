@@ -1,5 +1,5 @@
-import { DAY_MS, historicalVolatility, Logger } from "@azimut/utils";
-import { SMILE_EXPIRATIONS, type OptionChainResult, type PricingRequestedPayload, type PricingResult, type StructuredInput, type StructuredResult } from "@azimut/contracts";
+import { DAY_MS, historicalVolatility, Logger, round } from "@azimut/utils";
+import { SMILE_EXPIRATIONS, type OptionChainResult, type PricingRequestedPayload, type PricingResult, type StructuredInput, type StructuredResult, type StructuredRevaluation, type StructuredRevaluationRequest } from "@azimut/contracts";
 import { MarketClient, type IMarketClient, type IOptionChainClient, type IRateCurveClient } from "@azimut/market-client";
 import { priceBond } from "../engine/bonds";
 import { priceOption } from "../engine/options";
@@ -7,6 +7,7 @@ import { priceOptionMonteCarlo } from "../engine/options.mc";
 import { priceCapitalGuaranteed, priceReverseConvertible } from "../engine/structured";
 import { priceAutocallable } from "../engine/structured-mc";
 import { structuredRisk } from "../engine/structured-risk";
+import { replayProduct, valueProduct, type LifeSeries } from "../engine/structured-life";
 import { analyseChain } from "../engine/options.chain";
 import { HISTORICAL_VOLATILITY_DAYS, HISTORICAL_VOLATILITY_LOOKBACK_DAYS, MONTE_CARLO_SEED, SMILE_MIN_DAYS } from "../constants/pricing.constants";
 import type { IPricingPublisher } from "../publishers/pricing.publisher";
@@ -47,6 +48,10 @@ class PricingService {
 
         if (request.kind === "OPTION_MC") return { kind: "OPTION_MC", monteCarlo: priceOptionMonteCarlo(request.monteCarlo, MONTE_CARLO_SEED) };
 
+        if (request.kind === "STRUCTURED" && request.revaluation) {
+            return { kind: "STRUCTURED", structured: request.revaluation.result, revaluation: await this.computeRevaluation(request.structured, request.revaluation) };
+        }
+
         if (request.kind === "STRUCTURED") return { kind: "STRUCTURED", structured: this.computeStructured(request.structured) };
 
         if (request.kind === "OPTION_CHAIN") return { kind: "OPTION_CHAIN", chain: await this.computeChain(request.chain.symbol) };
@@ -65,6 +70,32 @@ class PricingService {
                   ? priceReverseConvertible(input, MONTE_CARLO_SEED)
                   : priceAutocallable(input, MONTE_CARLO_SEED);
         return { ...result, risk: structuredRisk(input, result, MONTE_CARLO_SEED) };
+    }
+
+    /**
+     * Revalorisation d'un autocallable émis (D24) aux cours du jour : lit les clôtures de chaque sous-jacent depuis l'émission (`valueDate`), rejoue
+     * le produit (`replayProduct`) et le valorise (`valueProduct`, graine fixe). L'instantané porte la valeur à date, sa part du nominal, la marge
+     * (prix client − valeur, comme `assemble`) et la barrière ; il n'a pas de risque (le risque se calcule à l'émission). Lève si market-service
+     * répond en erreur, si le produit n'est pas un autocallable ou si un sous-jacent n'a aucun cours à l'émission.
+     */
+    private async computeRevaluation(input: StructuredInput, { productId, result }: StructuredRevaluationRequest): Promise<StructuredRevaluation> {
+        if (input.product !== "AUTOCALLABLE") throw new Error("Only an autocallable can be revalued");
+        const now = this.now();
+        const asOf = now.toISOString().slice(0, 10);
+        const symbols = input.basket ? input.basket.underlyings.map(({ symbol }) => symbol) : [input.underlying];
+        const closes = await this.repo.getDailyCloses(symbols, new Date(input.valueDate), now);
+        const series: LifeSeries[] = symbols.map((symbol) => ({ symbol, closes: closes[symbol] ?? [] }));
+
+        const life = replayProduct(input, result, series, asOf);
+        const { value } = valueProduct(input, result, series, asOf);
+        const snapshot = {
+            date: asOf,
+            fairValue: value,
+            fairValueRatio: round(value / input.nominal, 4),
+            margin: round(input.nominal - value, 2),
+            barrierTouched: life.barrierTouched,
+        };
+        return { productId, snapshot, redeemedOn: life.redeemedOn, barrierTouchedOn: life.barrierTouchedOn };
     }
 
     /**

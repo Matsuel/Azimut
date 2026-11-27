@@ -36,7 +36,7 @@ Catalogue des routes HTTP exposées par core-backend (port 8000) et appelées pa
 - [Risque](#risque) : `GET /api/risk/:backtestId`, `PUT /api/risk/:backtestId/constraint`
 - [Projection](#projection) : `GET /api/projection/:backtestId`
 - [Pricing](#pricing) : `POST /api/pricing`, `GET /api/pricing/:id`
-- [Produits structurés enregistrés](#produits-structurés-enregistrés) : `POST`, `GET`, `GET /:id`, `PUT /:id`, `PATCH /:id/name`, `POST /:id/issue`, `DELETE /:id` sous `/api/structured-products`
+- [Produits structurés enregistrés](#produits-structurés-enregistrés) : `POST`, `GET`, `GET /:id`, `PUT /:id`, `PATCH /:id/name`, `POST /:id/issue`, `POST /:id/revalue`, `DELETE /:id` sous `/api/structured-products`
 - [Produits structurés](#produits-structurés) : `POST /api/structured/suitability`
 - [Compte](#compte) : `POST /api/account/reset`
 - [Monitoring (admin)](#monitoring-admin) : `GET /api/admin/monitoring/services`
@@ -465,7 +465,7 @@ Parcours de structuration (feature 21) ; le prix passe par `POST /api/pricing` (
 
 ## Produits structurés enregistrés
 
-Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT`) se modifie, un produit émis (`ISSUED`) a ses termes figés, un produit remboursé (`REDEEMED`) est arrêté (T-21b). Toutes les routes exigent la session et n'atteignent que les produits de l'utilisateur : le produit d'un autre est indiscernable d'un produit inexistant (`404`). Réponse commune `StructuredProductDto` (`packages/contracts/src/structured.ts`) : `id`, `name`, `status`, `createdAt` (ISO 8601 UTC), `issueDate` (`YYYY-MM-DD`, `null` pour un brouillon), `input` (`StructuredInput`), `result` (`StructuredResult` du dernier calcul, `null` tant qu'aucun n'est rattaché), `autoTracking` (faux par défaut), `snapshots` et `events` (vides jusqu'à T-21b).
+Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT`) se modifie, un produit émis (`ISSUED`) a ses termes figés, un produit remboursé (`REDEEMED`) est arrêté : plus de revalorisation. Toutes les routes exigent la session et n'atteignent que les produits de l'utilisateur : le produit d'un autre est indiscernable d'un produit inexistant (`404`). Réponse commune `StructuredProductDto` (`packages/contracts/src/structured.ts`) : `id`, `name`, `status`, `createdAt` (ISO 8601 UTC), `issueDate` (`YYYY-MM-DD`, `null` pour un brouillon), `input` (`StructuredInput`), `result` (`StructuredResult` du dernier calcul, `null` tant qu'aucun n'est rattaché), `autoTracking` (faux par défaut), `snapshots` (`StructuredSnapshot[]`, du plus ancien au plus récent, 90 au plus, les plus anciens purgés) et `events` (`StructuredEvent[]` : `BARRIER_TOUCHED`, `RECALLED`, chacun avec sa date `YYYY-MM-DD`).
 
 ### POST /api/structured-products
 
@@ -521,6 +521,16 @@ Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT
 - **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 STRUCTURED_PRODUCT_NOT_DRAFT` → déjà émis (rejeu ou double clic) ou remboursé.
 - **Effets** : transition gardée `DRAFT` → `ISSUED` : fige les termes (`PUT` refusé ensuite) et fixe la date d'émission, une seule fois.
 - **Appelant** : « Émettre le produit » (T-22, à venir).
+
+### POST /api/structured-products/:id/revalue
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; aucun body.
+- **Réponse** : `202`, `PricingView` en `PENDING` : la demande de calcul, à suivre par `GET /api/pricing/:id` (même polling que le prix). À `COMPLETED`, relire `GET /api/structured-products/:id` : un instantané est ajouté (`snapshots`), et si le moteur détecte un rappel le produit est `REDEEMED`. Une demande `FAILED` (cours indisponibles, délai dépassé) n'ajoute rien.
+- **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 { "code": "STRUCTURED_PRODUCT_NOT_REVALUABLE" }` → produit pas `ISSUED` (brouillon sans vie, remboursé qui ne se revalorise plus, D26), sans résultat, ou autre qu'un autocallable (seul produit dont le moteur rejoue la vie).
+- **Effets** : publie `pricing.requested` (`kind` `STRUCTURED`, avec `revaluation: { productId, result }`) ; backtest-engine lit les clôtures du ou des sous-jacents depuis la date de valeur, rejoue le produit et publie `pricing.completed` avec `revaluation` (`snapshot`, `redeemedOn`, `barrierTouchedOn`). core-backend l'attache par une transition gardée sur `ISSUED` : l'instantané du même jour est remplacé (rejeu sans effet), les 90 plus récents sont gardés, la barrière touchée ajoute l'événement `BARRIER_TOUCHED`, un rappel passe le produit en `REDEEMED`, coupe `autoTracking` et ajoute `RECALLED`. L'instantané n'a pas de risque : celui de l'émission reste dans `result.risk`.
+- **Appelant** : « Revaloriser » de la fiche produit (T-23, à venir).
+- **Source** : `controller/structured-product.controller.ts`, `services/structured-product.service.ts` (`revalue`, `applyRevaluation`), `consumers/pricing.consumer.ts`, `repositories/structured-product.repository.ts` (`attachRevaluation`).
 
 ### DELETE /api/structured-products/:id
 

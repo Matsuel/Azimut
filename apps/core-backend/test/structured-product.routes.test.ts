@@ -14,7 +14,8 @@ const updateDraft = spyOn(StructuredProductService.prototype, "updateDraft")
 const rename = spyOn(StructuredProductService.prototype, "rename")
 const issue = spyOn(StructuredProductService.prototype, "issue")
 const remove = spyOn(StructuredProductService.prototype, "remove")
-const spies = [create, list, get, updateDraft, rename, issue, remove]
+const revalue = spyOn(StructuredProductService.prototype, "revalue")
+const spies = [create, list, get, updateDraft, rename, issue, remove, revalue]
 
 let app: Awaited<ReturnType<typeof startApp>>
 beforeAll(async () => {
@@ -35,7 +36,7 @@ const send = (method: string, path: string, body?: unknown) =>
 test("sans session : 401 sur chaque route", async () => {
     signedIn = false
 
-    for (const [method, path] of [["POST", ""], ["GET", ""], ["GET", "/s1"], ["PUT", "/s1"], ["PATCH", "/s1/name"], ["POST", "/s1/issue"], ["DELETE", "/s1"]]) {
+    for (const [method, path] of [["POST", ""], ["GET", ""], ["GET", "/s1"], ["PUT", "/s1"], ["PATCH", "/s1/name"], ["POST", "/s1/issue"], ["POST", "/s1/revalue"], ["DELETE", "/s1"]]) {
         expect((await send(method!, path!, ["GET", "DELETE"].includes(method!) ? undefined : {})).status).toBe(401)
     }
 })
@@ -93,4 +94,14 @@ test("DELETE : 204 sans corps", async () => {
 
     expect(response.status).toBe(204)
     expect(remove.mock.calls[0]).toEqual(["s1", "u1"])
+})
+
+test("POST /:id/revalue : 202 avec la demande de pricing à suivre, le service reçoit le produit et l'utilisateur", async () => {
+    revalue.mockResolvedValue({ id: "p1", status: "PENDING" } as never)
+
+    const response = await send("POST", "/s1/revalue")
+
+    expect(response.status).toBe(202)
+    expect(await response.json()).toEqual({ id: "p1", status: "PENDING" })
+    expect(revalue.mock.calls[0]).toEqual(["s1", "u1"])
 })

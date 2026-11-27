@@ -34,6 +34,10 @@ class StructuredProductController {
         res.json(await this.service.issue(req.params.id as string, req.userId!))
     }
 
+    revalue = async (req: Request, res: Response) => {
+        res.status(202).json(await this.service.revalue(req.params.id as string, req.userId!))
+    }
+
     remove = async (req: Request, res: Response) => {
         await this.service.remove(req.params.id as string, req.userId!)
         res.status(204).end()

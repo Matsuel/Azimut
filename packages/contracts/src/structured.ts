@@ -427,6 +427,23 @@ export const structuredSnapshotSchema = z.object({
     barrierTouched: z.boolean(),
 });
 
+// Revalorisation d'un produit émis (D24), portée par une demande `pricing.requested` : seul core-backend la publie, jamais une saisie utilisateur
+export const structuredRevaluationRequestSchema = z.object({
+    productId: z.string().min(1),
+    // Dernier résultat du produit : ses conditions offertes (coupon, dates d'observation) restent celles du contrat
+    result: autocallableResultSchema,
+});
+
+// Résultat d'une revalorisation, porté par `pricing.completed` : core-backend l'attache au produit s'il est toujours `ISSUED`
+export const structuredRevaluationSchema = z.object({
+    productId: z.string().min(1),
+    snapshot: structuredSnapshotSchema,
+    // YYYY-MM-DD : date du rappel déclenché (le produit passe `REDEEMED`) ; null sans rappel
+    redeemedOn: z.iso.date().nullable(),
+    // YYYY-MM-DD : première date où la barrière de protection a été touchée ; null sinon
+    barrierTouchedOn: z.iso.date().nullable(),
+});
+
 export const structuredProductSchema = z.object({
     id: z.string(),
     name: structuredProductNameSchema,
@@ -450,5 +467,7 @@ export type StructuredProductStatus = (typeof STRUCTURED_PRODUCT_STATUSES)[numbe
 export type StructuredEventType = (typeof STRUCTURED_EVENT_TYPES)[number];
 export type StructuredProductWrite = z.infer<typeof structuredProductWriteSchema>;
 export type StructuredEvent = z.infer<typeof structuredEventSchema>;
+export type StructuredRevaluationRequest = z.infer<typeof structuredRevaluationRequestSchema>;
+export type StructuredRevaluation = z.infer<typeof structuredRevaluationSchema>;
 export type StructuredSnapshot = z.infer<typeof structuredSnapshotSchema>;
 export type StructuredProductDto = z.infer<typeof structuredProductSchema>;

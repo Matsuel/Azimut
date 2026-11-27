@@ -2,15 +2,19 @@ import { afterAll, afterEach, expect, spyOn, test } from "bun:test"
 import { PRICING_TOPICS } from "@azimut/contracts"
 import PricingConsumer from "../consumers/pricing.consumer"
 import PricingService from "../services/pricing.service"
+import StructuredProductService from "../services/structured-product.service"
 import { pricingResult } from "./pricing.fixture"
 
 const complete = spyOn(PricingService.prototype, "complete").mockResolvedValue()
 const fail = spyOn(PricingService.prototype, "fail").mockResolvedValue()
+const applyRevaluation = spyOn(StructuredProductService.prototype, "applyRevaluation").mockResolvedValue()
 afterAll(() => {
+    applyRevaluation.mockRestore()
     complete.mockRestore()
     fail.mockRestore()
 })
 afterEach(() => {
+    applyRevaluation.mockClear()
     complete.mockClear()
     fail.mockClear()
 })
@@ -23,6 +27,7 @@ test("pricing.completed valide : le service complète la demande", async () => {
     await new PricingConsumer().handle(event(PRICING_TOPICS.completed, { requestId: "p1", finishedAt, result: pricingResult }), context(PRICING_TOPICS.completed))
 
     expect(complete).toHaveBeenCalledTimes(1)
+    expect(applyRevaluation).toHaveBeenCalledWith(pricingResult)
     expect(fail).not.toHaveBeenCalled()
 })
 

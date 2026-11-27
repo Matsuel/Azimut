@@ -24,3 +24,6 @@ export const SUITABILITY_FEATURES = {
 
 // Ordre d'affichage des produits
 export const SUITABILITY_PRODUCTS: readonly StructuredProduct[] = ["AUTOCALLABLE", "REVERSE_CONVERTIBLE", "CAPITAL_GUARANTEED"]
+
+// Instantanés conservés par produit (D26) : à l'insertion, les plus anciens au-delà sont purgés
+export const STRUCTURED_MAX_SNAPSHOTS = 90

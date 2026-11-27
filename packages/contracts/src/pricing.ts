@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { kafkaEventSchema } from "./event";
-import { structuredInputSchema, structuredResultSchema } from "./structured";
+import { structuredInputSchema, structuredResultSchema, structuredRevaluationRequestSchema, structuredRevaluationSchema } from "./structured";
 
 export const PRICING_TOPICS = {
     requested: "pricing.requested",
@@ -121,7 +121,8 @@ export const pricingRequestedPayloadSchema = z.discriminatedUnion("kind", [
     optionPricingInputSchema.extend({ requestId: z.string().min(1) }),
     optionChainPricingInputSchema.extend({ requestId: z.string().min(1) }),
     optionMonteCarloPricingInputSchema.extend({ requestId: z.string().min(1) }),
-    structuredPricingInputSchema.extend({ requestId: z.string().min(1) }),
+    // `revaluation` : revalorisation d'un produit enregistré, absente d'un calcul ordinaire
+    structuredPricingInputSchema.extend({ requestId: z.string().min(1), revaluation: structuredRevaluationRequestSchema.optional() }),
 ]);
 
 export const pricingRequestedEventSchema = kafkaEventSchema(pricingRequestedPayloadSchema);
@@ -344,7 +345,8 @@ const optionChainPricingResultSchema = z.object({ kind: z.literal("OPTION_CHAIN"
 
 const optionMonteCarloPricingResultSchema = z.object({ kind: z.literal("OPTION_MC"), monteCarlo: optionMonteCarloResultSchema });
 
-const structuredPricingResultSchema = z.object({ kind: z.literal("STRUCTURED"), structured: structuredResultSchema });
+// `revaluation` : présent seulement pour la réponse à une revalorisation (D24)
+const structuredPricingResultSchema = z.object({ kind: z.literal("STRUCTURED"), structured: structuredResultSchema, revaluation: structuredRevaluationSchema.optional() });
 
 export const pricingResultSchema = z.discriminatedUnion("kind", [
     bondPricingResultSchema,
