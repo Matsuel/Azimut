@@ -27,7 +27,7 @@
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
 | T-30 | 5b | Contrat et engine : poids du panier (moyenne pondérée) | US-05, US-06 | contracts, backtest-engine | MUST | 2 | T-08 | `99efbd3` |
 | T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27, T-30 | `8bd4f3e` |
-| T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | — |
+| T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | `2f9ce19` |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
 | T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | — |
 | T-20 | 5c | Contrat : produit enregistré, statut et instantanés | US-09, US-10 | contracts | MUST | 3 | T-10 | — |
@@ -50,7 +50,7 @@
 | 3. Service | T-05 | 5 | livré |
 | 4. Écrans | T-06 → T-07 | 8 | livré |
 | 5a. Fondations moteur | T-10, T-14, T-08, T-09, T-15, T-16, T-11a | 27 | fait (`9abc61b` → `b354d9a`) |
-| 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-30, T-12a, T-12b, T-13, T-18 | 31 | en cours (T-12a faite ; reste T-12b, T-13, T-18) |
+| 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-30, T-12a, T-12b, T-13, T-18 | 31 | en cours (T-12a, T-12b faites ; reste T-13, T-18) |
 | 5c. Vie du produit | T-20, T-19a, T-19b | 11 | à faire |
 | 5d. Mes produits | T-24, T-21a, T-21b, T-22, T-23 | 23 | à faire |
 | 5e. Suivi automatique | T-25, T-26 | 7 | à faire |
@@ -373,13 +373,13 @@ Critères d’acceptation :
 
 ### T-12b · Parcours : étapes 3 à 5 (payoff, marché, marge)
 
-- **US** : US-04, US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-12a · **Commits** : —
+- **US** : US-04, US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-12a · **Commits** : `2f9ce19`
 - **Fichiers** : `apps/web/src/features/structured/`, `messages/`, `COMPONENTS.md`
 
 Critères d’acceptation :
-- [ ] Étape 4 : corrélations modifiables avec pastille « modifiée » et retour à l'historique (`useMarketPrefill` renvoie `historicalCorrelations`), `InfoHint` `structuredCorrelation` (D13).
-- [ ] Étape 3 : payoff et réglages des trois produits, nominal en devise et niveaux en prix (D14) ; étape 4 : volatilité (implicite préremplie), spread de financement, coupon mémoire ; étape 5 : marge cible.
-- [ ] `InfoHint` par champ ; glossaire FR et EN : marge cible, spread de financement, coupon mémoire, volatilité implicite.
+- [x] Étape 4 : corrélations modifiables avec pastille « modifiée » et retour à l'historique (`useMarketPrefill` renvoie `historicalCorrelations`), `InfoHint` `structuredCorrelation` (D13).
+- [x] Étape 3 : payoff et réglages des trois produits, nominal en devise et niveaux en prix (D14) ; étape 4 : volatilité (implicite préremplie), spread de financement, coupon mémoire ; étape 5 : marge cible et compromis marge · coupon.
+- [x] `InfoHint` par champ ; glossaire FR et EN : marge cible, spread de financement, coupon mémoire, volatilité implicite.
 
 ### T-13 · Étape Résultat : décomposition, payoff et corrélations du panier
 
