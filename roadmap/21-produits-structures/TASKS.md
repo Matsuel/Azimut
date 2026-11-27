@@ -20,7 +20,7 @@
 | T-15 | 5a | Engine : spread de financement, fréquence d'observation et coupon mémoire | US-04, US-07 | backtest-engine | MUST | 5 | T-10 | `40b8625` |
 | T-16 | 5a | Volatilité implicite préremplie par sous-jacent | US-05 | market-service | MUST | 3 | T-10 | `1505fc9` |
 | T-11a | 5a | Market-service : historique du panier (volatilités, dividendes, corrélations) | US-05 | market-service | MUST | 3 | T-10, T-16 | `2e9c2dd` |
-| T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | — |
+| T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | — |
 | T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a | — |
@@ -305,12 +305,12 @@ Critères d’acceptation :
 
 ### T-17 · Engine : risque du produit (delta, vega, corrélation, marge nette)
 
-- **US** : US-08 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-10, T-08, T-15 · **Commits** : —
+- **US** : US-08 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-10, T-08, T-15 · **Commits** : `68c5024`
 - **Fichiers** : `apps/backtest-engine/engine/structured-risk.ts` (nouveau), tests
 
 Critères d’acceptation :
-- [ ] Delta (devise) et vega (par point) par sous-jacent, sensibilité à la corrélation (+ 10 points), par bump and reprice à tirages identiques (D20).
-- [ ] Marge nette = marge − coût de couverture saisi ; test : sur un capital garanti à un sous-jacent, le delta est proche de celui de `optionGreeks` × participation.
+- [x] Delta (devise) et vega (par point) par sous-jacent, sensibilité à la corrélation (+ 10 points), par bump and reprice à tirages identiques (D20).
+- [x] Marge nette = marge − coût de couverture saisi ; test : sur un capital garanti à un sous-jacent, le delta est proche de celui de `optionGreeks` × participation.
 
 ### T-11b · Core-backend : validation, pipeline et anciens résultats
 
