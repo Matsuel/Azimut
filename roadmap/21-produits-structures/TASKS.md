@@ -29,7 +29,7 @@
 | T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27, T-30 | `8bd4f3e` |
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | `2f9ce19` |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | `ee02ca1` |
-| T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | `HASH` |
+| T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | `178a05a` |
 | T-20 | 5c | Contrat : produit enregistré, statut et instantanés | US-09, US-10 | contracts | MUST | 3 | T-10 | — |
 | T-19a | 5c | Engine : vie du produit, observations, rappel et barrière | US-10 | backtest-engine | MUST | 5 | T-08, T-15, T-17 | — |
 | T-19b | 5c | Engine : vie du produit, valeur à date | US-10 | backtest-engine | MUST | 3 | T-19a | — |
@@ -392,7 +392,7 @@ Critères d’acceptation :
 
 ### T-18 · Étape Résultat : carte Risque
 
-- **US** : US-08 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b, T-14, T-17 · **Commits** : `HASH`
+- **US** : US-08 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b, T-14, T-17 · **Commits** : `178a05a`
 - **Fichiers** : `apps/web/src/features/structured/`, `COMPONENTS.md`, `messages/`
 
 Critères d’acceptation :
