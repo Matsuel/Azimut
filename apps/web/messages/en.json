@@ -2744,6 +2744,14 @@
             "PROJECTION_COMPLETED": {
                 "title": "Projection completed",
                 "detail": "{name} · {scenarios} paths · loss probability {lossProbability}"
+            },
+            "STRUCTURED_PRODUCT_EVENT": {
+                "title": "Structured product",
+                "detail": {
+                    "RECALLED": "{name} · called on {date}, the product is redeemed",
+                    "BARRIER_TOUCHED": "{name} · protection barrier touched on {date}",
+                    "MATURITY_NEAR": "{name} · matures on {date}"
+                }
             }
         }
     },
@@ -2790,11 +2798,3 @@
         }
     }
 }
-            },
-            "STRUCTURED_PRODUCT_EVENT": {
-                "title": "Structured product",
-                "detail": {
-                    "RECALLED": "{name} · called on {date}, the product is redeemed",
-                    "BARRIER_TOUCHED": "{name} · protection barrier touched on {date}",
-                    "MATURITY_NEAR": "{name} · matures on {date}"
-                }
