@@ -27,10 +27,10 @@ function observationDate(valueDate: string, index: number, perYear: number): str
  *
  * Le flux d'une trajectoire est linéaire en le coupon : `a + coupon × b`. La simulation cumule les sommes de `a` et `b` une fois ; avec une
  * marge cible (D12) le coupon est résolu exactement sur ces mêmes tirages (graine fixe : reproductible), sans itération.
- * `underlyings` remplace ceux de l'entrée (risque, D20). Fonction pure : mêmes paramètres et même `seed`, mêmes sorties. Lève si la volatilité sort de la plage numérique ou si la marge cible
+ * `underlyings` remplace ceux de l'entrée (risque, D20). `elapsed` : observations déjà passées d'un produit en vie (D24), que le coupon mémoire compte encore ; `maturityYears` et `nonCallObservations` sont alors ceux du reste de vie. Fonction pure : mêmes paramètres et même `seed`, mêmes sorties. Lève si la volatilité sort de la plage numérique ou si la marge cible
  * est inatteignable (coupon négatif).
  */
-export function priceAutocallable(input: AutocallableInput, seed: number, paths = AUTOCALL_PATHS, underlyings: Underlyings = resolveUnderlyings(input)): AutocallableResult {
+export function priceAutocallable(input: AutocallableInput, seed: number, paths = AUTOCALL_PATHS, underlyings: Underlyings = resolveUnderlyings(input), elapsed = 0): AutocallableResult {
     const { nominal, maturityYears, rate, valueDate } = input;
     const recallLevel = levelOf(input.recallLevel, input.recallPrice, input.spot);
     const protectionBarrier = levelOf(input.protectionBarrier, input.protectionBarrierPrice, input.spot);
@@ -41,7 +41,7 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
     const total = maturityYears * perYear;
     const step = 1 / perYear;
     // Années de coupon versées à la période `index` : toutes les périodes écoulées avec mémoire, la seule période courante sans
-    const couponYears = (index: number) => (memory ? index * step : step);
+    const couponYears = (index: number) => (memory ? (elapsed + index) * step : step);
 
     const { assets, correlations, mode, weights } = underlyings;
     const starts = assets.map(({ start }) => start ?? 1);
