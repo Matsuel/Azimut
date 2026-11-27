@@ -26,7 +26,7 @@
 | T-17 | 5b | Engine : risque du produit (delta, vega, corrélation, marge nette) | US-08 | backtest-engine | MUST | 5 | T-10, T-08, T-15 | `68c5024` |
 | T-11b | 5b | Core-backend : validation, pipeline et anciens résultats | US-04, US-05, US-06 | core-backend | MUST | 3 | T-08, T-09, T-10, T-15, T-17, T-11a | `3e9e581` |
 | T-30 | 5b | Contrat et engine : poids du panier (moyenne pondérée) | US-05, US-06 | contracts, backtest-engine | MUST | 2 | T-08 | `99efbd3` |
-| T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27, T-30 | — |
+| T-12a | 5b | Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier) | US-05, US-06 | web | MUST | 3 | T-11b, T-14, T-27, T-30 | `8bd4f3e` |
 | T-12b | 5b | Parcours : étapes 3 à 5 (payoff, marché, marge) | US-04, US-05, US-06 | web | MUST | 3 | T-12a, T-28, T-29 | — |
 | T-13 | 5b | Étape Résultat : décomposition, payoff et corrélations du panier | US-05, US-06 | web | MUST | 3 | T-11b, T-14 | — |
 | T-18 | 5b | Étape Résultat : carte Risque | US-08 | web | MUST | 3 | T-11b, T-14, T-17 | — |
@@ -41,7 +41,7 @@
 | T-25 | 5e | Core-backend : job quotidien de suivi et alertes d'événements | US-11 | core-backend | MUST | 5 | T-21b | — |
 | T-26 | 5e | Interrupteur de suivi automatique et alertes sur la fiche | US-11 | web | MUST | 2 | T-23, T-25 | — |
 
-**Total** : 126 points — MUST 126, SHOULD 0 (29 livrés, 97 de l'évolution du 2026-11-25 ; 84 avant le découpage en lots, T-11, T-12 et T-21 gagnent chacune 1 à 2 points une fois scindées).
+**Total** : 128 points — MUST 128, SHOULD 0 (29 livrés, 99 de l'évolution du 2026-11-25 ; 84 avant le découpage en lots, T-11, T-12 et T-21 gagnent chacune 1 à 2 points une fois scindées).
 
 | Lot | Tâches | Points | État |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@
 | 3. Service | T-05 | 5 | livré |
 | 4. Écrans | T-06 → T-07 | 8 | livré |
 | 5a. Fondations moteur | T-10, T-14, T-08, T-09, T-15, T-16, T-11a | 27 | fait (`9abc61b` → `b354d9a`) |
-| 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-12a, T-12b, T-13, T-18 | 29 | en cours (T-17, T-11b faites) |
+| 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-30, T-12a, T-12b, T-13, T-18 | 31 | en cours (T-12a faite ; reste T-12b, T-13, T-18) |
 | 5c. Vie du produit | T-20, T-19a, T-19b | 11 | à faire |
 | 5d. Mes produits | T-24, T-21a, T-21b, T-22, T-23 | 23 | à faire |
 | 5e. Suivi automatique | T-25, T-26 | 7 | à faire |
@@ -363,13 +363,13 @@ Critères d’acceptation :
 
 ### T-12a · Parcours : squelette, résumé, nom, étapes 1 et 2 (besoin, panier)
 
-- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b, T-14 · **Commits** : —
+- **US** : US-05, US-06 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-11b, T-14 · **Commits** : `8bd4f3e`
 - **Fichiers** : `apps/web/src/features/structured/`, `messages/`, `COMPONENTS.md`
 
 Critères d’acceptation :
-- [ ] Navigation libre entre les six étapes, résumé du produit toujours visible (D19) ; champ « Nom du produit » à l'étape 1, prérempli (D22) ; aucune valeur métier calculée côté web.
-- [ ] Étape 1 : besoin du client, propose un type de produit ; étape 2 : sous-jacents (`SymbolPicker`) et mode du panier, corrélations modifiables avec pastille « modifiée » (D13).
-- [ ] `InfoHint` par champ ; glossaire FR et EN : mode du panier, corrélation.
+- [x] Navigation libre entre les six étapes, résumé du produit toujours visible (D19) ; champ « Nom du produit » à l'étape 1, prérempli (D22) ; aucune valeur métier calculée côté web.
+- [x] Étape 1 : besoin du client, propose un type de produit ; étape 2 : sous-jacents (`SymbolPicker`) et mode du panier, corrélations modifiables avec pastille « modifiée » (D13).
+- [x] `InfoHint` par champ ; glossaire FR et EN : mode du panier, corrélation.
 
 ### T-12b · Parcours : étapes 3 à 5 (payoff, marché, marge)
 
