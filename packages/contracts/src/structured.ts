@@ -327,3 +327,51 @@ export type StructuredResult = z.infer<typeof structuredResultSchema>;
 export type CapitalGuaranteedResult = z.infer<typeof capitalGuaranteedResultSchema>;
 export type ReverseConvertibleResult = z.infer<typeof reverseConvertibleResultSchema>;
 export type AutocallableResult = z.infer<typeof autocallableResultSchema>;
+
+// Adéquation d'un produit au besoin du client (D32) : étape 1 du parcours, règles pédagogiques, pas un conseil en investissement
+export const STRUCTURED_VIEWS = ["BULLISH", "NEUTRAL", "CAUTIOUS"] as const;
+export const STRUCTURED_RISK_PROFILES = ["PRUDENT", "BALANCED", "DYNAMIC"] as const;
+export const STRUCTURED_NEEDS = ["PROTECTION", "INCOME", "PARTICIPATION"] as const;
+export const STRUCTURED_FITS = ["RECOMMENDED", "POSSIBLE", "POOR"] as const;
+// Causes d'une adéquation : l'écran en rend une phrase, jamais le backend
+export const STRUCTURED_SUITABILITY_REASONS = [
+    "CAPITAL_PROTECTED",
+    "PARTICIPATION_TO_RISE",
+    "NO_COUPON",
+    "FIXED_COUPON",
+    "REGULAR_COUPON",
+    "EARLY_RECALL",
+    "NO_EARLY_RECALL",
+    "CAPITAL_EXPOSED_FROM_START",
+    "CAPITAL_EXPOSED_BELOW_BARRIER",
+    "VIEW_CAUTIOUS",
+    "VIEW_BULLISH_CAPPED",
+    "PROFILE_PRUDENT",
+    "PROFILE_DYNAMIC",
+    "LOSS_BELOW_BARRIER",
+    "SHORT_HORIZON",
+] as const;
+
+export const structuredSuitabilityInputSchema = z.object({
+    view: z.enum(STRUCTURED_VIEWS),
+    riskProfile: z.enum(STRUCTURED_RISK_PROFILES),
+    need: z.enum(STRUCTURED_NEEDS),
+    // Années entières entre STRUCTURED_MATURITY_BOUNDS.min et .max
+    horizonYears: z.number().int().min(STRUCTURED_MATURITY_BOUNDS.min).max(STRUCTURED_MATURITY_BOUNDS.max),
+    // Ratio du capital (0.4 = 40 %) : perte maximale que le client tolère
+    maxLoss: z.number().min(0).max(1),
+});
+
+export const structuredSuitabilitySchema = z.object({
+    products: z.array(
+        z.object({
+            product: z.enum(STRUCTURED_PRODUCTS),
+            fit: z.enum(STRUCTURED_FITS),
+            reasons: z.array(z.enum(STRUCTURED_SUITABILITY_REASONS)),
+        }),
+    ),
+});
+
+export type StructuredSuitabilityInput = z.infer<typeof structuredSuitabilityInputSchema>;
+export type StructuredSuitability = z.infer<typeof structuredSuitabilitySchema>;
+export type StructuredFit = (typeof STRUCTURED_FITS)[number];

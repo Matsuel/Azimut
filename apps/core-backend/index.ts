@@ -13,6 +13,7 @@ import backtestRouter from './routes/backtest';
 import riskRouter from './routes/risk';
 import projectionRouter from './routes/projection';
 import pricingRouter from './routes/pricing';
+import structuredRouter from './routes/structured';
 import accountRouter from './routes/account';
 import monitoringRouter from './routes/monitoring';
 import { Logger, onShutdown } from '@azimut/utils';
@@ -65,6 +66,7 @@ app.use(riskRouter);
 app.use(projectionRouter);
 app.use('/api/pricing', pricingCreateRateLimit);
 app.use(pricingRouter);
+app.use(structuredRouter);
 app.use(accountRouter);
 app.use(monitoringRouter);
 

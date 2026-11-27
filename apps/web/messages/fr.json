@@ -24,6 +24,7 @@
         "BACKTEST_QUEUE_FAILED": "Le backtest n’a pas pu être mis en file d’attente. Relancez-le.",
         "INVALID_RISK_LIMIT": "Le seuil de drawdown doit être un entier de 1 % à 99 %.",
         "INVALID_PRICING": "La saisie de l’obligation est invalide.",
+        "INVALID_STRUCTURED_SUITABILITY": "Le besoin du client est invalide.",
         "PRICING_NOT_FOUND": "Ce calcul est introuvable.",
         "PRICING_QUEUE_FAILED": "Le calcul n’a pas pu être lancé. Réessayez.",
         "SYMBOLS_NOT_UNIQUE": "Chaque actif ne peut apparaître qu’une fois.",

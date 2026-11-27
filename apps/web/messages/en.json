@@ -24,6 +24,7 @@
         "BACKTEST_QUEUE_FAILED": "The backtest could not be queued. Run it again.",
         "INVALID_RISK_LIMIT": "The drawdown limit must be a whole number from 1% to 99%.",
         "INVALID_PRICING": "The bond input is invalid.",
+        "INVALID_STRUCTURED_SUITABILITY": "The client need is invalid.",
         "PRICING_NOT_FOUND": "This calculation was not found.",
         "PRICING_QUEUE_FAILED": "The calculation could not be started. Try again.",
         "SYMBOLS_NOT_UNIQUE": "Each asset can only appear once.",

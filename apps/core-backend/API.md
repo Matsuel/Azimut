@@ -36,6 +36,7 @@ Catalogue des routes HTTP exposées par core-backend (port 8000) et appelées pa
 - [Risque](#risque) : `GET /api/risk/:backtestId`, `PUT /api/risk/:backtestId/constraint`
 - [Projection](#projection) : `GET /api/projection/:backtestId`
 - [Pricing](#pricing) : `POST /api/pricing`, `GET /api/pricing/:id`
+- [Produits structurés](#produits-structurés) : `POST /api/structured/suitability`
 - [Compte](#compte) : `POST /api/account/reset`
 - [Monitoring (admin)](#monitoring-admin) : `GET /api/admin/monitoring/services`
 
@@ -443,6 +444,23 @@ Calcul de prix demandé à backtest-engine par `pricing.requested`, résultat re
 - **Effets** : aucun. Les transitions `PENDING` → `COMPLETED` / `FAILED` viennent de `pricing.completed` / `pricing.failed` (gardées par statut, un rejeu est ignoré).
 - **Appelant** : `getPricing` (`features/pricing/api.ts`), hook `usePricing()`.
 - **Source** : `routes/pricing/pricing.routes.ts`, `controller/pricing.controller.ts`, `services/pricing.service.ts`.
+
+## Produits structurés
+
+Parcours de structuration (feature 21) ; le prix passe par `POST /api/pricing` (`kind` `STRUCTURED`).
+
+### POST /api/structured/suitability
+
+- **Auth** : session requise.
+- **Entrée** : body `StructuredSuitabilityInput` (`packages/contracts/src/structured.ts`) : `view` (`BULLISH`, `NEUTRAL`, `CAUTIOUS`), `riskProfile` (`PRUDENT`, `BALANCED`, `DYNAMIC`), `need` (`PROTECTION`, `INCOME`, `PARTICIPATION`), `horizonYears` (entier de 1 à 10), `maxLoss` (ratio du capital 0..1, perte tolérée).
+- **Réponse** : `200`, `StructuredSuitability` : `products`, un par type (autocallable, reverse convertible, capital garanti, dans cet ordre), avec `fit` (`RECOMMENDED`, `POSSIBLE`, `POOR`) et `reasons` (codes `STRUCTURED_SUITABILITY_REASONS`, jamais de texte : le web rend une phrase par code). Règles pédagogiques (D32) : score de départ du besoin moins un point par réserve (vue, profil, perte tolérée sous la barrière usuelle de 60 %, horizon sous 2 ans), constantes de `constants/structured.constants.ts`.
+  ```json
+  { "products": [ { "product": "AUTOCALLABLE", "fit": "RECOMMENDED", "reasons": ["REGULAR_COUPON", "EARLY_RECALL", "CAPITAL_EXPOSED_BELOW_BARRIER"] } ] }
+  ```
+- **Erreurs** : `400 { "code": "INVALID_STRUCTURED_SUITABILITY", "issues": [ZodIssue] }` ; `401`.
+- **Effets** : aucun (calcul pur, pas de base ni d'événement).
+- **Appelant** : étape 1 du parcours Structuration (lot 5b de la feature 21, à venir).
+- **Source** : `routes/structured/structured.routes.ts`, `controller/structured.controller.ts`, `services/structured-suitability.service.ts`.
 
 ## Compte
 
