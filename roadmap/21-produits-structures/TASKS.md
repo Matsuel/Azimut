@@ -33,13 +33,13 @@
 | T-20 | 5c | Contrat : produit enregistré, statut et instantanés | US-09, US-10 | contracts | MUST | 3 | T-10 | `831b46a` |
 | T-19a | 5c | Engine : vie du produit, observations, rappel et barrière | US-10 | backtest-engine | MUST | 5 | T-08, T-15, T-17 | `863a047` |
 | T-19b | 5c | Engine : vie du produit, valeur à date | US-10 | backtest-engine | MUST | 3 | T-19a | `3a719f4` |
-| T-24 | 5d | Maquette : liste « Mes produits » et fiche produit | US-09, US-10 | design | MUST | 3 | T-14 | — |
-| T-21a | 5d | Core-backend : table produit, CRUD, renommage et émission | US-09 | core-backend | MUST | 5 | T-11b, T-20 | — |
-| T-21b | 5d | Core-backend : revalorisation, instantanés et remboursement | US-10 | core-backend | MUST | 5 | T-21a, T-19b | — |
-| T-22 | 5d | Liste « Mes produits » et enregistrement depuis le résultat | US-09 | web | MUST | 5 | T-13, T-12b, T-21a, T-24 | — |
-| T-23 | 5d | Fiche produit : évolution et vie du contrat | US-10 | web | MUST | 5 | T-21b, T-24 | — |
-| T-25 | 5e | Core-backend : job quotidien de suivi et alertes d'événements | US-11 | core-backend | MUST | 5 | T-21b | — |
-| T-26 | 5e | Interrupteur de suivi automatique et alertes sur la fiche | US-11 | web | MUST | 2 | T-23, T-25 | — |
+| T-24 | 5d | Maquette : liste « Mes produits » et fiche produit | US-09, US-10 | design | MUST | 3 | T-14 | `27bd19f` |
+| T-21a | 5d | Core-backend : table produit, CRUD, renommage et émission | US-09 | core-backend | MUST | 5 | T-11b, T-20 | `b1d9a50` |
+| T-21b | 5d | Core-backend : revalorisation, instantanés et remboursement | US-10 | core-backend | MUST | 5 | T-21a, T-19b | `3823e36`, `9471036` |
+| T-22 | 5d | Liste « Mes produits » et enregistrement depuis le résultat | US-09 | web | MUST | 5 | T-13, T-12b, T-21a, T-24 | `aaa8c9e` |
+| T-23 | 5d | Fiche produit : évolution et vie du contrat | US-10 | web | MUST | 5 | T-21b, T-24 | `405eb15` |
+| T-25 | 5e | Core-backend : job quotidien de suivi et alertes d'événements | US-11 | core-backend | MUST | 5 | T-21b | `5053792`, `72d571f` |
+| T-26 | 5e | Interrupteur de suivi automatique et alertes sur la fiche | US-11 | web | MUST | 2 | T-23, T-25 | `f3723e1` |
 
 **Total** : 128 points — MUST 128, SHOULD 0 (29 livrés, 99 de l'évolution du 2026-11-25 ; 84 avant le découpage en lots, T-11, T-12 et T-21 gagnent chacune 1 à 2 points une fois scindées).
 
@@ -52,8 +52,8 @@
 | 5a. Fondations moteur | T-10, T-14, T-08, T-09, T-15, T-16, T-11a | 27 | fait (`9abc61b` → `b354d9a`) |
 | 5b. Parcours six étapes et risque | T-17, T-11b, T-29, T-28, T-27, T-30, T-12a, T-12b, T-13, T-18 | 31 | fait (T-18 faite) |
 | 5c. Vie du produit | T-20, T-19a, T-19b | 11 | fait |
-| 5d. Mes produits | T-24, T-21a, T-21b, T-22, T-23 | 23 | à faire |
-| 5e. Suivi automatique | T-25, T-26 | 7 | à faire |
+| 5d. Mes produits | T-24, T-21a, T-21b, T-22, T-23 | 23 | fait |
+| 5e. Suivi automatique | T-25, T-26 | 7 | fait |
 
 **Livraison par lot** : une seule branche, `feat/21-produits-structures`, et une seule PR vers `develop` à la fin de la feature ; les lots 5a à 5e sont des étapes de développement, chacune finie quand `bun run verify` passe et que ses commits sont poussés. Un commit par étape verte. Un lot sans écran (5a, 5c) se prouve par ses tests et, côté route, par `API.md`. Services à redémarrer signalés à la fin de chaque lot (contrat Kafka ou migration).
 
@@ -435,50 +435,50 @@ Critères d’acceptation :
 
 ### T-24 · Maquette : liste « Mes produits » et fiche produit
 
-- **US** : US-09, US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-14 · **Commits** : —
+- **US** : US-09, US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-14 · **Commits** : `27bd19f`
 - **Fichiers** : Figma, section de la feature
 
 Critères d’acceptation :
-- [ ] Liste (statuts, actions), fiche (statistiques, courbe d'évolution, chronologie), états brouillon et émis, depuis les cadres 11 (liste des backtests), 13 (résultat) et 35 à 38.
+- [x] Liste (statuts, actions), fiche (statistiques, courbe d'évolution, chronologie), états brouillon et émis, depuis les cadres 11 (liste des backtests), 13 (résultat) et 35 à 38.
 
 ### T-21a · Core-backend : table produit, CRUD, renommage et émission
 
-- **US** : US-09 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-11b, T-20 · **Commits** : —
+- **US** : US-09 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-11b, T-20 · **Commits** : `b1d9a50`
 - **Fichiers** : `prisma/schema.prisma` (migration additive), `repositories/`, `services/structured-product.service.ts`, `routes/`, `API.md`, tests
 
 Critères d’acceptation :
-- [ ] Créer, lister, lire, modifier un brouillon, supprimer, renommer (un produit émis peut être renommé : le nom n'est pas un terme du contrat) ; propriétaire = utilisateur connecté (D22).
-- [ ] « Émettre » fige les termes, une seule fois (garde par statut) ; modifier un `ISSUED` refusé (D23).
-- [ ] Aucune route ne lit ou n'écrit le produit d'un autre utilisateur.
+- [x] Créer, lister, lire, modifier un brouillon, supprimer, renommer (un produit émis peut être renommé : le nom n'est pas un terme du contrat) ; propriétaire = utilisateur connecté (D22).
+- [x] « Émettre » fige les termes, une seule fois (garde par statut) ; modifier un `ISSUED` refusé (D23).
+- [x] Aucune route ne lit ou n'écrit le produit d'un autre utilisateur.
 
 ### T-21b · Core-backend : revalorisation, instantanés et remboursement
 
-- **US** : US-10 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-21a, T-19b · **Commits** : —
+- **US** : US-10 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-21a, T-19b · **Commits** : `3823e36`, `9471036`
 - **Fichiers** : `repositories/`, `services/structured-product.service.ts`, `API.md`, tests
 
 Critères d’acceptation :
-- [ ] Revalorisation : publie sur `pricing.*` avec l'identifiant du produit ; le consommateur attache l'instantané, idempotent (D24).
-- [ ] Au plus 90 instantanés par produit, les plus anciens purgés à l'insertion (D26) ; un produit supprimé efface ses instantanés.
-- [ ] Un rappel détecté par la revalorisation passe le produit `ISSUED` en `REDEEMED` (transition gardée par statut), coupe le suivi automatique et notifie une fois ; un `REDEEMED` ne se revalorise plus (D26).
+- [x] Revalorisation : publie sur `pricing.*` avec l'identifiant du produit ; le consommateur attache l'instantané, idempotent (D24).
+- [x] Au plus 90 instantanés par produit, les plus anciens purgés à l'insertion (D26) ; un produit supprimé efface ses instantanés.
+- [x] Un rappel détecté par la revalorisation passe le produit `ISSUED` en `REDEEMED` (transition gardée par statut), coupe le suivi automatique et notifie une fois ; un `REDEEMED` ne se revalorise plus (D26).
 
 ### T-22 · Liste « Mes produits » et enregistrement depuis le résultat
 
-- **US** : US-09 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-13, T-12b, T-21a, T-24 · **Commits** : —
+- **US** : US-09 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-13, T-12b, T-21a, T-24 · **Commits** : `aaa8c9e`
 - **Fichiers** : `apps/web/src/features/structured/`, `COMPONENTS.md`, `messages/`
 
 Critères d’acceptation :
-- [ ] « Enregistrer » à l'étape Résultat ; liste avec statut, juste valeur, marge, date ; ouvrir, dupliquer, supprimer avec confirmation ; composants des listes existantes réutilisés (D21).
-- [ ] Un brouillon rouvert reprend le parcours en six étapes ; « Émettre » avec confirmation.
+- [x] « Enregistrer » à l'étape Résultat ; liste avec statut, juste valeur, marge, date ; ouvrir, dupliquer, supprimer avec confirmation ; composants des listes existantes réutilisés (D21).
+- [x] Un brouillon rouvert reprend le parcours en six étapes ; « Émettre » avec confirmation.
 
 ### T-23 · Fiche produit : évolution et vie du contrat
 
-- **US** : US-10 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-21b, T-24 · **Commits** : —
+- **US** : US-10 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-21b, T-24 · **Commits** : `405eb15`
 - **Fichiers** : `apps/web/src/features/structured/`, `COMPONENTS.md`, `messages/`
 
 Critères d’acceptation :
-- [ ] Courbe des instantanés (juste valeur, delta) avec `ChartContainer`, bouton « Revaloriser », chronologie des observations (rappel, barrière touchée, flux payés), `InfoHint` par résultat.
-- [ ] Rien calculé côté web ; `<Dash />` pour un produit sans instantané.
-- [ ] État « Remboursé » : badge, courbe arrêtée, pas de bouton Revaloriser.
+- [x] Courbe des instantanés (juste valeur, delta) avec `ChartContainer`, bouton « Revaloriser », chronologie des observations (rappel, barrière touchée, flux payés), `InfoHint` par résultat.
+- [x] Rien calculé côté web ; `<Dash />` pour un produit sans instantané.
+- [x] État « Remboursé » : badge, courbe arrêtée, pas de bouton Revaloriser.
 
 ## Lot 5e — Suivi automatique
 
@@ -486,19 +486,19 @@ Critères d’acceptation :
 
 ### T-25 · Core-backend : job quotidien de suivi et alertes d'événements
 
-- **US** : US-11 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-21b · **Commits** : —
+- **US** : US-11 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-21b · **Commits** : `5053792`, `72d571f`
 - **Fichiers** : `apps/core-backend/`, `prisma/schema.prisma` (champ `autoTrack`, additif), `API.md`, tests
 
 Critères d’acceptation :
-- [ ] Un job quotidien après la clôture publie la revalorisation de chaque produit `ISSUED` suivi, au plus une fois par jour (garde par date) ; `env.ts` porte l'heure et le plafond par utilisateur (D25).
-- [ ] Un événement du contrat publie `notification.requested` avec une `dedupKey` par produit et par événement ; rejouer le job ne duplique pas la notification.
-- [ ] Un produit supprimé ou arrivé à échéance sort du suivi.
+- [x] Un job quotidien après la clôture publie la revalorisation de chaque produit `ISSUED` suivi, au plus une fois par jour (garde par date) ; `env.ts` porte l'heure et le plafond par utilisateur (D25).
+- [x] Un événement du contrat publie `notification.requested` avec une `dedupKey` par produit et par événement ; rejouer le job ne duplique pas la notification.
+- [x] Un produit supprimé ou arrivé à échéance sort du suivi.
 
 ### T-26 · Interrupteur de suivi automatique et alertes sur la fiche
 
-- **US** : US-11 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-23, T-25 · **Commits** : —
+- **US** : US-11 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-23, T-25 · **Commits** : `f3723e1`
 - **Fichiers** : `apps/web/src/features/structured/`, `COMPONENTS.md`, `messages/`
 
 Critères d’acceptation :
-- [ ] Interrupteur sur la fiche d'un produit émis (composant existant, `InfoHint`), plafond atteint signalé par l'erreur de l'API.
-- [ ] Types de notification d'événement ajoutés aux dictionnaires FR et EN.
+- [x] Interrupteur sur la fiche d'un produit émis (composant existant, `InfoHint`), plafond atteint signalé par l'erreur de l'API.
+- [x] Types de notification d'événement ajoutés aux dictionnaires FR et EN.
