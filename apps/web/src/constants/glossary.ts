@@ -69,6 +69,7 @@ export const GLOSSARY = {
     },
     structuredBasketMode: { source: "apps/backtest-engine/engine/basket.ts · aggregate" },
     structuredCorrelation: { source: "apps/backtest-engine/engine/basket.ts · cholesky" },
+    structuredAutoTracking: { source: "apps/core-backend/services/structured-product.service.ts · setTracking" },
     structuredSnapshots: { source: "apps/backtest-engine/engine/structured-life.ts · valueProduct (snapshot)" },
     structuredGainToDate: { source: "apps/backtest-engine/engine/structured-life.ts · valueProduct (gain)" },
     structuredDelta: { source: "apps/backtest-engine/engine/structured-risk.ts · structuredRisk (delta)" },

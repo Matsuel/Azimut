@@ -4,14 +4,17 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { NextIntlClientProvider } from "next-intl"
 import fr from "../messages/fr.json"
 import type { StructuredProductDto } from "../src/features/structured/types"
+import { ApiError } from "../src/lib/api"
 
 const renameProduct = mock()
 const revalueProduct = mock()
 const getPricing = mock()
+const setTracking = mock()
 const noop = mock()
 mock.module("../src/features/structured/api", () => ({
     renameProduct,
     revalueProduct,
+    setTracking,
     createProduct: noop,
     deleteProduct: noop,
     getProduct: noop,
@@ -87,7 +90,7 @@ function renderSheet(value: StructuredProductDto) {
 
 afterEach(cleanup)
 beforeEach(() => {
-    for (const fake of [renameProduct, revalueProduct, getPricing]) fake.mockReset()
+    for (const fake of [renameProduct, revalueProduct, getPricing, setTracking]) fake.mockReset()
 })
 
 test("chronologie : les observations passent de « à venir » à « rappel non déclenché » à la date du dernier instantané", () => {
@@ -169,4 +172,26 @@ test("revaloriser : la demande est suivie jusqu'à sa fin, un échec affiche son
     fireEvent.click(screen.getByRole("button", { name: "Revaloriser" }))
     await waitFor(() => expect(revalueProduct).toHaveBeenCalledWith("p1"))
     await waitFor(() => expect(screen.getByText(/La revalorisation a échoué/)).toBeTruthy())
+})
+
+test("suivi automatique : l'interrupteur envoie la valeur choisie, le plafond atteint affiche le message de l'API", async () => {
+    setTracking.mockResolvedValueOnce(product({ autoTracking: true }))
+    renderSheet(product())
+    fireEvent.click(screen.getByRole("switch", { name: /Suivi automatique/ }))
+    await waitFor(() => expect(setTracking).toHaveBeenCalledWith("p1", true))
+    cleanup()
+
+    renderSheet(product({ autoTracking: true }))
+    expect(screen.getByText(/Prochain instantané/)).toBeTruthy()
+    cleanup()
+
+    setTracking.mockRejectedValueOnce(new ApiError(409, "Conflict", { code: "STRUCTURED_TRACKING_LIMIT_REACHED" }))
+    renderSheet(product())
+    fireEvent.click(screen.getByRole("switch", { name: /Suivi automatique/ }))
+    await waitFor(() => expect(screen.getByText(/Trop de produits suivis automatiquement/)).toBeTruthy())
+})
+
+test("suivi automatique : pas de carte pour un produit remboursé", () => {
+    renderSheet(product({ status: "REDEEMED" }))
+    expect(screen.queryByRole("switch")).toBeNull()
 })

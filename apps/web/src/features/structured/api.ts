@@ -75,3 +75,12 @@ export async function renameProduct(id: string, name: string): Promise<Structure
 export async function revalueProduct(id: string): Promise<PricingView> {
     return apiFetch<PricingView>(`/structured-products/${id}/revalue`, { method: "POST" })
 }
+
+/** `PATCH /api/structured-products/:id/tracking` : active ou coupe le suivi automatique ; `409` si le produit ne se revalorise pas ou si le plafond par utilisateur est atteint. */
+export async function setTracking(id: string, autoTracking: boolean): Promise<StructuredProductDto> {
+    return apiFetch<StructuredProductDto>(`/structured-products/${id}/tracking`, {
+        method: "PATCH",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ autoTracking }),
+    })
+}

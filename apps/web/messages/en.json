@@ -1567,6 +1567,13 @@
             "purpose": "What the product has earned or lost since issue.",
             "computation": "Value to date (cash already received plus fair value of the remaining life) minus the nominal.",
             "unit": "Currency, and share of the nominal."
+        },
+        "structuredAutoTracking": {
+            "title": "Automatic tracking",
+            "purpose": "Revalues the product every day without a click, and alerts you when a contract event happens.",
+            "computation": "After the close, a core-backend job requests the same revaluation as the button; at most one per product per day, and a limited number of tracked products per user.",
+            "unit": "One snapshot per day.",
+            "readingTip": "A redeemed or matured product leaves tracking."
         }
     },
     "pages": {
@@ -2611,6 +2618,13 @@
                         "redemption": "Capital {nominal} repaid, the product is stopped"
                     },
                     "detail": "Detail"
+                },
+                "tracking": {
+                    "title": "Automatic tracking",
+                    "description": "One snapshot per business day, with no action from you",
+                    "label": "Automatic tracking",
+                    "hint": "Revalues the product every day after the close",
+                    "next": "Next snapshot: tomorrow after the close"
                 }
             }
         }

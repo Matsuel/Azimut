@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { usePricing } from "../../pricing/hook"
-import { renameProduct, revalueProduct } from "../api"
+import { renameProduct, revalueProduct, setTracking } from "../api"
 import { PRODUCTS_KEY } from "./product-hook"
 
 /**
@@ -36,6 +36,18 @@ export function useRenameProduct(productId: string) {
     const queryClient = useQueryClient()
     return useMutation({
         mutationFn: (name: string) => renameProduct(productId, name),
+        onSuccess: (product) => {
+            queryClient.setQueryData([...PRODUCTS_KEY, "detail", product.id], product)
+            return queryClient.invalidateQueries({ queryKey: [...PRODUCTS_KEY, "list"] })
+        },
+    })
+}
+
+/** Active ou coupe le suivi automatique d'un produit émis : la réponse entre dans le cache de sa fiche, la liste est relue. */
+export function useSetTracking(productId: string) {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (autoTracking: boolean) => setTracking(productId, autoTracking),
         onSuccess: (product) => {
             queryClient.setQueryData([...PRODUCTS_KEY, "detail", product.id], product)
             return queryClient.invalidateQueries({ queryKey: [...PRODUCTS_KEY, "list"] })

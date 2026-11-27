@@ -1567,6 +1567,13 @@
             "purpose": "Ce que le produit a rapporté ou perdu depuis l’émission.",
             "computation": "Valeur à date (flux déjà reçus plus juste valeur du reste de la vie) moins le nominal.",
             "unit": "Devise, et part du nominal."
+        },
+        "structuredAutoTracking": {
+            "title": "Suivi automatique",
+            "purpose": "Fait revaloriser le produit chaque jour, sans clic, et prévient quand un événement du contrat survient.",
+            "computation": "Après la clôture, un job de core-backend demande la même revalorisation que le bouton ; au plus une par produit et par jour, et un nombre limité de produits suivis par utilisateur.",
+            "unit": "Un instantané par jour.",
+            "readingTip": "Un produit remboursé ou échu sort du suivi."
         }
     },
     "pages": {
@@ -2611,6 +2618,13 @@
                         "redemption": "Capital {nominal} remboursé, le produit est arrêté"
                     },
                     "detail": "Détail"
+                },
+                "tracking": {
+                    "title": "Suivi automatique",
+                    "description": "Un instantané par jour ouvré, sans action de votre part",
+                    "label": "Suivi automatique",
+                    "hint": "Revalorise le produit chaque jour après la clôture",
+                    "next": "Prochain instantané : demain après la clôture"
                 }
             }
         }
