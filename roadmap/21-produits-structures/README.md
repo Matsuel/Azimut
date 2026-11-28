@@ -1,10 +1,10 @@
 # 21 · Produits structurés : décomposition, juste valeur, marge
 
-- **Statut** : En cours (évolution : panier, marge cible, niveaux en prix)
+- **Statut** : Livrée
 - **Roadmap** : Mois 10 — Mois 10 — Pricing et produits structurés (capital garanti, reverse convertible, autocallable, juste valeur et marge)
 - **Période** : 2026-11-25
 - **Branche / PR** : `feat/21-produits-structures`, une seule PR vers `develop` ; l'évolution se développe en cinq lots (5a à 5e) sur cette branche (décision du 2026-11-27)
-- **Points** : 128 (MUST 128, SHOULD 0) — 29 livrés (T-01 à T-07), 99 prévus (T-08 à T-30, lots 5a à 5e)
+- **Points** : 128 (MUST 128, SHOULD 0), tous livrés (T-01 à T-30, lots 1 à 5e) ; réalisés = prévus
 - **Maquettes** : `39 · Constructeur de produit` (créée, node `465:13338`, état Capital garanti) ; états `· Reverse convertible` (node `689:16456`) et `· Autocallable` (node `689:16894`) dessinés et validés le 2026-11-25 (état livré). Maquette 39 v2 (T-14, validée le 2026-11-27 ; cadres T-24 « Mes produits » et fiche validés le 2026-11-27, voir `US.md`) : parcours en six étapes, cadres nommés `39 · Constructeur de produit v3 (parcours) · <n> <étape>` dans la section de la feature, voir « Écarts de la maquette 39 v2 »
 - **Écrans modifiés** : aucun (page `Structuration` de la sidebar existante)
 - **Dépend de** : 17 (obligation), 19 (grecques, IV), 20 (Monte Carlo, barrière).
@@ -105,9 +105,10 @@ Remise en cause après livraison : le prix client constant et le sous-jacent uni
 
 ## Bilan
 
-- **Livré** : les 7 tâches (29 points). Moteur (`structured.ts`, `structured-mc.ts`), contrat `structured.ts` et kind `STRUCTURED` (migration de l'enum `PricingKind`), page Structuration à trois états (cartes, formulaire, décomposition, payoff, dates d'observation de l'autocallable), glossaire, catalogues.
-- **Écarts** : voir « Écarts au plan » ; écarts de la page à la maquette 39 listés dans TD-69 (pas de bouton « Enregistrer », maturité saisie en années, barre en deux blocs pour RC et AC).
-- **Dette** : TD-69 ouverte. Mesure `verifier-rendu` contre les trois cadres et E2E (`structured.e2e.ts`, Docker) non faites. Services à redémarrer après merge : core-backend (migration `PricingKind` à appliquer) et backtest-engine.
+- **Livré** : les 34 tâches (128 points). Lot 1 à 4 : moteur (`structured.ts`, `structured-mc.ts`), contrat, kind `STRUCTURED`, page Structuration à trois états. Lots 5a à 5e : panier multi-sous-jacents avec corrélations, marge cible et prix client déduit, niveaux en prix, compromis marge · coupon, carte Risque, parcours en six étapes, produits enregistrés (brouillon, émis, renommage), revalorisation et instantanés, vie du contrat, suivi automatique quotidien avec alertes d'événements.
+- **Écarts** : voir « Écarts au plan » et « Écarts de la maquette 39 v2 » ; les lots 5a à 5e ont été développés sur la même branche, une seule PR.
+- **Dette** : TD-69 (mesure `verifier-rendu` contre les maquettes et E2E `structured.e2e.ts` non faits), TD-71, TD-73 à TD-76 ouvertes ; seuils de taille web dépassés dans `features/structured/` signalés par `verify`. `verify` sort à 0 (tsc, tests, lint, format).
+- **À faire au merge** : appliquer les migrations Prisma (core-backend) et redémarrer core-backend, backtest-engine, market-service et web.
 
 ## Fichiers
 

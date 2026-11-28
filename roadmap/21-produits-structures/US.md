@@ -54,8 +54,8 @@
 **En tant que** utilisateur, **je veux** voir comment un capital garanti est fabriqué à partir d'un zéro-coupon et d'un call **afin de** comprendre d'où vient la participation à la hausse..
 
 Critères d’acceptation :
-- [ ] La décomposition, la participation et le budget d'option sont affichés.
-- [ ] Le total des briques égale le prix du produit.
+- [x] La décomposition, la participation et le budget d'option sont affichés.
+- [x] Le total des briques égale le prix du produit.
 
 Tâches : T-01, T-04, T-05, T-06, T-07 (détail dans `TASKS.md`).
 
@@ -66,8 +66,8 @@ Tâches : T-01, T-04, T-05, T-06, T-07 (détail dans `TASKS.md`).
 **En tant que** utilisateur, **je veux** comparer le prix client à la juste valeur **afin de** comprendre la rémunération de celui qui vend le produit..
 
 Critères d’acceptation :
-- [ ] Juste valeur, prix client et marge sont affichés.
-- [ ] La marge est calculée par le backend.
+- [x] Juste valeur, prix client et marge sont affichés.
+- [x] La marge est calculée par le backend.
 
 Tâches : T-01, T-03, T-04, T-05, T-06 (détail dans `TASKS.md`).
 
@@ -78,8 +78,8 @@ Tâches : T-01, T-03, T-04, T-05, T-06 (détail dans `TASKS.md`).
 **En tant que** utilisateur, **je veux** pricer un produit à remboursement anticipé **afin de** voir comment les dates d'observation et la barrière changent le prix..
 
 Critères d’acceptation :
-- [ ] Le prix autocallable est affiché avec son erreur standard.
-- [ ] Les dates d'observation et la barrière sont saisies et affichées.
+- [x] Le prix autocallable est affiché avec son erreur standard.
+- [x] Les dates d'observation et la barrière sont saisies et affichées.
 
 Tâches : T-02, T-03, T-04, T-05 (détail dans `TASKS.md`).
 
@@ -102,8 +102,8 @@ Livré en cinq PR (5a à 5e), voir `TASKS.md` : 5a fondations moteur, 5b parcour
 **En tant que** structureur, **je veux** saisir la marge que je vise **afin de** voir le prix client et la condition que je peux offrir (participation ou coupon).
 
 Critères d’acceptation :
-- [ ] La marge cible est une entrée ; le prix client, la participation ou le coupon sont des sorties du backend.
-- [ ] Une marge cible inatteignable (coupon ou participation négatifs) est refusée avec un message clair.
+- [x] La marge cible est une entrée ; le prix client, la participation ou le coupon sont des sorties du backend.
+- [x] Une marge cible inatteignable (coupon ou participation négatifs) est refusée avec un message clair.
 
 Tâches : T-09, T-10, T-11b, T-12b, T-14.
 
@@ -114,8 +114,8 @@ Tâches : T-09, T-10, T-11b, T-12b, T-14.
 **En tant que** structureur, **je veux** choisir 2 à 5 sous-jacents et un mode (worst-of, best-of, moyenne) **afin de** voir l'effet de la corrélation sur la juste valeur.
 
 Critères d’acceptation :
-- [ ] Les corrélations utilisées sont affichées ; le mode change le prix.
-- [ ] Un panier à un seul sous-jacent donne le même prix qu'avant.
+- [x] Les corrélations utilisées sont affichées ; le mode change le prix.
+- [x] Un panier à un seul sous-jacent donne le même prix qu'avant.
 
 Tâches : T-08, T-10, T-11a, T-11b, T-12a, T-12b, T-13, T-14.
 
@@ -126,8 +126,8 @@ Tâches : T-08, T-10, T-11a, T-11b, T-12a, T-12b, T-13, T-14.
 **En tant que** structureur, **je veux** saisir un nominal en devise et des niveaux (strike, barrière, coupon) en prix **afin de** décrire un produit réel.
 
 Critères d’acceptation :
-- [ ] Le moteur ramène les niveaux en % du niveau initial ; le web n'effectue aucune conversion.
-- [ ] La juste valeur, la marge et le payoff sont affichés en devise.
+- [x] Le moteur ramène les niveaux en % du niveau initial ; le web n'effectue aucune conversion.
+- [x] La juste valeur, la marge et le payoff sont affichés en devise.
 
 Tâches : T-08, T-10, T-11a, T-11b, T-12a, T-12b, T-13, T-14.
 
@@ -138,7 +138,7 @@ Tâches : T-08, T-10, T-11a, T-11b, T-12a, T-12b, T-13, T-14.
 **En tant que** structureur, **je veux** régler la fréquence d'observation, le coupon mémoire, le spread de financement **afin de** voir l'effet de chaque paramètre sur le coupon offert.
 
 Critères d’acceptation :
-- [ ] Les trois paramètres sont des entrées ; le coupon et la marge se recalculent côté backend.
+- [x] Les trois paramètres sont des entrées ; le coupon et la marge se recalculent côté backend.
 
 Tâches : T-15.
 
@@ -149,7 +149,7 @@ Tâches : T-15.
 **En tant que** structureur, **je veux** voir le delta, le vega et la sensibilité à la corrélation, puis la marge nette de couverture **afin de** juger si ma marge tient après couverture.
 
 Critères d’acceptation :
-- [ ] Le risque est calculé par le backend et affiché à l'étape Résultat.
+- [x] Le risque est calculé par le backend et affiché à l'étape Résultat.
 
 Tâches : T-17, T-18.
 
@@ -160,8 +160,8 @@ Tâches : T-17, T-18.
 **En tant que** structureur, **je veux** enregistrer un produit, le retrouver, le rouvrir, le modifier tant qu'il est brouillon, l'émettre ou le supprimer **afin de** gérer mon portefeuille de produits.
 
 Critères d’acceptation :
-- [ ] Un produit émis n'est plus modifiable (D23) ; il se duplique en brouillon.
-- [ ] Chaque utilisateur ne voit que ses produits.
+- [x] Un produit émis n'est plus modifiable (D23) ; il se duplique en brouillon.
+- [x] Chaque utilisateur ne voit que ses produits.
 
 Tâches : T-20, T-21a, T-22, T-24.
 
@@ -172,7 +172,7 @@ Tâches : T-20, T-21a, T-22, T-24.
 **En tant que** structureur, **je veux** revaloriser un produit émis et voir ses observations, sa barrière et son rappel **afin de** suivre sa valeur, son risque et les événements de son contrat.
 
 Critères d’acceptation :
-- [ ] Les instantanés sont datés et affichés en courbe ; la vie du produit est calculée par le backend.
+- [x] Les instantanés sont datés et affichés en courbe ; la vie du produit est calculée par le backend.
 
 Tâches : T-19a, T-19b, T-20, T-21b, T-23, T-24.
 
@@ -183,7 +183,7 @@ Tâches : T-19a, T-19b, T-20, T-21b, T-23, T-24.
 **En tant que** structureur, **je veux** activer un suivi automatique d'un produit émis **afin de** voir son évolution et être prévenu des événements de son contrat sans agir.
 
 Critères d’acceptation :
-- [ ] Un instantané quotidien est ajouté aux produits suivis ; un événement du contrat crée une notification, une seule fois.
+- [x] Un instantané quotidien est ajouté aux produits suivis ; un événement du contrat crée une notification, une seule fois.
 
 Tâches : T-25, T-26.
 
