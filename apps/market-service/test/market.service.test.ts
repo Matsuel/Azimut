@@ -161,7 +161,8 @@ test("getBasketInputs : historique commun trop court → BadGatewayError INSUFFI
     const error = await service.getBasketInputs(["A", "B"]).catch((e) => e)
 
     expect(error).toBeInstanceOf(BadGatewayError)
-    expect(error.data).toMatchObject({ reason: "INSUFFICIENT_HISTORY", symbols: ["A", "B"] })
+    expect(error.code).toBe("INSUFFICIENT_HISTORY")
+    expect(error.data).toMatchObject({ symbols: ["A", "B"] })
 })
 
 test("getBasketInputs : symbole inconnu → SYMBOL_NOT_FOUND avant toute lecture de cours", async () => {

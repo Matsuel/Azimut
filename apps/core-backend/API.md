@@ -57,6 +57,7 @@ Catalogue des routes HTTP exposées par core-backend (port 8000) et appelées pa
   | `UNAUTHORIZED` | 401 | pas de session |
   | `ACCESS_DENIED` | 403 | ressource d'un autre utilisateur |
   | `SERVICE_UNAVAILABLE` | 502 | market-service ou notification-service injoignable |
+  | `INSUFFICIENT_HISTORY` | 502 | panier dont l'historique de cours commun est trop court pour les corrélations (relayé de market-service) |
   | `INTERNAL_ERROR` | 500 | exception inattendue |
   | `INVALID_QUERY` | 400 | query invalide |
   | `INVALID_BODY` | 400 | body invalide (préférences de notification) |

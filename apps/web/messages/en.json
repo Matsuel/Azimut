@@ -41,6 +41,7 @@
         "START_DATES_NOT_UNIQUE": "Start dates must be different.",
         "START_TOO_CLOSE_TO_END": "A start date must be at least one year before the end.",
         "SYMBOL_NOT_FOUND": "This symbol was not found.",
+        "INSUFFICIENT_HISTORY": "The price history these underlyings share is too short to estimate their correlations.",
         "STRUCTURED_TRACKING_LIMIT_REACHED": "Too many products under automatic tracking: turn off tracking on another product."
     },
     "notFound": {

@@ -71,7 +71,7 @@ class MarketService {
         const correlations = returnsCorrelation(symbols.map((symbol) => closes[symbol] ?? []), BASKET_CORRELATION_MIN_RETURNS)
         if (!correlations) {
             logger.warn("Basket correlations unavailable", { symbols })
-            throw new BadGatewayError(API_ERROR_CODES.SERVICE_UNAVAILABLE, { reason: "INSUFFICIENT_HISTORY", symbols, minReturns: BASKET_CORRELATION_MIN_RETURNS })
+            throw new BadGatewayError(API_ERROR_CODES.INSUFFICIENT_HISTORY, { symbols, minReturns: BASKET_CORRELATION_MIN_RETURNS })
         }
 
         return { underlyings: inputs.map(({ impliedVolatility: _implied, ...underlying }) => underlying), correlations }

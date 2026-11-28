@@ -27,6 +27,7 @@ export const API_ERROR_CODES = {
     PRICING_NOT_FOUND: "PRICING_NOT_FOUND",
     PRICING_QUEUE_FAILED: "PRICING_QUEUE_FAILED",
     SYMBOL_NOT_FOUND: "SYMBOL_NOT_FOUND",
+    INSUFFICIENT_HISTORY: "INSUFFICIENT_HISTORY",
     // Issues de validation personnalisées (refine)
     SYMBOLS_NOT_UNIQUE: "SYMBOLS_NOT_UNIQUE",
     WEIGHTS_NOT_100: "WEIGHTS_NOT_100",
@@ -68,6 +69,7 @@ export const API_ERROR_MESSAGES: Record<ApiErrorCode, string> = {
     PRICING_NOT_FOUND: "Pricing request not found",
     PRICING_QUEUE_FAILED: "Pricing could not be queued",
     SYMBOL_NOT_FOUND: "Symbol not found",
+    INSUFFICIENT_HISTORY: "Not enough common price history",
     SYMBOLS_NOT_UNIQUE: "Symbols must be unique",
     WEIGHTS_NOT_100: "Weights must sum to 100",
     END_BEFORE_START: "Must be after start",
