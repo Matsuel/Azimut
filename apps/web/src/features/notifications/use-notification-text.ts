@@ -58,6 +58,12 @@ export function useNotificationText() {
                         date: f.formatMediumDate(n.params.date),
                     }),
                 }
+            case "PRICING_COMPLETED":
+            case "PRICING_FAILED":
+                return {
+                    title,
+                    detail: t(`types.${n.type}.detail`, { kind: t(`types.PRICING_KINDS.${n.params.kind}`) }),
+                }
         }
     }
 }

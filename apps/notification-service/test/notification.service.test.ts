@@ -241,3 +241,19 @@ test("record : un événement de produit structuré est rangé en catégorie RIS
     expect(rows.get(event.dedupKey)?.category).toBe("RISK")
     expect(await service.record(event)).toBeNull()
 })
+
+test("record : la fin d'un calcul de pricing est rangée en catégorie BACKTESTS, un rejeu ne l'enregistre pas deux fois", async () => {
+    const event: NotificationRequestedPayload = {
+        userId: "u1",
+        type: "PRICING_COMPLETED",
+        dedupKey: "PRICING_COMPLETED:p1",
+        occurredAt: "2026-11-29T10:00:00.000Z",
+        params: { pricingId: "p1", kind: "OPTION" },
+    }
+    const { repo } = fakeRepo()
+    const service = new NotificationService()
+    service.repo = repo
+
+    expect(await service.record(event)).toMatchObject({ type: "PRICING_COMPLETED", category: "BACKTESTS" })
+    expect(await service.record(event)).toBeNull()
+})

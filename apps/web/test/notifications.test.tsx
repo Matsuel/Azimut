@@ -141,3 +141,21 @@ test("événement de produit structuré : texte selon l'événement, « Voir » 
     fireEvent.click(screen.getByRole("button", { name: "Voir" }))
     expect(push).toHaveBeenLastCalledWith("/app/structured/s1")
 })
+
+test("calcul de pricing : texte selon le type de calcul, « Voir » ouvre l'écran du calcul", async () => {
+    const failed: NotificationView = {
+        id: "n4",
+        type: "PRICING_FAILED",
+        category: "BACKTESTS",
+        params: { pricingId: "p1", kind: "OPTION_MC" },
+        createdAt: ago(5 * 60_000),
+        readAt: ago(60_000),
+    }
+    getNotifications.mockResolvedValue(list([failed]))
+    inFrench(<NotificationCenter />)
+
+    expect(await screen.findByText("Calcul en échec")).toBeDefined()
+    expect(screen.getByText(/Option Monte Carlo · le calcul n’a pas abouti/)).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: "Voir" }))
+    expect(push).toHaveBeenLastCalledWith("/app/options/monte-carlo")
+})

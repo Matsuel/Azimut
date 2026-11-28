@@ -1,3 +1,4 @@
+import type { PricingKind } from "@azimut/contracts"
 import type { Formatters } from "@/lib/format"
 import { routes } from "@/lib/routes"
 import type { NotificationView } from "./types"
@@ -26,10 +27,20 @@ export function groupByDay(items: NotificationView[], now: Date): { group: DayGr
     return groups
 }
 
+// Écran de chaque type de calcul de pricing
+const pricingRoutes = {
+    BOND: routes.rates,
+    OPTION: routes.options,
+    OPTION_CHAIN: routes.options,
+    OPTION_MC: routes.optionsMonteCarlo,
+    STRUCTURED: routes.structured,
+} as const satisfies Record<PricingKind, string>
+
 /** Page qui affiche le résultat concerné par la notification. */
 export function notificationRoute(n: NotificationView): string {
     if (n.type === "RISK_CONSTRAINT_VIOLATED") return routes.backtestRisk(n.params.backtestId)
     if (n.type === "STRUCTURED_PRODUCT_EVENT") return routes.structuredProduct(n.params.productId)
+    if (n.type === "PRICING_COMPLETED" || n.type === "PRICING_FAILED") return pricingRoutes[n.params.kind]
     if (n.type === "PROJECTION_COMPLETED") return routes.backtestProjection(n.params.backtestId)
     return routes.backtest(n.params.backtestId)
 }

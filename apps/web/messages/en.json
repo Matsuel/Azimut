@@ -2767,6 +2767,21 @@
                     "BARRIER_TOUCHED": "{name} · protection barrier touched on {date}",
                     "MATURITY_NEAR": "{name} · matures on {date}"
                 }
+            },
+            "PRICING_COMPLETED": {
+                "title": "Calculation finished",
+                "detail": "{kind} · the result is ready"
+            },
+            "PRICING_FAILED": {
+                "title": "Calculation failed",
+                "detail": "{kind} · the calculation did not complete, run it again"
+            },
+            "PRICING_KINDS": {
+                "BOND": "Bond",
+                "OPTION": "Option",
+                "OPTION_CHAIN": "Option chain",
+                "OPTION_MC": "Monte Carlo option",
+                "STRUCTURED": "Structured product"
             }
         }
     },

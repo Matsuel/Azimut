@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { ForbiddenError, InternalError, NotFoundError } from "@azimut/http"
-import type { PricingRequestedPayload } from "@azimut/contracts"
+import type { NotificationRequestedPayload, PricingRequestedPayload } from "@azimut/contracts"
 import type { IPricingRepository } from "../repositories/pricing.repository"
 import type { PricingRecord } from "../interfaces/pricing.interface"
 import { PRICING_TIMEOUT_MS } from "../constants/pricing.constants"
@@ -23,15 +23,17 @@ const record = (over: Partial<PricingRecord> = {}): PricingRecord => ({
 function setup(stored: PricingRecord | null = record(), transition = true) {
     const published: PricingRequestedPayload[] = []
     const calls: string[] = []
+    const notified: NotificationRequestedPayload[] = []
     const service = new PricingService()
     service.publish = async (payload) => void published.push(payload)
+    service.notify = async (payload) => void notified.push(payload)
     service.repo = {
         create: async () => record(),
         getById: async () => stored,
         complete: async () => (calls.push("complete"), transition),
         fail: async (_id: string, error: string) => (calls.push(`fail:${error}`), transition),
     } as IPricingRepository
-    return { service, published, calls }
+    return { service, published, calls, notified }
 }
 
 test("create : demande PENDING et pricing.requested publié avec l'id de la demande", async () => {
@@ -108,4 +110,25 @@ test("OPTION : demande publiée avec son option, résultat d'option restitué à
 
     expect(published).toEqual([{ requestId: "p1", ...optionInput }])
     expect(view).toMatchObject({ kind: "OPTION", status: "COMPLETED", result: optionResult })
+})
+
+test("complete et fail : la transition qui a modifié une ligne publie une notification par demande", async () => {
+    const { service, notified } = setup(record({ kind: "OPTION" }))
+
+    await service.complete({ requestId: "p1", finishedAt: "2026-11-20T10:00:01.000Z", result: pricingResult })
+    await service.fail({ requestId: "p1", finishedAt: "2026-11-20T10:00:02.000Z", reason: "boom" })
+
+    expect(notified).toEqual([
+        { userId: "u1", type: "PRICING_COMPLETED", dedupKey: "PRICING_COMPLETED:p1", occurredAt: "2026-11-20T10:00:01.000Z", params: { pricingId: "p1", kind: "OPTION" } },
+        { userId: "u1", type: "PRICING_FAILED", dedupKey: "PRICING_FAILED:p1", occurredAt: "2026-11-20T10:00:02.000Z", params: { pricingId: "p1", kind: "OPTION" } },
+    ])
+})
+
+test("complete et fail : un rejeu (0 ligne modifiée) ne publie aucune notification", async () => {
+    const { service, notified } = setup(record(), false)
+
+    await service.complete({ requestId: "p1", finishedAt: "2026-11-20T10:00:01.000Z", result: pricingResult })
+    await service.fail({ requestId: "p1", finishedAt: "2026-11-20T10:00:01.000Z", reason: "boom" })
+
+    expect(notified).toEqual([])
 })

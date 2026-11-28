@@ -753,7 +753,7 @@ core-backend (transition gardée appliquée) → `notification.requested` → no
 - **Toaster** : si l’utilisateur est sur une autre page, la notification s’affiche en bas à droite de l’écran (empilement, fermeture automatique, action « Voir »).
 - **Page dédiée** `Notifications` (menu de la sidebar, avec compteur de non lues) : liste complète, filtres par type, état lu / non lu, « Tout marquer comme lu ».
 - Le `notification-service` (base `notifications` propre) est seul propriétaire des notifications (création, état lu, purge) ; `core-backend` publie l’événement et relaie l’API et le flux SSE ; le web ne fait qu’afficher.
-- Types : `BACKTEST_COMPLETED`, `BACKTEST_FAILED`, `RISK_CONSTRAINT_VIOLATED`, `PROJECTION_COMPLETED` ; l’événement porte des valeurs chiffrées, le web traduit.
+- Types : `BACKTEST_COMPLETED`, `BACKTEST_FAILED`, `RISK_CONSTRAINT_VIOLATED`, `PROJECTION_COMPLETED`, `STRUCTURED_PRODUCT_EVENT`, `PRICING_COMPLETED`, `PRICING_FAILED` ; l’événement porte des valeurs chiffrées, le web traduit.
 - Une notification rejouée (Kafka at-least-once) ne crée pas de doublon : clé unique sur `dedupKey`.
 - Conservation : 90 jours (purge périodique).
 
