@@ -19,6 +19,9 @@ mock.module("../src/features/structured/api", () => ({
     getProduct: noop,
     updateProduct: noop,
     issueProduct: noop,
+    renameProduct: noop,
+    revalueProduct: noop,
+    setTracking: noop,
     getBasketInputs: noop,
     getSuitability: noop,
 }))
