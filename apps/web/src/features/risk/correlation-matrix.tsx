@@ -14,6 +14,28 @@ function cellStyle(correlation: number) {
     return { backgroundColor: `color-mix(in oklab, ${color} ${share}%, transparent)` }
 }
 
+/** Grille carrée des corrélations (de −1 à 1), actifs en lignes et en colonnes dans l'ordre de `symbols` ; sans carte, pour les écrans qui lisent une matrice (risque d'un backtest, panier d'un produit structuré). */
+export function CorrelationGrid({ symbols, matrix }: { symbols: string[]; matrix: number[][] }) {
+    const f = useFormatters()
+
+    return (
+        <div
+            className="grid gap-1 overflow-x-auto"
+            style={{ gridTemplateColumns: `3.5rem repeat(${symbols.length}, minmax(3rem, 1fr))` }}
+        >
+            <span />
+            {symbols.map((symbol) => (
+                <span key={symbol} className="text-center text-small-medium text-muted-foreground">
+                    {symbol}
+                </span>
+            ))}
+            {matrix.map((row, i) => (
+                <MatrixRow key={symbols[i]} symbol={symbols[i] ?? ""} row={row} format={f.formatCorrelation} />
+            ))}
+        </div>
+    )
+}
+
 /** Carte « Matrice de corrélation » : grille carrée des corrélations reçues, actifs dans l'ordre de l'allocation. */
 export function CorrelationMatrix({ risk, reading }: { risk: Risk; reading: RiskReading }) {
     const f = useFormatters()
@@ -30,20 +52,7 @@ export function CorrelationMatrix({ risk, reading }: { risk: Risk; reading: Risk
                 <CardDescription>{t("description")}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-                <div
-                    className="grid gap-1 overflow-x-auto"
-                    style={{ gridTemplateColumns: `3.5rem repeat(${symbols.length}, minmax(3rem, 1fr))` }}
-                >
-                    <span />
-                    {symbols.map((symbol) => (
-                        <span key={symbol} className="text-center text-small-medium text-muted-foreground">
-                            {symbol}
-                        </span>
-                    ))}
-                    {risk.correlations.map((row, i) => (
-                        <MatrixRow key={symbols[i]} symbol={symbols[i] ?? ""} row={row} format={f.formatCorrelation} />
-                    ))}
-                </div>
+                <CorrelationGrid symbols={symbols} matrix={risk.correlations} />
                 {pair && (
                     <p className="text-small text-muted-foreground">
                         {t("reading", { ...pair, correlation: f.formatCorrelation(pair.correlation) })}

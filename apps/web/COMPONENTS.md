@@ -210,6 +210,38 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [`features/pricing/utils.ts`](src/features/pricing/COMPONENTS.md#featurespricingutilsts) : exports `toPricingInput`, `groupFlows`, `toOptionPricingInput`, `optionDefaults`, `toMaturityDays`
   - [`features/pricing/constants.ts`](src/features/pricing/COMPONENTS.md#featurespricingconstantsts) : exports `PRICING_POLL_MS`, `RATE_CURVE_STALE_MS`, `PRICING_CURRENCY`, `BOND_MATURITY_YEARS`, `RATE_CARD_KEYS`, `BOND_TYPES`, `DISCOUNT_SOURCES`, `DEFAULT_BOND`, `DAYS_PER_YEAR`, `OPTION_MATURITY_MAX_DAYS`, `DEFAULT_OPTION_MATURITY_DAYS`, `RISK_FREE_SYMBOL`, `OPTION_DEFAULT_CURRENCY`
   - [`features/pricing/types.ts`](src/features/pricing/COMPONENTS.md#featurespricingtypests) : réexports des types de pricing du contrat
+- [`features/structured`](src/features/structured/COMPONENTS.md)
+  - [StructuredPage](src/features/structured/COMPONENTS.md#structuredpage) : écran Structuration (maquette 39 v3, route `routes.structured`) : parcours de structureur en six étapes
+  - [StructuredHeader](src/features/structured/COMPONENTS.md#structuredheader) : titre, badge d'étape, description du produit et réinitialisation
+  - [StructuredCards](src/features/structured/COMPONENTS.md#structuredcards) : juste valeur, prix client, marge et condition offerte
+  - [StepTabs · StepButtons](src/features/structured/COMPONENTS.md#steptabs--stepbuttons) : barre des six étapes et boutons précédent / suivant
+  - [StepLayout](src/features/structured/COMPONENTS.md#steplayout) : carte de l'étape, résumé du produit et cartes secondaires
+  - [ProductSummary](src/features/structured/COMPONENTS.md#productsummary) : résumé du produit visible à toute étape
+  - [NeedStep](src/features/structured/COMPONENTS.md#needstep) : étape 1, besoin du client
+  - [SuitabilityCard](src/features/structured/COMPONENTS.md#suitabilitycard) : adéquation de chaque produit au besoin
+  - [UnderlyingsStep](src/features/structured/COMPONENTS.md#underlyingsstep) : étape 2, panier et nominal
+  - [WeightsCard · UnderlyingsCard](src/features/structured/COMPONENTS.md#weightscard--underlyingscard) : poids du panier, sous-jacents et niveaux initiaux
+  - [PayoffStep · PayoffSettingsCard · LevelsCard](src/features/structured/COMPONENTS.md#payoffstep--payoffsettingscard--levelscard) : étape 3, réglages du produit et niveaux en prix
+  - [MarketStep · RateCard · VolatilityCard · CorrelationsCard · DividendsCard](src/features/structured/COMPONENTS.md#marketstep--ratecard--volatilitycard--correlationscard--dividendscard) : étape 4, taux, volatilité, corrélations modifiables, dividendes
+  - [MarginStep · MarginCard · TradeOffCard](src/features/structured/COMPONENTS.md#marginstep--margincard--tradeoffcard) : étape 5, marge cible et compromis marge · coupon
+  - [ResultStep · BasketCorrelationsCard · RiskCard](src/features/structured/COMPONENTS.md#resultstep--basketcorrelationscard--riskcard) : étape 6, décomposition, payoff, corrélations du panier, risque et observations
+  - [ProductActions](src/features/structured/COMPONENTS.md#productactions) : « Enregistrer en brouillon » et « Émettre le produit » de l'étape Résultat
+  - [ProductsPage · ProductPage](src/features/structured/COMPONENTS.md#productspage--productpage) : liste « Mes produits » et page d'un produit enregistré
+  - [ProductSheet](src/features/structured/COMPONENTS.md#productsheet) : fiche d'un produit émis ou remboursé (instantanés, termes, chronologie)
+  - [ChoiceField](src/features/structured/COMPONENTS.md#choicefield) : choix court en `FilterTabs` branché sur le formulaire
+  - [DecompositionCard](src/features/structured/COMPONENTS.md#decompositioncard) : barre empilée, briques, marge et note de calcul
+  - [PayoffCard](src/features/structured/COMPONENTS.md#payoffcard) : payoff à l'échéance face au sous-jacent
+  - [ObservationsCard](src/features/structured/COMPONENTS.md#observationscard) : dates d'observation de l'autocallable
+  - [`features/structured/hook.ts`](src/features/structured/COMPONENTS.md#featuresstructuredhookts) : exports `useStructuredPricing`, `useMarketPrefill`, `useProductName`, `useSuitability`
+  - [`features/structured/api.ts`](src/features/structured/COMPONENTS.md#featuresstructuredapits) : exports `getBasketInputs`, `getSuitability`, `listProducts`, `createProduct`, `renameProduct`, `revalueProduct`…
+  - [`features/structured/products/product-hook.ts`](src/features/structured/COMPONENTS.md#featuresstructuredproductsproduct-hookts) : exports `useStructuredProducts`, `useSaveProduct`, `useCreateProduct`…
+  - [`features/structured/product-values.ts`](src/features/structured/COMPONENTS.md#featuresstructuredproduct-valuests) : exports `valuesOfProduct`
+  - [`features/structured/basket-actions.ts`](src/features/structured/COMPONENTS.md#featuresstructuredbasket-actionsts) : exports `useBasketActions`
+  - [`features/structured/pricing-input.ts`](src/features/structured/COMPONENTS.md#featuresstructuredpricing-inputts) : exports `toStructuredPricingInput`
+  - [`features/structured/schema.ts`](src/features/structured/COMPONENTS.md#featuresstructuredschemats) : exports `createStructuredSchema`
+  - [`features/structured/utils.ts`](src/features/structured/COMPONENTS.md#featuresstructuredutilsts) : exports `structuredDefaults`, `currencyOf`, `equalWeights`, `underlyingDefaults`, `structuredOf`, `payoffRows`, `barSegments`
+  - [`features/structured/constants.ts`](src/features/structured/COMPONENTS.md#featuresstructuredconstantsts) : exports `STRUCTURED_PRODUCT_TYPES`, `PRODUCT_FIELDS`, `DEFAULT_STRUCTURED`…
+  - [`features/structured/types.ts`](src/features/structured/COMPONENTS.md#featuresstructuredtypests) : réexports des types du produit structuré du contrat
 - [`features/notifications`](src/features/notifications/COMPONENTS.md)
   - [NotificationCenter](src/features/notifications/COMPONENTS.md#notificationcenter) : écran Notifications (maquette 22) : onglets, liste par jour, « Tout marquer comme lu »
   - [NotificationBody](src/features/notifications/COMPONENTS.md#notificationbody) : états de la carte (chargement, erreur, vide, liste)
@@ -237,6 +269,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
 - [`features/risk`](src/features/risk/COMPONENTS.md)
   - [BacktestRisk](src/features/risk/COMPONENTS.md#backtestrisk) : écran Risque (maquette 33, route `routes.backtestRisk(id)`) et ses états
   - [RiskStats](src/features/risk/COMPONENTS.md#riskstats) : quatre cartes volatilité, VaR, CVaR, concentration
+  - [CorrelationGrid](src/features/risk/COMPONENTS.md#correlationgrid) : grille des corrélations, sans carte
   - [CorrelationMatrix](src/features/risk/COMPONENTS.md#correlationmatrix) : carte de chaleur des corrélations
   - [RiskContributions](src/features/risk/COMPONENTS.md#riskcontributions) : barres de contribution au risque
   - [DrawdownConstraint](src/features/risk/COMPONENTS.md#drawdownconstraint) : saisie et vérifications de la limite de drawdown

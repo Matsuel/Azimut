@@ -2,6 +2,8 @@ import { z } from "zod";
 import { EXECUTION_ERROR_CODES } from "./backtest";
 import { kafkaEventSchema } from "./event";
 import { type Paginated } from "./pagination";
+import { PRICING_KINDS } from "./pricing";
+import { STRUCTURED_EVENT_TYPES } from "./structured";
 
 export const NOTIFICATION_TOPICS = {
     requested: "notification.requested",
@@ -12,6 +14,9 @@ export const NOTIFICATION_TYPES = [
     "BACKTEST_FAILED",
     "RISK_CONSTRAINT_VIOLATED",
     "PROJECTION_COMPLETED",
+    "STRUCTURED_PRODUCT_EVENT",
+    "PRICING_COMPLETED",
+    "PRICING_FAILED",
 ] as const;
 
 // Catégories d'onglet de la page Notifications
@@ -26,6 +31,11 @@ export const NOTIFICATION_CATEGORY_BY_TYPE: Record<NotificationType, Notificatio
     BACKTEST_FAILED: "BACKTESTS",
     PROJECTION_COMPLETED: "BACKTESTS",
     RISK_CONSTRAINT_VIOLATED: "RISK",
+    // Rappel, barrière touchée ou échéance proche d'un produit suivi : lus comme des alertes de risque (pas de catégorie dédiée)
+    STRUCTURED_PRODUCT_EVENT: "RISK",
+    // Calculs de pricing (options, taux, produits structurés) : regroupés avec les backtests, autre calcul long lancé par l'utilisateur
+    PRICING_COMPLETED: "BACKTESTS",
+    PRICING_FAILED: "BACKTESTS",
 };
 
 const backtestRef = {
@@ -66,9 +76,25 @@ export const projectionCompletedParamsSchema = z.object({
     lossProbability: z.number().min(0).max(1),
 });
 
+// Fin d'une demande de pricing, terminée ou en échec : le web renvoie vers l'écran du `kind`, sans texte d'erreur (la cause reste dans la demande)
+export const pricingNotificationParamsSchema = z.object({
+    pricingId: z.string().min(1),
+    kind: z.enum(PRICING_KINDS),
+});
+
+// Événement du contrat d'un produit structuré suivi (D25) : le web rend le texte selon `event`
+export const structuredProductEventParamsSchema = z.object({
+    productId: z.string().min(1),
+    // Nom du produit au moment de la notification
+    name: z.string().min(1),
+    event: z.enum(STRUCTURED_EVENT_TYPES),
+    // YYYY-MM-DD : date de l'observation ou de l'échéance concernée
+    date: z.iso.date(),
+});
+
 const notificationBase = {
     userId: z.string().min(1),
-    // Clé métier unique (D6) : `<type>:<executionId>` ou `<type>:<backtestId>:<limite>`
+    // Clé métier unique (D6) : `<type>:<executionId>`, `<type>:<backtestId>:<limite>` ou `<type>:<productId>:<événement>:<date>` ou `<type>:<pricingId>`
     dedupKey: z.string().min(1),
     // Date ISO 8601 de la transition qui a produit la notification
     occurredAt: z.iso.datetime(),
@@ -83,6 +109,9 @@ export const notificationRequestedPayloadSchema = z.discriminatedUnion("type", [
         params: riskConstraintViolatedParamsSchema,
     }),
     z.object({ ...notificationBase, type: z.literal("PROJECTION_COMPLETED"), params: projectionCompletedParamsSchema }),
+    z.object({ ...notificationBase, type: z.literal("STRUCTURED_PRODUCT_EVENT"), params: structuredProductEventParamsSchema }),
+    z.object({ ...notificationBase, type: z.literal("PRICING_COMPLETED"), params: pricingNotificationParamsSchema }),
+    z.object({ ...notificationBase, type: z.literal("PRICING_FAILED"), params: pricingNotificationParamsSchema }),
 ]);
 
 export const notificationRequestedEventSchema = kafkaEventSchema(notificationRequestedPayloadSchema);

@@ -13,6 +13,8 @@ import backtestRouter from './routes/backtest';
 import riskRouter from './routes/risk';
 import projectionRouter from './routes/projection';
 import pricingRouter from './routes/pricing';
+import structuredRouter from './routes/structured';
+import structuredProductRouter from './routes/structured-product';
 import accountRouter from './routes/account';
 import monitoringRouter from './routes/monitoring';
 import { Logger, onShutdown } from '@azimut/utils';
@@ -24,6 +26,8 @@ import RiskConsumer from './consumers/risk.consumer';
 import ProjectionConsumer from './consumers/projection.consumer';
 import PricingConsumer from './consumers/pricing.consumer';
 import BacktestService from './services/backtest.service';
+import StructuredProductService from './services/structured-product.service';
+import { STRUCTURED_TRACKING_INTERVAL_MS } from './constants/structured.constants';
 import { STALE_SWEEP_INTERVAL_MS } from './constants/backtest.constants';
 import { JSON_BODY_LIMIT } from './constants/http.constants';
 import { env } from './env';
@@ -31,6 +35,7 @@ import { env } from './env';
 const logger = Logger.here()
 
 const backtestService = new BacktestService();
+const structuredProductService = new StructuredProductService();
 
 const app = express();
 
@@ -65,6 +70,8 @@ app.use(riskRouter);
 app.use(projectionRouter);
 app.use('/api/pricing', pricingCreateRateLimit);
 app.use(pricingRouter);
+app.use(structuredRouter);
+app.use(structuredProductRouter);
 app.use(accountRouter);
 app.use(monitoringRouter);
 
@@ -108,6 +115,12 @@ async function main(): Promise<void> {
         backtestService.failStaleExecutions().catch((error) => logger.error('Stale sweep failed', { error: String(error) }));
     }, STALE_SWEEP_INTERVAL_MS);
     onShutdown(() => clearInterval(sweeper));
+
+    // Suivi quotidien des produits structurés (D25) : le service attend l'heure de clôture et ne revalorise un produit qu'une fois par jour
+    const tracker = setInterval(() => {
+        structuredProductService.trackAll().catch((error) => logger.error('Structured tracking failed', { error: String(error) }));
+    }, STRUCTURED_TRACKING_INTERVAL_MS);
+    onShutdown(() => clearInterval(tracker));
 }
 
 // Sans Kafka le backtest ne fonctionne pas : on s'arrête franchement (le serveur et les connexions gardent sinon le process en vie)

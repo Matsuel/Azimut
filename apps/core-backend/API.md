@@ -36,6 +36,8 @@ Catalogue des routes HTTP exposées par core-backend (port 8000) et appelées pa
 - [Risque](#risque) : `GET /api/risk/:backtestId`, `PUT /api/risk/:backtestId/constraint`
 - [Projection](#projection) : `GET /api/projection/:backtestId`
 - [Pricing](#pricing) : `POST /api/pricing`, `GET /api/pricing/:id`
+- [Produits structurés enregistrés](#produits-structurés-enregistrés) : `POST`, `GET`, `GET /:id`, `PUT /:id`, `PATCH /:id/name`, `POST /:id/issue`, `POST /:id/revalue`, `DELETE /:id` sous `/api/structured-products`
+- [Produits structurés](#produits-structurés) : `POST /api/structured/suitability`
 - [Compte](#compte) : `POST /api/account/reset`
 - [Monitoring (admin)](#monitoring-admin) : `GET /api/admin/monitoring/services`
 
@@ -55,6 +57,7 @@ Catalogue des routes HTTP exposées par core-backend (port 8000) et appelées pa
   | `UNAUTHORIZED` | 401 | pas de session |
   | `ACCESS_DENIED` | 403 | ressource d'un autre utilisateur |
   | `SERVICE_UNAVAILABLE` | 502 | market-service ou notification-service injoignable |
+  | `INSUFFICIENT_HISTORY` | 502 | panier dont l'historique de cours commun est trop court pour les corrélations (relayé de market-service) |
   | `INTERNAL_ERROR` | 500 | exception inattendue |
   | `INVALID_QUERY` | 400 | query invalide |
   | `INVALID_BODY` | 400 | body invalide (préférences de notification) |
@@ -100,11 +103,11 @@ Les routes de liste (`GET /api/portfolio`, `GET /api/backtest`) suivent le contr
 
 ## Market (proxy)
 
-### GET /api/market/search · GET /api/market/details/:id · GET /api/market/defaults · GET /api/market/rates · GET /api/market/option-inputs
+### GET /api/market/search · GET /api/market/details/:id · GET /api/market/defaults · GET /api/market/rates · GET /api/market/option-inputs · GET /api/market/basket-inputs
 
 - **Auth** : session requise (`authMiddleware`).
 - **Entrée** : requête relayée telle quelle (chemin complet `/api/market/...`, query) vers `env.MARKET_SERVICE_URL` (défaut `http://localhost:8001`, `env.ts`). L'en-tête `x-user-id` entrant est supprimé puis remplacé par `req.userId` (anti-usurpation). L'en-tête `x-internal-key` (`INTERNAL_KEY_HEADER`, valeur `INTERNAL_API_KEY`) est ajouté : market-service refuse tout appel qui ne le porte pas.
-- **Réponse** : statut et corps de market-service, inchangés. Liste blanche : seules ces cinq routes sont relayées ; toute autre (dont `GET /api/market/closes`, réservée à backtest-engine) reçoit la 404 par défaut d'Express. Détail des routes : voir [`apps/market-service/API.md`](../market-service/API.md).
+- **Réponse** : statut et corps de market-service, inchangés. Liste blanche : seules ces six routes sont relayées ; toute autre (dont `GET /api/market/closes`, réservée à backtest-engine) reçoit la 404 par défaut d'Express. Détail des routes : voir [`apps/market-service/API.md`](../market-service/API.md).
 - **Erreurs** : `401` → pas de session ; `502 { "error": "Service unavailable" }` → market-service injoignable ou sans réponse sous 10 s (`proxyTimeout: 10_000`) ; erreurs de market-service relayées avec leur statut.
 - **Effets** : aucun.
 - **Appelant** : fonctions de `apps/web/src/features/market/api.ts` (détail dans `apps/market-service/API.md`).
@@ -424,7 +427,7 @@ Calcul de prix demandé à backtest-engine par `pricing.requested`, résultat re
 ### POST /api/pricing
 
 - **Auth** : session requise.
-- **Entrée** : body `PricingInput` (`packages/contracts/src/pricing.ts`) : `kind` (`BOND`, `OPTION`, `OPTION_CHAIN` ou `OPTION_MC`), puis selon le `kind` : `bond`, `option`, `chain` ou `monteCarlo`. `bond` : `nominal` (EUR > 0), `couponRate` (ratio annuel 0..1, `0` = zéro-coupon), `maturityYears` (entier de 1 à 30), `discount` (`{ source: "CURVE" }` pour le taux de la courbe US interpolé à la maturité, ou `{ source: "FLAT", rate }` avec `rate` ratio annuel 0..1), `valueDate` (`YYYY-MM-DD`, ne date que les échéances). `option` (européenne, Black-Scholes à dividende continu) : `spot` et `strike` (devise du sous-jacent, > 0), `maturityYears` (années, > 0, au plus 30), `rate` (ratio annuel continu, de -0,1 à 1), `dividendYield` (ratio annuel continu, 0..1), `volatility` (ratio annuel, > 0, au plus 5). Une entrée `OPTION` terminée porte `result.option` : prix, valeur intrinsèque, valeur temps et point mort du call et du put, parité call-put, grille `payoffGrid` de 21 cours finaux (payoff et gain net de prime à l'achat). `chain` (chaîne d'options, feature 19) : `symbol` (non vide après `trim`) ; backtest-engine lit la chaîne du jour, le taux et le dividende auprès de market-service. Une entrée `OPTION_CHAIN` terminée porte `result.chain` : `contractsTotal`, `contractsKept` et `discarded` (par cause), `atmVolatility`, `historicalVolatility` (ratios annuels) et `volatilityPremium` (leur écart, ratio ; `null` sans donnée), `smile` (une courbe strike → volatilité implicite par échéance, 3 au plus, options hors de la monnaie retenues) et `chain` (lignes de la première échéance : `bid`, `ask`, `mid`, `impliedVolatility` du moteur, `yahooVolatility` indicative, `status` `KEPT`, `NO_BID_ASK`, `NO_PRICE` ou `IV_OUT_OF_BOUNDS`, `greeks` des lignes retenues). `monteCarlo` (option pricée par simulation, feature 20) : les paramètres de `option` (maturité d'au plus 1 an), plus `barrier` (devise du sous-jacent, > 0, différent du spot : sous le spot, barrière basse ; au-dessus, barrière haute) et `paths` (nombre de trajectoires, entier de 10 000 à 1 000 000, 100 000 par défaut) ; la graine n'est pas saisissable (fixe, publiée dans le résultat). Une entrée `OPTION_MC` terminée porte `result.monteCarlo` : prix et erreur standard du call vanille, du knock-out et du knock-in sur les mêmes trajectoires, prix Black-Scholes de référence, écart en erreurs standard (`blackScholesGap`) et `validated` (écart < 3 erreurs standard), `parityGap`, `convergence` (prix de la vanille sur 1 %, 5 %, 10 %, 50 % et 100 % des trajectoires) et `sample` (20 trajectoires de clôtures, `touched` si la barrière est touchée). Exemple : `{ "kind": "OPTION", "option": { "spot": 100, "strike": 100, "maturityYears": 1, "rate": 0.05, "dividendYield": 0, "volatility": 0.2 } }`.
+- **Entrée** : body `PricingInput` (`packages/contracts/src/pricing.ts`) : `kind` (`BOND`, `OPTION`, `OPTION_CHAIN`, `OPTION_MC` ou `STRUCTURED`), puis selon le `kind` : `bond`, `option`, `chain`, `monteCarlo` ou `structured`. `bond` : `nominal` (EUR > 0), `couponRate` (ratio annuel 0..1, `0` = zéro-coupon), `maturityYears` (entier de 1 à 30), `discount` (`{ source: "CURVE" }` pour le taux de la courbe US interpolé à la maturité, ou `{ source: "FLAT", rate }` avec `rate` ratio annuel 0..1), `valueDate` (`YYYY-MM-DD`, ne date que les échéances). `option` (européenne, Black-Scholes à dividende continu) : `spot` et `strike` (devise du sous-jacent, > 0), `maturityYears` (années, > 0, au plus 30), `rate` (ratio annuel continu, de -0,1 à 1), `dividendYield` (ratio annuel continu, 0..1), `volatility` (ratio annuel, > 0, au plus 5). Une entrée `OPTION` terminée porte `result.option` : prix, valeur intrinsèque, valeur temps et point mort du call et du put, parité call-put, grille `payoffGrid` de 21 cours finaux (payoff et gain net de prime à l'achat). `chain` (chaîne d'options, feature 19) : `symbol` (non vide après `trim`) ; backtest-engine lit la chaîne du jour, le taux et le dividende auprès de market-service. Une entrée `OPTION_CHAIN` terminée porte `result.chain` : `contractsTotal`, `contractsKept` et `discarded` (par cause), `atmVolatility`, `historicalVolatility` (ratios annuels) et `volatilityPremium` (leur écart, ratio ; `null` sans donnée), `smile` (une courbe strike → volatilité implicite par échéance, 3 au plus, options hors de la monnaie retenues) et `chain` (lignes de la première échéance : `bid`, `ask`, `mid`, `impliedVolatility` du moteur, `yahooVolatility` indicative, `status` `KEPT`, `NO_BID_ASK`, `NO_PRICE` ou `IV_OUT_OF_BOUNDS`, `greeks` des lignes retenues). `monteCarlo` (option pricée par simulation, feature 20) : les paramètres de `option` (maturité d'au plus 1 an), plus `barrier` (devise du sous-jacent, > 0, différent du spot : sous le spot, barrière basse ; au-dessus, barrière haute) et `paths` (nombre de trajectoires, entier de 10 000 à 1 000 000, 100 000 par défaut) ; la graine n'est pas saisissable (fixe, publiée dans le résultat). Une entrée `OPTION_MC` terminée porte `result.monteCarlo` : prix et erreur standard du call vanille, du knock-out et du knock-in sur les mêmes trajectoires, prix Black-Scholes de référence, écart en erreurs standard (`blackScholesGap`) et `validated` (écart < 3 erreurs standard), `parityGap`, `convergence` (prix de la vanille sur 1 %, 5 %, 10 %, 50 % et 100 % des trajectoires) et `sample` (20 trajectoires de clôtures, `touched` si la barrière est touchée). `structured` (produit structuré, feature 21) : `product` (`CAPITAL_GUARANTEED`, `REVERSE_CONVERTIBLE` ou `AUTOCALLABLE`), puis `underlying` (libellé, non vide), `nominal` (EUR > 0), `maturityYears` (entier de 1 à 10), `rate` (ratio annuel composé 0..1, actualisation), `volatility` (ratio annuel, > 0, au plus 5), `dividendYield` (ratio annuel continu, 0..1 : le produit ne perçoit pas les dividendes, ils abaissent le prix du call), `valueDate` (`YYYY-MM-DD`) ; `CAPITAL_GUARANTEED` : `guarantee` (ratio du nominal, 0 exclu à 1) et `callStrike` (ratio du niveau initial, au plus 2) ; `REVERSE_CONVERTIBLE` : `couponRate` (ratio annuel du nominal) et `putStrike` (ratio du niveau initial) ; `AUTOCALLABLE` : `couponRate`, `recallLevel` (seuil de rappel) et `protectionBarrier` (ratio du niveau initial, au plus 1), puis les réglages facultatifs `observationFrequency` (`ANNUAL` par défaut, `SEMI_ANNUAL` ou `QUARTERLY`), `memoryCoupon` (`true` par défaut : coupon cumulé versé au rappel ; `false` : seulement celui de la période) et `nonCallObservations` (entier ≥ 0, observations sans rappel possible, inférieur au nombre d'observations). Champs communs facultatifs (D12 à D17, D20, D27) : `targetMargin` (ratio du nominal, 0 à 0,5 : le prix client et la condition offerte, participation ou coupon, deviennent des sorties de l'engine ; `couponRate` est alors facultatif et ignoré, sans marge cible il est requis), `fundingSpreadBps` (points de base, 0 à 1000 : le zéro-coupon est escompté à taux + spread), `hedgingCost` (ratio du nominal, 0 à 1 : coût de couverture retranché pour la marge nette), `spot` et les niveaux en prix `callStrikePrice`, `putStrikePrice`, `recallPrice`, `protectionBarrierPrice` (devise du sous-jacent, prioritaires sur le ratio ; exigent `spot` et un seul sous-jacent), et `basket` (panier de 2 à 5 sous-jacents, D13) : `mode` (`WORST_OF`, `BEST_OF` ou `AVERAGE`), `underlyings` (`symbol`, `spot`, `volatility`, `dividendYield`, `currency` facultative : une seule devise par panier ; `weight` facultatif, ratio de la moyenne `AVERAGE`, tous présents avec une somme de 1 ou tous absents pour des poids égaux, D35) et `correlations` (matrice carrée symétrique de diagonale 1, dans l'ordre des sous-jacents ; une matrice non semi-définie positive fait échouer le calcul, `FAILED` avec la cause). Avec un panier, `volatility` et `dividendYield` ne servent plus qu'au libellé et le calcul passe en Monte Carlo. Sans `targetMargin`, le prix client est le nominal à 100 %. Une entrée `STRUCTURED` terminée porte `result.structured` (discriminé par `product`) : `fairValue`, `clientPrice`, `margin` (EUR) et leurs ratios, `bricks` (valeur de chaque brique, négative pour le put vendu), `payoff` (de −50 % à +60 % du sous-jacent, pas de 5 points), `correlations` (panier seulement), `levels` (par sous-jacent, en devise : `initial`, puis `strike`, `recall` ou `protection` selon le produit ; absent sans `spot` ni panier, D34), `discountRate` (ratio annuel, taux + spread), `tradeOff` (avec une marge cible seulement, D33 : une ligne par marge de 1, 2, 3, 4 et 9 % et par marge cible, triées, avec `targetMargin`, `fairValue` visée, `couponRate` et `periodCoupon` ou `participation` offerts, `status` `SELECTED`, `POSSIBLE` ou `UNREACHABLE` ; une ligne inatteignable n'a pas de condition) et `risk` (D20, D31) : `underlyings` (par sous-jacent, `delta` en EUR pour +1 % et `vega` en EUR pour +1 point de volatilité), `correlationSensitivity` (EUR pour +10 points de corrélation en moyenne, `null` pour un sous-jacent unique), `hedgingCost`, `netMargin` (EUR) et `netMarginRatio` ; plus `optionBudget`, `callPrice` et `participation` pour le capital garanti, `putPrice` et `couponRate` (effectif) pour le reverse convertible, `couponRate` (effectif), `periodCoupon` (ratio du nominal par observation), `standardError`, `observations` (une par observation avant l'échéance, avec `recallProbability`), `maturityDate`, `maturityProbability` et `recallProbability` pour l'autocallable (Monte Carlo, graine fixe). `correlations`, `risk`, `levels`, `discountRate`, `tradeOff`, `periodCoupon` et `couponRate` sont absents d'un résultat antérieur à l'évolution du 2026-11-25 : l'écran affiche un tiret. Une demande invalide (hors bornes, `product` inconnu) : `400 INVALID_PRICING`. Exemple : `{ "kind": "OPTION", "option": { "spot": 100, "strike": 100, "maturityYears": 1, "rate": 0.05, "dividendYield": 0, "volatility": 0.2 } }`.
 - **Réponse** : `202`, `PricingView` : `status` `PENDING`, `result` et `error` `null`.
   ```json
   { "id": "c1", "kind": "BOND", "status": "PENDING", "input": { "kind": "BOND", "bond": { "nominal": 100, "couponRate": 0, "maturityYears": 5, "discount": { "source": "FLAT", "rate": 0.03 }, "valueDate": "2026-10-28" } }, "result": null, "error": null, "createdAt": "2026-11-20T10:00:00.000Z" }
@@ -443,6 +446,111 @@ Calcul de prix demandé à backtest-engine par `pricing.requested`, résultat re
 - **Effets** : aucun. Les transitions `PENDING` → `COMPLETED` / `FAILED` viennent de `pricing.completed` / `pricing.failed` (gardées par statut, un rejeu est ignoré).
 - **Appelant** : `getPricing` (`features/pricing/api.ts`), hook `usePricing()`.
 - **Source** : `routes/pricing/pricing.routes.ts`, `controller/pricing.controller.ts`, `services/pricing.service.ts`.
+
+## Produits structurés
+
+Parcours de structuration (feature 21) ; le prix passe par `POST /api/pricing` (`kind` `STRUCTURED`).
+
+### POST /api/structured/suitability
+
+- **Auth** : session requise.
+- **Entrée** : body `StructuredSuitabilityInput` (`packages/contracts/src/structured.ts`) : `view` (`BULLISH`, `NEUTRAL`, `CAUTIOUS`), `riskProfile` (`PRUDENT`, `BALANCED`, `DYNAMIC`), `need` (`PROTECTION`, `INCOME`, `PARTICIPATION`), `horizonYears` (entier de 1 à 10), `maxLoss` (ratio du capital 0..1, perte tolérée).
+- **Réponse** : `200`, `StructuredSuitability` : `products`, un par type (autocallable, reverse convertible, capital garanti, dans cet ordre), avec `fit` (`RECOMMENDED`, `POSSIBLE`, `POOR`) et `reasons` (codes `STRUCTURED_SUITABILITY_REASONS`, jamais de texte : le web rend une phrase par code). Règles pédagogiques (D32) : score de départ du besoin moins un point par réserve (vue, profil, perte tolérée sous la barrière usuelle de 60 %, horizon sous 2 ans), constantes de `constants/structured.constants.ts`.
+  ```json
+  { "products": [ { "product": "AUTOCALLABLE", "fit": "RECOMMENDED", "reasons": ["REGULAR_COUPON", "EARLY_RECALL", "CAPITAL_EXPOSED_BELOW_BARRIER"] } ] }
+  ```
+- **Erreurs** : `400 { "code": "INVALID_STRUCTURED_SUITABILITY", "issues": [ZodIssue] }` ; `401`.
+- **Effets** : aucun (calcul pur, pas de base ni d'événement).
+- **Appelant** : étape 1 du parcours Structuration (lot 5b de la feature 21, à venir).
+- **Source** : `routes/structured/structured.routes.ts`, `controller/structured.controller.ts`, `services/structured-suitability.service.ts`.
+
+## Produits structurés enregistrés
+
+Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT`) se modifie, un produit émis (`ISSUED`) a ses termes figés, un produit remboursé (`REDEEMED`) est arrêté : plus de revalorisation. Toutes les routes exigent la session et n'atteignent que les produits de l'utilisateur : le produit d'un autre est indiscernable d'un produit inexistant (`404`). Réponse commune `StructuredProductDto` (`packages/contracts/src/structured.ts`) : `id`, `name`, `status`, `createdAt` (ISO 8601 UTC), `issueDate` (`YYYY-MM-DD`, `null` pour un brouillon), `input` (`StructuredInput`), `result` (`StructuredResult` du dernier calcul, `null` tant qu'aucun n'est rattaché), `autoTracking` (faux par défaut), `snapshots` (`StructuredSnapshot[]`, du plus ancien au plus récent, 90 au plus, les plus anciens purgés) et `events` (`StructuredEvent[]` : `BARRIER_TOUCHED`, `RECALLED`, chacun avec sa date `YYYY-MM-DD`).
+
+### POST /api/structured-products
+
+- **Auth** : session requise.
+- **Entrée** : body `{ name, input, pricingId? }` : `name` (1 à 80 caractères après `trim`, doublon accepté), `input` (`StructuredInput`, mêmes règles que `POST /api/pricing`) et `pricingId`, l'identifiant de la demande `POST /api/pricing` terminée qui a calculé ces termes (celui que le web lit déjà pour l'étape Résultat). Le web n'envoie jamais le résultat : le serveur lit celui de la demande.
+- **Réponse** : `201`, `StructuredProductDto` en `DRAFT` ; `result` = résultat de la demande `pricingId`, `null` sans `pricingId`.
+- **Erreurs** : `400 { "code": "INVALID_STRUCTURED_PRODUCT", "issues": [ZodIssue] }` ou `{ "pricingId" }` → demande `pricingId` inconnue, d'un autre utilisateur, pas encore `COMPLETED`, d'un autre `kind` ou calculée sur d'autres termes que `input` ; `401`.
+- **Effets** : crée la ligne ; aucun événement.
+- **Appelant** : « Enregistrer » de l'étape Résultat (T-22, à venir).
+- **Source** : `routes/structured-product/structured-product.routes.ts`, `controller/structured-product.controller.ts`, `services/structured-product.service.ts`.
+
+### GET /api/structured-products
+
+- **Auth** : session requise.
+- **Entrée** : aucune.
+- **Réponse** : `200`, `StructuredProductDto[]` de l'utilisateur, du plus récent au plus ancien.
+- **Erreurs** : `401`.
+- **Effets** : aucun.
+- **Appelant** : liste « Mes produits » (T-22, à venir).
+
+### GET /api/structured-products/:id
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` (string, cuid).
+- **Réponse** : `200`, `StructuredProductDto`.
+- **Erreurs** : `401` ; `404 { "code": "STRUCTURED_PRODUCT_NOT_FOUND" }`.
+- **Effets** : aucun.
+- **Appelant** : fiche produit (T-23, à venir).
+
+### PUT /api/structured-products/:id
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; body `{ name, input, pricingId? }` comme à la création.
+- **Réponse** : `200`, `StructuredProductDto`. Le résultat est remplacé par celui de `pricingId`, ou remis à `null` sans `pricingId` : il avait été calculé sur d'anciens termes.
+- **Erreurs** : `400 INVALID_STRUCTURED_PRODUCT` ; `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 { "code": "STRUCTURED_PRODUCT_NOT_DRAFT" }` → produit émis ou remboursé (garde par statut, y compris un produit émis entre la lecture et l'écriture).
+- **Effets** : met à jour le brouillon.
+- **Appelant** : « Enregistrer » d'un brouillon existant (T-22, à venir).
+
+### PATCH /api/structured-products/:id/name
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; body `{ name }` (1 à 80 caractères).
+- **Réponse** : `200`, `StructuredProductDto`. Permis à tout statut : le nom n'est pas un terme du contrat.
+- **Erreurs** : `400 INVALID_STRUCTURED_PRODUCT` ; `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND`.
+- **Effets** : met à jour le nom seul.
+- **Appelant** : renommage depuis la liste et la fiche (T-22, T-23, à venir).
+
+### POST /api/structured-products/:id/issue
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; aucun body.
+- **Réponse** : `200`, `StructuredProductDto` en `ISSUED`, `issueDate` = jour UTC de l'émission.
+- **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 STRUCTURED_PRODUCT_NOT_DRAFT` → déjà émis (rejeu ou double clic) ou remboursé.
+- **Effets** : transition gardée `DRAFT` → `ISSUED` : fige les termes (`PUT` refusé ensuite) et fixe la date d'émission, une seule fois.
+- **Appelant** : « Émettre le produit » (T-22, à venir).
+
+### POST /api/structured-products/:id/revalue
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; aucun body.
+- **Réponse** : `202`, `PricingView` en `PENDING` : la demande de calcul, à suivre par `GET /api/pricing/:id` (même polling que le prix). À `COMPLETED`, relire `GET /api/structured-products/:id` : un instantané est ajouté (`snapshots`), et si le moteur détecte un rappel le produit est `REDEEMED`. Une demande `FAILED` (cours indisponibles, délai dépassé) n'ajoute rien.
+- **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 { "code": "STRUCTURED_PRODUCT_NOT_REVALUABLE" }` → produit pas `ISSUED` (brouillon sans vie, remboursé qui ne se revalorise plus, D26), sans résultat, ou autre qu'un autocallable (seul produit dont le moteur rejoue la vie).
+- **Effets** : publie `pricing.requested` (`kind` `STRUCTURED`, avec `revaluation: { productId, result }`) ; backtest-engine lit les clôtures du ou des sous-jacents depuis la date de valeur, rejoue le produit et publie `pricing.completed` avec `revaluation` (`snapshot`, `redeemedOn`, `barrierTouchedOn`). core-backend l'attache par une transition gardée sur `ISSUED` : l'instantané du même jour est remplacé (rejeu sans effet), les 90 plus récents sont gardés, la barrière touchée ajoute l'événement `BARRIER_TOUCHED`, un rappel passe le produit en `REDEEMED`, coupe `autoTracking` et ajoute `RECALLED`. L'instantané n'a pas de risque : celui de l'émission reste dans `result.risk`.
+- **Appelant** : « Revaloriser » de la fiche produit (T-23, à venir).
+- **Source** : `controller/structured-product.controller.ts`, `services/structured-product.service.ts` (`revalue`, `applyRevaluation`), `consumers/pricing.consumer.ts`, `repositories/structured-product.repository.ts` (`attachRevaluation`).
+
+### PATCH /api/structured-products/:id/tracking
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` ; body `{ "autoTracking": boolean }`.
+- **Réponse** : `200`, `StructuredProductDto` avec `autoTracking` à jour.
+- **Erreurs** : `400 INVALID_STRUCTURED_PRODUCT` ; `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; en activation seulement : `409 STRUCTURED_PRODUCT_NOT_REVALUABLE` (pas un autocallable `ISSUED` avec résultat) et `409 { "code": "STRUCTURED_TRACKING_LIMIT_REACHED", "data": { "limit": n } }` (plafond `STRUCTURED_TRACKING_MAX_PER_USER` d'autres produits suivis atteint). Couper est permis à tout statut.
+- **Effets** : active (éteint par défaut) ou coupe le suivi quotidien (D25). Un job de core-backend, une fois passée l'heure `STRUCTURED_TRACKING_HOUR_UTC`, publie la même demande que `POST /:id/revalue` pour chaque produit suivi, au plus une fois par jour (colonne `lastTrackedOn`). Un produit échu ou plus revalorisable sort du suivi ; un rappel le coupe aussi. Chaque événement du contrat (`RECALLED`, `BARRIER_TOUCHED`, `MATURITY_NEAR` à 30 jours de l'échéance) publie `notification.requested` (type `STRUCTURED_PRODUCT_EVENT`, catégorie `RISK`, `dedupKey` `STRUCTURED_PRODUCT_EVENT:<produit>:<événement>:<date>`, params `productId`, `name`, `event`, `date`).
+- **Appelant** : interrupteur « Suivi automatique » de la fiche produit (T-26, à venir).
+- **Source** : `controller/structured-product.controller.ts`, `services/structured-product.service.ts` (`setTracking`, `trackAll`), `repositories/structured-product.repository.ts` (`enableTracking`, `claimTracking`).
+
+### DELETE /api/structured-products/:id
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id`.
+- **Réponse** : `204`, sans corps. Permis à tout statut (D23).
+- **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND`.
+- **Effets** : supprime le produit et, avec lui, ses instantanés et événements.
+- **Appelant** : liste et fiche (T-22, T-23, à venir).
 
 ## Compte
 

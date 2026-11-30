@@ -123,3 +123,39 @@ test("dayGroup : aujourd'hui, hier, cette semaine, plus ancien", () => {
     expect(dayGroup(new Date(2026, 10, 12).toISOString(), now)).toBe("week")
     expect(dayGroup(new Date(2026, 10, 1).toISOString(), now)).toBe("older")
 })
+
+test("événement de produit structuré : texte selon l'événement, « Voir » ouvre la fiche du produit", async () => {
+    const recalled: NotificationView = {
+        id: "n3",
+        type: "STRUCTURED_PRODUCT_EVENT",
+        category: "RISK",
+        params: { productId: "s1", name: "Autocall Airbus", event: "RECALLED", date: "2027-01-15" },
+        createdAt: ago(5 * 60_000),
+        readAt: ago(60_000),
+    }
+    getNotifications.mockResolvedValue(list([recalled]))
+    inFrench(<NotificationCenter />)
+
+    expect(await screen.findByText("Produit structuré")).toBeDefined()
+    expect(screen.getByText(/Autocall Airbus · rappelé le .*2027.*le produit est remboursé/)).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: "Voir" }))
+    expect(push).toHaveBeenLastCalledWith("/app/structured/s1")
+})
+
+test("calcul de pricing : texte selon le type de calcul, « Voir » ouvre l'écran du calcul", async () => {
+    const failed: NotificationView = {
+        id: "n4",
+        type: "PRICING_FAILED",
+        category: "BACKTESTS",
+        params: { pricingId: "p1", kind: "OPTION_MC" },
+        createdAt: ago(5 * 60_000),
+        readAt: ago(60_000),
+    }
+    getNotifications.mockResolvedValue(list([failed]))
+    inFrench(<NotificationCenter />)
+
+    expect(await screen.findByText("Calcul en échec")).toBeDefined()
+    expect(screen.getByText(/Option Monte Carlo · le calcul n’a pas abouti/)).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: "Voir" }))
+    expect(push).toHaveBeenLastCalledWith("/app/options/monte-carlo")
+})

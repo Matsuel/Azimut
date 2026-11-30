@@ -9,12 +9,15 @@ import {
     type PricingRequestedPayload,
     type PricingResult,
     type PricingView,
+    type StructuredInput,
+    type StructuredRevaluationRequest,
 } from "@azimut/contracts"
 import { ForbiddenError, InternalError, NotFoundError } from "@azimut/http"
 import { PRICING_TIMEOUT_MS, PRICING_TIMEOUT_REASON } from "../constants/pricing.constants"
 import type { PricingRecord } from "../interfaces/pricing.interface"
 import PricingRepository, { type IPricingRepository } from "../repositories/pricing.repository"
 import { producer } from "../lib/kafka"
+import { publishNotification } from "./notification.publisher"
 
 const logger = Logger.here()
 
@@ -25,15 +28,30 @@ class PricingService {
     // Publication de `pricing.requested` (substituable en test)
     publish = (payload: PricingRequestedPayload) =>
         producer.publish(PRICING_TOPICS.requested, { key: payload.requestId, value: createKafkaEvent(PRICING_TOPICS.requested, payload) })
+    // Publication de `notification.requested` (substituable en test)
+    notify = publishNotification
 
     /**
      * Crée la demande `PENDING` puis publie `pricing.requested` ; le résultat arrive par `pricing.completed` ou `pricing.failed`.
      * Si la publication échoue, la demande passe `FAILED` et `PRICING_QUEUE_FAILED` est levée.
      */
     async create(userId: string, input: PricingInput): Promise<PricingView> {
+        return this.submit(userId, input, (requestId) => ({ requestId, ...input }))
+    }
+
+    /**
+     * Demande de revalorisation d'un produit structuré émis (D24) : comme `create`, mais `pricing.requested` porte la revalorisation, que
+     * seul ce chemin peut produire (jamais une saisie utilisateur). `structured` est enregistré comme demande ordinaire.
+     */
+    async createRevaluation(userId: string, structured: StructuredInput, revaluation: StructuredRevaluationRequest): Promise<PricingView> {
+        const input = { kind: "STRUCTURED", structured } as const
+        return this.submit(userId, input, (requestId) => ({ requestId, ...input, revaluation }))
+    }
+
+    private async submit(userId: string, input: PricingInput, payload: (requestId: string) => PricingRequestedPayload): Promise<PricingView> {
         const record = await this.repo.create(userId, input)
         try {
-            await this.publish({ requestId: record.id, ...input })
+            await this.publish(payload(record.id))
             logger.info("Pricing requested", { requestId: record.id, kind: input.kind })
         } catch (error) {
             logger.error("Failed to publish pricing request", { requestId: record.id, error })
@@ -62,12 +80,21 @@ class PricingService {
     async complete({ requestId, finishedAt, result }: PricingCompletedPayload) {
         const done = await this.repo.complete(requestId, result, new Date(finishedAt))
         logger.info(done ? "Pricing completed" : "Pricing completed event ignored", { requestId })
+        if (done) await this.notifyOutcome("PRICING_COMPLETED", requestId, finishedAt)
     }
 
     /** `pricing.failed` : `PENDING` → `FAILED` avec la cause. Rejeu ou demande inconnue : ignoré. */
     async fail({ requestId, finishedAt, reason }: PricingFailedPayload) {
         const done = await this.repo.fail(requestId, reason, new Date(finishedAt))
         logger.info(done ? "Pricing failed" : "Pricing failed event ignored", { requestId, reason })
+        if (done) await this.notifyOutcome("PRICING_FAILED", requestId, finishedAt)
+    }
+
+    // Après une transition gardée seulement : un rejeu n'a pas changé la ligne, donc ne notifie pas (la `dedupKey` couvre le reste)
+    private async notifyOutcome(type: "PRICING_COMPLETED" | "PRICING_FAILED", pricingId: string, finishedAt: string) {
+        const record = await this.repo.getById(pricingId)
+        if (!record) return
+        await this.notify({ userId: record.userId, type, dedupKey: `${type}:${pricingId}`, occurredAt: finishedAt, params: { pricingId, kind: record.kind } })
     }
 
     private toView(record: PricingRecord): PricingView {

@@ -17,6 +17,10 @@ const envSchema = z.object({
     // Serveurs de sondes des workers Kafka (HEALTH_PORT), interrogés par la page Monitoring
     BACKTEST_ENGINE_HEALTH_URL: z.url().default("http://localhost:8003"),
     RISK_ENGINE_HEALTH_URL: z.url().default("http://localhost:8004"),
+    // Heure UTC (0 à 23) à partir de laquelle le job de suivi des produits structurés revalorise : après la clôture des marchés (D25)
+    STRUCTURED_TRACKING_HOUR_UTC: z.coerce.number().int().min(0).max(23).default(22),
+    // Produits structurés suivis automatiquement par utilisateur au plus (D25) : chaque suivi coûte un Monte Carlo par jour
+    STRUCTURED_TRACKING_MAX_PER_USER: z.coerce.number().int().min(1).default(10),
 });
 
 const _env = envSchema.parse(process.env);

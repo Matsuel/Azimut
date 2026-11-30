@@ -25,6 +25,8 @@ export const ASSETS: (MarketData & { base: number })[] = [
     { symbol: "MSFT", name: "Microsoft Corporation", exchange: "NMS", assetType: "EQUITY", base: 300 },
     { symbol: "GLD", name: "SPDR Gold Shares", exchange: "PCX", assetType: "ETF", base: 180 },
     { symbol: "URTH", name: "iShares MSCI World ETF", exchange: "PCX", assetType: "ETF", base: 120 },
+    // Sous-jacent de départ de la page Structuration : son cours préremplit le produit
+    { symbol: "^STOXX50E", name: "EURO STOXX 50", exchange: "STX", assetType: "INDEX", base: 5000 },
 ]
 
 const baseOf = (symbol: string) => ASSETS.find((asset) => asset.symbol === symbol)?.base ?? 100

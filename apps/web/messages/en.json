@@ -24,6 +24,11 @@
         "BACKTEST_QUEUE_FAILED": "The backtest could not be queued. Run it again.",
         "INVALID_RISK_LIMIT": "The drawdown limit must be a whole number from 1% to 99%.",
         "INVALID_PRICING": "The bond input is invalid.",
+        "INVALID_STRUCTURED_SUITABILITY": "The client need is invalid.",
+        "INVALID_STRUCTURED_PRODUCT": "The structured product is invalid.",
+        "STRUCTURED_PRODUCT_NOT_FOUND": "This structured product was not found.",
+        "STRUCTURED_PRODUCT_NOT_DRAFT": "Only a draft can be changed or issued.",
+        "STRUCTURED_PRODUCT_NOT_REVALUABLE": "Only an issued autocallable with a result can be revalued.",
         "PRICING_NOT_FOUND": "This calculation was not found.",
         "PRICING_QUEUE_FAILED": "The calculation could not be started. Try again.",
         "SYMBOLS_NOT_UNIQUE": "Each asset can only appear once.",
@@ -35,7 +40,9 @@
         "IDS_NOT_DISTINCT": "Pick two different backtests.",
         "START_DATES_NOT_UNIQUE": "Start dates must be different.",
         "START_TOO_CLOSE_TO_END": "A start date must be at least one year before the end.",
-        "SYMBOL_NOT_FOUND": "This symbol was not found."
+        "SYMBOL_NOT_FOUND": "This symbol was not found.",
+        "INSUFFICIENT_HISTORY": "The price history these underlyings share is too short to estimate their correlations.",
+        "STRUCTURED_TRACKING_LIMIT_REACHED": "Too many products under automatic tracking: turn off tracking on another product."
     },
     "notFound": {
         "title": "Page not found",
@@ -68,7 +75,8 @@
             "monitoring": "Monitoring",
             "users": "Users",
             "referenceData": "Reference data",
-            "account": "Account"
+            "account": "Account",
+            "structured": "Structuring"
         },
         "descriptions": {
             "dashboard": "Overview of your portfolios, backtests and key indicators.",
@@ -86,12 +94,13 @@
             "monitoring": "Status of the services and their dependencies.",
             "users": "User accounts and roles.",
             "referenceData": "Reference data used by the calculations.",
-            "account": "Your profile, virtual portfolio and appearance."
+            "account": "Your profile, virtual portfolio and appearance.",
+            "structured": "Build a structured product and see its breakdown, fair value and the issuer's margin."
         },
         "sectionDescriptions": {
             "laboratory": "Your simulated portfolios and the market that feeds them.",
             "analysis": "Compare, measure risk and project your results.",
-            "derivatives": "Rates, bonds, options and, soon, structured products.",
+            "derivatives": "Rates, bonds, options and structured products.",
             "virtualTrading": "Place orders on a virtual portfolio.",
             "followUp": "Reports and notifications from your calculations.",
             "administration": "Service supervision, users and reference data."
@@ -1404,6 +1413,168 @@
             "computation": "Read as received from Yahoo Finance, never used in a calculation.",
             "unit": "Annual ratio, shown as a percentage.",
             "readingTip": "A gap with the engine IV comes from the mid price and Black-Scholes assumptions, not from an error."
+        },
+        "structuredFairValue": {
+            "title": "Fair value",
+            "purpose": "What the product is worth today, brick by brick, regardless of the price it is sold at.",
+            "computation": "Sum of the bricks: discounted zero-coupon or bond, plus the option bought, minus the option sold. The autocallable is simulated (Monte Carlo, fixed seed).",
+            "unit": "Euros, and share of the nominal."
+        },
+        "structuredMargin": {
+            "title": "Structurer's margin",
+            "purpose": "What the seller of the product earns: the gap between what the client pays and what the product is worth.",
+            "computation": "Client price (the nominal, 100 %) minus the fair value. The issuer's hedging and funding costs are not modelled.",
+            "unit": "Euros, and share of the client price.",
+            "readingTip": "A negative margin means the promised coupon exceeds what the fair value funds."
+        },
+        "structuredParticipation": {
+            "title": "Participation",
+            "purpose": "The share of the underlying's rise the client receives on top of the guaranteed capital.",
+            "computation": "Option budget (nominal minus zero-coupon minus margin) divided by the price of a call at the chosen strike.",
+            "unit": "Percentage of the underlying's rise.",
+            "readingTip": "The higher the guarantee, the smaller the option budget, and the participation with it."
+        },
+        "structuredOptionBudget": {
+            "title": "Option budget",
+            "purpose": "What is left to buy the call once the guaranteed capital is funded and the margin taken.",
+            "computation": "Nominal minus the zero-coupon that returns the guarantee, minus the structuring margin.",
+            "unit": "Euros."
+        },
+        "structuredRecallProbability": {
+            "title": "Recall probability",
+            "purpose": "The share of scenarios where the product is redeemed early, on a given observation date.",
+            "computation": "Share of simulated paths whose level is above the recall level on that date, without having been before.",
+            "unit": "Percentage of paths.",
+            "readingTip": "The maturity line gives the share of paths that reach the end without being recalled."
+        },
+        "structuredProtectionBarrier": {
+            "title": "Protection barrier",
+            "purpose": "The underlying level below which the capital is no longer returned at maturity.",
+            "computation": "Observed at maturity only: below the barrier, the client receives the nominal times the final level.",
+            "unit": "Percentage of the initial level.",
+            "readingTip": "A lower barrier protects more capital: the fair value rises."
+        },
+        "structuredRecallLevel": {
+            "title": "Recall level",
+            "purpose": "The underlying level from which the product is redeemed early, with its accumulated coupons.",
+            "computation": "Observed every year: a level above the threshold repays the nominal plus the accumulated coupon and ends the product.",
+            "unit": "Percentage of the initial level."
+        },
+        "structuredClientPrice": {
+            "title": "Client price",
+            "purpose": "What the client pays to buy the product at issue.",
+            "computation": "The nominal, at 100 %: the target margin sets the fair value and the offered condition, not the price.",
+            "unit": "Basket currency, and share of the nominal."
+        },
+        "structuredOfferedCoupon": {
+            "title": "Offered condition",
+            "purpose": "What the client gets for the price: the coupon (reverse convertible, autocallable) or the participation in the upside (capital guaranteed).",
+            "computation": "Solved by the engine from the target margin: the coupon or participation that leaves exactly that margin to the structurer, same draws for a Monte Carlo product.",
+            "unit": "Coupon: ratio of the nominal per year and per observation period; participation: ratio of the upside.",
+            "readingTip": "A higher target margin lowers the offered condition: this is the trade-off of the Margin step."
+        },
+        "structuredSuitability": {
+            "title": "Product fit",
+            "purpose": "Tells whether a product type meets the described need: recommended, possible or poor fit.",
+            "computation": "Educational backend rules: a starting score from the main need, minus one point per reservation (view, profile, tolerated loss below the usual 60 % barrier, horizon under 2 years).",
+            "unit": "No unit: three levels and reasons.",
+            "readingTip": "This is not investment advice: the tool shows how a structurer reasons."
+        },
+        "structuredBasketMode": {
+            "title": "Basket mode",
+            "purpose": "Rule that turns the levels of the underlyings into a single level, the one that drives the payoff, the barrier and the recall.",
+            "computation": "Worst-of: the lowest level, as a ratio of each initial level. Best-of: the highest. Weighted average: the sum of the levels times their weights.",
+            "unit": "Ratio of the initial level.",
+            "readingTip": "A worst-of is cheaper for the client but exposes them to the worst underlying: the offered coupon is higher."
+        },
+        "structuredCorrelation": {
+            "title": "Correlation",
+            "purpose": "Measures whether two underlyings move together; it changes the price of a worst-of basket.",
+            "computation": "Pearson correlation of daily log returns over 1 year, on the shared trading dates; editable for a stress test.",
+            "unit": "Ratio from −1 to 1.",
+            "readingTip": "The higher it is, the less the worst underlying drifts from the basket."
+        },
+        "structuredMemoryCoupon": {
+            "title": "Memory coupon",
+            "purpose": "Coupons skipped because the underlying was too low are not lost: they are caught up as soon as an observation allows.",
+            "computation": "At each observation where the level clears the coupon barrier, the engine pays the period coupon plus those left pending.",
+            "unit": "Yes or no.",
+            "readingTip": "Memory has a cost: at equal margin, the coupon offered is lower."
+        },
+        "structuredTargetMargin": {
+            "title": "Target margin",
+            "purpose": "The share of the nominal the issuer wants to keep. The client price stays the nominal; the coupon or the participation adjusts.",
+            "computation": "Target fair value = nominal × (1 − target margin). The engine solves the coupon or participation that uses exactly that fair value.",
+            "unit": "Percentage of the nominal.",
+            "readingTip": "A margin too high makes the coupon negative: the engine refuses it."
+        },
+        "structuredFundingSpread": {
+            "title": "Funding spread",
+            "purpose": "The rate gap the issuer pays over the government. It lowers the value of the zero-coupon that returns the capital, hence the option budget.",
+            "computation": "Discount rate = risk-free rate + spread; it discounts the zero-coupon.",
+            "unit": "Basis points (100 bp = 1 %).",
+            "readingTip": "The higher the spread, the higher the coupon can go, at the price of more issuer risk."
+        },
+        "structuredImpliedVolatility": {
+            "title": "Implied volatility",
+            "purpose": "The volatility the options market expects for the underlying; it sets the price of the product's options.",
+            "computation": "Read from the nearest option chain, otherwise falls back to one-year historical volatility. Editable.",
+            "unit": "Annualised percentage.",
+            "readingTip": "A historical fallback is not a market volatility: the price is less reliable."
+        },
+        "structuredDiscountRate": {
+            "title": "Discount rate",
+            "purpose": "The rate that discounts the zero-coupon returning the capital at maturity.",
+            "computation": "Risk-free rate + funding spread, as the engine used it.",
+            "unit": "Compounded annual percentage."
+        },
+        "structuredDelta": {
+            "title": "Delta",
+            "purpose": "How much the product’s value changes when an underlying rises.",
+            "computation": "Fair value repriced with the underlying +1%, same draws, minus the starting fair value.",
+            "unit": "Currency, per +1% of the underlying.",
+            "readingTip": "A delta of −120 €: if the underlying rises 1%, the product loses about 120 €."
+        },
+        "structuredVega": {
+            "title": "Vega",
+            "purpose": "How much the product’s value changes when an underlying’s volatility rises.",
+            "computation": "Fair value repriced with volatility +1 point, same draws, minus the starting fair value.",
+            "unit": "Currency, per +1 point of volatility.",
+            "readingTip": "A negative vega: the product is worth less when volatility rises, which favours the issuer."
+        },
+        "structuredCorrelationSensitivity": {
+            "title": "Correlation sensitivity",
+            "purpose": "What a stronger correlation between the basket’s underlyings costs or earns.",
+            "computation": "Fair value repriced with the average correlation up 10 points (matrix kept valid), minus the starting fair value.",
+            "unit": "Currency, per +10 points of correlation.",
+            "readingTip": "For a worst-of, higher correlation brings the worst underlying closer to the basket."
+        },
+        "structuredNetMargin": {
+            "title": "Net margin",
+            "purpose": "What the structurer keeps once hedging is paid.",
+            "computation": "Margin minus the entered hedging cost (% of the nominal).",
+            "unit": "Currency, and share of the client price.",
+            "readingTip": "A negative net margin: hedging costs more than the margin taken."
+        },
+        "structuredSnapshots": {
+            "title": "Snapshots",
+            "purpose": "A dated valuation of the product, added at each revaluation.",
+            "computation": "The engine replays the product with real prices since issue, then values the rest of its life on the offered terms; at most 90 snapshots are kept.",
+            "unit": "Base 100: fair value over the nominal.",
+            "readingTip": "Below 100, the product is worth less than the nominal invested."
+        },
+        "structuredGainToDate": {
+            "title": "Gain to date",
+            "purpose": "What the product has earned or lost since issue.",
+            "computation": "Value to date (cash already received plus fair value of the remaining life) minus the nominal.",
+            "unit": "Currency, and share of the nominal."
+        },
+        "structuredAutoTracking": {
+            "title": "Automatic tracking",
+            "purpose": "Revalues the product every day without a click, and alerts you when a contract event happens.",
+            "computation": "After the close, a core-backend job requests the same revaluation as the button; at most one per product per day, and a limited number of tracked products per user.",
+            "unit": "One snapshot per day.",
+            "readingTip": "A redeemed or matured product leaves tracking."
         }
     },
     "pages": {
@@ -1878,6 +2049,585 @@
                 "noPrice": "Discarded · no price",
                 "ivOutOfBounds": "Discarded · IV out of bounds"
             }
+        },
+        "structured": {
+            "title": "Product builder",
+            "products": {
+                "CAPITAL_GUARANTEED": "Capital guaranteed",
+                "REVERSE_CONVERTIBLE": "Reverse convertible",
+                "AUTOCALLABLE": "Autocallable"
+            },
+            "description": "{product} · {underlyings} · nominal {nominal} · data as of {date} · indicative prices, not advice",
+            "cards": {
+                "fairValue": "Fair value",
+                "fairValueCaption": "Sum of the bricks, before margin",
+                "clientPrice": "Client price",
+                "clientRatio": "100 %",
+                "clientCaption": "Issue price, derived from the margin",
+                "margin": "Margin",
+                "marginCaption": "Client price – fair value",
+                "participationBadge": "upside",
+                "offered": "Offered coupon",
+                "offeredCaption": "Solved for the target margin",
+                "perYear": "{annual} / year",
+                "periodUnit": {
+                    "ANNUAL": "yr",
+                    "SEMI_ANNUAL": "half",
+                    "QUARTERLY": "qtr"
+                }
+            },
+            "form": {
+                "maturity": "Maturity",
+                "maturityOption": "{years, plural, one {# year} other {# years}}",
+                "nominal": "Nominal (€)",
+                "guarantee": "Capital guarantee (%)",
+                "callStrike": "Call strike (% of initial level)",
+                "couponRate": "Annual coupon (%)",
+                "putStrike": "Put strike (% of initial level)",
+                "recallLevel": "Recall level (%)",
+                "protectionBarrier": "Protection barrier (%)",
+                "rate": "Zero-coupon rate (%)",
+                "volatility": "Volatility (%)",
+                "dividendYield": "Dividend yield (%)",
+                "validation": {
+                    "underlying": "Pick an underlying.",
+                    "nominal": "The nominal must be strictly positive.",
+                    "maturity": "Maturity: whole number from {min} to {max} years.",
+                    "rate": "Rate from 0 to 100 %.",
+                    "volatility": "Volatility: strictly positive, at most 500 %.",
+                    "dividendYield": "Dividend yield: 0 to 100 %.",
+                    "guarantee": "Guarantee: strictly positive, at most 100 %.",
+                    "strike": "Strike: strictly positive, at most 200 %.",
+                    "coupon": "Coupon: strictly positive, at most 100 %.",
+                    "recallLevel": "Recall level: strictly positive, at most 200 %.",
+                    "barrier": "Barrier: strictly positive, at most 100 %.",
+                    "required": "Required field.",
+                    "spot": "Initial level: strictly positive.",
+                    "weight": "Weight: above 0 up to 100 %.",
+                    "weightsTotal": "The weights of the average must sum to 100 %.",
+                    "name": "Name: 1 to 80 characters.",
+                    "maxLoss": "Pick a maximum loss.",
+                    "correlation": "Correlation: from −1 to 1.",
+                    "nonCall": "The non-call period must leave at least one observation.",
+                    "fundingSpread": "Spread: 0 to 1,000 bp.",
+                    "targetMargin": "Target margin: 0 to 50 %.",
+                    "hedgingCost": "Hedging cost: 0 to 100 %."
+                },
+                "frequencies": {
+                    "ANNUAL": "Annual",
+                    "SEMI_ANNUAL": "Semi-annual",
+                    "QUARTERLY": "Quarterly"
+                },
+                "memory": {
+                    "yes": "yes",
+                    "no": "no"
+                },
+                "guaranteeShort": "Guarantee",
+                "callStrikeShort": "call strike",
+                "putStrikeShort": "put strike",
+                "recallLevelShort": "recall",
+                "protectionBarrierShort": "protection"
+            },
+            "decomposition": {
+                "title": "Breakdown",
+                "subtitle": "The bricks that make the product, in EUR",
+                "brick": "Brick",
+                "role": "Role",
+                "value": "Value",
+                "ofNominal": "% nominal",
+                "fairValue": "Fair value",
+                "fairValueRole": "Sum of the bricks",
+                "margin": "Margin",
+                "marginRole": "Client price − fair value",
+                "clientPrice": "Client price",
+                "legend": {
+                    "ZERO_COUPON": "Zero-coupon",
+                    "CALL": "Call",
+                    "AUTOCALL_NET_COUPONS": "Net coupons",
+                    "FAIR_VALUE": "Fair value",
+                    "MARGIN": "Margin"
+                },
+                "bricks": {
+                    "CAPITAL_GUARANTEED": {
+                        "ZERO_COUPON": {
+                            "name": "{years}-year zero-coupon",
+                            "role": "Returns the guaranteed capital"
+                        },
+                        "CALL": {
+                            "name": "Call × {participation}",
+                            "role": "Participation in the upside"
+                        }
+                    },
+                    "REVERSE_CONVERTIBLE": {
+                        "BOND": {
+                            "name": "{years}-year bond",
+                            "role": "Capital + coupons"
+                        },
+                        "PUT": {
+                            "name": "Put sold",
+                            "role": "Premium received, loss if the underlying falls"
+                        }
+                    },
+                    "AUTOCALLABLE": {
+                        "ZERO_COUPON": {
+                            "name": "{years}-year zero-coupon",
+                            "role": "Returns the capital"
+                        },
+                        "AUTOCALL_NET_COUPONS": {
+                            "name": "Coupons net of the put",
+                            "role": "Coupons − barrier put"
+                        }
+                    }
+                },
+                "notes": {
+                    "CAPITAL_GUARANTEED": "Participation = option budget ÷ call price = {budget} ÷ {call} = {participation}. Hedging and funding costs not included.",
+                    "REVERSE_CONVERTIBLE": "Coupon of {coupon} per year: bond {bond} − put premium {put} = {fairValue}. Hedging and funding costs not included.",
+                    "AUTOCALLABLE": "Expected bricks over {paths} paths: zero-coupon {zeroCoupon} + coupons net of the barrier put {net} = {fairValue}. Hedging and funding costs not included."
+                }
+            },
+            "payoff": {
+                "title": "Payoff at maturity",
+                "subtitle": "For {nominal}, depending on the underlying",
+                "underlying": "Underlying",
+                "notes": {
+                    "CAPITAL_GUARANTEED": "Below 0 %: capital returned ({capital}). Above: {participation} of the upside. Underlying dividends not received.",
+                    "REVERSE_CONVERTIBLE": "Above 0 %: capital + {years} coupons of {coupon} ({total} in total). Below: loss equal to the underlying's under the {strike} strike, coupons kept. Underlying dividends not received.",
+                    "AUTOCALLABLE": "No early redemption scenario. Below {barrier}: loss of the underlying. From {barrier} to {recall}: capital returned. From {recall}: capital + {years} coupons of {coupon}. Underlying dividends not received."
+                }
+            },
+            "observations": {
+                "title": "Autocallable · observation dates",
+                "subtitle": "Coupon {coupon} per year, recall at {recall}, protection {barrier}",
+                "price": "Monte Carlo price",
+                "priceCaption": "± {error} (standard error)",
+                "barrier": "Protection barrier",
+                "barrierCaption": "observed at maturity",
+                "date": "Observation",
+                "recallLevel": "Recall level",
+                "coupon": "Coupon",
+                "probability": "Recall prob.",
+                "end": "Maturity · {date}",
+                "note": "No closed formula: priced by simulation, {paths} paths, seed {seed}."
+            },
+            "states": {
+                "failed": "The computation failed: {reason}",
+                "readError": "Could not read the result of the request."
+            },
+            "reset": "Reset",
+            "steps": {
+                "badge": "Step {step} of {total}",
+                "need": "Need",
+                "underlyings": "Underlyings",
+                "payoff": "Payoff",
+                "market": "Market",
+                "margin": "Margin",
+                "result": "Result",
+                "previous": "Previous · {step}",
+                "next": "Next · {step}"
+            },
+            "summary": {
+                "title": "Product summary",
+                "description": "Recomputed at every change, at every step",
+                "rows": {
+                    "name": "Name",
+                    "product": "Product",
+                    "underlyings": "Underlyings",
+                    "nominal": "Nominal · maturity",
+                    "observation": "Observation",
+                    "barriers": "Barriers",
+                    "market": "Market",
+                    "margin": "Target margin"
+                },
+                "level": "{name} {value}",
+                "observation": "{frequency} · memory {memory} · non-call {nonCall}",
+                "atMaturity": "At maturity",
+                "market": "{volatility} vol. · spread {spread} bp",
+                "volatility": {
+                    "implied": "implied",
+                    "historical": "historical"
+                },
+                "margin": "{margin} · hedging {hedging}"
+            },
+            "need": {
+                "title": "Client need",
+                "description": "What the client is after, before any product",
+                "name": "Product name",
+                "nameHelp": "1 to 80 characters · prefilled “type · underlyings”, editable",
+                "view": "Market view",
+                "riskProfile": "Risk profile",
+                "mainNeed": "Main need",
+                "horizon": "Horizon",
+                "maxLoss": "Maximum tolerated loss",
+                "horizonOption": "{years, plural, one {# year} other {# years}}",
+                "lossOption": "−{loss} %",
+                "noLoss": "No loss",
+                "views": {
+                    "BULLISH": "Bullish",
+                    "NEUTRAL": "Neutral",
+                    "CAUTIOUS": "Cautious"
+                },
+                "riskProfiles": {
+                    "PRUDENT": "Prudent",
+                    "BALANCED": "Balanced",
+                    "DYNAMIC": "Dynamic"
+                },
+                "needs": {
+                    "PROTECTION": "Protection",
+                    "INCOME": "Income",
+                    "PARTICIPATION": "Participation"
+                }
+            },
+            "suitability": {
+                "title": "Products considered",
+                "description": "Fit with the need described above",
+                "product": "Product",
+                "fit": "Fit",
+                "why": "Why",
+                "loading": "Computing the fit…",
+                "error": "Could not compute the fit of the products.",
+                "fits": {
+                    "RECOMMENDED": "Recommended",
+                    "POSSIBLE": "Possible",
+                    "POOR": "Poor fit"
+                },
+                "reasons": {
+                    "CAPITAL_PROTECTED": "capital protected",
+                    "PARTICIPATION_TO_RISE": "participation in the upside",
+                    "NO_COUPON": "no coupon",
+                    "FIXED_COUPON": "fixed coupon",
+                    "REGULAR_COUPON": "regular coupon",
+                    "EARLY_RECALL": "early redemption possible",
+                    "NO_EARLY_RECALL": "no early redemption",
+                    "CAPITAL_EXPOSED_FROM_START": "capital exposed from the start",
+                    "CAPITAL_EXPOSED_BELOW_BARRIER": "capital exposed below the barrier",
+                    "VIEW_CAUTIOUS": "suits a cautious view",
+                    "VIEW_BULLISH_CAPPED": "upside capped",
+                    "PROFILE_PRUDENT": "suits a prudent profile",
+                    "PROFILE_DYNAMIC": "suits a dynamic profile",
+                    "LOSS_BELOW_BARRIER": "loss possible below the barrier",
+                    "SHORT_HORIZON": "short horizon"
+                }
+            },
+            "underlyings": {
+                "modes": {
+                    "WORST_OF": "Worst-of",
+                    "BEST_OF": "Best-of",
+                    "AVERAGE": "Weighted average"
+                },
+                "modesShort": {
+                    "WORST_OF": "worst-of",
+                    "BEST_OF": "best-of",
+                    "AVERAGE": "average"
+                },
+                "modeHelp": {
+                    "WORST_OF": "Worst-of: the payoff follows the worst underlying. Weights only apply to the weighted average.",
+                    "BEST_OF": "Best-of: the payoff follows the best underlying. Weights only apply to the weighted average.",
+                    "AVERAGE": "Weighted average: the payoff follows the average of the underlyings by their weights, which sum to 100 %."
+                },
+                "singleHelp": "A single underlying: the product is priced with a closed formula. Add one to form a basket.",
+                "basket": {
+                    "title": "Basket and nominal",
+                    "description": "Amount invested and the rule that drives the payoff"
+                },
+                "nominal": "Nominal",
+                "currency": "Basket currency",
+                "mode": "Basket mode",
+                "weights": {
+                    "title": "Basket weights",
+                    "description": "No effect in worst-of and best-of",
+                    "add": "Add an underlying ({count} of {max})",
+                    "total": "Total"
+                },
+                "list": {
+                    "title": "Underlyings",
+                    "description": "Symbol search · initial level = last price, editable"
+                },
+                "symbol": "Underlying (search)",
+                "initialLevel": "Initial level",
+                "remove": "Remove {symbol}"
+            },
+            "payoffStep": {
+                "settings": {
+                    "title": "Payoff and settings",
+                    "description": "Product type and parameters of the chosen product"
+                },
+                "productType": "Product type",
+                "recommended": "Recommended for this need: {product}",
+                "frequency": "Observation frequency",
+                "nonCall": "Non-call (observations)",
+                "nonCallYears": "i.e. {years}",
+                "memory": "Memory coupon",
+                "memoryYes": "Yes",
+                "memoryNo": "No",
+                "solved": {
+                    "CAPITAL_GUARANTEED": "The participation is not entered: the engine solves it at step 5.",
+                    "REVERSE_CONVERTIBLE": "The coupon is not entered: the engine solves it at step 5.",
+                    "AUTOCALLABLE": "The coupon is not entered: the engine solves it at step 5."
+                },
+                "levels": {
+                    "title": "Price levels",
+                    "description": "Derived from the percentages and each underlying's initial level",
+                    "underlying": "Underlying",
+                    "initial": "Initial",
+                    "strike": "Strike",
+                    "recall": "Recall",
+                    "protection": "Protection",
+                    "pending": "Levels appear once the product is priced."
+                },
+                "chartPending": "The payoff appears once the product is priced."
+            },
+            "marketStep": {
+                "rate": {
+                    "title": "Rates and funding",
+                    "description": "Rate curve and issuer spread",
+                    "riskFree": "5-year risk-free rate (%)",
+                    "spread": "Funding spread (bp)",
+                    "curve": "Reference curve",
+                    "curveValue": "US Treasury · 5 years",
+                    "discount": "Discount rate",
+                    "help": "Discount rate = risk-free rate + spread. It discounts the zero-coupon that returns the capital."
+                },
+                "volatility": {
+                    "title": "Implied volatility",
+                    "description": "One value per underlying · scale from 0 to 100 %",
+                    "label": "Volatility per underlying",
+                    "IMPLIED": "implied",
+                    "HISTORICAL": "historical (fallback)"
+                },
+                "correlations": {
+                    "title": "Correlations",
+                    "description": "1-year history · scale from −1 to 1 · editable for a stress",
+                    "label": "Correlation per pair",
+                    "historical": "historical {value}",
+                    "modified": "edited",
+                    "revert": "Back to history",
+                    "note": "An edited value replaces the history in the calculation.",
+                    "single": "A single underlying: no correlation to enter.",
+                    "failed": "Historical correlations unavailable: enter them."
+                },
+                "dividends": {
+                    "title": "Dividends and sources",
+                    "description": "Continuous dividend, volatility source and starting level",
+                    "underlying": "Underlying",
+                    "dividend": "Continuous dividend (%)",
+                    "source": "Volatility source",
+                    "initial": "Initial level"
+                }
+            },
+            "marginStep": {
+                "target": {
+                    "title": "Target margin",
+                    "description": "Share of the nominal the issuer keeps",
+                    "margin": "Target margin (% of nominal)",
+                    "hedging": "Hedging cost (% of nominal)",
+                    "help": "The higher the margin, the lower the coupon offered. The hedging cost is not part of the price: it feeds the net margin at step 6."
+                },
+                "tradeOff": {
+                    "title": "Margin · coupon trade-off",
+                    "description": "Recomputed by the engine for each margin, same market assumptions",
+                    "margin": "Target margin",
+                    "fairValue": "Target fair value",
+                    "participation": "Participation",
+                    "annualCoupon": "Annual coupon",
+                    "periodCoupon": {
+                        "ANNUAL": "Annual coupon",
+                        "SEMI_ANNUAL": "Semi-annual coupon",
+                        "QUARTERLY": "Quarterly coupon"
+                    },
+                    "status": "Status",
+                    "target": "{margin} · target",
+                    "negative": "negative",
+                    "note": "Unreachable margin: if the computed coupon would turn negative, the engine refuses the margin and says so, without showing a price.",
+                    "pending": "The trade-off appears once the product is priced.",
+                    "statuses": {
+                        "SELECTED": "Selected",
+                        "POSSIBLE": "Possible",
+                        "UNREACHABLE": "Unreachable"
+                    }
+                }
+            },
+            "resultStep": {
+                "pending": "The result appears once the product is priced.",
+                "correlations": {
+                    "title": "Basket correlations",
+                    "description": "Used by the engine · from −1 to 1",
+                    "missing": "Correlations not kept for this earlier result.",
+                    "reading": {
+                        "WORST_OF": "The higher the correlation, the less the worst underlying strays from the basket.",
+                        "BEST_OF": "The higher the correlation, the more alike the underlyings: the best one's edge shrinks.",
+                        "AVERAGE": "The higher the correlation, the less the average diversifies: it moves like each underlying."
+                    }
+                },
+                "risk": {
+                    "title": "Product risk",
+                    "description": "Price sensitivities, in currency · offered terms held fixed",
+                    "underlying": "Underlying",
+                    "delta": "Delta (+1%)",
+                    "vega": "Vega (+1 point)",
+                    "netMargin": "Net margin",
+                    "netMarginCaption": "{ratio} of the client price, after hedging cost",
+                    "hedgingCost": "Hedging cost",
+                    "hedgingCostCaption": "Entered in the Margin step",
+                    "correlation": "Correlation (+10 points)",
+                    "correlationCaption": "Change in fair value",
+                    "correlationSingle": "Not applicable to a single underlying",
+                    "note": "Each sensitivity is the change in fair value when one parameter moves, the others and the random draws staying the same.",
+                    "missing": "Risk not computed for this earlier result."
+                }
+            },
+            "list": {
+                "title": "My products",
+                "description": "Structured products you built, saved as drafts or issued",
+                "new": "New product",
+                "tableTitle": "All products",
+                "tableDescription": "Sorted by creation date",
+                "filters": {
+                    "all": "All",
+                    "DRAFT": "Drafts",
+                    "ISSUED": "Issued"
+                },
+                "columns": {
+                    "name": "Name",
+                    "type": "Type",
+                    "underlyings": "Underlyings",
+                    "status": "Status",
+                    "fairValue": "Fair value",
+                    "margin": "Margin",
+                    "date": "Date",
+                    "actions": "Actions"
+                },
+                "status": {
+                    "DRAFT": "Draft",
+                    "ISSUED": "Issued",
+                    "REDEEMED": "Redeemed"
+                },
+                "open": "Open",
+                "duplicate": "Duplicate",
+                "delete": "Delete",
+                "deleteTitle": {
+                    "DRAFT": "Delete this draft?",
+                    "OTHER": "Delete this product?"
+                },
+                "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
+                "copySuffix": " (copy)",
+                "empty": "No saved product: build one with “New product”.",
+                "stats": {
+                    "total": "Products in total",
+                    "totalCaption": "Since creation",
+                    "drafts": "Drafts",
+                    "draftsCaption": "Editable, not issued",
+                    "issued": "Issued",
+                    "issuedCaption": "Terms frozen",
+                    "issuedOf": "{issued} of {total}"
+                }
+            },
+            "save": {
+                "draft": "Save as draft",
+                "issue": "Issue the product",
+                "issueTitle": "Issue this product?",
+                "issueDescription": "Issuing freezes the terms: the product can no longer be edited, only duplicated as a draft.",
+                "issueConfirm": "Issue",
+                "saved": "Draft saved",
+                "invalid": "Some fields of the journey are invalid or the market is not loaded yet: fix the steps concerned before saving."
+            },
+            "sheet": {
+                "subtitle": "{product} · {years} years · nominal {nominal} · issued {issued} · indicative prices, not advice",
+                "subtitleRedeemed": "{product} · {years} years · nominal {nominal} · issued {issued} · redeemed {redeemed} · indicative prices, not advice",
+                "actions": {
+                    "rename": "Rename",
+                    "save": "Save",
+                    "cancel": "Cancel",
+                    "duplicate": "Duplicate as draft",
+                    "revalue": "Revalue",
+                    "revaluing": "Revaluing…",
+                    "delete": "Delete",
+                    "deleteTitle": "Delete this product?",
+                    "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
+                    "nameLabel": "Product name",
+                    "nameHint": "The name can be changed at any time, even after issue · 1 to 80 characters · the contract terms stay frozen",
+                    "revalueFailed": "The revaluation failed (prices unavailable or timed out): no snapshot was added."
+                },
+                "stats": {
+                    "fairValue": "Fair value",
+                    "fairValueAt": "Valued on {date}",
+                    "fairValueIssue": "At issue",
+                    "netMargin": "Net margin",
+                    "netMarginCaption": "Margin − hedging cost, at issue",
+                    "delta": "Delta",
+                    "deltaMissing": "Not computed at each snapshot",
+                    "gain": "Gain to date",
+                    "gainMissing": "Not kept by the snapshot"
+                },
+                "snapshots": {
+                    "title": "Snapshot history",
+                    "description": "Base 100 at issue, one valuation per snapshot",
+                    "descriptionRedeemed": "Base 100 at issue · the curve stops at redemption",
+                    "empty": "No snapshot: “Revalue” adds today’s value.",
+                    "fairValue": "Fair value",
+                    "barrier": "Barrier touched · {date}",
+                    "recalled": "Called · {date}",
+                    "note": "Markers: red = barrier touched, green = called. The delta curve is not kept by snapshots."
+                },
+                "terms": {
+                    "title": "Contract terms",
+                    "description": "Frozen at issue, no longer editable",
+                    "product": "Product",
+                    "underlyings": "Underlyings",
+                    "nominal": "Nominal · maturity",
+                    "nominalValue": "{nominal} · {years} years",
+                    "observation": "Observation",
+                    "observationValue": "{frequency} · {memory} · non-call {nonCall}",
+                    "memoryOn": "memory",
+                    "memoryOff": "no memory",
+                    "nonCallCount": "{count, plural, =0 {none} other {# obs.}}",
+                    "barriers": "Barriers",
+                    "barriersValue": "Call {recall} · protection {protection}",
+                    "price": "Client price · margin",
+                    "priceValue": "{price} · {margin}",
+                    "coupon": "Offered coupon",
+                    "couponValue": "{coupon} per year",
+                    "periodCouponValue": "{coupon} per period",
+                    "participation": "Participation",
+                    "missing": "Not kept"
+                },
+                "timeline": {
+                    "title": "Contract timeline",
+                    "description": "Past observations, call, barrier touched and redemption",
+                    "date": "Date",
+                    "event": "Event",
+                    "status": "Status",
+                    "kind": {
+                        "issue": "Issue",
+                        "observation": "Observation {index}",
+                        "maturity": "Maturity",
+                        "barrier": "Protection barrier",
+                        "redemption": "Redemption"
+                    },
+                    "statuses": {
+                        "past": "Past",
+                        "upcoming": "Upcoming",
+                        "notRecalled": "Not called",
+                        "recalled": "Called",
+                        "barrierTouched": "Touched",
+                        "redeemed": "Redeemed"
+                    },
+                    "details": {
+                        "issue": "Terms frozen · client price {price}",
+                        "observation": "Called if the worst underlying is at {recall} or more · cumulative coupon {coupon}",
+                        "maturity": "Last observation · cumulative coupon {coupon}",
+                        "barrier": "Seen touched on this date",
+                        "redemption": "Capital {nominal} repaid, the product is stopped"
+                    },
+                    "detail": "Detail"
+                },
+                "tracking": {
+                    "title": "Automatic tracking",
+                    "description": "One snapshot per business day, with no action from you",
+                    "label": "Automatic tracking",
+                    "hint": "Revalues the product every day after the close",
+                    "next": "Next snapshot: tomorrow after the close"
+                }
+            }
         }
     },
     "home": {
@@ -2009,6 +2759,29 @@
             "PROJECTION_COMPLETED": {
                 "title": "Projection completed",
                 "detail": "{name} · {scenarios} paths · loss probability {lossProbability}"
+            },
+            "STRUCTURED_PRODUCT_EVENT": {
+                "title": "Structured product",
+                "detail": {
+                    "RECALLED": "{name} · called on {date}, the product is redeemed",
+                    "BARRIER_TOUCHED": "{name} · protection barrier touched on {date}",
+                    "MATURITY_NEAR": "{name} · matures on {date}"
+                }
+            },
+            "PRICING_COMPLETED": {
+                "title": "Calculation finished",
+                "detail": "{kind} · the result is ready"
+            },
+            "PRICING_FAILED": {
+                "title": "Calculation failed",
+                "detail": "{kind} · the calculation did not complete, run it again"
+            },
+            "PRICING_KINDS": {
+                "BOND": "Bond",
+                "OPTION": "Option",
+                "OPTION_CHAIN": "Option chain",
+                "OPTION_MC": "Monte Carlo option",
+                "STRUCTURED": "Structured product"
             }
         }
     },

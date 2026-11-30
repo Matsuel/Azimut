@@ -18,6 +18,13 @@ Page Risque d'un backtest (feature 13, maquette `33 · Risque`, états du cadre 
   - `risk` : `Risk` reçu.
 - **Source** : `src/features/risk/risk-stats.tsx`.
 
+### CorrelationGrid
+
+- **Import** : `import { CorrelationGrid } from "@/features/risk/correlation-matrix"`.
+- **Rôle** : grille carrée des corrélations (deux décimales, mêmes couleurs que `CorrelationMatrix`), sans carte ; réutilisée par l'étape Résultat de `features/structured`.
+- **Props** : `symbols` (`string[]`, ordre des lignes et colonnes), `matrix` (`number[][]`, ratios de −1 à 1).
+- **Source** : `src/features/risk/correlation-matrix.tsx`.
+
 ### CorrelationMatrix
 
 - **Import** : `import { CorrelationMatrix } from "@/features/risk/correlation-matrix"`.

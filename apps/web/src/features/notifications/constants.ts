@@ -17,6 +17,9 @@ export const notificationIcons = {
     PROJECTION_COMPLETED: { icon: CheckCircle2, className: "text-success" },
     BACKTEST_FAILED: { icon: XCircle, className: "text-destructive" },
     RISK_CONSTRAINT_VIOLATED: { icon: AlertTriangle, className: "text-warning" },
+    STRUCTURED_PRODUCT_EVENT: { icon: AlertTriangle, className: "text-warning" },
+    PRICING_COMPLETED: { icon: CheckCircle2, className: "text-success" },
+    PRICING_FAILED: { icon: XCircle, className: "text-destructive" },
 } as const satisfies Record<NotificationType, { icon: unknown; className: string }>
 
 // Toaster (D13) : notifications empilées au plus, et durée avant fermeture automatique

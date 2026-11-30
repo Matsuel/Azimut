@@ -3,6 +3,8 @@ import type { BondInput, PricingCompletedPayload, PricingFailedPayload, PricingR
 import type { IMarketClient, IOptionChainClient, IRateCurveClient } from "@azimut/market-client"
 import type { IPricingPublisher } from "../publishers/pricing.publisher"
 import PricingService from "../services/pricing.service"
+import { MONTE_CARLO_SEED } from "../constants/pricing.constants"
+import { priceAutocallable } from "../engine/structured-mc"
 
 const curve: RateCurve = {
     currency: "USD",
@@ -180,4 +182,38 @@ test("option Monte Carlo avec barrière au spot : pricing.failed avec la cause",
 
     expect(completed).toEqual([])
     expect(failed[0]!.reason).toContain("Barrier must differ")
+})
+
+test("produit structuré : prix sur les seuls paramètres, courbe jamais lue ; capital garanti sans budget d'option : pricing.failed", async () => {
+    const { service, completed, failed, curveReads } = setup()
+    const common = { underlying: "^STOXX50E", nominal: 1000, maturityYears: 5, rate: 0.03, volatility: 0.18, dividendYield: 0.02, valueDate: "2026-10-28" }
+
+    await service.run({ requestId: "p7", kind: "STRUCTURED", structured: { product: "REVERSE_CONVERTIBLE", ...common, couponRate: 0.04, putStrike: 1 } })
+    await service.run({ requestId: "p8", kind: "STRUCTURED", structured: { product: "CAPITAL_GUARANTEED", ...common, rate: 0, maturityYears: 1, guarantee: 1, callStrike: 1 } })
+
+    const result = completed[0]!.result
+    expect(result.kind === "STRUCTURED" && result.structured).toMatchObject({ product: "REVERSE_CONVERTIBLE", clientPrice: 1000 })
+    expect(result.kind === "STRUCTURED" && result.structured.risk).toMatchObject({ hedgingCost: 0, netMargin: result.kind === "STRUCTURED" && result.structured.margin })
+    expect(failed[0]!.reason).toContain("Option budget")
+    expect(curveReads()).toBe(0)
+})
+
+test("revalorisation : l'instantané porte la valeur à date aux cours lus, le rappel et la barrière ; un autre produit : pricing.failed", async () => {
+    const { service, completed, failed } = setup()
+    const input = { product: "AUTOCALLABLE", underlying: "AIR.PA", nominal: 1000, maturityYears: 3, rate: 0.03, volatility: 0.2, dividendYield: 0.02, valueDate: "2026-01-15", couponRate: 0.06, recallLevel: 1, protectionBarrier: 0.6, spot: 100 } as const
+    const result = priceAutocallable(input, MONTE_CARLO_SEED, 2000)
+    service.now = () => new Date("2027-06-01T10:00:00Z")
+    service.repo = { getDailyCloses: async () => ({ "AIR.PA": [{ date: "2026-06-10", close: 55 }, { date: "2027-01-15", close: 104 }] }) } as unknown as PricingService["repo"]
+
+    await service.run({ requestId: "r1", kind: "STRUCTURED", structured: input, revaluation: { productId: "s1", result } })
+    await service.run({ requestId: "r2", kind: "STRUCTURED", structured: { ...input, product: "REVERSE_CONVERTIBLE", putStrike: 1 } as never, revaluation: { productId: "s1", result } })
+
+    const done = completed[0]!.result
+    expect(done.kind === "STRUCTURED" && done.revaluation).toEqual({
+        productId: "s1",
+        snapshot: { date: "2027-06-01", fairValue: 1060, fairValueRatio: 1.06, margin: -60, barrierTouched: true },
+        redeemedOn: "2027-01-15",
+        barrierTouchedOn: "2026-06-10",
+    })
+    expect(failed[0]!.reason).toContain("Only an autocallable")
 })
