@@ -1,4 +1,5 @@
 import type { OptionInputs, RateCurve } from "@azimut/contracts"
+import type { Formatters } from "@/lib/format"
 import { toPercent } from "../pricing/utils"
 import { DEFAULT_STRUCTURED, PRODUCT_NAME_LENGTH, STRUCTURED_CURRENCY, STRUCTURED_RATE_SYMBOL } from "./constants"
 import type { StructuredFormValues } from "./schema"
@@ -8,6 +9,7 @@ import type {
     StructuredInput,
     StructuredPayoffPoint,
     StructuredResult,
+    StructuredStressRow,
 } from "./types"
 
 /** Saisie initiale du parcours : une copie, le formulaire modifie ses tableaux. */
@@ -106,4 +108,18 @@ export function symbolsOf(input: StructuredInput): string[] {
 /** Nom d'une copie : le nom suivi de `suffix`, le nom raccourci pour que le tout tienne dans `PRODUCT_NAME_LENGTH.max` caractères. */
 export function copyName(name: string, suffix: string): string {
     return `${name.slice(0, PRODUCT_NAME_LENGTH.max - suffix.length)}${suffix}`
+}
+
+/**
+ * Valeurs des textes d'un scénario de stress (`pages.structured.stress.label.*` et `definition.*`) : le choc est converti d'unité (ratio →
+ * pourcentage ou points), les niveaux avant et après viennent de l'API ; aucun calcul.
+ */
+export function stressValues(f: Formatters, { shock, from, to }: StructuredStressRow) {
+    return {
+        shock: f.formatRate(shock),
+        points: f.formatDecimal1(shock * 100),
+        years: shock,
+        from: from === undefined ? "" : f.formatPercent(from),
+        to: to === undefined ? "" : f.formatPercent(to),
+    }
 }

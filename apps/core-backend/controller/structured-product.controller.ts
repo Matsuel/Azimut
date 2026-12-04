@@ -20,6 +20,10 @@ class StructuredProductController {
         res.json(await this.service.get(req.params.id as string, req.userId!))
     }
 
+    termSheet = async (req: Request, res: Response) => {
+        res.json(await this.service.termSheet(req.params.id as string, req.userId!))
+    }
+
     update = async (req: Request, res: Response) => {
         const { name, input, pricingId } = this.parse(structuredProductWriteSchema, req.body)
         res.json(await this.service.updateDraft(req.params.id as string, req.userId!, name, input, pricingId))

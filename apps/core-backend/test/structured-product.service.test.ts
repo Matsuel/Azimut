@@ -270,3 +270,12 @@ test("trackAll : l'échec d'un produit n'arrête pas les suivants", async () => 
     await run.service.trackAll()
     expect(attempts).toBe(2)
 })
+
+test("termSheet : un produit avec résultat donne sa fiche, sans résultat ConflictError, d'un autre NotFoundError", async () => {
+    const result = { product: "CAPITAL_GUARANTEED", participation: 0.7, fairValue: 9500 } as never
+    const priced = setup(productRecord({ result, status: "ISSUED", issueDate: new Date("2026-11-27") }))
+
+    expect(await priced.service.termSheet("s1", "u1")).toMatchObject({ id: "s1", name: "Mon produit", status: "ISSUED", issueDate: "2026-11-27", result })
+    await expect(setup(productRecord({ result: null })).service.termSheet("s1", "u1")).rejects.toBeInstanceOf(ConflictError)
+    await expect(priced.service.termSheet("s1", "u2")).rejects.toBeInstanceOf(NotFoundError)
+})

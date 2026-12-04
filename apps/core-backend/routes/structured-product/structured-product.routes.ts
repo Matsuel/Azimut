@@ -13,6 +13,7 @@ const createStructuredProductRoutes = (): RouteDescriptor[] => {
         { method: "post", path: prefix, middlewares, handler: asyncHandler(controller.create) },
         { method: "get", path: prefix, middlewares, handler: asyncHandler(controller.list) },
         { method: "get", path: `${prefix}/:id`, middlewares, handler: asyncHandler(controller.get) },
+        { method: "get", path: `${prefix}/:id/term-sheet`, middlewares, handler: asyncHandler(controller.termSheet) },
         { method: "put", path: `${prefix}/:id`, middlewares, handler: asyncHandler(controller.update) },
         { method: "patch", path: `${prefix}/:id/name`, middlewares, handler: asyncHandler(controller.rename) },
         { method: "post", path: `${prefix}/:id/issue`, middlewares, handler: asyncHandler(controller.issue) },

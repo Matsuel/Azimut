@@ -198,6 +198,20 @@ test("produit structuré : prix sur les seuls paramètres, courbe jamais lue ; c
     expect(curveReads()).toBe(0)
 })
 
+test("produit structuré : le résultat porte le stress et les scénarios de performance (22), un an écoulé indisponible à une échéance d'un an", async () => {
+    const { service, completed } = setup()
+    const common = { underlying: "^STOXX50E", nominal: 1000, rate: 0.03, volatility: 0.18, dividendYield: 0.02, valueDate: "2026-10-28" }
+
+    await service.run({ requestId: "p9", kind: "STRUCTURED", structured: { product: "REVERSE_CONVERTIBLE", ...common, maturityYears: 3, couponRate: 0.04, putStrike: 1 } })
+    await service.run({ requestId: "p10", kind: "STRUCTURED", structured: { product: "REVERSE_CONVERTIBLE", ...common, maturityYears: 1, couponRate: 0.04, putStrike: 1 } })
+
+    const [longer, short] = completed.map(({ result }) => (result.kind === "STRUCTURED" ? result.structured : null))
+    expect(longer!.stress!.scenarios.map(({ id, status }) => [id, status])).toEqual([["MARKET", "OK"], ["VOLATILITY", "OK"], ["RATE", "OK"], ["TIME", "OK"]])
+    expect(longer!.stress!.reference).toBe(longer!.fairValue)
+    expect(longer!.performance!.map(({ id }) => id)).toEqual(["UNFAVORABLE", "NEUTRAL", "FAVORABLE"])
+    expect(short!.stress!.scenarios.find(({ id }) => id === "TIME")).toMatchObject({ status: "UNAVAILABLE", price: null })
+})
+
 test("revalorisation : l'instantané porte la valeur à date aux cours lus, le rappel et la barrière ; un autre produit : pricing.failed", async () => {
     const { service, completed, failed } = setup()
     const input = { product: "AUTOCALLABLE", underlying: "AIR.PA", nominal: 1000, maturityYears: 3, rate: 0.03, volatility: 0.2, dividendYield: 0.02, valueDate: "2026-01-15", couponRate: 0.06, recallLevel: 1, protectionBarrier: 0.6, spot: 100 } as const

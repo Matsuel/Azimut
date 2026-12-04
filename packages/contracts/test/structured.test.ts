@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { structuredInputSchema, structuredProductSchema, structuredProductWriteSchema, structuredResultSchema } from "../src/structured"
+import { structuredInputSchema, structuredProductSchema, structuredProductWriteSchema, structuredResultSchema, termSheetSchema } from "../src/structured"
 
 const common = { underlying: "^STOXX50E", nominal: 1000, maturityYears: 5, rate: 0.03, volatility: 0.18, dividendYield: 0.02, valueDate: "2026-10-28" }
 const guaranteed = { product: "CAPITAL_GUARANTEED" as const, ...common, guarantee: 1, callStrike: 1 }
@@ -125,4 +125,66 @@ test("produit enregistré : nom de 1 à 80 caractères, statuts DRAFT, ISSUED, R
     expect(structuredProductSchema.safeParse(product).success).toBe(true)
     expect(structuredProductSchema.safeParse({ ...product, status: "CLOSED" }).success).toBe(false)
     expect(structuredProductSchema.safeParse({ ...product, issueDate: null, status: "DRAFT" }).success).toBe(true)
+})
+
+const stressRow = (id: "MARKET" | "VOLATILITY" | "RATE" | "TIME", over: object = {}) => ({ id, status: "OK", shock: 0.1, price: 950, change: -10, changeRatio: -0.0104, ...over })
+const stress = {
+    reference: 960,
+    scenarios: [stressRow("MARKET", { shock: -0.3 }), stressRow("VOLATILITY", { from: 0.18, to: 0.28 }), stressRow("RATE", { from: 0.03, to: 0.04 }), stressRow("TIME", { shock: 1, status: "UNAVAILABLE", price: null, change: null, changeRatio: null })],
+}
+const performance = [
+    { id: "UNFAVORABLE", underlyingChange: -0.2, years: 5, redemption: 1000, annualReturn: 0 },
+    { id: "NEUTRAL", underlyingChange: 0.1, years: 5, redemption: 1072, annualReturn: 0.0141 },
+    { id: "FAVORABLE", underlyingChange: 0.4, years: 5, redemption: 1288, annualReturn: 0.0517 },
+]
+const guaranteedResult = {
+    product: "CAPITAL_GUARANTEED",
+    fairValue: 960,
+    fairValueRatio: 0.96,
+    clientPrice: 1000,
+    margin: 40,
+    marginRatio: 0.04,
+    bricks: [{ type: "ZERO_COUPON", value: 860, ratio: 0.86 }],
+    payoff: [
+        { underlyingChange: -0.5, payoff: 1000 },
+        { underlyingChange: 0.6, payoff: 1300 },
+    ],
+    optionBudget: 100,
+    callPrice: 150,
+    participation: 0.67,
+}
+
+test("stress et performance (F22) : optionnels, un résultat antérieur reste valide", () => {
+    expect(structuredResultSchema.safeParse(guaranteedResult).success).toBe(true)
+    expect(structuredResultSchema.safeParse({ ...guaranteedResult, stress, performance }).success).toBe(true)
+})
+
+test("stress : quatre scénarios exactement, une ligne indisponible n'a ni prix ni variation", () => {
+    const parse = (value: unknown) => structuredResultSchema.safeParse({ ...guaranteedResult, stress: value }).success
+    expect(parse({ ...stress, scenarios: stress.scenarios.slice(0, 3) })).toBe(false)
+    expect(parse({ ...stress, scenarios: [{ ...stressRow("MARKET"), id: "CREDIT" }, ...stress.scenarios.slice(1)] })).toBe(false)
+    expect(parse({ ...stress, scenarios: [{ ...stressRow("MARKET"), status: "ERROR" }, ...stress.scenarios.slice(1)] })).toBe(false)
+})
+
+test("performance : trois scénarios exactement, une durée strictement positive", () => {
+    const parse = (value: unknown) => structuredResultSchema.safeParse({ ...guaranteedResult, performance: value }).success
+    expect(parse(performance.slice(0, 2))).toBe(false)
+    expect(parse([{ ...performance[0]!, years: 0 }, performance[1], performance[2]])).toBe(false)
+})
+
+test("term sheet : produit enregistré et résultat, risques en codes sans texte rendu", () => {
+    const sheet = {
+        id: "p1",
+        name: "Capital garanti",
+        status: "ISSUED",
+        issueDate: "2026-11-27",
+        input: guaranteed,
+        result: { ...guaranteedResult, stress, performance },
+        worstStress: "MARKET",
+        risks: [{ code: "EARLY_EXIT", params: { change: -0.096 } }, { code: "ISSUER_CREDIT", params: {} }],
+    }
+    expect(termSheetSchema.safeParse(sheet).success).toBe(true)
+    expect(termSheetSchema.safeParse({ ...sheet, worstStress: null }).success).toBe(true)
+    expect(termSheetSchema.safeParse({ ...sheet, result: null }).success).toBe(false)
+    expect(termSheetSchema.safeParse({ ...sheet, risks: [{ code: "ANYTHING", params: {} }] }).success).toBe(false)
 })

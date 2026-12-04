@@ -3,7 +3,15 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import type { UseFormReturn } from "react-hook-form"
 import { routes } from "@/lib/routes"
-import { createProduct, deleteProduct, getProduct, issueProduct, listProducts, updateProduct } from "../api"
+import {
+    createProduct,
+    deleteProduct,
+    getProduct,
+    getTermSheet,
+    issueProduct,
+    listProducts,
+    updateProduct,
+} from "../api"
 import { toStructuredPricingInput } from "../pricing-input"
 import type { StructuredFormValues } from "../schema"
 import type { StructuredProductDto, StructuredProductWrite } from "../types"
@@ -18,6 +26,11 @@ export function useStructuredProducts() {
 /** Un produit enregistré (clé `["structured", "products", "detail", id]`) ; un `404` n'est pas relancé. */
 export function useStructuredProduct(id: string) {
     return useQuery({ queryKey: [...PRODUCTS_KEY, "detail", id], queryFn: () => getProduct(id), retry: false })
+}
+
+/** Term sheet d'un produit (clé `["structured", "products", "term-sheet", id]`) ; un `404` ou un `409` n'est pas relancé. */
+export function useTermSheet(id: string) {
+    return useQuery({ queryKey: [...PRODUCTS_KEY, "term-sheet", id], queryFn: () => getTermSheet(id), retry: false })
 }
 
 // Mutation d'un produit : la réponse entre dans le cache de sa fiche, la liste est relue
