@@ -55,7 +55,7 @@ Plan initial (2026-11-14) réécrit le 2026-11-30 : écrit avant les lots 5a à 
 - **Un an écoulé** : le prix est la valeur du reste de vie ; un reverse convertible y ajoute les coupons déjà versés.
 - **Écarts à la maquette 40** : le fil d'Ariane est automatique (fix-09), donc « Dérivés › Produits structurés » ; la date d'échéance et « 100 % du nominal » ne sont pas affichées (valeurs absentes du contrat, TD-78) ; carte Stress générique (note sans l'exposition propre au produit).
 - **Dette** : TD-77 (tailles), TD-78 (échéance, part du nominal).
-- **Non mesuré** : `verifier-rendu` des trois écrans contre leurs cadres (l'app n'a pas été chargée avec un produit enregistré).
+- **Rendu mesuré le 2026-12-04** (E2E réel, 1440 / 1280 / 1024 / 768 / 393 px, captures lues) : aucun débordement horizontal aux 5 largeurs après correction de `PageHeader` (les actions passent à la ligne : la fiche Émis débordait de 112 px à 393 px avec quatre boutons). À 1440 px : cartes de synthèse 268 px aux x des cadres, lignes de tableau 44 px, écart des boutons 12 px. Écarts systémiques aux cadres (marges 24 → 16 px, `StatCard` 136 → 108 px, boutons plus étroits) : mêmes que sur les écrans livrés en 21, voir TD-79.
 
 ## Fichiers
 
