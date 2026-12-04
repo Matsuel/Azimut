@@ -6,6 +6,7 @@ import {
     DEFAULT_TICKERS,
     DETAILS_CACHE_TTL_MS,
     PROVIDER_PROBE_CACHE_TTL_MS,
+    PROFILE_CACHE_TTL_MS,
     PROVIDER_PROBE_SYMBOL,
     PROVIDER_PROBE_TIMEOUT_MS,
     RATES_CACHE_TTL_MS,
@@ -32,6 +33,10 @@ class MarketService {
 
     async getMarketDetails(id: string, period: Period) {
         return this.cache.getOrLoad(`details:${id}:${period}`, DETAILS_CACHE_TTL_MS[period], () => this.repo.getDetails(id, period))
+    }
+
+    async getMarketProfile(id: string) {
+        return this.cache.getOrLoad(`profile:${id}`, PROFILE_CACHE_TTL_MS, () => this.repo.getProfile(id))
     }
 
     // Pagine la liste DEFAULT_TICKERS avant l'appel Yahoo : seuls les symboles de la page sont interrogés

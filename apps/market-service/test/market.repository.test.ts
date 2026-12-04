@@ -1,9 +1,9 @@
 import { afterEach, expect, spyOn, test } from "bun:test"
-import { BadGatewayError } from "@azimut/http"
+import { BadGatewayError, NotFoundError } from "@azimut/http"
 import MarketRepository from "../repositories/market.repository"
 
 // Client yahoo-finance2 privé de la classe : simulé pour ne faire aucun appel réseau
-type Yahoo = Record<"chart" | "search" | "quote", (...args: unknown[]) => Promise<unknown>>
+type Yahoo = Record<"chart" | "search" | "quote" | "quoteSummary", (...args: unknown[]) => Promise<unknown>>
 const yahoo = (MarketRepository as unknown as { yahooFinance: Yahoo }).yahooFinance
 const start = new Date("2024-01-01T00:00:00Z")
 const end = new Date("2024-12-31T00:00:00Z")
@@ -145,4 +145,28 @@ test("getAssets garde l'ordre demandé et omet un actif indisponible sans bloque
 
     expect(assets.map((asset) => asset.symbol)).toEqual(["MSFT", "AAPL"])
     expect(assets[0]).toMatchObject({ name: "MSFT Inc", price: 100, change24h: -1.5, volume24h: null, history: [{ price: 99 }] })
+})
+
+test("getProfile : nom du fournisseur et description de l'entreprise", async () => {
+    spies.push(spyOn(yahoo, "quoteSummary").mockResolvedValue({
+        price: { shortName: "Apple Inc.", longName: "Apple Inc. (long)" },
+        assetProfile: { longBusinessSummary: "  Apple designs smartphones.  " },
+    }))
+
+    expect(await new MarketRepository().getProfile("AAPL")).toMatchObject({ symbol: "AAPL", name: "Apple Inc.", description: "Apple designs smartphones." })
+})
+
+test("getProfile : un actif sans profil (indice) a une description null et le symbole pour nom à défaut", async () => {
+    spies.push(spyOn(yahoo, "quoteSummary").mockResolvedValue({ price: {} }))
+
+    expect(await new MarketRepository().getProfile("^GSPC")).toMatchObject({ symbol: "^GSPC", name: "^GSPC", description: null })
+})
+
+test("getProfile : symbole inconnu SYMBOL_NOT_FOUND, autre erreur du fournisseur relayée", async () => {
+    const quoteSummary = spyOn(yahoo, "quoteSummary").mockRejectedValue(new Error("Quote not found for symbol: ZZZ"))
+    spies.push(quoteSummary)
+    await expect(new MarketRepository().getProfile("ZZZ")).rejects.toBeInstanceOf(NotFoundError)
+
+    quoteSummary.mockRejectedValue(new Error("Too Many Requests"))
+    await expect(new MarketRepository().getProfile("AAPL")).rejects.toThrow("Too Many Requests")
 })

@@ -159,10 +159,11 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
 - [`features/market`](src/features/market/COMPONENTS.md)
   - [MarketList](src/features/market/COMPONENTS.md#marketlist) : écran marché 
   - [SymbolDetail](src/features/market/COMPONENTS.md#symboldetail) : écran d'un symbole 
+  - [SymbolDescription](src/features/market/COMPONENTS.md#symboldescription) : description d'un symbole (fournisseur), repliable, absente sans description
   - [PriceChart](src/features/market/COMPONENTS.md#pricechart) : carte « Prix » d'un symbole avec onglets `FilterTabs` sur `periods`
   - [SymbolSearch](src/features/market/COMPONENTS.md#symbolsearch) : bouton « Rechercher un symbole… » qui ouvre `SymbolPicker` et navigue vers `routes.symbol(symbol)`
   - [SymbolSheet](src/features/market/COMPONENTS.md#symbolsheet) : bouton « Tester » ouvrant un `AppSheet` « Test rapide · <symbole> » qui contient `QuickBacktestForm`
-  - [`features/market/api.ts`](src/features/market/COMPONENTS.md#featuresmarketapits) : exports `getDefaultAssets`, `getAssetsDetails`, `getSearchAssets`
+  - [`features/market/api.ts`](src/features/market/COMPONENTS.md#featuresmarketapits) : exports `getDefaultAssets`, `getAssetsDetails`, `getMarketProfile`, `getSearchAssets`
   - [`features/market/hook.ts`](src/features/market/COMPONENTS.md#featuresmarkethookts) : exports `useDefaultAssets`, `useMarketDetails`, `useMarketSearch`
   - [`features/market/constants.ts`](src/features/market/COMPONENTS.md#featuresmarketconstantsts) : exports `MARKET_CURRENCY`, `MIN_SEARCH_LENGTH`, `periods`
   - [`features/market/column.tsx`](src/features/market/COMPONENTS.md#featuresmarketcolumntsx) : exports `useMarketColumns()`

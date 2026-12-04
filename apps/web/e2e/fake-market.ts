@@ -9,6 +9,7 @@ import {
     marketAssetSchema,
     marketDataSchema,
     marketDetailsSchema,
+    marketProfileSchema,
     optionChainSchema,
     optionInputsSchema,
     rateCurveSchema,
@@ -165,6 +166,14 @@ function route(url: URL): unknown {
         return Array.from({ length: 30 }, (_, i) => today - 29 + i).map((day) =>
             marketDetailsSchema.parse({ date: new Date(day * DAY_MS).toISOString(), price: closeOn(symbol, day) }),
         )
+    }
+    if (path.startsWith("/profile/")) {
+        // Profil d'un actif connu ; un symbole inconnu : 404 SYMBOL_NOT_FOUND. L'indice n'a pas de description, comme chez Yahoo
+        const symbol = decodeURIComponent(path.slice("/profile/".length))
+        const asset = ASSETS.find((item) => item.symbol === symbol)
+        if (!asset) return { notFound: true }
+        const description = asset.assetType === "INDEX" ? null : `${asset.name} : description de test du fournisseur.`
+        return marketProfileSchema.parse({ symbol, name: asset.name, description })
     }
     if (path === "/defaults") {
         const page = Number(params.get("page") ?? 1)

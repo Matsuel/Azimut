@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { useBacktestComparison, useBacktestPreview, useCreateBacktest } from "../src/features/backtest/hook"
-import { useMarketSearch } from "../src/features/market/hook"
+import { useMarketProfile, useMarketSearch } from "../src/features/market/hook"
 import { useSetRiskLimit } from "../src/features/risk/hook"
 
 const urls: string[] = []
@@ -85,4 +85,14 @@ test("enregistrer la limite de drawdown remplace la vue du risque en cache par c
     await act(() => result.current.mutateAsync(0.15))
 
     expect(client.getQueryData(["risk", "detail", "b1"])).toEqual(view)
+})
+
+test("profil de marché : lit /market/profile/:symbol avec le symbole encodé", async () => {
+    respond({ symbol: "^GSPC", name: "S&P 500", description: null })
+    const { wrapper } = setup()
+
+    const { result } = renderHook(() => useMarketProfile("^GSPC"), { wrapper })
+
+    await waitFor(() => expect(result.current.data?.description).toBeNull())
+    expect(urls).toEqual(["/market/profile/%5EGSPC"])
 })

@@ -36,6 +36,15 @@ class MarketController {
         res.json(result)
     }
 
+    getMarketProfile = async(req: Request, res: Response) => {
+        logger.info(`Handling market profile request ${req.method} ${req.originalUrl}`)
+
+        const parsedId = marketIdSchema.safeParse(req.params.id)
+        if (!parsedId.success) throw new BadRequestError(API_ERROR_CODES.INVALID_QUERY, { issues: parsedId.error.issues })
+
+        res.json(await this.marketService.getMarketProfile(parsedId.data))
+    }
+
     getDailyCloses = async(req: Request, res: Response) => {
         logger.info(`Handling daily closes request ${req.method} ${req.originalUrl}`)
 

@@ -21,6 +21,16 @@ export const marketDetailsSchema = z.object({
     price: z.number(),
 });
 
+// Réponse de GET /api/market/profile/:id : en-tête de la page d'un symbole
+export const marketProfileSchema = z.object({
+    symbol: z.string().min(1),
+    // `shortName`, sinon `longName`, sinon le symbole (même règle que la liste)
+    name: z.string().min(1),
+    logoUrl: z.string().optional(),
+    // Texte du fournisseur (anglais, non traduit) décrivant l'entreprise ; null pour un actif sans profil (indice, crypto, devise)
+    description: z.string().nullable(),
+});
+
 export const marketAssetSchema = z.object({
     symbol: z.string().min(1),
     name: z.string().min(1),
@@ -121,6 +131,7 @@ export const optionChainSchema = z.object({
 
 export type Period = z.infer<typeof periodSchema>;
 export type MarketData = z.infer<typeof marketDataSchema>;
+export type MarketProfile = z.infer<typeof marketProfileSchema>;
 export type MarketDetails = z.infer<typeof marketDetailsSchema>;
 export type DailyClose = z.infer<typeof dailyCloseSchema>;
 export type DailyCloses = z.infer<typeof dailyClosesSchema>;

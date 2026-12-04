@@ -25,6 +25,8 @@ export const CACHE_MAX_ENTRIES = 500;
 // Durée de garde en cache des réponses du fournisseur : la recherche change peu, un historique court se périme plus vite qu'un long
 export const SEARCH_CACHE_TTL_MS = 10 * MINUTE_MS;
 export const ASSETS_CACHE_TTL_MS = MINUTE_MS;
+// Profil d'un symbole (nom, description) : change rarement
+export const PROFILE_CACHE_TTL_MS = 6 * 60 * MINUTE_MS;
 export const DETAILS_CACHE_TTL_MS: Record<Period, number> = {
     "1d": MINUTE_MS,
     "1w": 5 * MINUTE_MS,
