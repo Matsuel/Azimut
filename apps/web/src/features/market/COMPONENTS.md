@@ -20,7 +20,7 @@
 ### SymbolDescription
 
 - **Import** : `import { SymbolDescription } from "@/features/market/symbol-description"`.
-- **Rôle** : texte de description d'un symbole (fournisseur, anglais), affiché en entier ; ne rend rien sans description.
+- **Rôle** : texte de description d'un symbole (fournisseur, anglais) ; replié sur 3 lignes par défaut, avec « Voir plus » / « Voir moins » seulement quand le texte déborde réellement (hauteur mesurée, pas un nombre de caractères) ; ne rend rien sans description.
 - **Props** :
   - `description` : `string | null | undefined`.
 - **Source** : `src/features/market/symbol-description.tsx`.
