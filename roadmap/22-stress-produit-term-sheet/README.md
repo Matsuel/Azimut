@@ -1,35 +1,50 @@
 # 22 · Stress de produit et term sheet
 
 - **Statut** : Planifiée
-- **Roadmap** : Mois 10 — Mois 10 — Pricing et produits structurés (term sheet, stress de scénarios)
+- **Roadmap** : Mois 10 — Pricing et produits structurés (stress de produit sur sous-jacent, volatilité et taux ; term sheet)
 - **Période** : à fixer au démarrage de la feature
-- **Branche / PR** : `feat/stress-produit-term-sheet` — PR à ouvrir
-- **Points** : 19 (MUST 15, SHOULD 4) — prévus
-- **Maquettes** : `40 · Term sheet` (créée, node `467:13542`)
-- **Écrans modifiés** : `39 · Constructeur de produit` (node `465:13338`) : bouton « Term sheet » vers la page 40 — dessiné dans la copie `à modifier (F22)` ; l’original est mis à jour au codage
-- **Dépend de** : 13 (Risk Engine, vocabulaire du stress) ; 21 (produit à stresser).
+- **Branche / PR** : `feat/22-stress-produit-term-sheet`, une PR vers `develop`
+- **Points** : 33 (MUST 31, SHOULD 2) — prévus. Replanifiée le 2026-11-30 après la livraison de la 21 (19 points au plan initial, écrit avant les lots 5a à 5e)
+- **Maquettes** : `40 · Term sheet` (node `467:13542`), à mettre à jour (T-01) : scénarios de D1, produit enregistré, points d'entrée
+- **Écrans modifiés** : `39 · Constructeur de produit v3 (parcours) · 6 Résultat` (node `710:19256`) : bouton « Term sheet » et carte « Stress » — à dessiner (copie `· à modifier (F22)`) ; `39.2 · Fiche produit · Émis` (node `714:19590`) : bouton « Term sheet » dans l'en-tête — à dessiner (copie `· à modifier (F22)`). L'ancienne copie `39 · Constructeur de produit · à modifier (F22)` (node `497:17526`, constructeur à une page remplacé en 21) est périmée : elle est supprimée de la section Figma de la feature
+- **Dépend de** : 13 (vocabulaire du stress), 21 (produits enregistrés, risque par bump and reprice)
 
 ## Objectif
 
-L'utilisateur voit comment un produit réagit à des chocs et lit sa fiche comme un vrai structureur. Le stress révèle l'exposition cachée ; la term sheet apprend à lire un produit.
+L'utilisateur voit comment un produit structuré réagit à des chocs de marché (baisse du sous-jacent, volatilité, taux, passage du temps) et lit sa fiche comme un vrai structureur : caractéristiques, stress, scénarios de performance à l'échéance, risques à connaître. Le stress révèle l'exposition cachée ; la term sheet apprend à lire un produit.
+
+## Parcours métier (à valider)
+
+Ce que fait le structureur avant de remettre un produit à un client :
+1. Il fixe les termes du produit (nominal, sous-jacents, niveaux, marge cible) : entrées saisies, déjà livrées en 21.
+2. Il lit la juste valeur, le prix client et la marge : valeurs calculées par le moteur, jamais saisies.
+3. Il **stresse** le produit : marché −30 %, volatilité +10 points, taux +1 point, +1 an écoulé. Rien n'est saisi ; il lit la perte ou le gain de chaque choc pour repérer l'exposition cachée (ce qui varie : un facteur à la fois, conditions offertes fixes).
+4. Il simule la **performance à l'échéance** du client dans trois cas (sous-jacent −20 %, +10 %, +40 %) : remboursement et rendement par an.
+5. Il rédige la **term sheet** : caractéristiques, chiffres lus aux étapes 2 à 4, risques à connaître. Les cours, volatilités et taux viennent du marché, déjà lus au calcul ; la fiche ne relit rien.
 
 ## Comment
 
-Moteur : repricing du produit dans quatre scénarios fixes. Core-backend assemble la fiche. Web affiche, sans recalcul.
+- Le stress et les scénarios de performance sont calculés par `backtest-engine/engine/` (reprice du produit, mêmes tirages que le risque de la 21) et joints au résultat `STRUCTURED` par `PricingService`, comme le risque (F21 D31). Aucune table ni migration : les champs sont optionnels dans le résultat déjà stocké.
+- La term sheet est une **vue d'un produit enregistré** : core-backend assemble les caractéristiques, le dernier résultat et les codes de risque (règles pures dans `services/`). Rien n'est recalculé ; un produit sans résultat n'a pas de fiche.
+- Le web affiche : page `structured/[id]/term-sheet`, carte `StressCard` réutilisée à l'étape Résultat.
 
 ## Décisions
 
 | # | Décision | Raison | Trace |
 | --- | --- | --- | --- |
-| D1 | **Scénarios** : Quatre chocs fixes, non paramétrables | Évite une configuration pour une valeur fixe ; une option « scénario personnalisé » reste COULD. | `US.md` (à valider) |
-| D2 | **Format de la fiche** : Page web, pas de PDF | Pas de dépendance d'export en MVP ; un PDF viendra si besoin. | `US.md` (à valider) |
-| D3 | **Scénarios de performance** : Favorable, neutre, défavorable calculés par le repricing | Les trois valeurs viennent du même moteur que le stress. | `US.md` (à valider) |
-| D4 | **Quatre chocs** : sous-jacent −20 %, volatilité +10 points, taux −1 point, taux +1 point | Un choc par facteur de risque, taux dans les deux sens. | Décision du 2026-11-14 |
-| D5 | **Scénarios de la fiche** : cours final +20 %, inchangé, −30 % à l'échéance ; payoff en % du nominal | Trois cours fixes, indépendants du Monte Carlo (14). | Décision du 2026-11-14 |
+| D1 | **Quatre scénarios de stress fixes, ceux de la maquette 40** : marché −30 % (tous les sous-jacents d'un panier ensemble), volatilité +10 points, taux +1 point, +1 an écoulé ; une ligne de référence sans choc. Pas de choc de taux à la baisse. Remplace D1 et D4 du plan initial (sous-jacent −20 %, taux ±1 point) | La maquette fait foi ; un choc par facteur de risque plus le passage du temps (theta), qui montre l'effet d'une sortie avant l'échéance. | Décision du 2026-11-30 |
+| D2 | **Format de la fiche** : page web, pas de PDF | Pas de dépendance d'export ; un PDF viendra si besoin. | Plan initial |
+| D3 | **Stress calculé par l'engine et joint au résultat** (`stress`, optionnel) : conditions offertes fixes (coupon ou participation du résultat, pas de marge cible résolue à nouveau), mêmes tirages que le risque ; une ligne `UNAVAILABLE` si le choc n'a pas de sens (+1 an écoulé avec une échéance restante ≤ 1 an), jamais une erreur | Même mécanisme que D31 de la 21 ; une ligne par scénario, pas de seconde simulation lancée par le web. | Décision du 2026-11-30 |
+| D4 | **Scénarios de performance à l'échéance, ceux de la maquette 40** : sous-jacent final −20 % (défavorable), +10 % (neutre), +40 % (favorable) ; remboursement en devise et rendement par an. Remplace D5 du plan initial (+20 %, inchangé, −30 %). Un panier applique le même niveau final à chaque sous-jacent ; un autocallable est rejoué sur une trajectoire plate au niveau final dès la première observation. **À valider** | La maquette fait foi ; la trajectoire plate rend l'autocallable déterministe, hors Monte Carlo. | Décision du 2026-11-30 (à valider) |
+| D5 | **Term sheet d'un produit enregistré** : `GET /api/structured-products/:id/term-sheet`, accessible depuis la fiche produit et l'étape Résultat après « Enregistrer ». Pas de fiche pour des termes non enregistrés | La 21 a remplacé le constructeur à une page par des produits enregistrés (D22) ; la fiche suit l'entité. | Décision du 2026-11-30 |
+| D6 | **Résultat antérieur sans `stress` ni `performance`** : champs nullables ; la fiche affiche `<Dash />` dans ces cartes et n'invente rien. Un nouveau calcul les remplit | Règle des résultats stockés qui évoluent (`AGENTS.md`). | Décision du 2026-11-30 |
+| D7 | **Risques de la fiche en codes** : core-backend renvoie une liste de `{ code, params }` selon le type de produit et les chiffres du résultat (jamais de texte rendu) ; le web écrit les phrases depuis ses dictionnaires FR et EN | Règle métier côté backend (`AGENTS.md`), comme l'adéquation en 21 (D32). | Décision du 2026-11-30 |
+| D8 | **Pas de nouveau service ni de migration** : calcul dans `backtest-engine/engine/`, jointure dans `PricingService`, fiche dans `structured-product.service.ts` | Même raisonnement que D15 de la 21. | Décision du 2026-11-30 |
+| D9 | **Aide sur les données** : un `InfoHint` par scénario de stress, par scénario de performance et par carte de synthèse ; textes `glossary.<clé>` FR et EN | Règle « Aide sur les données » de `apps/web/AGENTS.md`. | Décision du 2026-11-30 |
 
 ## Écarts au plan
 
-Aucun : feature planifiée, rien de livré.
+Plan initial (2026-11-14) réécrit le 2026-11-30 : écrit avant les lots 5a à 5e de la 21, il visait un constructeur à une page et des fichiers qui n'existent pas (`structured.service.ts`). D1 et D4 d'origine remplacées par la maquette (D1, D4 ci-dessus).
 
 ## Bilan
 
@@ -37,5 +52,5 @@ Aucun : feature planifiée, rien de livré.
 
 ## Fichiers
 
-- [`US.md`](US.md) — user stories et critères d’acceptation
+- [`US.md`](US.md) — user stories et critères d'acceptation
 - [`TASKS.md`](TASKS.md) — tâches, points, dépendances
