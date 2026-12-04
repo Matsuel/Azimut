@@ -29,3 +29,9 @@ export const AUTOCALL_PATHS = 100_000;
 
 // Grille du payoff à l'échéance : variation du sous-jacent de −50 % à +60 %, par pas de 5 points
 export const STRUCTURED_PAYOFF_GRID = { from: -0.5, to: 0.6, step: 0.05 } as const;
+
+// Stress de produit (22, D1) : un choc à la fois, conditions offertes fixes. Marché : ratio appliqué à chaque sous-jacent ; volatilité : points de volatilité en ratio (0,1 = +10 points) ; taux : points de taux en ratio (0,01 = +1 point) ; temps : années écoulées
+export const STRUCTURED_STRESS = { market: -0.3, volatility: 0.1, rate: 0.01, years: 1 } as const;
+
+// Scénarios de performance à l'échéance (22, D4) : variation finale de chaque sous-jacent, en ratio du niveau initial
+export const STRUCTURED_PERFORMANCE_CHANGES = { UNFAVORABLE: -0.2, NEUTRAL: 0.1, FAVORABLE: 0.4 } as const;
