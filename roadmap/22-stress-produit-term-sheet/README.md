@@ -1,6 +1,6 @@
 # 22 · Stress de produit et term sheet
 
-- **Statut** : Planifiée
+- **Statut** : En cours (code livré sur la branche, E2E vert ; mesure de rendu à confirmer avant la PR)
 - **Roadmap** : Mois 10 — Pricing et produits structurés (stress de produit sur sous-jacent, volatilité et taux ; term sheet)
 - **Période** : à fixer au démarrage de la feature
 - **Branche / PR** : `feat/22-stress-produit-term-sheet`, une PR vers `develop`
@@ -48,7 +48,14 @@ Plan initial (2026-11-14) réécrit le 2026-11-30 : écrit avant les lots 5a à 
 
 ## Bilan
 
-À écrire à la clôture de la feature.
+Écrit avant la clôture, à compléter à la livraison.
+
+- **Calcul** : le stress et la performance sont joints au résultat par le `PricingService` de **backtest-engine** (pas de core-backend, qui stocke le résultat tel quel) : `engine/structured-stress.ts`, `structured-performance.ts` et `structured-reprice.ts` (`offeredFairValue`, extrait de `structured-risk.ts` et partagé avec lui).
+- **Temps de calcul (T-03)** : pire cas mesuré, autocallable trimestriel à 10 ans sur un panier de 3 sous-jacents, 100 000 trajectoires : prix seul 0,2 s, stress ajouté 1,3 s (quatre reprices). Acceptable ; au-delà, réduire `AUTOCALL_PATHS` pour le stress.
+- **Un an écoulé** : le prix est la valeur du reste de vie ; un reverse convertible y ajoute les coupons déjà versés.
+- **Écarts à la maquette 40** : le fil d'Ariane est automatique (fix-09), donc « Dérivés › Produits structurés » ; la date d'échéance et « 100 % du nominal » ne sont pas affichées (valeurs absentes du contrat, TD-78) ; carte Stress générique (note sans l'exposition propre au produit).
+- **Dette** : TD-77 (tailles), TD-78 (échéance, part du nominal).
+- **Non mesuré** : `verifier-rendu` des trois écrans contre leurs cadres (l'app n'a pas été chargée avec un produit enregistré).
 
 ## Fichiers
 

@@ -6,17 +6,17 @@
 
 | Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Maquettes : term sheet mise à jour, étape 6 et fiche Émis | US-01, US-02 | Figma | MUST | 2 | — | — |
-| T-02 | Contrat : stress, performance et term sheet | US-01, US-02 | contracts | MUST | 2 | — | — |
-| T-03 | Engine : quatre scénarios de stress | US-01 | backtest-engine | MUST | 5 | T-02 | — |
-| T-04 | Engine : scénarios de performance à l'échéance | US-02 | backtest-engine | MUST | 3 | T-02 | — |
-| T-05 | Jointure du stress et de la performance au résultat | US-01, US-02 | core-backend | MUST | 2 | T-03, T-04 | — |
-| T-06 | Term sheet d'un produit enregistré (route, service, codes de risque) | US-02 | core-backend | MUST | 5 | T-02, T-05 | — |
-| T-07 | Carte « Stress » | US-01 | web | MUST | 2 | T-01, T-05 | — |
-| T-08 | Page term sheet | US-02 | web | MUST | 5 | T-01, T-06, T-07 | — |
-| T-09 | Points d'entrée : étape Résultat et fiche produit | US-02 | web | MUST | 2 | T-08 | — |
-| T-10 | Stress à l'étape Résultat | US-03 | web | SHOULD | 2 | T-07 | — |
-| T-11 | E2E : parcours term sheet | US-02 | web | MUST | 3 | T-08, T-09 | — |
+| T-01 | Maquettes : term sheet mise à jour, étape 6 et fiche Émis | US-01, US-02 | Figma | MUST | 2 | — | Figma, validée le 2026-12-04 |
+| T-02 | Contrat : stress, performance et term sheet | US-01, US-02 | contracts | MUST | 2 | — | `0fb115e` |
+| T-03 | Engine : quatre scénarios de stress | US-01 | backtest-engine | MUST | 5 | T-02 | `3e2d5f0` |
+| T-04 | Engine : scénarios de performance à l'échéance | US-02 | backtest-engine | MUST | 3 | T-02 | `b8ab856` |
+| T-05 | Jointure du stress et de la performance au résultat | US-01, US-02 | core-backend | MUST | 2 | T-03, T-04 | `84f1575` |
+| T-06 | Term sheet d'un produit enregistré (route, service, codes de risque) | US-02 | core-backend | MUST | 5 | T-02, T-05 | `828e1a3` |
+| T-07 | Carte « Stress » | US-01 | web | MUST | 2 | T-01, T-05 | `c987a07` |
+| T-08 | Page term sheet | US-02 | web | MUST | 5 | T-01, T-06, T-07 | `c987a07` |
+| T-09 | Points d'entrée : étape Résultat et fiche produit | US-02 | web | MUST | 2 | T-08 | `c987a07` |
+| T-10 | Stress à l'étape Résultat | US-03 | web | SHOULD | 2 | T-07 | `c987a07` |
+| T-11 | E2E : parcours term sheet | US-02 | web | MUST | 3 | T-08, T-09 | `5f5e43f` |
 
 **Total** : 33 points — MUST 31, SHOULD 2.
 
@@ -82,7 +82,7 @@ Critères d'acceptation :
 
 ### T-02 · Contrat : stress, performance et term sheet
 
-- **US** : US-01, US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : —
+- **US** : US-01, US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : `0fb115e`
 - **Fichiers** : `packages/contracts/src/structured.ts`, `packages/contracts/test/structured.test.ts`
 
 Critères d'acceptation :
@@ -95,7 +95,7 @@ Critères d'acceptation :
 
 ### T-03 · Engine : quatre scénarios de stress
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : `3e2d5f0`
 - **Fichiers** : `apps/backtest-engine/engine/structured-stress.ts`, `apps/backtest-engine/test/structured-stress.test.ts`
 
 Critères d'acceptation :
@@ -106,7 +106,7 @@ Critères d'acceptation :
 
 ### T-04 · Engine : scénarios de performance à l'échéance
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : `b8ab856`
 - **Fichiers** : `apps/backtest-engine/engine/structured-performance.ts`, `apps/backtest-engine/test/structured-performance.test.ts`
 
 Critères d'acceptation :
@@ -116,7 +116,7 @@ Critères d'acceptation :
 
 ### T-05 · Jointure du stress et de la performance au résultat
 
-- **US** : US-01, US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-03, T-04 · **Commits** : —
+- **US** : US-01, US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-03, T-04 · **Commits** : `84f1575`
 - **Fichiers** : `apps/core-backend/services/pricing.service.ts`, `apps/core-backend/test/pricing.service.test.ts`
 
 Critères d'acceptation :
@@ -128,7 +128,7 @@ Critères d'acceptation :
 
 ### T-06 · Term sheet d'un produit enregistré
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02, T-05 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02, T-05 · **Commits** : `828e1a3`
 - **Fichiers** : `apps/core-backend/routes/structured-product/structured-product.routes.ts`, `controller/structured-product.controller.ts`, `services/structured-product.service.ts`, `services/structured-term-sheet.service.ts`, `constants/`, `API.md`, tests
 
 Critères d'acceptation :
@@ -141,7 +141,7 @@ Critères d'acceptation :
 
 ### T-07 · Carte « Stress »
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-01, T-05 · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-01, T-05 · **Commits** : `c987a07`
 - **Fichiers** : `apps/web/src/features/structured/stress-card.tsx`, `apps/web/messages/fr.json`, `en.json`, `apps/web/src/constants/glossary.ts`, `features/structured/COMPONENTS.md`, `apps/web/test/`
 
 Critères d'acceptation :
@@ -151,7 +151,7 @@ Critères d'acceptation :
 
 ### T-08 · Page term sheet
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-01, T-06, T-07 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-01, T-06, T-07 · **Commits** : `c987a07`
 - **Fichiers** : `apps/web/src/app/app/structured/[id]/term-sheet/page.tsx`, `apps/web/src/features/structured/term-sheet/`, `api.ts`, `apps/web/messages/*.json`, `COMPONENTS.md`, `apps/web/test/`
 
 Critères d'acceptation :
@@ -162,7 +162,7 @@ Critères d'acceptation :
 
 ### T-09 · Points d'entrée : étape Résultat et fiche produit
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-08 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-08 · **Commits** : `c987a07`
 - **Fichiers** : `apps/web/src/features/structured/result-step.tsx`, `product-actions.tsx`, `products/sheet-header.tsx`, `apps/web/test/`
 
 Critères d'acceptation :
@@ -171,7 +171,7 @@ Critères d'acceptation :
 
 ### T-10 · Stress à l'étape Résultat
 
-- **US** : US-03 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-07 · **Commits** : —
+- **US** : US-03 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-07 · **Commits** : `c987a07`
 - **Fichiers** : `apps/web/src/features/structured/result-step.tsx`, `structured-cards.tsx`, tests
 
 Critères d'acceptation :
