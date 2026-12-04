@@ -24,6 +24,7 @@ mock.module("../src/features/structured/api", () => ({
     setTracking: noop,
     getBasketInputs: noop,
     getSuitability: noop,
+    getTermSheet: noop,
 }))
 mock.module("next/navigation", () => ({ useRouter: () => ({ push: noop, replace: noop }) }))
 
@@ -156,9 +157,11 @@ test("Supprimer demande confirmation avant d'appeler l'API", async () => {
 test("Émettre le produit passe par une confirmation ; Enregistrer en brouillon part directement", async () => {
     const onSave = mock()
     const onIssue = mock()
-    renderInApp(<ProductActions onSave={onSave} onIssue={onIssue} pending={false} saved />)
+    renderInApp(<ProductActions onSave={onSave} onIssue={onIssue} pending={false} saved termSheetHref={null} />)
 
     expect(screen.getByRole("status").textContent).toBe("Brouillon enregistré")
+    // Produit pas encore enregistré : pas de fiche à ouvrir
+    expect((screen.getByRole("button", { name: "Term sheet" }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer en brouillon" }))
     expect(onSave).toHaveBeenCalledTimes(1)
 
@@ -167,4 +170,20 @@ test("Émettre le produit passe par une confirmation ; Enregistrer en brouillon 
     const dialog = await screen.findByRole("alertdialog")
     fireEvent.click(within(dialog).getByRole("button", { name: "Émettre" }))
     expect(onIssue).toHaveBeenCalledTimes(1)
+})
+
+test("Term sheet : lien vers la fiche du produit enregistré", () => {
+    renderInApp(
+        <ProductActions
+            onSave={mock()}
+            onIssue={mock()}
+            pending={false}
+            saved={false}
+            termSheetHref="/app/structured/p1/term-sheet"
+        />,
+    )
+
+    expect(screen.getByRole("button", { name: "Term sheet" }).getAttribute("href")).toBe(
+        "/app/structured/p1/term-sheet",
+    )
 })

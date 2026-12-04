@@ -27,6 +27,7 @@ export const routes = {
     structured: `${prefix}/structured`,
     structuredNew: `${prefix}/structured/new`,
     structuredProduct: (id: string) => `${prefix}/structured/${id}`,
+    structuredTermSheet: (id: string) => `${prefix}/structured/${id}/term-sheet`,
     paperTrading: `${prefix}/paper-trading`,
     risk: `${prefix}/risk`,
     backtestProjection: (backtestId: string) => `${prefix}/projection?backtest=${encodeURIComponent(backtestId)}`,

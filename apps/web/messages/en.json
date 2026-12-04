@@ -1576,6 +1576,62 @@
             "computation": "After the close, a core-backend job requests the same revaluation as the button; at most one per product per day, and a limited number of tracked products per user.",
             "unit": "One snapshot per day.",
             "readingTip": "A redeemed or matured product leaves tracking."
+        },
+        "structuredStressMarket": {
+            "title": "Stress · market",
+            "purpose": "Measure the loss if every underlying falls 30 %.",
+            "computation": "The engine reprices the product with each underlying at −30 % of its level, volatility, rates and offered terms unchanged.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A large loss reveals the market exposure before maturity."
+        },
+        "structuredStressVolatility": {
+            "title": "Stress · volatility",
+            "purpose": "Measure the effect of volatility rising 10 points.",
+            "computation": "The engine reprices the product with each underlying’s volatility raised by 10 points; for a basket, the definition shows the average.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A falling value means the product sells volatility (sold put)."
+        },
+        "structuredStressRate": {
+            "title": "Stress · rates",
+            "purpose": "Measure the effect of rates rising 1 point.",
+            "computation": "The engine reprices the product with the discount rate and the risk-free rate raised by 1 point, offered terms fixed.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A zero-coupon is worth less when rates rise: protection only applies at maturity."
+        },
+        "structuredStressTime": {
+            "title": "Stress · one year elapsed",
+            "purpose": "See the exit price one year later, market unchanged.",
+            "computation": "The engine reprices the remaining life (maturity minus one year); a reverse convertible adds the coupons already paid. Not available if the maturity is one year or less.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A capital-guaranteed product moves toward its guarantee over time."
+        },
+        "structuredPerformanceUnfavorable": {
+            "title": "Performance · unfavorable",
+            "purpose": "See the redemption if the underlying ends 20 % lower.",
+            "computation": "The engine replays the product with a final level of −20 % for each underlying; undiscounted redemption and compound annual return.",
+            "unit": "Currency, and compound annual ratio.",
+            "readingTip": "Below the barrier, the capital follows the underlying."
+        },
+        "structuredPerformanceNeutral": {
+            "title": "Performance · neutral",
+            "purpose": "See the redemption if the underlying ends 10 % higher.",
+            "computation": "The engine replays the product with a final level of +10 %; an autocallable is recalled at the first allowed observation if the threshold is reached.",
+            "unit": "Currency, and compound annual ratio.",
+            "readingTip": "An early recall gives a high annual return over a short duration."
+        },
+        "structuredPerformanceFavorable": {
+            "title": "Performance · favorable",
+            "purpose": "See the redemption if the underlying ends 40 % higher.",
+            "computation": "The engine replays the product with a final level of +40 %; a capital-guaranteed product only receives its participation in the rise.",
+            "unit": "Currency, and compound annual ratio.",
+            "readingTip": "An autocallable caps its gain at the coupon whatever the rise."
+        },
+        "structuredWorstStress": {
+            "title": "Worst stress",
+            "purpose": "Spot the shock that lowers the product’s value the most.",
+            "computation": "Among the computed scenarios, the one with the most negative change in fair value, designated by the API.",
+            "unit": "Change in % of fair value.",
+            "readingTip": "Dash: none of the shocks lowers the value."
         }
     },
     "pages": {
@@ -2529,7 +2585,8 @@
                 "issueDescription": "Issuing freezes the terms: the product can no longer be edited, only duplicated as a draft.",
                 "issueConfirm": "Issue",
                 "saved": "Draft saved",
-                "invalid": "Some fields of the journey are invalid or the market is not loaded yet: fix the steps concerned before saving."
+                "invalid": "Some fields of the journey are invalid or the market is not loaded yet: fix the steps concerned before saving.",
+                "termSheet": "Term sheet"
             },
             "sheet": {
                 "subtitle": "{product} · {years} years · nominal {nominal} · issued {issued} · indicative prices, not advice",
@@ -2546,7 +2603,8 @@
                     "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
                     "nameLabel": "Product name",
                     "nameHint": "The name can be changed at any time, even after issue · 1 to 80 characters · the contract terms stay frozen",
-                    "revalueFailed": "The revaluation failed (prices unavailable or timed out): no snapshot was added."
+                    "revalueFailed": "The revaluation failed (prices unavailable or timed out): no snapshot was added.",
+                    "termSheet": "Term sheet"
                 },
                 "stats": {
                     "fairValue": "Fair value",
@@ -2627,6 +2685,111 @@
                     "label": "Automatic tracking",
                     "hint": "Revalues the product every day after the close",
                     "next": "Next snapshot: tomorrow after the close"
+                }
+            },
+            "stress": {
+                "title": "Stress · four fixed scenarios",
+                "description": "Immediate repricing of the product, offered terms held fixed",
+                "columns": {
+                    "scenario": "Scenario",
+                    "definition": "Definition",
+                    "price": "Price",
+                    "change": "Change"
+                },
+                "label": {
+                    "MARKET": "Market {shock}",
+                    "VOLATILITY": "Volatility +{points} pts",
+                    "RATE": "Rate +{points} pt",
+                    "TIME": "{years, plural, one {+# year elapsed} other {+# years elapsed}}"
+                },
+                "short": {
+                    "MARKET": "market",
+                    "VOLATILITY": "volatility",
+                    "RATE": "rate",
+                    "TIME": "time"
+                },
+                "definition": {
+                    "MARKET": "Underlying {shock}",
+                    "VOLATILITY": "{from} → {to}",
+                    "RATE": "{from} → {to}",
+                    "TIME": "{years, plural, one {One year goes by} other {# years go by}}"
+                },
+                "reference": "Reference",
+                "noShock": "No shock",
+                "unavailable": "Not available",
+                "note": "Fixed scenarios, not adjustable: one factor moves at a time and the offered terms stay those of the result. “Not available”: a year elapsed is not computed when the maturity is one year or less.",
+                "missing": "Stress not computed for this result: run the pricing again to get it."
+            },
+            "termSheet": {
+                "metaTitle": "Term sheet",
+                "title": "Term sheet · {name}",
+                "description": "Sheet of a saved product · web page · educational document, not an issuance document",
+                "back": "Back to the product",
+                "stats": {
+                    "fairValue": "Fair value",
+                    "fairValueCaption": "As of {date}",
+                    "clientPrice": "Client price",
+                    "clientRatio": "Notional",
+                    "clientPriceCaption": "Notional {nominal}",
+                    "margin": "Margin",
+                    "marginCaption": "Before hedging costs",
+                    "worstStress": "Worst stress",
+                    "worstStressNone": "No shock lowers the value",
+                    "worstStressCaption": "Value {price} · {shock}"
+                },
+                "characteristics": {
+                    "title": "Features",
+                    "description": "What the product promises",
+                    "type": "Type",
+                    "underlyings": "Underlyings",
+                    "currency": "Currency",
+                    "nominal": "Notional",
+                    "startDate": "Start date",
+                    "maturity": "Maturity",
+                    "maturityValue": "{years} years",
+                    "protection": "Capital protection",
+                    "protectionValue": "{guarantee} at maturity",
+                    "participation": "Participation",
+                    "participationValue": "{participation} of the rise",
+                    "barriers": "Barriers",
+                    "barriersValue": "Recall {recall} · protection {protection}",
+                    "coupon": "Offered coupon",
+                    "couponValue": "{coupon} per year",
+                    "clientPrice": "Client price",
+                    "issuer": "Issuer",
+                    "issuerValue": "Fictitious · credit not modelled"
+                },
+                "performance": {
+                    "title": "Performance scenarios at maturity",
+                    "description": "Fixed final underlying level, redemption and annual return",
+                    "columns": {
+                        "scenario": "Scenario",
+                        "underlying": "Underlying",
+                        "redemption": "Redemption",
+                        "duration": "Duration",
+                        "annual": "Per year"
+                    },
+                    "scenarios": {
+                        "UNFAVORABLE": "Unfavorable",
+                        "NEUTRAL": "Neutral",
+                        "FAVORABLE": "Favorable"
+                    },
+                    "note": "Fixed scenarios, not a promise: an autocallable is recalled at the first allowed observation if the final level reaches its threshold.",
+                    "missing": "Scenarios not computed for this result: run the pricing again to get them."
+                },
+                "risks": {
+                    "title": "Risks",
+                    "description": "To read before any decision",
+                    "codes": {
+                        "EARLY_EXIT": "Exit before maturity: the price follows the market and the protection does not apply ({change} in the worst stress).",
+                        "ISSUER_CREDIT": "Issuer credit risk: not modelled in this sheet.",
+                        "CAPPED_PARTICIPATION": "Gain limited to {participation} of the underlying’s rise.",
+                        "DIVIDENDS_NOT_RECEIVED": "The underlying’s dividends are not received.",
+                        "RATE_RISE": "Rising rates: the value falls before maturity ({change} for +1 point).",
+                        "CAPITAL_PROTECTION_AT_MATURITY": "Capital protection ({guarantee} of the notional) applies at maturity only.",
+                        "LOSS_BELOW_BARRIER": "Capital loss if the underlying ends below {level} of its initial level.",
+                        "EARLY_RECALL": "Early recall possible: the capital comes back sooner and must be reinvested, without the remaining coupons."
+                    }
                 }
             }
         }

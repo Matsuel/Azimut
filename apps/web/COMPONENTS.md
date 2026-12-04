@@ -216,6 +216,8 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [StructuredCards](src/features/structured/COMPONENTS.md#structuredcards) : juste valeur, prix client, marge et condition offerte
   - [StepTabs · StepButtons](src/features/structured/COMPONENTS.md#steptabs--stepbuttons) : barre des six étapes et boutons précédent / suivant
   - [StepLayout](src/features/structured/COMPONENTS.md#steplayout) : carte de l'étape, résumé du produit et cartes secondaires
+  - [StressCard](src/features/structured/COMPONENTS.md#stresscard) : stress du produit en quatre scénarios fixes (étape 6 et term sheet)
+  - [TermSheetPage](src/features/structured/COMPONENTS.md#termsheetpage) : term sheet d'un produit enregistré (stress, performance, risques)
   - [ProductSummary](src/features/structured/COMPONENTS.md#productsummary) : résumé du produit visible à toute étape
   - [NeedStep](src/features/structured/COMPONENTS.md#needstep) : étape 1, besoin du client
   - [SuitabilityCard](src/features/structured/COMPONENTS.md#suitabilitycard) : adéquation de chaque produit au besoin

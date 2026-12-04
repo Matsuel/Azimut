@@ -6,6 +6,7 @@ import { useMemo, useState } from "react"
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { StateCard } from "@/components/state-card"
 import { useApiErrorMessages } from "@/lib/api-error"
+import { routes } from "@/lib/routes"
 import type { StructuredStep } from "./constants"
 import { useMarketPrefill, useProductName, useStructuredPricing } from "./hook"
 import { MarginStep } from "./margin-step"
@@ -93,6 +94,7 @@ export function StructuredPage({ product }: { product?: StructuredProductDto }) 
                         onIssue={saving.issue}
                         pending={saving.pending}
                         saved={saving.saved}
+                        termSheetHref={product?.result ? routes.structuredTermSheet(product.id) : null}
                     />
                 }
             />

@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
@@ -74,6 +75,15 @@ export function SheetHeader({ product }: { product: StructuredProductDto }) {
                             >
                                 {s("actions.duplicate")}
                             </Button>
+                            {product.result && (
+                                <Button
+                                    variant="outline"
+                                    nativeButton={false}
+                                    render={<Link href={routes.structuredTermSheet(product.id)} />}
+                                >
+                                    {s("actions.termSheet")}
+                                </Button>
+                            )}
                             {canRevalue(product) && (
                                 <Button disabled={revaluation.pending} onClick={revaluation.revalue}>
                                     {s(revaluation.pending ? "actions.revaluing" : "actions.revalue")}

@@ -15,6 +15,8 @@ export type {
     StructuredLevels,
     StructuredObservationFrequency,
     StructuredPayoffPoint,
+    StructuredPerformanceId,
+    StructuredPerformanceRow,
     StructuredProduct,
     StructuredProductDto,
     StructuredProductStatus,
@@ -22,9 +24,15 @@ export type {
     StructuredResult,
     StructuredRisk,
     StructuredSensitivity,
+    StructuredStress,
+    StructuredStressId,
+    StructuredStressRow,
     StructuredSuitability,
     StructuredSuitabilityInput,
     StructuredTradeOffRow,
+    TermSheet,
+    TermSheetRisk,
+    TermSheetRiskCode,
 } from "@azimut/contracts"
 
 import type { StructuredSuitability } from "@azimut/contracts"

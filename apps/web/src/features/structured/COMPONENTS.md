@@ -99,8 +99,8 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 ### ProductActions
 
 - **Import** : `import { ProductActions } from "@/features/structured/product-actions"`.
-- **Rôle** : boutons de fin de parcours (maquette 39, étape 6) : « Enregistrer en brouillon » et « Émettre le produit » (confirmation `AppAlertDialog` : émettre fige les termes) ; « Brouillon enregistré » à côté après la mise à jour d'un brouillon ouvert.
-- **Props** : `onSave()`, `onIssue()`, `pending` (désactive les deux boutons), `saved`.
+- **Rôle** : boutons de fin de parcours (maquette 39, étape 6) : « Term sheet » (lien vers `routes.structuredTermSheet(id)` ; désactivé avant « Enregistrer »), « Enregistrer en brouillon » et « Émettre le produit » (confirmation `AppAlertDialog` : émettre fige les termes) ; « Brouillon enregistré » à côté après la mise à jour d'un brouillon ouvert.
+- **Props** : `onSave()`, `onIssue()`, `pending` (désactive les deux boutons), `saved`, `termSheetHref` (`string | null` : fiche du produit enregistré avec résultat, `null` avant « Enregistrer »).
 - **Source** : `src/features/structured/product-actions.tsx`.
 
 ### ProductsPage · ProductPage
@@ -113,7 +113,7 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 ### ProductSheet
 
 - **Import** : `import { ProductSheet } from "@/features/structured/products/product-sheet"`.
-- **Rôle** : fiche d'un produit émis ou remboursé (maquette 39.2) : `SheetHeader` (nom, badge de statut, description ; renommer en place à tout statut, dupliquer en brouillon, revaloriser pour un autocallable émis avec résultat, supprimer avec confirmation pour un produit remboursé), `SheetStats` (juste valeur du dernier instantané, marge nette de l'émission, delta et gain à date en `<Dash />` : non conservés par les instantanés, TD-73), `SnapshotsCard` (courbe de la juste valeur en base 100, repères rouge barrière touchée et vert rappel), `TermsCard` (termes figés, prix client, coupon ou participation) et `TimelineCard` (émission, observations, échéance, barrière, remboursement ; « passé » ou « à venir » jugé à la date du dernier instantané). Rien n'est calculé : les helpers de `sheet-utils.ts` (`snapshotPoints`, `timelineRows`, `eventDate`) ne font que ranger les dates et les statuts reçus. `TrackingCard` (`products/tracking-card.tsx`, produit émis seulement, sous `TermsCard`) : interrupteur `Switch` « Suivi automatique » (`InfoHint`, `useSetTracking` → `PATCH /api/structured-products/:id/tracking`), phrase « Prochain instantané » tant qu'il est actif, message de l'API sous l'interrupteur (plafond atteint, produit non revalorisable).
+- **Rôle** : fiche d'un produit émis ou remboursé (maquette 39.2) : `SheetHeader` (nom, badge de statut, description ; renommer en place à tout statut, dupliquer en brouillon, « Term sheet » (lien vers la fiche, produit avec résultat), revaloriser pour un autocallable émis avec résultat, supprimer avec confirmation pour un produit remboursé), `SheetStats` (juste valeur du dernier instantané, marge nette de l'émission, delta et gain à date en `<Dash />` : non conservés par les instantanés, TD-73), `SnapshotsCard` (courbe de la juste valeur en base 100, repères rouge barrière touchée et vert rappel), `TermsCard` (termes figés, prix client, coupon ou participation) et `TimelineCard` (émission, observations, échéance, barrière, remboursement ; « passé » ou « à venir » jugé à la date du dernier instantané). Rien n'est calculé : les helpers de `sheet-utils.ts` (`snapshotPoints`, `timelineRows`, `eventDate`) ne font que ranger les dates et les statuts reçus. `TrackingCard` (`products/tracking-card.tsx`, produit émis seulement, sous `TermsCard`) : interrupteur `Switch` « Suivi automatique » (`InfoHint`, `useSetTracking` → `PATCH /api/structured-products/:id/tracking`), phrase « Prochain instantané » tant qu'il est actif, message de l'API sous l'interrupteur (plafond atteint, produit non revalorisable).
 - **Props** : `product` (`StructuredProductDto`).
 - **Source** : `src/features/structured/products/` (`product-sheet.tsx`, `sheet-header.tsx`, `sheet-stats.tsx`, `snapshots-card.tsx`, `terms-card.tsx`, `timeline-card.tsx`, `sheet-utils.ts`).
 
@@ -127,7 +127,7 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 ### ResultStep · BasketCorrelationsCard · RiskCard
 
 - **Import** : `import { ResultStep } from "@/features/structured/result-step"` (cartes : `basket-correlations-card.tsx`, `risk-card.tsx`).
-- **Rôle** : étape 6. `ResultStep` : `DecompositionCard` à côté du résumé, puis `PayoffCard`, `BasketCorrelationsCard`, `RiskCard` et, pour l'autocallable, `ObservationsCard` ; message d'attente tant qu'aucun résultat n'existe. `BasketCorrelationsCard` : la matrice que le moteur a utilisée (`result.correlations`, `CorrelationGrid` de `features/risk`) et une phrase de lecture selon le mode du panier ; `<Dash />` et un message pour un résultat antérieur sans matrice ; rien pour un sous-jacent seul. `RiskCard` : marge nette, coût de couverture et sensibilité à +10 points de corrélation en `StatCard`, tableau delta et vega par sous-jacent (valeurs de `result.risk`, rien de calculé) ; `<Dash />` et un message pour un résultat antérieur sans risque.
+- **Rôle** : étape 6. `ResultStep` : `DecompositionCard` à côté du résumé, puis `PayoffCard`, `BasketCorrelationsCard`, `RiskCard`, `StressCard` (22) et, pour l'autocallable, `ObservationsCard` ; message d'attente tant qu'aucun résultat n'existe. `BasketCorrelationsCard` : la matrice que le moteur a utilisée (`result.correlations`, `CorrelationGrid` de `features/risk`) et une phrase de lecture selon le mode du panier ; `<Dash />` et un message pour un résultat antérieur sans matrice ; rien pour un sous-jacent seul. `RiskCard` : marge nette, coût de couverture et sensibilité à +10 points de corrélation en `StatCard`, tableau delta et vega par sous-jacent (valeurs de `result.risk`, rien de calculé) ; `<Dash />` et un message pour un résultat antérieur sans risque.
 - **Props** : `result` (`StructuredResult | null`, requis non nul pour `BasketCorrelationsCard`), `input` (`StructuredInput | null`).
 
 ### DecompositionCard
@@ -271,3 +271,17 @@ Page Structuration (feature 21, maquette `39 · Constructeur de produit v3 (parc
 | `PRODUCT_FIELDS`, `FIT_BADGES`, `VOLATILITY_SOURCES` | Champs de chaque produit ; variant de `Badge` par adéquation ; origine de la volatilité. |
 | `STRUCTURED_CURRENCY`, `SEGMENT_COLORS`, `PAYOFF_COLORS` | Devise de repli et couleurs des graphiques. |
 | `PRODUCT_FILTERS`, `PRODUCT_STATUS_VARIANTS` | Filtres de la liste « Mes produits » ; variant de `Badge` par statut. |
+
+### StressCard
+
+- **Import** : `import { StressCard } from "@/features/structured/stress-card"`.
+- **Rôle** : carte « Stress · quatre scénarios fixes » (22, maquette 40 et étape 6) : une ligne par choc (marché −30 %, volatilité +10 points, taux +1 point, +1 an écoulé) avec libellé (`InfoHint` par scénario), définition, prix et variation colorée, puis la référence sans choc. Un scénario `UNAVAILABLE` affiche « Non disponible » et des tirets ; `<Dash />` et un message pour un résultat antérieur sans `stress`. Valeurs de l'engine, `stressValues` (`utils.ts`) ne fait que convertir le choc en pourcentage ou en points.
+- **Props** : `stress` (`StructuredStress | undefined`, `result.stress`), `input` (`StructuredInput`, pour la devise).
+- **Source** : `src/features/structured/stress-card.tsx`.
+
+### TermSheetPage
+
+- **Import** : `import { TermSheetPage } from "@/features/structured/term-sheet/term-sheet-page"`.
+- **Rôle** : page `routes.structuredTermSheet(id)` (22, maquette 40), lecture seule de `GET /api/structured-products/:id/term-sheet` (`useTermSheet`) : en-tête (nom, badge de statut, « Retour à la fiche produit »), `TermSheetStats` (juste valeur, prix client, marge, pire stress désigné par l'API), `CharacteristicsCard`, `StressCard`, `PerformanceCard` (trois scénarios fixes : sous-jacent final, remboursement, durée, rendement annuel) et `RisksCard` (une phrase par code de risque de l'API, valeurs en pourcentage). Chargement et erreur (404, `STRUCTURED_PRODUCT_NOT_PRICED` traduit) gérés ; `<Dash />` pour un résultat antérieur sans stress ni performance.
+- **Props** : `id` (string, identifiant du produit).
+- **Source** : `src/features/structured/term-sheet/`.

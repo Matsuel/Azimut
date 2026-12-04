@@ -6,6 +6,7 @@ import type {
     StructuredProductWrite,
     StructuredSuitability,
     StructuredSuitabilityInput,
+    TermSheet,
 } from "./types"
 
 /** `GET /api/market/basket-inputs` : corrélations historiques (1 an) d'un panier de 2 à 5 symboles, dans l'ordre demandé. */
@@ -32,6 +33,11 @@ export async function listProducts(): Promise<StructuredProductDto[]> {
 /** `GET /api/structured-products/:id` : un produit ; `404` s'il n'existe pas ou n'est pas à l'utilisateur. */
 export async function getProduct(id: string): Promise<StructuredProductDto> {
     return apiFetch<StructuredProductDto>(`/structured-products/${id}`)
+}
+
+/** `GET /api/structured-products/:id/term-sheet` : la fiche d'un produit avec résultat ; `409 STRUCTURED_PRODUCT_NOT_PRICED` sans résultat, `404` s'il n'est pas à l'utilisateur. */
+export async function getTermSheet(id: string): Promise<TermSheet> {
+    return apiFetch<TermSheet>(`/structured-products/${id}/term-sheet`)
 }
 
 /** `POST /api/structured-products` : crée un brouillon. */

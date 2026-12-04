@@ -1576,6 +1576,62 @@
             "computation": "Après la clôture, un job de core-backend demande la même revalorisation que le bouton ; au plus une par produit et par jour, et un nombre limité de produits suivis par utilisateur.",
             "unit": "Un instantané par jour.",
             "readingTip": "Un produit remboursé ou échu sort du suivi."
+        },
+        "structuredStressMarket": {
+            "title": "Stress · marché",
+            "purpose": "Mesurer la perte si tous les sous-jacents baissent de 30 %.",
+            "computation": "Le moteur reprice le produit avec chaque sous-jacent à −30 % de son niveau, volatilité, taux et conditions offertes inchangés.",
+            "unit": "Devise, et variation en % de la juste valeur.",
+            "readingTip": "Une grosse perte révèle l’exposition au marché avant l’échéance."
+        },
+        "structuredStressVolatility": {
+            "title": "Stress · volatilité",
+            "purpose": "Mesurer l’effet d’une hausse de la volatilité de 10 points.",
+            "computation": "Le moteur reprice le produit avec la volatilité de chaque sous-jacent relevée de 10 points ; pour un panier, la définition affiche la moyenne.",
+            "unit": "Devise, et variation en % de la juste valeur.",
+            "readingTip": "Une valeur qui baisse : le produit vend de la volatilité (put vendu)."
+        },
+        "structuredStressRate": {
+            "title": "Stress · taux",
+            "purpose": "Mesurer l’effet d’une hausse des taux de 1 point.",
+            "computation": "Le moteur reprice le produit avec le taux d’actualisation et le taux sans risque relevés de 1 point, conditions offertes fixes.",
+            "unit": "Devise, et variation en % de la juste valeur.",
+            "readingTip": "Un zéro-coupon vaut moins quand les taux montent : la protection ne joue qu’à l’échéance."
+        },
+        "structuredStressTime": {
+            "title": "Stress · un an écoulé",
+            "purpose": "Voir le prix d’une sortie un an plus tard, marché inchangé.",
+            "computation": "Le moteur reprice le reste de vie (échéance moins un an) ; un reverse convertible ajoute les coupons déjà versés. Non disponible si l’échéance est d’un an ou moins.",
+            "unit": "Devise, et variation en % de la juste valeur.",
+            "readingTip": "Un capital garanti se rapproche de sa garantie avec le temps."
+        },
+        "structuredPerformanceUnfavorable": {
+            "title": "Performance · défavorable",
+            "purpose": "Voir le remboursement si le sous-jacent finit 20 % plus bas.",
+            "computation": "Le moteur rejoue le produit avec un niveau final de −20 % pour chaque sous-jacent ; remboursement non actualisé et rendement annuel composé.",
+            "unit": "Devise, et ratio annuel composé.",
+            "readingTip": "Sous la barrière, le capital suit le sous-jacent."
+        },
+        "structuredPerformanceNeutral": {
+            "title": "Performance · neutre",
+            "purpose": "Voir le remboursement si le sous-jacent finit 10 % plus haut.",
+            "computation": "Le moteur rejoue le produit avec un niveau final de +10 % ; un autocallable est rappelé à la première observation permise si le seuil est atteint.",
+            "unit": "Devise, et ratio annuel composé.",
+            "readingTip": "Un rappel rapide donne un rendement annuel élevé sur une durée courte."
+        },
+        "structuredPerformanceFavorable": {
+            "title": "Performance · favorable",
+            "purpose": "Voir le remboursement si le sous-jacent finit 40 % plus haut.",
+            "computation": "Le moteur rejoue le produit avec un niveau final de +40 % ; le capital garanti ne reçoit que sa participation à la hausse.",
+            "unit": "Devise, et ratio annuel composé.",
+            "readingTip": "Un autocallable plafonne son gain au coupon, quelle que soit la hausse."
+        },
+        "structuredWorstStress": {
+            "title": "Pire stress",
+            "purpose": "Repérer le choc qui fait le plus baisser la valeur du produit.",
+            "computation": "Parmi les scénarios calculés, celui dont la variation de la juste valeur est la plus négative, désigné par l’API.",
+            "unit": "Variation en % de la juste valeur.",
+            "readingTip": "Tiret : aucun des chocs ne baisse la valeur."
         }
     },
     "pages": {
@@ -2529,7 +2585,8 @@
                 "issueDescription": "Émettre fige les termes : le produit ne sera plus modifiable, seulement dupliquable en brouillon.",
                 "issueConfirm": "Émettre",
                 "saved": "Brouillon enregistré",
-                "invalid": "Des champs du parcours sont invalides ou le marché n’est pas encore lu : corrigez les étapes concernées avant d’enregistrer."
+                "invalid": "Des champs du parcours sont invalides ou le marché n’est pas encore lu : corrigez les étapes concernées avant d’enregistrer.",
+                "termSheet": "Term sheet"
             },
             "sheet": {
                 "subtitle": "{product} · {years} ans · nominal {nominal} · émis le {issued} · prix indicatifs, pas un conseil",
@@ -2546,7 +2603,8 @@
                     "deleteDescription": "« {name} » sera supprimé définitivement, avec ses valorisations.",
                     "nameLabel": "Nom du produit",
                     "nameHint": "Le nom est modifiable à tout moment, y compris après l’émission · 1 à 80 caractères · les termes du contrat restent figés",
-                    "revalueFailed": "La revalorisation a échoué (cours indisponibles ou délai dépassé) : aucun instantané n’a été ajouté."
+                    "revalueFailed": "La revalorisation a échoué (cours indisponibles ou délai dépassé) : aucun instantané n’a été ajouté.",
+                    "termSheet": "Term sheet"
                 },
                 "stats": {
                     "fairValue": "Juste valeur",
@@ -2627,6 +2685,111 @@
                     "label": "Suivi automatique",
                     "hint": "Revalorise le produit chaque jour après la clôture",
                     "next": "Prochain instantané : demain après la clôture"
+                }
+            },
+            "stress": {
+                "title": "Stress · quatre scénarios fixes",
+                "description": "Repricing immédiat du produit, conditions offertes fixes",
+                "columns": {
+                    "scenario": "Scénario",
+                    "definition": "Définition",
+                    "price": "Prix",
+                    "change": "Variation"
+                },
+                "label": {
+                    "MARKET": "Marché {shock}",
+                    "VOLATILITY": "Volatilité +{points} pts",
+                    "RATE": "Taux +{points} pt",
+                    "TIME": "{years, plural, one {+# an écoulé} other {+# ans écoulés}}"
+                },
+                "short": {
+                    "MARKET": "marché",
+                    "VOLATILITY": "volatilité",
+                    "RATE": "taux",
+                    "TIME": "temps"
+                },
+                "definition": {
+                    "MARKET": "Sous-jacent {shock}",
+                    "VOLATILITY": "{from} → {to}",
+                    "RATE": "{from} → {to}",
+                    "TIME": "{years, plural, one {Un an s’écoule} other {# ans s’écoulent}}"
+                },
+                "reference": "Référence",
+                "noShock": "Aucun choc",
+                "unavailable": "Non disponible",
+                "note": "Scénarios fixes et non paramétrables : un seul facteur change à la fois, les conditions offertes restent celles du résultat. « Non disponible » : un an écoulé n’est pas calculé quand l’échéance est d’un an ou moins.",
+                "missing": "Stress non calculé pour ce résultat : relancez le calcul pour l’obtenir."
+            },
+            "termSheet": {
+                "metaTitle": "Term sheet",
+                "title": "Term sheet · {name}",
+                "description": "Fiche d’un produit enregistré · page web · document pédagogique, pas un document d’émission",
+                "back": "Retour à la fiche produit",
+                "stats": {
+                    "fairValue": "Juste valeur",
+                    "fairValueCaption": "Au {date}",
+                    "clientPrice": "Prix client",
+                    "clientRatio": "Nominal",
+                    "clientPriceCaption": "Nominal {nominal}",
+                    "margin": "Marge",
+                    "marginCaption": "Hors coûts de couverture",
+                    "worstStress": "Pire stress",
+                    "worstStressNone": "Aucun choc ne baisse la valeur",
+                    "worstStressCaption": "Valeur {price} · {shock}"
+                },
+                "characteristics": {
+                    "title": "Caractéristiques",
+                    "description": "Ce que le produit promet",
+                    "type": "Type",
+                    "underlyings": "Sous-jacents",
+                    "currency": "Devise",
+                    "nominal": "Nominal",
+                    "startDate": "Date de départ",
+                    "maturity": "Échéance",
+                    "maturityValue": "{years} ans",
+                    "protection": "Protection du capital",
+                    "protectionValue": "{guarantee} à l’échéance",
+                    "participation": "Participation",
+                    "participationValue": "{participation} de la hausse",
+                    "barriers": "Barrières",
+                    "barriersValue": "Rappel {recall} · protection {protection}",
+                    "coupon": "Coupon offert",
+                    "couponValue": "{coupon} par an",
+                    "clientPrice": "Prix client",
+                    "issuer": "Émetteur",
+                    "issuerValue": "Fictif · crédit non modélisé"
+                },
+                "performance": {
+                    "title": "Scénarios de performance à l’échéance",
+                    "description": "Niveau final fixe du sous-jacent, remboursement et rendement annuel",
+                    "columns": {
+                        "scenario": "Scénario",
+                        "underlying": "Sous-jacent",
+                        "redemption": "Remboursement",
+                        "duration": "Durée",
+                        "annual": "Par an"
+                    },
+                    "scenarios": {
+                        "UNFAVORABLE": "Défavorable",
+                        "NEUTRAL": "Neutre",
+                        "FAVORABLE": "Favorable"
+                    },
+                    "note": "Scénarios fixés, pas une promesse : un autocallable est rappelé dès la première observation permise si le niveau final atteint son seuil.",
+                    "missing": "Scénarios non calculés pour ce résultat : relancez le calcul pour les obtenir."
+                },
+                "risks": {
+                    "title": "Risques",
+                    "description": "À lire avant toute décision",
+                    "codes": {
+                        "EARLY_EXIT": "Sortie avant l’échéance : le prix suit le marché, la protection ne joue pas ({change} dans le pire stress).",
+                        "ISSUER_CREDIT": "Risque de crédit de l’émetteur : non modélisé dans cette fiche.",
+                        "CAPPED_PARTICIPATION": "Gain limité à {participation} de la hausse du sous-jacent.",
+                        "DIVIDENDS_NOT_RECEIVED": "Les dividendes du sous-jacent ne sont pas perçus.",
+                        "RATE_RISE": "Hausse des taux : la valeur baisse avant l’échéance ({change} pour +1 point).",
+                        "CAPITAL_PROTECTION_AT_MATURITY": "Protection du capital ({guarantee} du nominal) valable à l’échéance seulement.",
+                        "LOSS_BELOW_BARRIER": "Perte en capital si le sous-jacent finit sous {level} de son niveau initial.",
+                        "EARLY_RECALL": "Rappel anticipé possible : le capital revient plus tôt et il faut le réinvestir, sans les coupons restants."
+                    }
                 }
             }
         }
