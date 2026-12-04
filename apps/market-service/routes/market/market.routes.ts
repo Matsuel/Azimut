@@ -21,6 +21,11 @@ const createMarketRoutes = (): RouteDescriptor[] => {
         },
         {
             method: "get",
+            path: `${prefix}/profile/:id`,
+            handler: asyncHandler(controller.getMarketProfile)
+        },
+        {
+            method: "get",
             path: `${prefix}/closes`,
             handler: asyncHandler(controller.getDailyCloses)
         },

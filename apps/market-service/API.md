@@ -1,6 +1,6 @@
 # API market-service
 
-Catalogue des routes internes de market-service (port 8001, données yahoo-finance2). Le web ne les appelle **jamais directement** : il passe par le proxy de core-backend (`GET /api/market/{search,details/:id,defaults}`, liste blanche) (voir [`apps/core-backend/API.md`](../core-backend/API.md#market-proxy)), qui vérifie la session et transmet l'utilisateur dans l'en-tête `x-user-id`. Toute création, modification ou suppression de route met à jour son entrée **dans le même diff que le code**, selon le gabarit ci-dessous. En cas d'écart, le code fait foi : corrige l'entrée.
+Catalogue des routes internes de market-service (port 8001, données yahoo-finance2). Le web ne les appelle **jamais directement** : il passe par le proxy de core-backend (`GET /api/market/{search,details/:id,profile/:id,defaults}`, liste blanche) (voir [`apps/core-backend/API.md`](../core-backend/API.md#market-proxy)), qui vérifie la session et transmet l'utilisateur dans l'en-tête `x-user-id`. Toute création, modification ou suppression de route met à jour son entrée **dans le même diff que le code**, selon le gabarit ci-dessous. En cas d'écart, le code fait foi : corrige l'entrée.
 
 ## Gabarit d'entrée
 
@@ -27,6 +27,7 @@ Catalogue des routes internes de market-service (port 8001, données yahoo-finan
 - [Conventions communes](#conventions-communes)
 - [`GET /api/market/search`](#get-apimarketsearch)
 - [`GET /api/market/details/:id`](#get-apimarketdetailsid)
+- [`GET /api/market/profile/:id`](#get-apimarketprofileid)
 - [`GET /api/market/defaults`](#get-apimarketdefaults)
 - [`GET /api/market/closes`](#get-apimarketcloses)
 - [`GET /api/market/dividends`](#get-apimarketdividends)
@@ -42,7 +43,7 @@ Catalogue des routes internes de market-service (port 8001, données yahoo-finan
 - **Sondes** (sans clé interne, `registerProbes` de `@azimut/http`, enregistrées avant `internalAuthMiddleware`) : `GET /liveness` → toujours `200 { "status": "ok" }` ; `GET /readiness` → `200 { "status": "ok", "checks": { "provider": "ok" } }` ou `503 { "status": "unavailable", "checks": { "provider": "down" } }`. Le contrôle `provider` (`MarketService.isProviderReachable`) cote `PROVIDER_PROBE_SYMBOL` (`SPY`) auprès de Yahoo avec un délai de `PROVIDER_PROBE_TIMEOUT_MS` (1,5 s) ; succès comme échec sont gardés `PROVIDER_PROBE_CACHE_TTL_MS` (60 s) : au plus un appel au fournisseur par minute, quel que soit le nombre de sondes. Lu par core-backend (page Monitoring) et Kubernetes.
 - **Port** : `env.PORT` (défaut 8001). `x-user-id` est posé par le proxy mais aucune route ne le lit aujourd'hui.
 - **Erreurs** : `AppError` → `{ "error": "<message anglais>", "code": "<CODE>", ...data }` avec son statut (mêmes codes que core-backend, voir son `API.md`) ; toute autre exception (erreur yahoo-finance2) → `500 { "error": "Internal server error", "code": "INTERNAL_ERROR" }`. Seules les routes `GET` ci-dessous existent : une autre méthode ou un autre chemin reçoit la 404 par défaut d'Express (HTML).
-- **Types** : schémas zod d'entrée propres au service dans `interfaces/market.interface.ts` (`searchMarketSchema`, `marketIdSchema`, `dailyClosesQuerySchema`, `optionInputsQuerySchema`, `basketInputsQuerySchema`) ; `periodSchema` et types de réponse (`MarketData`, `MarketAsset`, `MarketDetails`, `DailyCloses`, `Period`), unités comprises, dans `@azimut/contracts` (`src/market.ts`), partagés avec le web ; pagination (`paginationQuerySchema`, `Paginated<T>`) depuis le même package. Dates sérialisées en ISO 8601. Prix dans la devise de cotation du symbole, sans conversion.
+- **Types** : schémas zod d'entrée propres au service dans `interfaces/market.interface.ts` (`searchMarketSchema`, `marketIdSchema`, `dailyClosesQuerySchema`, `optionInputsQuerySchema`, `basketInputsQuerySchema`) ; `periodSchema` et types de réponse (`MarketData`, `MarketAsset`, `MarketDetails`, `MarketProfile`, `DailyCloses`, `Period`), unités comprises, dans `@azimut/contracts` (`src/market.ts`), partagés avec le web ; pagination (`paginationQuerySchema`, `Paginated<T>`) depuis le même package. Dates sérialisées en ISO 8601. Prix dans la devise de cotation du symbole, sans conversion.
 - **Logos** : `logoUrl` vaut `https://img.logo.dev/ticker/<symbol>?token=…&size=64` si `LOGO_DEV_TOKEN` est défini (`env.ts`), sinon absent.
 
 ### GET /api/market/search
@@ -72,6 +73,19 @@ Catalogue des routes internes de market-service (port 8001, données yahoo-finan
 - **Effets** : aucun.
 - **Appelant** : `getAssetsDetails(symbol, period)` de `apps/web/src/features/market/api.ts`, hook `useMarketDetails(symbol, period)` (clé `["market", "detail", symbol, period]`, `staleTime` 60 s, `keepPreviousData`) ; utilisé par `PriceChart` (`features/market/price-chart.tsx`).
 - **Source** : `routes/market/market.routes.ts`, `controller/market.controller.ts` (`getMarketDetails`), `services/market.service.ts`, `repositories/market.repository.ts`.
+
+### GET /api/market/profile/:id
+
+- **Auth** : aucune ici (proxy core-backend) ; `x-user-id` non lu.
+- **Entrée** : params : `id` (`marketIdSchema`, string non vide après `trim`) = symbole yahoo, encodé par l'appelant (`encodeURIComponent`).
+- **Réponse** : `200`, `MarketProfile` (`@azimut/contracts`) : `name` = `shortName`, sinon `longName` du module `price`, sinon le symbole (même règle que la liste) ; `logoUrl` comme la liste (absent sans `LOGO_DEV_TOKEN`) ; `description` = `assetProfile.longBusinessSummary` yahoo (texte anglais non traduit, `trim`), `null` pour un actif sans profil (indice, crypto, devise). Gardée `PROFILE_CACHE_TTL_MS` (6 h) en cache mémoire.
+  ```json
+  { "symbol": "AAPL", "name": "Apple Inc.", "logoUrl": "https://img.logo.dev/ticker/AAPL?token=…&size=64", "description": "Apple Inc. designs, manufactures, and markets smartphones…" }
+  ```
+- **Erreurs** : `400 { "error": "Invalid query", "code": "INVALID_QUERY", "issues": [ZodIssue] }` → `id` vide après `trim` ; `404 { "code": "SYMBOL_NOT_FOUND" }` → symbole inconnu de Yahoo ; `500` → autre erreur yahoo-finance2.
+- **Effets** : aucun.
+- **Appelant** : `getMarketProfile(symbol)` de `apps/web/src/features/market/api.ts`, hook `useMarketProfile(symbol)` (clé `["market", "profile", symbol]`, `staleTime` 1 h) ; utilisé par `SymbolDetail` (`features/market/symbol-detail.tsx`).
+- **Source** : `routes/market/market.routes.ts`, `controller/market.controller.ts` (`getMarketProfile`), `services/market.service.ts`, `repositories/market.repository.ts` (`getProfile`).
 
 ### GET /api/market/defaults
 

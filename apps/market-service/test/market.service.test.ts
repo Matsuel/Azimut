@@ -178,3 +178,14 @@ test("getBasketInputs : symbole inconnu → SYMBOL_NOT_FOUND avant toute lecture
     expect(error.code).toBe(API_ERROR_CODES.SYMBOL_NOT_FOUND)
     expect(closesRead).toBe(false)
 })
+
+test("le profil d'un symbole est gardé en cache", async () => {
+    let calls = 0
+    const service = new MarketService()
+    service.repo = { getProfile: async (id: string) => (calls++, { symbol: id, name: id, description: null }) } as unknown as IMarketRepository
+
+    await service.getMarketProfile("AAPL")
+    await service.getMarketProfile("AAPL")
+
+    expect(calls).toBe(1)
+})
