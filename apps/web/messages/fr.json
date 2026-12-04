@@ -721,10 +721,6 @@
             "volume24h": "Volume 24 h",
             "trend": "Tendance"
         },
-        "profile": {
-            "showMore": "Voir plus",
-            "showLess": "Voir moins"
-        },
         "chart": {
             "title": "Prix",
             "description": "{symbol} · points toutes les {interval}",

@@ -1,8 +1,7 @@
 import { afterEach, expect, test } from "bun:test"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 import fr from "../messages/fr.json"
-import { DESCRIPTION_COLLAPSE_LENGTH } from "../src/features/market/constants"
 import { SymbolDescription } from "../src/features/market/symbol-description"
 
 afterEach(cleanup)
@@ -29,13 +28,10 @@ test("description courte : affichée sans bouton", () => {
     expect(screen.queryByRole("button")).toBeNull()
 })
 
-test("description longue : repliée, « Voir plus » la déplie et « Voir moins » la replie", () => {
-    const text = "x".repeat(DESCRIPTION_COLLAPSE_LENGTH + 1)
+test("description longue : affichée en entier, sans bouton", () => {
+    const text = "x".repeat(1500)
     renderDescription(text)
 
-    expect(screen.getByText(text).className).toContain("line-clamp-3")
-    fireEvent.click(screen.getByRole("button", { name: "Voir plus" }))
-    expect(screen.getByText(text).className).not.toContain("line-clamp-3")
-    fireEvent.click(screen.getByRole("button", { name: "Voir moins" }))
-    expect(screen.getByText(text).className).toContain("line-clamp-3")
+    expect(screen.getByText(text)).toBeTruthy()
+    expect(screen.queryByRole("button")).toBeNull()
 })

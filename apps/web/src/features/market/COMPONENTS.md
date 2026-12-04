@@ -20,7 +20,7 @@
 ### SymbolDescription
 
 - **Import** : `import { SymbolDescription } from "@/features/market/symbol-description"`.
-- **Rôle** : texte de description d'un symbole (fournisseur, anglais) ; replié sur 3 lignes avec « Voir plus » / « Voir moins » au-delà de `DESCRIPTION_COLLAPSE_LENGTH` caractères ; ne rend rien sans description.
+- **Rôle** : texte de description d'un symbole (fournisseur, anglais), affiché en entier ; ne rend rien sans description.
 - **Props** :
   - `description` : `string | null | undefined`.
 - **Source** : `src/features/market/symbol-description.tsx`.
@@ -82,7 +82,6 @@ Source : `src/features/market/hook.ts`.
 | --- | --- |
 | `MARKET_CURRENCY` | Devise d'affichage des cours (yahoo ne les convertit pas). |
 | `MIN_SEARCH_LENGTH` | Longueur minimale d'une recherche de symbole (le backend exige 2). |
-| `DESCRIPTION_COLLAPSE_LENGTH` | Longueur de description au-delà de laquelle `SymbolDescription` se replie. |
 | `periods` | Périodes du graphique, dans l'ordre des onglets ; libellés et pas des points dans `messages/*.json`, namespace `market`. |
 
 Source : `src/features/market/constants.ts`.
