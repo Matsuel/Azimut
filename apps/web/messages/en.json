@@ -29,6 +29,7 @@
         "STRUCTURED_PRODUCT_NOT_FOUND": "This structured product was not found.",
         "STRUCTURED_PRODUCT_NOT_DRAFT": "Only a draft can be changed or issued.",
         "STRUCTURED_PRODUCT_NOT_REVALUABLE": "Only an issued autocallable with a result can be revalued.",
+        "STRUCTURED_PRODUCT_NOT_PRICED": "A product without a result has no term sheet: run its pricing first.",
         "PRICING_NOT_FOUND": "This calculation was not found.",
         "PRICING_QUEUE_FAILED": "The calculation could not be started. Try again.",
         "SYMBOLS_NOT_UNIQUE": "Each asset can only appear once.",

@@ -1,4 +1,4 @@
-import type { AutocallableResult, PricingInput, PricingResult, PricingView, StructuredEvent, StructuredInput, StructuredProductDto, StructuredResult, StructuredSnapshot } from "@azimut/contracts"
+import type { AutocallableResult, PricingInput, PricingResult, PricingView, StructuredEvent, StructuredInput, StructuredProductDto, StructuredResult, StructuredSnapshot, TermSheet } from "@azimut/contracts"
 import { API_ERROR_CODES } from "@azimut/contracts"
 import { BadRequestError, ConflictError, NotFoundError } from "@azimut/http"
 import { isDeepStrictEqual } from "node:util"
@@ -8,6 +8,7 @@ import { env } from "../env"
 import type { StructuredEventsOutcome, StructuredProductRecord } from "../interfaces/structured-product.interface"
 import PricingRepository, { type IPricingRepository } from "../repositories/pricing.repository"
 import { publishNotification } from "./notification.publisher"
+import { buildTermSheet } from "./structured-term-sheet.service"
 import PricingService from "./pricing.service"
 import StructuredProductRepository, { type IStructuredProductRepository } from "../repositories/structured-product.repository"
 
@@ -37,6 +38,13 @@ class StructuredProductService {
     /** Produit de l'utilisateur ; `NotFoundError` s'il n'existe pas ou appartient à un autre. */
     async get(id: string, userId: string): Promise<StructuredProductDto> {
         return this.toDto(await this.assertOwner(id, userId))
+    }
+
+    /** Term sheet d'un produit de l'utilisateur (22, D5) ; `ConflictError` `STRUCTURED_PRODUCT_NOT_PRICED` sans résultat rattaché, `NotFoundError` s'il n'existe pas ou appartient à un autre. */
+    async termSheet(id: string, userId: string): Promise<TermSheet> {
+        const product = await this.get(id, userId)
+        if (product.result === null) throw new ConflictError(API_ERROR_CODES.STRUCTURED_PRODUCT_NOT_PRICED)
+        return buildTermSheet(product, product.result)
     }
 
     /**

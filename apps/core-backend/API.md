@@ -496,6 +496,16 @@ Produits que l'utilisateur garde (feature 21, D22 et D23) : un brouillon (`DRAFT
 - **Effets** : aucun.
 - **Appelant** : fiche produit (T-23, à venir).
 
+### GET /api/structured-products/:id/term-sheet
+
+- **Auth** : session requise ; le produit doit appartenir à l'utilisateur.
+- **Entrée** : param `id` (string, cuid).
+- **Réponse** : `200`, `TermSheet` (`packages/contracts/src/structured.ts`) : `id`, `name`, `status`, `issueDate`, `input` (caractéristiques), `result` (dernier résultat, avec `stress` et `performance` quand il en a), `worstStress` (`MARKET`, `VOLATILITY`, `RATE` ou `TIME` : le scénario calculé à la plus forte baisse de valeur ; `null` sans stress ou si aucun ne baisse la valeur) et `risks` : liste de `{ code, params }` (jamais de texte, le web écrit les phrases), dans l'ordre d'affichage du produit. Codes : `EARLY_EXIT` (`change` : variation du pire stress, ratio), `ISSUER_CREDIT`, `CAPPED_PARTICIPATION` (`participation` < 1, capital garanti), `LOSS_BELOW_BARRIER` (`level` : strike ou barrière, ratio du niveau initial), `EARLY_RECALL` (autocallable), `DIVIDENDS_NOT_RECEIVED` (un dividende > 0), `RATE_RISE` (`change` : variation du stress de taux quand elle est négative), `CAPITAL_PROTECTION_AT_MATURITY` (`guarantee`, ratio du nominal). Un résultat antérieur sans `stress` omet `EARLY_EXIT` et `RATE_RISE`.
+- **Erreurs** : `401` ; `404 { "code": "STRUCTURED_PRODUCT_NOT_FOUND" }` ; `409 { "code": "STRUCTURED_PRODUCT_NOT_PRICED" }` → produit sans résultat rattaché.
+- **Effets** : aucun, rien n'est recalculé.
+- **Appelant** : page `structured/[id]/term-sheet` (feature 22, T-08, à venir).
+- **Source** : `controller/structured-product.controller.ts`, `services/structured-product.service.ts` (`termSheet`), `services/structured-term-sheet.service.ts` (`buildTermSheet`).
+
 ### PUT /api/structured-products/:id
 
 - **Auth** : session requise ; le produit doit appartenir à l'utilisateur.

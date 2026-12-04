@@ -29,6 +29,7 @@
         "STRUCTURED_PRODUCT_NOT_FOUND": "Ce produit structuré est introuvable.",
         "STRUCTURED_PRODUCT_NOT_DRAFT": "Seul un brouillon peut être modifié ou émis.",
         "STRUCTURED_PRODUCT_NOT_REVALUABLE": "Seul un autocallable émis, avec un résultat, peut être revalorisé.",
+        "STRUCTURED_PRODUCT_NOT_PRICED": "Un produit sans résultat n’a pas de term sheet : lance d’abord son calcul.",
         "PRICING_NOT_FOUND": "Ce calcul est introuvable.",
         "PRICING_QUEUE_FAILED": "Le calcul n’a pas pu être lancé. Réessayez.",
         "SYMBOLS_NOT_UNIQUE": "Chaque actif ne peut apparaître qu’une fois.",

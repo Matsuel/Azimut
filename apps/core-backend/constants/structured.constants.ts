@@ -1,4 +1,4 @@
-import type { StructuredProduct, StructuredSuitability } from "@azimut/contracts"
+import type { StructuredProduct, StructuredSuitability, TermSheetRiskCode } from "@azimut/contracts";
 
 // Adéquation d'un produit au besoin (D32) : règles pédagogiques, pas un conseil en investissement
 
@@ -33,3 +33,10 @@ export const STRUCTURED_TRACKING_INTERVAL_MS = 15 * 60_000
 
 // Jours avant l'échéance où l'événement « échéance proche » est publié (D25)
 export const STRUCTURED_MATURITY_NEAR_DAYS = 30
+
+// Risques d'une term sheet par produit, dans l'ordre d'affichage (22, D7) ; un risque dont la condition n'est pas remplie est omis
+export const TERM_SHEET_RISKS = {
+    CAPITAL_GUARANTEED: ["EARLY_EXIT", "ISSUER_CREDIT", "CAPPED_PARTICIPATION", "DIVIDENDS_NOT_RECEIVED", "RATE_RISE", "CAPITAL_PROTECTION_AT_MATURITY"],
+    REVERSE_CONVERTIBLE: ["EARLY_EXIT", "ISSUER_CREDIT", "LOSS_BELOW_BARRIER", "DIVIDENDS_NOT_RECEIVED", "RATE_RISE"],
+    AUTOCALLABLE: ["EARLY_EXIT", "ISSUER_CREDIT", "LOSS_BELOW_BARRIER", "EARLY_RECALL", "DIVIDENDS_NOT_RECEIVED", "RATE_RISE"],
+} as const satisfies Record<StructuredProduct, readonly TermSheetRiskCode[]>
