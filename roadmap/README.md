@@ -45,7 +45,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | fix-01 | [Revue de la PR Portfolio Management V1](fix-01-revue-portfolio-v1/) | — | 2026-10-31 | — | Livrée | 3 ᵃ |
 | 09 | [Aide contextuelle sur les données](09-aide-contextuelle/) | 4–5 ᵇ | 2026-11-01 | — | Livrée | 28 |
 | fix-02 | [Navigation, proxy et primitives shadcn du web](fix-02-navigation-et-shadcn-web/) | — | 2026-11-01 → 2026-11-02 | — | Livrée | 7 ᵃ |
-| 10 | [Internationalisation et apparence du web](10-internationalisation/) | 5 | — | — | En cours (T-11 restant) | 50 |
+| 10 | [Internationalisation et apparence du web](10-internationalisation/) | 5 | — | — | Livrée | 55 |
 | 11 | [Dividendes, splits et effet devise](11-dividendes-splits-devise/) | 5 | 2026-11-12 | — | Livrée | 36 |
 | fix-03 | [Passe de dette : proxy, limites de débit et démarrage](fix-03-passe-de-dette-lot-1/) | — | 2026-11-12 | — | Livrée | 11 ᵃ |
 | fix-04 | [Revue de la feature 11 : dividendes, splits et devise](fix-04-revue-dividendes/) | — | 2026-11-12 | — | Livrée | 14 ᵃ |
@@ -64,6 +64,8 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 21 | [Produits structurés : décomposition, juste valeur, marge](21-produits-structures/) | 10 | 2026-11-25 | — | Livrée | 128 |
 | fix-08 | [Correctifs après les taux et obligations](fix-08-taux-pricing-et-ci/) | — | 2026-11-21 | — | Livrée | 8 ᵃ |
 | fix-10 | [Paramètres : profil, notifications et réinitialisation des données](fix-10-parametres-profil/) | — | 2026-11-24 | — | Livrée | 46 |
+| 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
+| 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 71 |
 
 ᵃ estimés a posteriori d’après les diffs.
 ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
@@ -96,18 +98,20 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 19 | Grecques, volatilité implicite et surface | 9 | 18 | Route `options/:symbol` dans `market-service` ; volatilité implicite recalculée par le moteur. |
 | 20 | Pricing Monte Carlo et option à barrière | 10 | 14, 18 | Moteur de 14, validé contre Black-Scholes (18). |
 | 21 | Produits structurés : décomposition, juste valeur, marge | 10 | 17, 19, 20 | Capital garanti, reverse convertible, autocallable. |
-| 22 | Stress de produit et term sheet | 10 | 13, 21 | Chocs sur sous-jacent, volatilité et taux ; fiche produit. |
+| 22 | [Stress de produit et term sheet](22-stress-produit-term-sheet/) | 10 | 13, 21 | Quatre chocs (marché, volatilité, taux, temps), scénarios de performance et fiche d'un produit enregistré. Replanifiée le 2026-11-30 ; 33 points. |
 | 23 | Pipeline CI/CD et images | 11 | — | Voir la note ci-dessous. |
 | 24 | Kubernetes, Helm et Argo CD | 11 | 23, 16 | Environnements `dev` / `demo`. |
 | 25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | 24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
 | 26 | Résilience et soutenance | 12 | 25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
 | 27 | [Portefeuille réel : positions, import et analyse](27-portefeuille-reel/) | — ᵉ | 13, 14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 50 points. |
 | 28 | [Offres et abonnement : plans, facturation et cadre légal](28-offres-et-abonnement/) | — ᵉ | 27, fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 45 points. |
+| 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | 16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
+| 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | 29, fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 71 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
 
-ᵉ hors « Roadmap annuelle » : idées du 2026-11-25 (portefeuille réel, offre payante pour un lancement public) ; planifiées, sans maquette (écrans à dessiner avant le code).
+ᵉ hors « Roadmap annuelle » : idées du 2026-11-25 (portefeuille réel, offre payante pour un lancement public) et du 2026-11-29 (monnaie de base). Maquettes dessinées pour 29 et 30 (section Figma `741:26537`) ; 27 et 28 sans maquette (écrans à dessiner avant le code).
 
 **Extensions (COULD, hors chemin critique)** : connexion bancaire par agrégateur DSP2 (Powens ou Bridge, après 27 et 28 : coût par connexion, donc offre payante), delta-hedging (après 21), optimisation minimale Max Sharpe / min variance (après 13), objectifs financiers et taux de retrait (après 14), paper trading, notifications (types Paper trading, Rapports et Optimisation, préférences, e-mail), profils de clients fictifs, marché simulé (bonus).
 
@@ -128,6 +132,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 2026-11-18 | Une feature Monitoring prend le numéro 16 (page admin d'état des services, limitée aux statuts) ; les features 16 à 25 deviennent 17 à 26. Routes `/liveness` et `/readiness` sur les cinq services, qui remplacent `/health` ; Kubernetes (24) les consomme au lieu de les écrire. | [16](16-monitoring/) |
 | 2026-11-21 | Les correctifs hors feature ont leur dossier `roadmap/fix-NN-<slug>/`, numéroté à part ; `fix-01` à `fix-08` rétro-documentés, `fix-09` (navigation automatique) planifié après la feature 18. | [fix-09](fix-09-navigation-automatique/) |
 | 2026-11-25 | Deux features hors roadmap annuelle : 27 (portefeuille réel, saisie et import, analyse par les moteurs existants) et 28 (offres et abonnement, pour un lancement public). L'agrégateur de comptes (DSP2) est repoussé après elles ; la projection Monte Carlo n'est pas refaite (feature 14), elle s'appuie sur un backtest créé depuis le portefeuille. | [27](27-portefeuille-reel/), [28](28-offres-et-abonnement/) |
+| 2026-11-29 | Monnaie de base de l'utilisateur : nouveau service `fx-service` avec sa base `fx` (catalogue des monnaies seulement, taux lus en direct), Frankfurter seule source de change (Yahoo ne couvre pas toutes les monnaies) ; les calculs tournent dans la monnaie de base et un changement de monnaie recalcule les anciens résultats. Vue deux monnaies (F31) et backtest multi-monnaies (F32) dessinées, planifiées plus tard. | [29](29-fx-service/), [30](30-monnaie-de-base/) |
 
 ## Conventions communes
 

@@ -12,6 +12,7 @@ test("le proxy ne relaie que les routes lues par le web", () => {
     expect(createMarketRoutes().map((route) => `${route.method} ${route.path}`)).toEqual([
         "get /api/market/search",
         "get /api/market/details/:id",
+        "get /api/market/profile/:id",
         "get /api/market/defaults",
         "get /api/market/rates",
         "get /api/market/option-inputs",

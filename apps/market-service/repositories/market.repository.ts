@@ -1,6 +1,6 @@
 import YahooFinance from "yahoo-finance2";
 import type { ChartOptions } from "yahoo-finance2/modules/chart";
-import { API_ERROR_CODES, type DailyCloses, type Dividends, type MarketAsset, type MarketData, type MarketDetails, type OptionChain, type OptionInputs, type OptionQuote, type Period, type RateCurve } from "@azimut/contracts";
+import { API_ERROR_CODES, type DailyCloses, type Dividends, type MarketAsset, type MarketData, type MarketDetails, type MarketProfile, type OptionChain, type OptionInputs, type OptionQuote, type Period, type RateCurve } from "@azimut/contracts";
 import { BadGatewayError, NotFoundError } from "@azimut/http";
 import { env } from "../env";
 import { addYears, DAY_MS, historicalVolatility, Logger, round } from "@azimut/utils";
@@ -13,6 +13,7 @@ const logger = Logger.here();
 export interface IMarketRepository {
     search(query: string): Promise<MarketData[]>
     getDetails(id: string, period: Period): Promise<MarketDetails[]>
+getProfile(id: string): Promise<MarketProfile>
     getAssets(symbols: string[]): Promise<MarketAsset[]>;
     getDailyCloses(symbols: string[], start: Date, end: Date): Promise<DailyCloses>;
     getDividends(symbols: string[], start: Date, end: Date): Promise<Dividends>;
@@ -66,6 +67,29 @@ class MarketRepository implements IMarketRepository {
         }
 
         return MarketRepository.toHistory(details.quotes)
+    }
+
+    /**
+     * Nom, logo et description (`assetProfile.longBusinessSummary`) d'un symbole. `description` vaut `null` pour un actif sans profil
+     * (indice, crypto, devise). Un symbole inconnu lève `NotFoundError` (`SYMBOL_NOT_FOUND`).
+     */
+    async getProfile(id: string): Promise<MarketProfile> {
+        let summary
+        try {
+            summary = await MarketRepository.yahooFinance.quoteSummary(id, { modules: ["price", "assetProfile"] })
+        } catch (error) {
+            if (error instanceof Error && /not found|404/i.test(error.message)) throw new NotFoundError(API_ERROR_CODES.SYMBOL_NOT_FOUND)
+            throw error
+        }
+        if (!summary) throw new NotFoundError(API_ERROR_CODES.SYMBOL_NOT_FOUND)
+
+        const { price, assetProfile } = summary
+        return {
+            symbol: id,
+            name: price?.shortName || price?.longName || id,
+            logoUrl: MarketRepository.logoUrl(id),
+            description: assetProfile?.longBusinessSummary?.trim() || null,
+        }
     }
 
     /**

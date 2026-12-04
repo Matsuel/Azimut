@@ -12,10 +12,18 @@
 ### SymbolDetail
 
 - **Import** : `import { SymbolDetail } from "@/features/market/symbol-detail"`.
-- **Rôle** : écran d'un symbole : `PageHeader` (avec `SymbolCell size="lg"`, le bouton-lien « Pricer une option » vers `routes.symbolOptions(symbol)`, qui ouvre la page Options préremplie, et `SymbolSheet`) puis `PriceChart`.
+- **Rôle** : écran d'un symbole : `PageHeader` (avec `SymbolCell size="lg"`, le bouton-lien « Pricer une option » vers `routes.symbolOptions(symbol)`, qui ouvre la page Options préremplie, et `SymbolSheet`) puis `SymbolDescription` (description du fournisseur, masquée si absente) et `PriceChart`. L'en-tête lit `useMarketProfile` pour afficher nom et logo dans `SymbolCell` (symbole seul pendant le chargement ou en cas d'erreur).
 - **Props** :
   - `symbol` : Symbole yahoo de l'URL.
 - **Source** : `src/features/market/symbol-detail.tsx`.
+
+### SymbolDescription
+
+- **Import** : `import { SymbolDescription } from "@/features/market/symbol-description"`.
+- **Rôle** : texte de description d'un symbole (fournisseur, anglais) ; replié sur 3 lignes par défaut, avec « Voir plus » / « Voir moins » seulement quand le texte déborde réellement (hauteur mesurée, pas un nombre de caractères) ; ne rend rien sans description.
+- **Props** :
+  - `description` : `string | null | undefined`.
+- **Source** : `src/features/market/symbol-description.tsx`.
 
 ### PriceChart
 
@@ -48,6 +56,7 @@
 | --- | --- |
 | `getDefaultAssets` | `GET /api/market/defaults?page&pageSize` |
 | `getAssetsDetails` | `GET /api/market/details/:id?period=` |
+| `getMarketProfile` | `GET /api/market/profile/:id` |
 | `getSearchAssets` | `GET /api/market/search?query=` |
 
 Source : `src/features/market/api.ts`.
@@ -60,6 +69,7 @@ Source : `src/features/market/api.ts`.
 | --- | --- |
 | `useDefaultAssets` | `["market", "list", params]`, rafraîchi toutes les 30 s, page précédente gardée pendant le chargement (`keepPreviousData`). |
 | `useMarketDetails` | `["market", "detail", symbol, period]`, `staleTime` 60 s, données précédentes gardées au changement de période. |
+| `useMarketProfile` | `["market", "profile", symbol]`, `staleTime` 1 h. |
 | `useMarketSearch` | `["market", "search", query]`, actif si `query.length >= MIN_SEARCH_LENGTH`. |
 
 Source : `src/features/market/hook.ts`.
@@ -95,6 +105,7 @@ Source : `src/features/market/column.tsx`.
 | `Period` | contrat : `"1d" \| "1w" \| "1m" \| "1y" \| "max"` |
 | `MarketAsset` | contrat : `{ symbol; name; logoUrl?; price: number \| null; change24h: number \| null (pourcentage, 1,5 = +1,5 %); volume24h: number \| null; history: MarketDetails[] }` (`null` si le fournisseur n'a pas la valeur) |
 | `MarketDetails` | contrat : `{ date: string (ISO datetime); price: number }` (intervalles sans clôture omis) |
+| `MarketProfile` | contrat : `{ symbol; name; logoUrl?; description: string \| null }` (`null` : actif sans profil, indice, crypto, devise) |
 | `MarketData` | contrat : `{ symbol; name; exchange; assetType; logoUrl? }` |
 
 Source : `src/features/market/types.ts`.

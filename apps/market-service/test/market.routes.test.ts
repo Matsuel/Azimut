@@ -18,6 +18,7 @@ const basketInputs = spyOn(MarketService.prototype, "getBasketInputs").mockResol
     correlations: [[1, 0.62], [0.62, 1]],
 })
 const optionChain = spyOn(MarketService.prototype, "getOptionChain").mockResolvedValue({ symbol: "SPY", spot: 582, expirations: ["2026-12-19"], expiration: "2026-12-19", calls: [], puts: [] })
+const profile = spyOn(MarketService.prototype, "getMarketProfile").mockResolvedValue({ symbol: "AAPL", name: "Apple Inc.", description: null })
 const search = spyOn(MarketService.prototype, "searchMarket").mockResolvedValue([])
 const details = spyOn(MarketService.prototype, "getMarketDetails").mockResolvedValue([])
 const defaults = spyOn(MarketService.prototype, "getDefaultsMarketAssets").mockResolvedValue({ data: [], count: 0, page: 1, pageSize: 10 } as never)
@@ -37,6 +38,7 @@ afterAll(async () => {
     optionChain.mockRestore()
     search.mockRestore()
     details.mockRestore()
+    profile.mockRestore()
     defaults.mockRestore()
 })
 
@@ -94,6 +96,14 @@ test("GET /api/market/details/:id : période inconnue 400 INVALID_QUERY, sinon 2
     const response = await app.request("/api/market/details/AAPL?period=1y", { headers: withKey })
     expect(response.status).toBe(200)
     expect(details).toHaveBeenCalledWith("AAPL", "1y")
+})
+
+test("GET /api/market/profile/:id : 200 avec le profil, description null comprise", async () => {
+    const response = await app.request("/api/market/profile/AAPL", { headers: withKey })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ symbol: "AAPL", name: "Apple Inc.", description: null })
+    expect(profile).toHaveBeenCalledWith("AAPL")
 })
 
 test("GET /api/market/defaults : pagination invalide 400, sinon 200 avec la page demandée", async () => {
