@@ -73,7 +73,8 @@ test("un produit enregistré ouvre sa term sheet : synthèse, stress, performanc
     await page.goto("/app/structured/new")
     await page.getByLabel("Nom du produit").fill("Term sheet E2E")
     await page.getByRole("tab", { name: /Résultat/ }).click()
-    await expect(page.getByText("Stress · quatre scénarios fixes")).toBeVisible(calcul)
+    // La carte Stress s'affiche dès l'étape ; ses lignes n'arrivent qu'avec le résultat calculé : on enregistre alors, sinon le produit n'a pas de résultat
+    await expect(page.getByText(/Marché\s*[-−]30/).first()).toBeVisible(calcul)
     // Avant « Enregistrer », la fiche n'existe pas encore
     await expect(page.getByRole("button", { name: "Term sheet" })).toBeDisabled()
 
