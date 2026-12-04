@@ -68,3 +68,29 @@ test("un produit s'enregistre en brouillon, se retrouve dans Mes produits puis s
     await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click()
     await expect(row).toHaveCount(0)
 })
+
+test("un produit enregistré ouvre sa term sheet : synthèse, stress, performance et risques", async ({ page }) => {
+    await page.goto("/app/structured/new")
+    await page.getByLabel("Nom du produit").fill("Term sheet E2E")
+    await page.getByRole("tab", { name: /Résultat/ }).click()
+    await expect(page.getByText("Stress · quatre scénarios fixes")).toBeVisible(calcul)
+    // Avant « Enregistrer », la fiche n'existe pas encore
+    await expect(page.getByRole("button", { name: "Term sheet" })).toBeDisabled()
+
+    await page.getByRole("button", { name: "Enregistrer en brouillon" }).click()
+    await page.waitForURL(/\/app\/structured\/(?!new)[^/]+$/)
+    await page.getByRole("tab", { name: /Résultat/ }).click()
+    await page.getByRole("button", { name: "Term sheet" }).click()
+
+    await page.waitForURL(/\/term-sheet$/)
+    await expect(page.getByRole("heading", { name: "Term sheet · Term sheet E2E" })).toBeVisible(calcul)
+    await expect(page.getByText("Pire stress", { exact: true }).first()).toBeVisible()
+    await expect(page.getByText("Caractéristiques", { exact: true })).toBeVisible()
+    await expect(page.getByText("Stress · quatre scénarios fixes")).toBeVisible()
+    await expect(page.getByText("Scénarios de performance à l’échéance")).toBeVisible()
+    await expect(page.getByText("Risques", { exact: true })).toBeVisible()
+    await expect(page.getByText("Risque de crédit de l’émetteur")).toBeVisible()
+
+    await page.getByRole("button", { name: "Retour à la fiche produit" }).click()
+    await page.waitForURL(/\/app\/structured\/(?!new)[^/]+$/)
+})
