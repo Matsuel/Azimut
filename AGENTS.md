@@ -113,6 +113,10 @@ bun run dev:risk       # risk-engine seul
 - **Une dette corrigée** passe dans le tableau « Fermée » (id, date, commit) dans le diff qui la corrige. Une ligne devenue fausse est corrigée ou supprimée.
 - Le résumé rendu à l'utilisateur liste les `TD-NN` ajoutés ou fermés.
 
+## Parcours métier avant la maquette
+
+Une feature qui modélise un métier financier (structuration, risque, options, devises) commence par son **parcours métier** : 5 lignes décrivant ce que fait le vrai professionnel, étape par étape (entrées saisies, valeurs calculées, ce qui varie, ce qui est lu sur le marché). L'utilisateur le valide, il s'écrit dans le `README.md` de la feature, puis la maquette et le code suivent. Une valeur calculée ne se demande jamais à l'utilisateur, et inversement.
+
 ## Avant de rendre la main
 
 Lance `bun run verify` (le hook Stop le lance aussi) : tsc, lint, format et tests des workspaces touchés, plus les règles mécaniques. Corrige chaque ✗ ; corrige ou justifie chaque ⚠ dans le résumé. Vérifie ensuite à la main ce que le script ne juge pas :
@@ -122,3 +126,4 @@ Lance `bun run verify` (le hook Stop le lance aussi) : tsc, lint, format et test
 3. Catalogues : chaque route ou composant catalogué créé, modifié ou supprimé a son entrée à jour.
 4. Diff relu : rien hors périmètre, aucun fichier généré ou de debug oublié.
 5. Dette : toute dette repérée et non corrigée a sa ligne dans `TECH-DEBT.md` ; toute dette corrigée y est fermée.
+6. Preuve de rendu : l'app tourne, chaque route ou écran modifié est chargé, et `/verifier-rendu` a mesuré chaque écran touché contre sa maquette (ou sa taille d'écran). Un bug visuel corrigé se prouve de la même façon, avant de le dire corrigé. Le résumé liste ce qui n'a pas pu être mesuré et pourquoi : « terminé » n'est écrit qu'avec cette preuve.

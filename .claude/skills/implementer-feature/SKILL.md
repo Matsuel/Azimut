@@ -9,7 +9,7 @@ Une feature se code depuis ses **décisions écrites** : le `README.md` de son d
 
 ## Étapes
 
-1. **Lire le dossier** `roadmap/<NN>-*/` : `README.md` en entier, puis `US.md`, `TASKS.md` et `PLAN.md` s'il existe. Relève chaque décision structurante : nouveau service ou app, contrat ou schéma modifié, écran nouveau ou modifié, ce qui est hors périmètre. Terminé quand chaque `D<n>` et chaque ligne « Écrans modifiés » est listée dans tes notes.
+1. **Lire le dossier** `roadmap/<NN>-*/` : `README.md` en entier, puis `US.md`, `TASKS.md` et `PLAN.md` s'il existe. Relève chaque décision structurante : nouveau service ou app, contrat ou schéma modifié, écran nouveau ou modifié, ce qui est hors périmètre. Pour une feature de métier financier (structuration, risque, options, devises), cherche aussi le **parcours métier** (`AGENTS.md` racine) dans le `README.md` : 5 lignes sur ce que fait le vrai professionnel, validées. Absent, rédige-le, soumets-le avec des questions à options, écris-le dans le `README.md` une fois validé, et ne passe pas à l'étape 2 avant. Terminé quand chaque `D<n>` et chaque ligne « Écrans modifiés » est listée dans tes notes, et que le parcours métier est validé ou sans objet.
 
 2. **Lire la maquette.** Pour chaque cadre cité (nouveaux écrans et copies `· à modifier (F<NN>)`), `get_screenshot` dans le fichier Figma de `roadmap/README.md`, et regarde-le. Un cadre `à dessiner` ou absent bloque le code de cet écran (`apps/web/AGENTS.md`) : dessine-le ou demande la validation, selon ce que l'utilisateur a dit. Terminé quand chaque écran de la feature a sa capture vue ou son blocage annoncé.
 
