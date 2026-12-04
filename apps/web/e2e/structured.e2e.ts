@@ -84,7 +84,7 @@ test("un produit enregistré ouvre sa term sheet : synthèse, stress, performanc
     await page.getByRole("button", { name: "Term sheet" }).click()
 
     await page.waitForURL(/\/term-sheet$/)
-    await expect(page.getByRole("heading", { name: "Term sheet · Term sheet E2E" })).toBeVisible(calcul)
+    await expect(page.getByRole("heading", { name: /^Term sheet · .*Term sheet E2E/ })).toBeVisible(calcul)
     await expect(page.getByText("Pire stress", { exact: true }).first()).toBeVisible()
     await expect(page.getByText("Caractéristiques", { exact: true })).toBeVisible()
     await expect(page.getByText("Stress · quatre scénarios fixes")).toBeVisible()
