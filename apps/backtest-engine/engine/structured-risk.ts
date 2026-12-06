@@ -1,33 +1,12 @@
 import type { StructuredInput, StructuredResult, StructuredRisk } from "@azimut/contracts";
 import { round } from "@azimut/utils";
-import { AUTOCALL_PATHS } from "../constants/pricing.constants";
 import { resolveUnderlyings, type Underlyings } from "./basket";
-import { levelOf, vanillaOptions } from "./structured";
-import { priceAutocallable } from "./structured-mc";
+import { offeredFairValue } from "./structured-reprice";
 
 /** Hausse du sous-jacent du delta (0,01 = +1 %), du vega (0,01 = +1 point de volatilité) et de la corrélation (0,1 = +10 points). */
 const SPOT_BUMP = 0.01;
 const VOLATILITY_BUMP = 0.01;
 const CORRELATION_BUMP = 0.1;
-
-/** Valeur du produit pour des sous-jacents donnés, aux conditions offertes de `result` (coupon ou participation) : la marge cible n'est pas résolue à nouveau. */
-function fairValueFn(input: StructuredInput, result: StructuredResult, seed: number): (underlyings: Underlyings) => number {
-    if (input.product === "CAPITAL_GUARANTEED" && result.product === "CAPITAL_GUARANTEED") {
-        const strike = levelOf(input.callStrike, input.callStrikePrice, input.spot);
-        const zeroCoupon = result.bricks.find(({ type }) => type === "ZERO_COUPON")!.value;
-        return (underlyings) => zeroCoupon + result.participation * vanillaOptions(input, strike, seed, underlyings).call;
-    }
-    if (input.product === "REVERSE_CONVERTIBLE" && result.product === "REVERSE_CONVERTIBLE") {
-        const strike = levelOf(input.putStrike, input.putStrikePrice, input.spot);
-        const bond = result.bricks.find(({ type }) => type === "BOND")!.value;
-        return (underlyings) => bond - vanillaOptions(input, strike, seed, underlyings).put;
-    }
-    if (input.product === "AUTOCALLABLE" && result.product === "AUTOCALLABLE") {
-        const fixed = { ...input, targetMargin: undefined, couponRate: result.couponRate ?? input.couponRate };
-        return (underlyings) => priceAutocallable(fixed, seed, AUTOCALL_PATHS, underlyings).fairValue;
-    }
-    throw new Error("Result does not match the product of the input");
-}
 
 /**
  * Corrélations augmentées de `CORRELATION_BUMP` en moyenne hors diagonale : mélange `(1 − t)·ρ + t·1` avec la matrice de corrélation 1, où `t`
@@ -51,7 +30,7 @@ function correlationBumped(correlations: number[][]): number[][] {
  */
 export function structuredRisk(input: StructuredInput, result: StructuredResult, seed: number): StructuredRisk {
     const base = resolveUnderlyings(input);
-    const fairValueAt = fairValueFn(input, result, seed);
+    const fairValueAt = offeredFairValue(input, result, seed);
     const baseValue = fairValueAt(base);
     const bumpAsset = (index: number, change: (asset: Underlyings["assets"][number]) => Underlyings["assets"][number]): number =>
         fairValueAt({ ...base, assets: base.assets.map((asset, i) => (i === index ? change(asset) : asset)) }) - baseValue;

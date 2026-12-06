@@ -1,6 +1,6 @@
 import type { GlossaryKey } from "@/constants/glossary"
 import type { StructuredFormValues } from "./schema"
-import type { StructuredProduct, StructuredProductStatus } from "./types"
+import type { StructuredPerformanceId, StructuredProduct, StructuredProductStatus, StructuredStressId } from "./types"
 
 // Types de produit proposés, dans l'ordre du sélecteur : miroir de STRUCTURED_PRODUCTS (contracts), que le web n'importe pas à l'exécution
 export const STRUCTURED_PRODUCT_TYPES = [
@@ -149,3 +149,17 @@ export const PRODUCT_STATUS_VARIANTS = {
     ISSUED: "success",
     REDEEMED: "outline",
 } as const satisfies Record<StructuredProductStatus, "secondary" | "success" | "outline">
+
+// Aide (glossaire) de chaque scénario de stress et de performance (22, D9)
+export const STRESS_HINTS = {
+    MARKET: "structuredStressMarket",
+    VOLATILITY: "structuredStressVolatility",
+    RATE: "structuredStressRate",
+    TIME: "structuredStressTime",
+} as const satisfies Record<StructuredStressId, GlossaryKey>
+
+export const PERFORMANCE_HINTS = {
+    UNFAVORABLE: "structuredPerformanceUnfavorable",
+    NEUTRAL: "structuredPerformanceNeutral",
+    FAVORABLE: "structuredPerformanceFavorable",
+} as const satisfies Record<StructuredPerformanceId, GlossaryKey>

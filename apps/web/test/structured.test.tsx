@@ -29,6 +29,7 @@ mock.module("../src/features/structured/api", () => ({
     renameProduct: noop,
     revalueProduct: noop,
     setTracking: noop,
+    getTermSheet: noop,
     deleteProduct: noop,
 }))
 mock.module("next/navigation", () => ({ useRouter: () => ({ push: noop, replace: noop }) }))

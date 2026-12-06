@@ -16,7 +16,8 @@ const issue = spyOn(StructuredProductService.prototype, "issue")
 const remove = spyOn(StructuredProductService.prototype, "remove")
 const revalue = spyOn(StructuredProductService.prototype, "revalue")
 const setTracking = spyOn(StructuredProductService.prototype, "setTracking")
-const spies = [create, list, get, updateDraft, rename, issue, remove, revalue, setTracking]
+const termSheet = spyOn(StructuredProductService.prototype, "termSheet")
+const spies = [create, list, get, updateDraft, rename, issue, remove, revalue, setTracking, termSheet]
 
 let app: Awaited<ReturnType<typeof startApp>>
 beforeAll(async () => {
@@ -37,7 +38,7 @@ const send = (method: string, path: string, body?: unknown) =>
 test("sans session : 401 sur chaque route", async () => {
     signedIn = false
 
-    for (const [method, path] of [["POST", ""], ["GET", ""], ["GET", "/s1"], ["PUT", "/s1"], ["PATCH", "/s1/name"], ["POST", "/s1/issue"], ["POST", "/s1/revalue"], ["PATCH", "/s1/tracking"], ["DELETE", "/s1"]]) {
+    for (const [method, path] of [["POST", ""], ["GET", ""], ["GET", "/s1"], ["PUT", "/s1"], ["PATCH", "/s1/name"], ["POST", "/s1/issue"], ["POST", "/s1/revalue"], ["GET", "/s1/term-sheet"], ["PATCH", "/s1/tracking"], ["DELETE", "/s1"]]) {
         expect((await send(method!, path!, ["GET", "DELETE"].includes(method!) ? undefined : {})).status).toBe(401)
     }
 })
@@ -118,4 +119,14 @@ test("PATCH /:id/tracking : 200 avec le DTO, le service reçoit l'interrupteur ;
 
     expect((await send("PATCH", "/s1/tracking", { autoTracking: "oui" })).status).toBe(400)
     expect(setTracking).toHaveBeenCalledTimes(1)
+})
+
+test("GET /:id/term-sheet : 200 avec la term sheet, le service reçoit l'id et l'utilisateur", async () => {
+    termSheet.mockResolvedValue({ id: "s1", risks: [] } as never)
+
+    const response = await send("GET", "/s1/term-sheet")
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ id: "s1", risks: [] })
+    expect(termSheet).toHaveBeenCalledWith("s1", "u1")
 })

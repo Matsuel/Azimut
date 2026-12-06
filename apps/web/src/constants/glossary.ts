@@ -77,6 +77,22 @@ export const GLOSSARY = {
     structuredCorrelationSensitivity: {
         source: "apps/backtest-engine/engine/structured-risk.ts · structuredRisk (correlationSensitivity)",
     },
+    structuredStressMarket: { source: "apps/backtest-engine/engine/structured-stress.ts · structuredStress (MARKET)" },
+    structuredStressVolatility: {
+        source: "apps/backtest-engine/engine/structured-stress.ts · structuredStress (VOLATILITY)",
+    },
+    structuredStressRate: { source: "apps/backtest-engine/engine/structured-stress.ts · structuredStress (RATE)" },
+    structuredStressTime: { source: "apps/backtest-engine/engine/structured-stress.ts · structuredStress (TIME)" },
+    structuredPerformanceUnfavorable: {
+        source: "apps/backtest-engine/engine/structured-performance.ts · structuredPerformance (UNFAVORABLE)",
+    },
+    structuredPerformanceNeutral: {
+        source: "apps/backtest-engine/engine/structured-performance.ts · structuredPerformance (NEUTRAL)",
+    },
+    structuredPerformanceFavorable: {
+        source: "apps/backtest-engine/engine/structured-performance.ts · structuredPerformance (FAVORABLE)",
+    },
+    structuredWorstStress: { source: "apps/core-backend/services/structured-term-sheet.service.ts · worstStress" },
     structuredNetMargin: { source: "apps/backtest-engine/engine/structured-risk.ts · structuredRisk (netMargin)" },
     structuredMargin: { source: `${STRUCTURED} · assemble (margin)` },
     structuredParticipation: { source: `${STRUCTURED} · priceCapitalGuaranteed (participation)` },

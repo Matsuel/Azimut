@@ -23,6 +23,7 @@ mock.module("../src/features/structured/api", () => ({
     listProducts: noop,
     getBasketInputs: noop,
     getSuitability: noop,
+    getTermSheet: noop,
 }))
 mock.module("../src/features/pricing/api", () => ({
     getPricing,
