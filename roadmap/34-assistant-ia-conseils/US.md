@@ -1,6 +1,6 @@
 # 34 · Assistant IA : pistes d'optimisation — User stories
 
-> Sources : demande du 2026-12-08, `roadmap/13-risk-engine/`, `roadmap/14-projection-monte-carlo/`, `roadmap/28-offres-et-abonnement/` (plan Pro, `PLAN_LIMIT`). Aucune maquette n'existe encore : les écrans sont à dessiner avant le code.
+> Sources : demande du 2026-12-08, `roadmap/13-risk-engine/`, `roadmap/14-projection-monte-carlo/`, `roadmap/28-offres-et-abonnement/` (plan Pro, `PLAN_LIMIT`). Maquettes dessinées le 2026-12-08, proposées : `49` (`773:28637`), `49.1` (`773:29179`), `49.2` (`773:29710`), section Figma `773:28635`.
 
 ## Point de départ
 

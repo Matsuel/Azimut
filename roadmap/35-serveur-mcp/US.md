@@ -1,6 +1,6 @@
 # 35 · Serveur MCP — User stories
 
-> Sources : demande du 2026-12-08, `roadmap/28-offres-et-abonnement/` (plan Pro), `apps/core-backend/API.md` (routes lues par les outils). Aucune maquette n'existe encore : les écrans sont à dessiner avant le code.
+> Sources : demande du 2026-12-08, `roadmap/28-offres-et-abonnement/` (plan Pro), `apps/core-backend/API.md` (routes lues par les outils). Maquettes dessinées le 2026-12-08, proposées : `50` (`773:30211`), `50.1` (`773:30580`), `50.2` (`773:30713`), section Figma `773:28636`.
 
 ## Point de départ
 

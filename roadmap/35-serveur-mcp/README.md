@@ -5,7 +5,7 @@
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/35-serveur-mcp`
 - **Points** : 50 (MUST 47, SHOULD 3) — prévus
-- **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 50) : `50 · Paramètres · Accès API`, `50.1 · Créer un jeton (dialog)`, `50.2 · Jeton créé, copier (dialog)`
+- **Maquettes** : section Figma `773:28636` : `50 · Paramètres · Accès API` (`773:30211`), `50.1 · Créer un jeton` (`773:30580`), `50.2 · Jeton créé, à copier` (`773:30713`) — proposées, à valider
 - **Écrans modifiés** : `06 · Paramètres` : onglet « Accès API » — à dessiner
 - **Dépend de** : 28 (offre Pro, limites par plan), 13, 14 et 21 (données lues). Indépendante de la 34.
 
