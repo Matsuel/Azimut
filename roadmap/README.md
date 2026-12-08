@@ -70,6 +70,8 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 31 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](31-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
 | 32 | [Connexion Google, Apple et clé d'accès (passkey)](32-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
 | 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 69 |
+| 34 | [Assistant IA : pistes d'optimisation (offre Pro)](34-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
+| 35 | [Serveur MCP : accéder à Azimut depuis un assistant IA (offre Pro)](35-serveur-mcp/) | — ᶠ | — | — | Planifiée | 50 |
 
 ᵃ estimés a posteriori d’après les diffs.
 ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
@@ -115,6 +117,8 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 31 | [Dashboard réel](31-dashboard-reel/) | V2 · 2 | 13, 15, 21, fix-11 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
 | 32 | [Connexion Google, Apple et clé d'accès](32-connexion-sociale-passkey/) | V2 · 5 | 02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
 | 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 69 points. |
+| 34 | [Assistant IA](34-assistant-ia-conseils/) | V2+ · 10 | 13, 14, 28, 15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 57 points. |
+| 35 | [Serveur MCP](35-serveur-mcp/) | V2+ · 11 | 28, 13, 14, 21 | Jeton personnel, outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 50 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
@@ -142,8 +146,10 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 45 |
 | 8 | 24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
 | 9 | 33 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
+| 10 | 34 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |
+| 11 | 35 Serveur MCP | Argument Pro pour utilisateurs avancés ; dépend de l'offre (28) et des jetons. | 50 |
 
-Jalon **V2** = fix-11, 31, 27, 32, 28, 33 (et le déploiement 23 à 24 qui les porte). Le moteur de calcul est gelé : aucune de ces features n'ajoute de calcul financier.
+Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, offre Pro) suivent la V2 (et le déploiement 23 à 24 qui les porte). Le moteur de calcul est gelé : aucune de ces features n'ajoute de calcul financier.
 
 ## Journal des décisions structurantes
 
@@ -162,6 +168,7 @@ Jalon **V2** = fix-11, 31, 27, 32, 28, 33 (et le déploiement 23 à 24 qui les p
 | 2026-11-25 | Deux features hors roadmap annuelle : 27 (portefeuille réel, saisie et import, analyse par les moteurs existants) et 28 (offres et abonnement, pour un lancement public). L'agrégateur de comptes (DSP2) est repoussé après elles ; la projection Monte Carlo n'est pas refaite (feature 14), elle s'appuie sur un backtest créé depuis le portefeuille. | [27](27-portefeuille-reel/), [28](28-offres-et-abonnement/) |
 | 2026-11-29 | Monnaie de base de l'utilisateur : nouveau service `fx-service` avec sa base `fx` (catalogue des monnaies seulement, taux lus en direct), Frankfurter seule source de change (Yahoo ne couvre pas toutes les monnaies) ; les calculs tournent dans la monnaie de base et un changement de monnaie recalcule les anciens résultats. Vue deux monnaies (F31) et backtest multi-monnaies (F32) dessinées, planifiées plus tard. | [29](29-fx-service/), [30](30-monnaie-de-base/) |
 | 2026-12-08 | Revue « client » : fix-11 et le Dashboard réel (31) passent en premier ; la connexion Google, Apple et passkey (32) et la synchronisation Powens (33, offre Pro) sont ajoutées ; la V2 est un jalon (fix-11, 31, 27, 32, 28, 33) avec l'ordre ci-dessus. Les pages Optimisation, Paper trading et Rapports quittent le menu tant qu'elles sont vides. | [fix-11](fix-11-honnetete-interface/), [31](31-dashboard-reel/), [32](32-connexion-sociale-passkey/), [33](33-synchronisation-powens/) |
+| 2026-12-08 | Deux features Pro ajoutées après la V2 : 34 (assistant IA qui propose des pistes d'optimisation à tester ; worker Kafka `ai-advisor`, jamais de recommandation d'achat ou de vente nominative, point juridique à valider) et 35 (serveur MCP sur core-backend, jeton personnel haché, lecture par défaut, un seul outil d'écriture). | [34](34-assistant-ia-conseils/), [35](35-serveur-mcp/) |
 
 ## Conventions communes
 

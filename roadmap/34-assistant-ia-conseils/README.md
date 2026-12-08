@@ -1,0 +1,45 @@
+# 34 · Assistant IA : pistes d'optimisation (offre Pro)
+
+- **Statut** : Planifiée
+- **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (après la V2)
+- **Période** : à fixer au démarrage
+- **Branche / PR** : `feat/34-assistant-ia-conseils`
+- **Points** : 57 (MUST 51, SHOULD 6) — prévus
+- **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 49) : `49 · Conseils IA · carte sur Risque`, `49.1 · Conseils IA · chargement et états`, `49.2 · Conseils IA · quota atteint (offre gratuite)`
+- **Écrans modifiés** : `33 · Risque` (`454:12126`) et `13 · Résultat d'un backtest` : carte « Conseils IA » ; `12 · Nouveau backtest` : formulaire pré-rempli depuis une suggestion ; `06 · Paramètres > Abonnement` (feature 28) : ligne de quota IA — à dessiner
+- **Dépend de** : 13 (risque), 14 (projection), 28 (offre Pro), 15 (notifications). 27 (portefeuille réel) pour les conseils sur un vrai portefeuille (SHOULD).
+
+## Objectif
+
+L'utilisateur Pro demande à l'IA de lire les résultats d'un backtest (risque, projection) et reçoit quelques **pistes d'optimisation à tester** : « la concentration sur AAPL pèse 60 % du risque : essayez 15 points de moins », « un rebalancement trimestriel réduirait le drawdown ». Chaque piste est un conseil d'**usage du laboratoire**, jamais un ordre d'achat ou de vente : un clic pré-remplit un nouveau backtest pour la vérifier par le calcul.
+
+## Comment
+
+Un nouveau worker Kafka `ai-advisor` (sans base, sans API, sondes seules, comme les engines) consomme `advice.requested`, appelle le modèle de langage et publie `advice.completed`. Il isole la clé d'API et le coût du reste du système. core-backend porte les règles : plan Pro, quota mensuel, cache par empreinte d'entrée, transition gardée par statut, notification. **L'IA ne calcule rien** : l'entrée est un résumé figé de chiffres déjà produits par les engines, la sortie est un JSON validé par `zod` dont chaque piste cite les métriques sur lesquelles elle s'appuie ; une piste qui cite une métrique absente est rejetée. Les paramètres proposés sont validés comme n'importe quelle entrée de backtest.
+
+## Décisions
+
+| # | Décision | Raison | Trace |
+| --- | --- | --- | --- |
+| D1 | Worker dédié `ai-advisor` (skill `nouveau-service`) | Isole la clé d'API, le coût et la latence ; même forme que backtest-engine et risk-engine. | `US.md` |
+| D2 | Conseil = piste à tester dans le labo, jamais une recommandation d'achat ou de vente d'un titre nommé | Hors périmètre du projet (« pas un conseil en investissement ») ; à faire valider juridiquement avant tout lancement public. | `US.md` |
+| D3 | L'IA reçoit des chiffres déjà calculés et ne produit que des suggestions structurées | Règle « Responsabilités » : les engines calculent, le web affiche. | `US.md` |
+| D4 | Chaque piste cite ses métriques sources, vérifiées côté serveur | Une explication non vérifiable est du bruit ; limite les affirmations inventées. | `US.md` |
+| D5 | Offre Pro, quota mensuel lu du plan (30 conseils proposés) | Chaque appel coûte ; valeur à confirmer avec la mesure du spike T-01. | `US.md` |
+| D6 | Cache par empreinte de l'entrée (même backtest, mêmes résultats = même conseil) | Évite de payer deux fois la même réponse. | `US.md` |
+| D7 | Modèle et clé en `env.ts` du worker, interface `LlmClient` pour les faux des tests | Les tests n'appellent jamais le réseau ; le modèle se change sans toucher au code. | `US.md` |
+| D8 | Aucune donnée d'identité envoyée au modèle (ni nom ni e-mail) ; durée de conservation et non-entraînement documentés | Confidentialité ; à reprendre dans les pages légales (28). | `US.md` |
+| D9 | Pas de chat libre dans cette feature | Hors périmètre ; une conversation ouvre des risques de dérive et de coût. | `US.md` |
+
+## Écarts au plan
+
+Aucun (planification).
+
+## Bilan
+
+Clôture seulement.
+
+## Fichiers
+
+- [`US.md`](US.md) — user stories et critères d'acceptation
+- [`TASKS.md`](TASKS.md) — tâches, points, dépendances
