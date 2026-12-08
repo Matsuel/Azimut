@@ -16,7 +16,7 @@
 - Facturation à la consommation, abonnement à tarif variable.
 - Débit de la synchronisation Powens (coût mensuel récurrent, reste dans l'offre Pro) et du serveur MCP (feature 35, offre Pro).
 - Remises de volume, codes promotionnels, parrainage.
-- Remboursement en argent (D9).
+- Remboursement en argent des crédits non utilisés, hors rétractation légale (D9).
 
 ## Décisions à valider
 
@@ -37,9 +37,11 @@ Critères d'acceptation :
 - [ ] Le paiement passe par Stripe Checkout ; au retour, le solde est mis à jour sans recharger à la main ; un paiement annulé ne change rien.
 - [ ] Le webhook crédite une seule fois, même rejoué ou reçu dans le désordre.
 - [ ] Le solde et l'historique (achats, dépenses, remboursements) s'affichent dans Paramètres > Abonnement.
-- [ ] Le consentement à l'exécution immédiate est demandé avant le paiement (D8).
+- [ ] Le consentement à l'exécution immédiate et l'information précontractuelle (prix TTC, expiration, rétractation) sont affichés avant le paiement (D8).
+- [ ] Les crédits expirent 12 mois après l'achat, les plus anciens consommés d'abord ; un rappel est envoyé 30 jours avant (D7).
+- [ ] Aucun remboursement des crédits non utilisés ; dans les 14 jours suivant l'achat et sans crédit consommé, le paiement est remboursé (D9).
 
-Tâches : T-01, T-02, T-03, T-04, T-05, T-08, T-09, T-11.
+Tâches : T-01, T-02, T-03, T-04, T-05, T-08, T-09, T-11, T-14, T-15.
 
 #### US-02 · Dépenser mes crédits sur une action — MUST
 

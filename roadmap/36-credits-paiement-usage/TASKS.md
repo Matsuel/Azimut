@@ -19,12 +19,14 @@
 | T-11 | Textes FR/EN, mentions légales (expiration, rétractation) | US-01 | web | MUST | 2 | T-09 | — |
 | T-12 | Admin : marge des crédits contre coûts, page Monitoring | US-04 | core-backend, web | SHOULD | 3 | T-06 | — |
 | T-13 | Tests du service et E2E avec faux Stripe | US-02 | core-backend, web | MUST | 5 | T-06, T-10 | — |
+| T-14 | Expiration à 12 mois : plus ancien d'abord, rappel avant expiration | US-01 | core-backend | MUST | 5 | T-04 | — |
+| T-15 | Rétractation de 14 jours : remboursement Stripe si aucun crédit consommé | US-01 | core-backend | MUST | 3 | T-05 | — |
 
-**Total** : 56 points — MUST 53, SHOULD 3.
+**Total** : 64 points — MUST 61, SHOULD 3.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
-| 1. Registre et paiement | T-01, T-02, T-03, T-04, T-05 | 22 |
+| 1. Registre et paiement | T-01 → T-05, T-14, T-15 | 30 |
 | 2. Débit et incitation | T-06, T-07, T-08, T-12 | 14 |
 | 3. Parcours web | T-09, T-10, T-11, T-13 | 20 |
 
@@ -42,6 +44,8 @@ flowchart LR
     T04[T-04] --> T06[T-06]
     T04[T-04] --> T07[T-07]
     T05[T-05] --> T08[T-08]
+    T04[T-04] --> T14[T-14]
+    T05[T-05] --> T15[T-15]
     T06[T-06] --> T08[T-08]
     T07[T-07] --> T08[T-08]
     T08[T-08] --> T09[T-09]
@@ -101,6 +105,26 @@ Critères d'acceptation :
 Critères d'acceptation :
 - [ ] Checkout Stripe en paiement unique (feature 28 réutilisée) ; webhook signé, crédit ajouté une seule fois par événement.
 - [ ] Événements rejoués ou dans le désordre sans effet ; prix lu du catalogue serveur, jamais du client.
+
+### T-14 · Expiration à 12 mois
+
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-04 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/credit.service.ts`, `credit-expiry.job.ts`, `test/`
+
+Critères d'acceptation :
+- [ ] Chaque achat porte sa date d'expiration (achat + 12 mois) ; le solde exclut les crédits expirés ; le débit consomme le lot le plus ancien d'abord.
+- [ ] Une ligne d'expiration est écrite dans le registre (jamais de suppression) ; un rappel `notification.requested` part 30 jours avant, une seule fois (`dedupKey`).
+- [ ] Tests : consommation sur deux lots, expiration au jour J, rappel unique.
+
+### T-15 · Rétractation de 14 jours
+
+- **US** : US-01 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-05 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/credit-payment.service.ts`, `routes/`, `API.md`, `test/`
+
+Critères d'acceptation :
+- [ ] Un pack sans aucun crédit consommé, dans les 14 jours, est remboursé par Stripe et ses crédits retirés par une ligne inverse.
+- [ ] Un pack déjà entamé ou plus ancien est refusé avec le motif.
+- [ ] Un remboursement rejoué ne rembourse qu'une fois.
 
 ## Lot 2. Débit et incitation
 

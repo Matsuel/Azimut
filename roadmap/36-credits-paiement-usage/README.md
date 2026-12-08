@@ -4,7 +4,7 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (complète la feature 28)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/36-credits-paiement-usage`
-- **Points** : 56 (MUST 53, SHOULD 3) — prévus
+- **Points** : 64 (MUST 61, SHOULD 3) — prévus
 - **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 51) : `51 · Paramètres · Abonnement · crédits`, `51.1 · Acheter des crédits (dialog)`, `51.2 · Crédits insuffisants (dialog)`, `51.3 · Bandeau « Pro est plus avantageux »`
 - **Écrans modifiés** : `48 · Paramètres · Abonnement` (`763:27779`, feature 28) : bloc de solde et d'historique ; dialogs de limite atteinte (`48.1`, `763:28523`) et du conseil IA (`49.2`, `773:29710`) : choix « acheter des crédits » en plus de « passer à Pro » — à dessiner
 - **Dépend de** : 28 (Stripe, plans, `PLAN_LIMIT`), 34 (conseils IA, première action payante). Le débit des autres actions est ajouté quand leur feature existe.
@@ -40,9 +40,9 @@ Un **registre de crédits en ajout seul** (`CreditLedger`) dans core-backend : c
 | D4 | Registre en ajout seul, solde dérivé, clé d'idempotence unique | At-least-once et webhooks rejoués ne doivent jamais doubler un crédit ni un débit. | `US.md` |
 | D5 | Débit avant l'action, remboursement si elle échoue | Aucune action gratuite par course ; aucun débit pour rien. | `US.md` |
 | D6 | L'abonné Pro et l'utilisateur sous sa limite ne dépensent aucun crédit | Les crédits ne s'ajoutent jamais à l'abonnement. | `US.md` |
-| D7 | Les crédits n'ont pas de date d'expiration par défaut | Une expiration est encadrée par la consommation ; à décider après le point juridique de T-01. | `US.md` |
-| D8 | Droit de rétractation : consentement explicite à l'exécution immédiate au moment de l'achat | Contenu numérique ; formulation à faire valider. | `US.md` |
-| D9 | Pas de remboursement en argent des crédits non utilisés, sauf obligation légale | Simplicité ; à confirmer avec le point juridique. | `US.md` |
+| D7 | Les crédits expirent 12 mois après l'achat ; les plus anciens sont consommés d'abord ; un rappel part 30 jours avant | Décision du 2026-12-08 : « pas d'expiration ou au pire 1 an » ; 12 mois limite l'engagement du produit envers des crédits dormants. | `US.md` |
+| D8 | Consentement explicite à l'exécution immédiate avant le paiement, et information précontractuelle (prix TTC, durée, rétractation) | Obligation de la vente à distance de contenu numérique ; textes à faire valider (feature 37). | `US.md` |
+| D9 | Aucun remboursement des crédits non utilisés (décision du 2026-12-08), sauf le droit de rétractation de 14 jours lorsqu'aucun crédit n'a été consommé | Ce droit légal du consommateur ne peut pas être exclu par les conditions de vente ; à faire confirmer par un juriste (T-01). | `US.md` |
 
 ## Écarts au plan
 

@@ -72,7 +72,9 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 69 |
 | 34 | [Assistant IA : pistes d'optimisation (offre Pro)](34-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
 | 35 | [Serveur MCP : accéder à Azimut depuis un assistant IA (offre Pro)](35-serveur-mcp/) | — ᶠ | — | — | Planifiée | 50 |
-| 36 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](36-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 56 |
+| 36 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](36-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
+| 37 | [Cadre légal européen : pages, consentements et transparence](37-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 43 |
+| 38 | [Lancement et acquisition : faire connaître Azimut](38-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 63 |
 
 ᵃ estimés a posteriori d’après les diffs.
 ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
@@ -120,7 +122,9 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 69 points. |
 | 34 | [Assistant IA](34-assistant-ia-conseils/) | V2+ · 10 | 13, 14, 28, 15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 57 points. |
 | 35 | [Serveur MCP](35-serveur-mcp/) | V2+ · 11 | 28, 13, 14, 21 | Jeton personnel, outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 50 points. |
-| 36 | [Crédits à l'usage](36-credits-paiement-usage/) | V2+ · 6b | 28, 34 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 56 points. |
+| 36 | [Crédits à l'usage](36-credits-paiement-usage/) | V2+ · 6b | 28, 34 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 64 points. |
+| 37 | [Cadre légal européen](37-cadre-legal-europeen/) | V2 · 6c | 28, 36, 34, 33 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 43 points. |
+| 38 | [Lancement et acquisition](38-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage. 63 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
@@ -139,6 +143,7 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 
 | Rang | Feature | Pourquoi ce rang | Points |
 | --- | --- | --- | --- |
+| 0 | 38 Landing et liste d'attente (T-01, T-02) | Sans dépendance : démarre tout de suite et alimente la bêta ; le reste de la 38 suit la V2. | 11 |
 | 1 | fix-11 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 7 |
 | 2 | 31 Dashboard réel | Première page vue ; tout son contenu existe déjà. | 34 |
 | 3 | 23 Pipeline CI/CD et images | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
@@ -146,7 +151,8 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 5 | 32 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
 | 6 | 29 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
 | 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 45 |
-| 7b | 36 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 56 |
+| 7a | 37 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 43 |
+| 7b | 36 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
 | 8 | 24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
 | 9 | 33 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
 | 10 | 34 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |
@@ -173,6 +179,7 @@ Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, of
 | 2026-12-08 | Revue « client » : fix-11 et le Dashboard réel (31) passent en premier ; la connexion Google, Apple et passkey (32) et la synchronisation Powens (33, offre Pro) sont ajoutées ; la V2 est un jalon (fix-11, 31, 27, 32, 28, 33) avec l'ordre ci-dessus. Les pages Optimisation, Paper trading et Rapports quittent le menu tant qu'elles sont vides. | [fix-11](fix-11-honnetete-interface/), [31](31-dashboard-reel/), [32](32-connexion-sociale-passkey/), [33](33-synchronisation-powens/) |
 | 2026-12-08 | Deux features Pro ajoutées après la V2 : 34 (assistant IA qui propose des pistes d'optimisation à tester ; worker Kafka `ai-advisor`, jamais de recommandation d'achat ou de vente nominative, point juridique à valider) et 35 (serveur MCP sur core-backend, jeton personnel haché, lecture par défaut, un seul outil d'écriture). | [34](34-assistant-ia-conseils/), [35](35-serveur-mcp/) |
 | 2026-12-08 | Feature 36 : paiement à l'usage par crédits prépayés, prix unitaire unique (aucune remise de volume), débit atomique et idempotent, l'abonné Pro ne dépense rien ; la grille est conçue pour que Pro soit plus avantageux dès environ 9 € de crédits par mois. Prix et marges à mesurer en T-01. | [36](36-credits-paiement-usage/) |
+| 2026-12-08 | Crédits (36) : pas de remboursement des crédits non utilisés, expiration à 12 mois, sauf rétractation légale de 14 jours sans crédit consommé. Feature 37 : cadre légal européen, textes validés par un juriste, aucun traceur non essentiel. Feature 38 : plan de lancement, acquisition organique d'abord, publicité seulement après preuve économique, landing et liste d'attente immédiates. | [36](36-credits-paiement-usage/), [37](37-cadre-legal-europeen/), [38](38-lancement-et-acquisition/) |
 
 ## Conventions communes
 
