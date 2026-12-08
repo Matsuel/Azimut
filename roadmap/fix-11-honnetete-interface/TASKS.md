@@ -1,0 +1,64 @@
+# fix-11 · Honnêteté de l'interface — Tâches
+
+> Échelle de points, statuts et définition de terminé commune : [`roadmap/README.md`](../README.md). Points prévus.
+
+## Synthèse
+
+| Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T-01 | Retirer les entrées vides de la sidebar | US-01 | web | MUST | 2 | — | — |
+| T-02 | Gérer le rejet de connexion et d'inscription | US-02 | web | MUST | 2 | — | — |
+| T-03 | Prix dans la devise de cotation | US-03 | web, market-service | MUST | 3 | — | — |
+
+**Total** : 7 points — MUST 7, SHOULD 0.
+
+| Lot | Tâches | Points |
+| --- | --- | --- |
+| 1. Correctifs | T-01 → T-03 | 7 |
+
+**Chemin critique** (3 points) : T-03, la seule qui peut toucher market-service ; à commencer par vérifier que le contrat porte déjà la devise.
+
+**Parallélisable** : les trois tâches sont indépendantes.
+
+## Graphe des dépendances
+
+```mermaid
+flowchart LR
+    T01[T-01 Sidebar]
+    T02[T-02 Connexion]
+    T03[T-03 Devise des prix]
+```
+
+---
+
+## Lot 1 — Correctifs
+
+### T-01 · Retirer les entrées vides de la sidebar
+
+- **US** : US-01 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : —
+- **Fichiers** : `apps/web/src/constants/sidebar.tsx`, `apps/web/messages/fr.json`, `en.json`, `apps/web/test/`
+
+Critères d'acceptation :
+- [ ] `sidebarSections` sans Optimisation, Paper trading, Rapports ni section `virtualTrading`.
+- [ ] Clés `navigation.*` devenues inutiles retirées de `fr.json` et `en.json`.
+- [ ] Un test vérifie qu'aucune entrée du menu ne pointe vers une page sans contenu.
+
+### T-02 · Gérer le rejet de connexion et d'inscription
+
+- **US** : US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : —
+- **Fichiers** : `apps/web/src/features/auth/login-form.tsx`, `register-form.tsx`, `apps/web/test/`, `TECH-DEBT.md`
+
+Critères d'acceptation :
+- [ ] `try/catch` autour de `mutateAsync`, message d'erreur affiché.
+- [ ] Tests : identifiants refusés, e-mail déjà pris.
+- [ ] TD-45 fermée dans `TECH-DEBT.md`.
+
+### T-03 · Prix dans la devise de cotation
+
+- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : — · **Commits** : —
+- **Fichiers** : `apps/web/src/features/market/constants.ts`, `lib/format.ts`, composants de la liste et du graphique, `apps/market-service` si la devise manque, `COMPONENTS.md`
+
+Critères d'acceptation :
+- [ ] La devise vient de l'API ; `MARKET_CURRENCY` supprimé.
+- [ ] Test de `formatCurrency` avec EUR et JPY.
+- [ ] TD-56 fermée dans `TECH-DEBT.md`.

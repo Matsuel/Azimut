@@ -5,7 +5,7 @@
 - **Période** : à fixer au démarrage de la feature
 - **Branche / PR** : `feat/portefeuille-reel` — PR à ouvrir
 - **Points** : 50 (MUST 47, SHOULD 3) — prévus
-- **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 47) : `47 · Portefeuilles (liste)`, `47.1 · Portefeuille · positions`, `47.2 · Ajouter une position (dialog)`, `47.3 · Importer un relevé (dialog)`
+- **Maquettes** : section Figma `761:27607` : `47 · Portefeuilles` (`761:27608`), `47.1 · Portefeuille · positions` (`761:28049`), `47.2 · Ajouter une position` (`762:27513`), `47.3 · Importer un relevé · résultat` (`762:27720`) — proposées, à valider
 - **Écrans modifiés** : sidebar (`constants/sidebar.tsx`, entrée « Portefeuille ») — à dessiner ; point d'entrée vers les pages Risque et Projection depuis un portefeuille — à trancher (US-05)
 - **Dépend de** : 13 (risque), 14 (projection) et 11 (taux de change) livrées. Prépare 28 (limites par offre).
 

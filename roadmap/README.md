@@ -66,6 +66,10 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | fix-10 | [Paramètres : profil, notifications et réinitialisation des données](fix-10-parametres-profil/) | — | 2026-11-24 | — | Livrée | 46 |
 | 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
 | 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 71 |
+| fix-11 | [Honnêteté de l'interface : menu, connexion et devise des prix](fix-11-honnetete-interface/) | — | — | — | Planifiée | 7 |
+| 31 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](31-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
+| 32 | [Connexion Google, Apple et clé d'accès (passkey)](32-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
+| 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 69 |
 
 ᵃ estimés a posteriori d’après les diffs.
 ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
@@ -107,15 +111,39 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 28 | [Offres et abonnement : plans, facturation et cadre légal](28-offres-et-abonnement/) | — ᵉ | 27, fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 45 points. |
 | 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | 16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
 | 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | 29, fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 71 points. |
+| fix-11 | [Honnêteté de l'interface](fix-11-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 7 points. |
+| 31 | [Dashboard réel](31-dashboard-reel/) | V2 · 2 | 13, 15, 21, fix-11 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
+| 32 | [Connexion Google, Apple et clé d'accès](32-connexion-sociale-passkey/) | V2 · 5 | 02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
+| 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 69 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
 
+ᶠ hors « Roadmap annuelle » : revue « client » du 2026-12-08 et demandes du même jour (connexion sociale et passkey, synchronisation Powens). Maquettes dessinées dans les sections Figma `756:26914` (31), `764:28137` (32 et 33).
+
 ᵉ hors « Roadmap annuelle » : idées du 2026-11-25 (portefeuille réel, offre payante pour un lancement public) et du 2026-11-29 (monnaie de base). Maquettes dessinées pour 29 et 30 (section Figma `741:26537`) ; 27 et 28 sans maquette (écrans à dessiner avant le code).
 
-**Extensions (COULD, hors chemin critique)** : connexion bancaire par agrégateur DSP2 (Powens ou Bridge, après 27 et 28 : coût par connexion, donc offre payante), delta-hedging (après 21), optimisation minimale Max Sharpe / min variance (après 13), objectifs financiers et taux de retrait (après 14), paper trading, notifications (types Paper trading, Rapports et Optimisation, préférences, e-mail), profils de clients fictifs, marché simulé (bonus).
+**Extensions (COULD, hors chemin critique)** : delta-hedging (après 21), optimisation minimale Max Sharpe / min variance (après 13), objectifs financiers et taux de retrait (après 14), paper trading, notifications (types Paper trading, Rapports et Optimisation, préférences, e-mail), profils de clients fictifs, marché simulé (bonus).
 
 **CI/CD (23)** : aucune dépendance fonctionnelle, donc libre d’être avancée. Les moteurs de pricing (18 à 22) sont les plus lourds en tests ; un pipeline qui exécute `bun test` et `tsc` à chaque PR avant la 18 les protégerait. Décision à prendre par l’utilisateur ; l’ordre ci-dessus garde le mois 11 d’origine.
+
+## V2 : ordre de priorité (décidé le 2026-12-08)
+
+La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à un produit utilisable par un client : il s'y connecte facilement, y retrouve son vrai portefeuille, le voit synchronisé, et peut payer. Priorité = ce qui retire d'abord les défauts visibles, ensuite ce qui débloque le lancement, enfin ce qui est le plus coûteux.
+
+| Rang | Feature | Pourquoi ce rang | Points |
+| --- | --- | --- | --- |
+| 1 | fix-11 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 7 |
+| 2 | 31 Dashboard réel | Première page vue ; tout son contenu existe déjà. | 34 |
+| 3 | 23 Pipeline CI/CD et images | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
+| 4 | 27 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 50 |
+| 5 | 32 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
+| 6 | 29 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
+| 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 45 |
+| 8 | 24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
+| 9 | 33 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
+
+Jalon **V2** = fix-11, 31, 27, 32, 28, 33 (et le déploiement 23 à 24 qui les porte). Le moteur de calcul est gelé : aucune de ces features n'ajoute de calcul financier.
 
 ## Journal des décisions structurantes
 
@@ -133,6 +161,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 2026-11-21 | Les correctifs hors feature ont leur dossier `roadmap/fix-NN-<slug>/`, numéroté à part ; `fix-01` à `fix-08` rétro-documentés, `fix-09` (navigation automatique) planifié après la feature 18. | [fix-09](fix-09-navigation-automatique/) |
 | 2026-11-25 | Deux features hors roadmap annuelle : 27 (portefeuille réel, saisie et import, analyse par les moteurs existants) et 28 (offres et abonnement, pour un lancement public). L'agrégateur de comptes (DSP2) est repoussé après elles ; la projection Monte Carlo n'est pas refaite (feature 14), elle s'appuie sur un backtest créé depuis le portefeuille. | [27](27-portefeuille-reel/), [28](28-offres-et-abonnement/) |
 | 2026-11-29 | Monnaie de base de l'utilisateur : nouveau service `fx-service` avec sa base `fx` (catalogue des monnaies seulement, taux lus en direct), Frankfurter seule source de change (Yahoo ne couvre pas toutes les monnaies) ; les calculs tournent dans la monnaie de base et un changement de monnaie recalcule les anciens résultats. Vue deux monnaies (F31) et backtest multi-monnaies (F32) dessinées, planifiées plus tard. | [29](29-fx-service/), [30](30-monnaie-de-base/) |
+| 2026-12-08 | Revue « client » : fix-11 et le Dashboard réel (31) passent en premier ; la connexion Google, Apple et passkey (32) et la synchronisation Powens (33, offre Pro) sont ajoutées ; la V2 est un jalon (fix-11, 31, 27, 32, 28, 33) avec l'ordre ci-dessus. Les pages Optimisation, Paper trading et Rapports quittent le menu tant qu'elles sont vides. | [fix-11](fix-11-honnetete-interface/), [31](31-dashboard-reel/), [32](32-connexion-sociale-passkey/), [33](33-synchronisation-powens/) |
 
 ## Conventions communes
 

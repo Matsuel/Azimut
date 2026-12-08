@@ -1,6 +1,6 @@
 # 28 · Offres et abonnement : plans, facturation et cadre légal — User stories
 
-> Sources : idée du 2026-11-25 (rendre une partie de l'app payante), `roadmap/fix-10-parametres-profil/` (page Paramètres, réinitialisation), `roadmap/27-portefeuille-reel/` (limite de portefeuilles), `roadmap/14-projection-monte-carlo/` (horizon de projection). Aucune maquette n'existe encore : les écrans sont à dessiner avant le code (`apps/web/AGENTS.md`, « Maquette d'abord »).
+> Sources : idée du 2026-11-25 (rendre une partie de l'app payante), `roadmap/fix-10-parametres-profil/` (page Paramètres, réinitialisation), `roadmap/27-portefeuille-reel/` (limite de portefeuilles), `roadmap/14-projection-monte-carlo/` (horizon de projection). Maquettes dessinées le 2026-12-08, proposées : `48` (`763:27779`), `48.4` (`763:28151`), `48.1` (`763:28523`), `48.2` (`763:28666`), `48.3` (`763:28802`) et `02 · Inscription · à modifier (F28)` (`763:28837`), section Figma `763:27778`. Les limites chiffrées (3 portefeuilles, 25 backtests, 5 ans) sont des valeurs d'exemple de la maquette : les vraies viennent de l'API.
 
 ## Point de départ
 

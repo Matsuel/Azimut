@@ -1,6 +1,6 @@
 # 27 · Portefeuille réel : positions, import et analyse — User stories
 
-> Sources : idée du 2026-11-25 (agrégateur de comptes, projections sur un portefeuille réel), `roadmap/08-portfolio-v1/` (allocations), `roadmap/14-projection-monte-carlo/` (projection), `roadmap/fix-10-parametres-profil/` (réinitialisation des données). Aucune maquette n'existe encore : les écrans sont à dessiner avant le code (`apps/web/AGENTS.md`, « Maquette d'abord »).
+> Sources : idée du 2026-11-25 (agrégateur de comptes, projections sur un portefeuille réel), `roadmap/08-portfolio-v1/` (allocations), `roadmap/14-projection-monte-carlo/` (projection), `roadmap/fix-10-parametres-profil/` (réinitialisation des données). Maquettes dessinées le 2026-12-08, proposées : `47` (`761:27608`), `47.1` (`761:28049`), `47.2` (`762:27513`), `47.3` (`762:27720`), section Figma `761:27607` ; l'entrée « Portefeuille » de la sidebar est dessinée dans ces cadres.
 
 ## Point de départ
 

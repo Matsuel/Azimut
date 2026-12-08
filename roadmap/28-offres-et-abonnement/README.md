@@ -5,7 +5,7 @@
 - **Période** : à fixer au démarrage de la feature
 - **Branche / PR** : `feat/offres-et-abonnement` — PR à ouvrir
 - **Points** : 45 (MUST 42, SHOULD 3) — prévus
-- **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 48) : `48 · Paramètres · Abonnement`, `48.1 · Limite de l'offre atteinte (dialog)`, `48.2 · Supprimer mon compte (dialog)`, `48.3 · Pages légales`
+- **Maquettes** : section Figma `763:27778` : `48 · Paramètres · Abonnement · offre gratuite` (`763:27779`), `48.4 · offre Pro` (`763:28151`), `48.1 · Limite de l'offre gratuite atteinte` (`763:28523`), `48.2 · Supprimer mon compte` (`763:28666`), `48.3 · Pages légales · CGU` (`763:28802`), `02 · Inscription · à modifier (F28)` (`763:28837`) — proposées, à valider
 - **Écrans modifiés** : `06 · Paramètres` (`18:2065`, copies fix-09 `655:15884` et fix-10 `681:15866`) : nouvel onglet « Abonnement » ; `02 · Inscription` : case d'acceptation des CGU ; pages Risque, Projection et Portefeuille : mention « simulation, pas un conseil » — à dessiner (le cadre exact de chaque écran est à lire dans Figma avant la copie `· à modifier (F28)`)
 - **Dépend de** : 27 (portefeuille réel, pour sa limite par offre) et fix-10 (page Paramètres, réinitialisation). Un lancement **public** suppose aussi 24 à 26 (déploiement, observabilité, résilience) : cette feature rend l'application *payable*, pas *déployée*.
 
