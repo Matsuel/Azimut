@@ -6,11 +6,27 @@ name: Images
 # Chaque image existe pour amd64 (serveurs, CI) et arm64 (Mac Apple Silicon, kind en local) : sans l'une des deux,
 # `kubectl` échoue avec « no match for platform in manifest ». Chaque architecture se construit sur un runner natif
 # (l'émulation QEMU est lente et Bun y plante) ; le job `manifest` réunit ensuite les deux en une image multi-architecture.
+#
+# Rien à construire sans changement qui entre dans une image : un commit qui ne touche que la documentation, les tests, la roadmap ou
+# deploy/ ne lance pas ce workflow (donc ni publication, ni nouveau tag dev, ni redéploiement). Les tags du déploiement restent alors
+# sur le dernier commit qui a publié des images. Ces chemins sont aussi ceux de l'étape `bump-dev` : à garder identiques.
 on:
   pull_request:
     branches: [develop]
+    paths: &image-paths
+      - apps/**
+      - packages/**
+      - Dockerfile
+      - .dockerignore
+      - bun.lock
+      - package.json
+      - .github/workflows/images.yml
+      - '!**/*.md'
+      - '!apps/*/test/**'
+      - '!apps/web/e2e/**'
   push:
     branches: [develop, main]
+    paths: *image-paths
 
 concurrency:
   group: images-${{ github.ref }}
@@ -20,8 +36,84 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
+  # Quelles images reconstruire ? Une image est reconstruite si son app, ou un fichier partagé (packages/, Dockerfile, dépendances), a
+  # changé depuis le commit qui a publié les images précédentes : le SHA lu dans deploy/envs/dev (develop) ou la base de la PR.
+  # Les autres ne sont pas reconstruites : le job `manifest` copie l'image du commit précédent sous le nouveau SHA (quelques secondes),
+  # et le tag SHA reste commun aux cinq services. Si l'image précédente n'existe pas dans le registre, on la reconstruit.
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      images: ${{ steps.plan.outputs.images }}
+      build: ${{ steps.plan.outputs.build }}
+      source: ${{ steps.plan.outputs.source }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Connexion au registre
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          if [ "$EVENT" = pull_request ]; then
+            src="$BASE"
+          else
+            git fetch -q origin develop
+            src="$(git show origin/develop:deploy/envs/dev/core-backend.yaml | sed -nE 's/^  tag: ([0-9a-f]{40})$/\1/p')"
+          fi
+          # Pas de point de comparaison connu : tout est reconstruit
+          if [ -z "$src" ] || ! git cat-file -e "${src}^{commit}" 2>/dev/null; then src=""; fi
+
+          # Mêmes chemins que `paths` en tête
+          shared=(packages Dockerfile .dockerignore bun.lock package.json .github/workflows/images.yml
+            ':(exclude,glob)**/*.md' ':(exclude,glob)apps/*/test/**' ':(exclude,glob)apps/web/e2e/**')
+
+          images='[]'
+          while IFS='|' read -r app file target suffix; do
+            changed=true
+            if [ -n "$src" ] && git diff --quiet "$src" "$GITHUB_SHA" -- "apps/$app" "${shared[@]}"; then
+              changed=false
+              if [ "$EVENT" = push ] && ! docker buildx imagetools inspect "${REGISTRY}/${owner}/azimut-${app}${suffix}:${src}" >/dev/null 2>&1; then
+                echo "Image ${app}${suffix}:${src} absente du registre : reconstruite."
+                changed=true
+              fi
+            fi
+            images="$(jq -c --arg a "$app" --arg f "$file" --arg t "$target" --arg s "$suffix" --argjson c "$changed" \
+              '. + [{app: $a, file: $f, target: $t, suffix: $s, changed: $c}]' <<<"$images")"
+          done <<'LIST'
+          core-backend|Dockerfile||
+          notification-service|Dockerfile||
+          market-service|Dockerfile||
+          backtest-engine|Dockerfile||
+          risk-engine|Dockerfile||
+          web|apps/web/Dockerfile||
+          core-backend|Dockerfile|migrate|-migrate
+          notification-service|Dockerfile|migrate|-migrate
+          LIST
+          {
+            echo "source=$src"
+            echo "images=$images"
+            echo "build=$(jq -c '[.[] | select(.changed)]' <<<"$images")"
+          } | tee -a "$GITHUB_OUTPUT"
+
   build:
     name: build (${{ matrix.image.app }}${{ matrix.image.suffix }}, ${{ matrix.arch }})
+    needs: plan
+    if: needs.plan.outputs.build != '[]'
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -30,16 +122,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [amd64, arm64]
-        image:
-          - { app: core-backend, file: Dockerfile }
-          - { app: notification-service, file: Dockerfile }
-          - { app: market-service, file: Dockerfile }
-          - { app: backtest-engine, file: Dockerfile }
-          - { app: risk-engine, file: Dockerfile }
-          - { app: web, file: apps/web/Dockerfile }
-          # Images de migration (étape `migrate` du Dockerfile) des deux services qui ont une base
-          - { app: core-backend, file: Dockerfile, target: migrate, suffix: -migrate }
-          - { app: notification-service, file: Dockerfile, target: migrate, suffix: -migrate }
+        image: ${{ fromJSON(needs.plan.outputs.build) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -119,8 +202,9 @@ jobs:
   # Une image par entrée : les deux empreintes (amd64, arm64) deviennent un seul tag multi-architecture
   manifest:
     name: manifest (${{ matrix.image.app }}${{ matrix.image.suffix }})
-    if: github.event_name == 'push'
-    needs: build
+    # `build` est sauté quand aucune image ne change : le manifest ne fait alors que recopier les tags
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.build.result != 'failure' }}
+    needs: [plan, build]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -128,17 +212,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image:
-          - { app: core-backend }
-          - { app: notification-service }
-          - { app: market-service }
-          - { app: backtest-engine }
-          - { app: risk-engine }
-          - { app: web }
-          - { app: core-backend, suffix: -migrate }
-          - { app: notification-service, suffix: -migrate }
+        image: ${{ fromJSON(needs.plan.outputs.images) }}
     steps:
       - uses: actions/download-artifact@v8
+        if: matrix.image.changed
         with:
           path: /tmp/digests
           pattern: digests-*-${{ matrix.image.app }}${{ matrix.image.suffix }}
@@ -154,11 +231,19 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Tag multi-architecture
+        if: matrix.image.changed
         run: |
           image="${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.image.app }}${{ matrix.image.suffix }}"
           cd /tmp/digests
           docker buildx imagetools create -t "${image}:${GITHUB_SHA}" $(printf "${image}@sha256:%s " *)
           docker buildx imagetools inspect "${image}:${GITHUB_SHA}"
+
+      # Image inchangée : le nouveau tag SHA désigne l'image déjà publiée pour le commit précédent
+      - name: Tag de l'image inchangée
+        if: ${{ !matrix.image.changed }}
+        run: |
+          image="${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.image.app }}${{ matrix.image.suffix }}"
+          docker buildx imagetools create -t "${image}:${GITHUB_SHA}" "${image}:${{ needs.plan.outputs.source }}"
 
   # Environnement dev : après chaque publication sur develop, écrit le nouveau SHA dans deploy/envs/dev/ ; Argo CD, qui suit develop, redéploie.
   # Un commit poussé avec GITHUB_TOKEN ne relance aucun workflow : pas de boucle, et pas d'images construites pour ce commit
@@ -180,9 +265,11 @@ jobs:
 
       - name: Mise à jour des tags
         run: |
-          # Si develop a reçu depuis un changement hors deploy/envs, un commit plus récent a ses propres images : sa publication mettra
-          # les tags à jour, et on ne revient pas en arrière. On compare les contenus (un commit de fusion échappe à `git log -- chemin`).
-          if ! git diff --quiet "$GITHUB_SHA" HEAD -- . ':!deploy/envs'; then echo "develop a avancé : rien à faire."; exit 0; fi
+          # Si develop a reçu depuis un changement qui entre dans une image (mêmes chemins que `paths` en tête), un commit plus récent a
+          # ses propres images : sa publication mettra les tags à jour, et on ne revient pas en arrière. Les commits de documentation,
+          # de tests ou de deploy/ n'y changent rien. On compare les contenus (un commit de fusion échappe à `git log -- chemin`).
+          if ! git diff --quiet "$GITHUB_SHA" HEAD -- apps packages Dockerfile .dockerignore bun.lock package.json \
+            ':(exclude,glob)**/*.md' ':(exclude,glob)apps/*/test/**' ':(exclude,glob)apps/web/e2e/**'; then echo "develop a avancé : rien à faire."; exit 0; fi
 
           deploy/scripts/bump-tags.sh dev "$GITHUB_SHA"
           if git diff --quiet; then echo "Tags déjà à jour."; exit 0; fi

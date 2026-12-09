@@ -9,7 +9,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Quels jobs valent la peine d'être lancés ? Un job sauté compte comme réussi pour la protection de branche.
+  # - Tests d'une app : son dossier a changé, ou un fichier partagé (packages/, dépendances, ce workflow) : tous les services en dépendent.
+  # - Biome : seul apps/web est formaté par Biome.
+  # - Migrations : seuls les dossiers prisma/ des deux services à base.
+  # - E2E : toute la stack tourne (backend, Kafka, contrats, web) : un changement de code n'importe où la concerne, pas la documentation.
+  # `verify` tourne toujours : il relit aussi la documentation (catalogues, dette).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.diff.outputs.apps }}
+      biome: ${{ steps.diff.outputs.biome }}
+      migrations: ${{ steps.diff.outputs.migrations }}
+      e2e: ${{ steps.diff.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          files="$(git diff --name-only "$BASE" HEAD)"
+          touched() { grep -qE "$1" <<<"$files" && echo true || echo false; }
+
+          shared="$(touched '^(packages/|bun\.lock$|package\.json$|\.github/workflows/ci\.yml$)')"
+          apps=()
+          for app in core-backend market-service backtest-engine risk-engine notification-service web; do
+            if [ "$shared" = true ] || [ "$(touched "^apps/${app}/")" = true ]; then apps+=("\"$app\""); fi
+          done
+
+          code="$(grep -vE '\.md$' <<<"$files" | grep -E '^(apps/|packages/|bun\.lock$|package\.json$|\.github/workflows/ci\.yml$)' || true)"
+          {
+            echo "apps=[$(IFS=,; echo "${apps[*]}")]"
+            echo "biome=$([ "$shared" = true ] || [ "$(touched '^apps/web/')" = true ] && echo true || echo false)"
+            echo "migrations=$([ "$(touched '^(apps/(core-backend|notification-service)/prisma/|bun\.lock$|\.github/workflows/ci\.yml$)')" = true ] && echo true || echo false)"
+            echo "e2e=$([ -n "$code" ] && echo true || echo false)"
+          } | tee -a "$GITHUB_OUTPUT"
+
   biome:
+    needs: changes
+    if: needs.changes.outputs.biome == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -23,6 +63,8 @@ jobs:
   # Toutes les migrations Prisma rejouées sur des bases vides : une migration cassée (SQL invalide, ordre faux) échoue ici,
   # alors que la base de dev, qui a déjà son historique, ne la verrait pas
   migrations:
+    needs: changes
+    if: needs.changes.outputs.migrations == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -56,6 +98,8 @@ jobs:
           DATABASE_URL: postgresql://trading:trading@localhost:5432/notifications_migrate
 
   test:
+    needs: changes
+    if: needs.changes.outputs.apps != '[]'
     runs-on: ubuntu-latest
     # PostgreSQL pour les tests de repositories de core-backend (base trading_test, voir test/setup.ts) et de notification-service (base notifications_test, créée par prisma migrate deploy)
     services:
@@ -75,7 +119,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [core-backend, market-service, backtest-engine, risk-engine, notification-service, web]
+        app: ${{ fromJSON(needs.changes.outputs.apps) }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -126,6 +170,8 @@ jobs:
   # Parcours E2E (Playwright) sur toute la stack : PostgreSQL et Kafka jetables (apps/web/e2e/docker-compose.yml), services
   # Bun, faux market-service (cours fixes, sans Yahoo), web buildé. Même script qu'en local : `bun run e2e`
   e2e:
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
