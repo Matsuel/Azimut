@@ -1,4 +1,4 @@
-import { afterEach, expect, mock, spyOn, test } from "bun:test"
+import { afterEach, expect, mock, test } from "bun:test"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
@@ -7,7 +7,7 @@ import fr from "../messages/fr.json"
 
 const refresh = mock()
 mock.module("next/navigation", () => ({ useRouter: () => ({ refresh, push: () => {} }) }))
-const toastSuccess = spyOn(toast, "success").mockImplementation(() => 1)
+const toastSuccess = toast.success as unknown as ReturnType<typeof mock>
 // Client better-auth (frontière HTTP vers core-backend) : `updateProfile` simulé, `AuthError` réel conservé
 const { AuthError } = await import("../src/features/auth/api")
 const updateProfile = mock<(values: { name: string }) => Promise<void>>(async () => {})
