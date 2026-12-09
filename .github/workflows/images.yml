@@ -55,11 +55,12 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,scope=${{ matrix.app }},mode=max
 
-      # Une image ne doit contenir aucun secret et ne pas tourner en root
+      # Une image ne doit contenir aucun secret et ne pas tourner en root.
+      # `|| true` : `find /` rend un code non nul dès qu'un dossier est illisible ; seul son contenu compte (le shell de GitHub tourne avec -e)
       - name: Test de l'image
         run: |
           image="${IMAGE}:${GITHUB_SHA}"
-          leaked="$(docker run --rm --entrypoint sh "$image" -c 'find / -name ".env*" -not -path "/proc/*" 2>/dev/null')"
+          leaked="$(docker run --rm --entrypoint sh "$image" -c 'find / -name ".env*" -not -path "/proc/*" 2>/dev/null || true')"
           if [ -n "$leaked" ]; then echo "Fichier .env dans l'image :"; echo "$leaked"; exit 1; fi
           uid="$(docker run --rm --entrypoint id "$image" -u)"
           if [ "$uid" = "0" ]; then echo "L'image tourne en root"; exit 1; fi
