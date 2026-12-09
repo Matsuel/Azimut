@@ -64,9 +64,10 @@ Argo CD a aussi une interface : `kubectl -n argocd port-forward svc/argocd-serve
 
 Tout passe par Git ; on ne modifie jamais le cluster à la main (Argo CD annulerait le changement).
 
-- **Déployer une nouvelle version d'un service** : prends le SHA du commit publié par la CI (onglet Actions → *Images*, ou `git rev-parse origin/develop`), écris-le dans `deploy/envs/<env>/<service>.yaml` (`image.tag`), commit et push sur la branche suivie par l'environnement (`develop` pour `dev`, `main` pour `demo`). Argo CD détecte le changement en quelques minutes (ou tout de suite : bouton *Refresh* dans son interface).
+- **Environnement `dev` : automatique.** Une fusion dans `develop` construit les images (environ 4 minutes), puis la CI écrit le nouveau SHA dans `deploy/envs/dev/` par un commit « chore(deploy): tags d'image dev ». Argo CD relit Git toutes les 3 minutes environ et remplace les pods un par un : compte **de 5 à 8 minutes** entre la fusion et la nouvelle version. Pour aller plus vite : bouton *Refresh* de l'application dans l'interface Argo CD.
+- **Environnement `demo` : à la main**, pour qu'elle reste stable. Avant une release, prends le SHA des images publiées (onglet Actions → *Images*, ou `git rev-parse origin/develop`), lance `deploy/scripts/bump-tags.sh demo <sha>`, commit et push sur `main` (par une PR). Argo CD détecte le changement en quelques minutes.
+- **Le web n'est pas concerné** (son image est construite en local) : `deploy/scripts/build-web.sh <env>` puis `kubectl -n azimut-<env> rollout restart deploy/web`.
 - **Les migrations** s'exécutent seules : avant chaque déploiement de `core-backend` et de `notification-service`, un Job lance `prisma migrate deploy`. S'il échoue, la synchronisation s'arrête et l'ancienne version continue de tourner : `kubectl -n azimut-dev logs job/core-backend-migrate`.
-- **Mettre à jour le web** : `deploy/scripts/build-web.sh <env>` puis `kubectl -n azimut-<env> rollout restart deploy/web`.
 - **Changer un réglage** (adresse, ressources, nombre de réplicas) : modifie le fichier de valeurs de l'environnement, même chemin.
 - **Mettre à jour un opérateur** : change sa `version` dans `argocd/root/values.yaml`. Lis d'abord ses notes de version : une CRD peut changer. Pour Kafka, la `version` dans `charts/kafka/values.yaml` doit exister dans l'opérateur épinglé.
 
