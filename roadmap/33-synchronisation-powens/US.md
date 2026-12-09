@@ -45,13 +45,13 @@ Tâches : T-01 → T-05, T-09, T-10.
 **En tant qu'** utilisateur, **je veux** que mes positions se mettent à jour seules et à la demande **afin d'**analyser ce que je détiens vraiment.
 
 Critères d'acceptation :
-- [ ] Un webhook Powens déclenche la synchronisation ; « Synchroniser maintenant » la lance à la demande.
+- [ ] Un webhook Powens déclenche la synchronisation (voie principale) ; un rapprochement nocturne rattrape les webhooks perdus ; « Synchroniser maintenant » la lance à la demande.
 - [ ] La synchronisation est idempotente : rejouer un webhook ou un fichier identique ne duplique rien.
 - [ ] Les positions importées portent la source `AGGREGATOR` et ne sont pas modifiables à la main.
 - [ ] Un ISIN non résolu devient une position « non valorisée » signalée, sans bloquer les autres.
 - [ ] Une signature de webhook invalide est refusée (`400`, rien n'est écrit).
 
-Tâches : T-04, T-06, T-07, T-13.
+Tâches : T-04, T-06, T-07, T-13, T-16, T-17.
 
 ### Lot 2 — Vie de la connexion
 

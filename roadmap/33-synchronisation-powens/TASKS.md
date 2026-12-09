@@ -21,12 +21,14 @@
 | T-13 | Tests : synchronisation, webhook, déconnexion, suppression de compte | US-02, US-04 | core-backend | MUST | 5 | T-06, T-07 | — |
 | T-14 | E2E contre un faux Powens | US-05 | web | SHOULD | 5 | T-10, T-11 | — |
 | T-15 | Chiffrement des jetons, variables d'environnement, guide | US-05 | core-backend | MUST | 3 | T-04 | — |
+| T-16 | Boîte de réception du webhook : événement enregistré, `bank.sync.requested` publié | US-02 | core-backend | MUST | 3 | T-06 | — |
+| T-17 | Rapprochement nocturne : balayage étalé des connexions actives, quota de Powens respecté | US-02 | core-backend | MUST | 3 | T-16 | — |
 
-**Total** : 69 points — MUST 62, SHOULD 7.
+**Total** : 75 points — MUST 68, SHOULD 7.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
-| 1. Connexion et synchronisation | T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-09, T-15 | 39 |
+| 1. Connexion et synchronisation | T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-09, T-15, T-16, T-17 | 45 |
 | 2. Vie de la connexion | T-08, T-10, T-11 | 18 |
 | 3. Qualité | T-12, T-13, T-14 | 12 |
 
@@ -38,6 +40,8 @@
 
 ```mermaid
 flowchart LR
+    T06[T-06] --> T16[T-16]
+    T16[T-16] --> T17[T-17]
     T01[T-01] --> T02[T-02]
     T02[T-02] --> T03[T-03]
     T01[T-01] --> T04[T-04]
@@ -146,6 +150,26 @@ Critères d'acceptation :
 Critères d'acceptation :
 - [ ] Chiffrement authentifié des jetons, clé en env, rotation décrite dans le guide.
 - [ ] Test : un jeton n'apparaît ni dans une réponse ni dans un log.
+
+### T-16 · Boîte de réception du webhook
+
+- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-06 · **Commits** : —
+- **Fichiers** : `apps/core-backend/prisma/schema.prisma`, `services/bank-webhook.service.ts`, `consumers/bank-sync.consumer.ts`, `test/`
+
+Critères d'acceptation :
+- [ ] Le webhook vérifie la signature, enregistre l'événement avec son identifiant (unique), publie `bank.sync.requested` puis répond vite ; un événement déjà vu n'est pas republié.
+- [ ] Le consommateur applique la synchronisation en instantané daté et ignore un instantané plus ancien que le dernier appliqué (D13).
+- [ ] Tests : rejeu, désordre, signature invalide.
+
+### T-17 · Rapprochement nocturne
+
+- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-16 · **Commits** : —
+- **Fichiers** : `apps/core-backend/jobs/bank-reconcile.job.ts`, `env.ts`, `test/`
+
+Critères d'acceptation :
+- [ ] Une fois par nuit, chaque connexion active dont la dernière synchronisation est trop ancienne est relancée, avec un délai aléatoire entre connexions et un plafond d'appels par minute.
+- [ ] La tâche est idempotente et ne tourne qu'une fois à la fois (verrou) ; une connexion en erreur d'authentification est ignorée et notifiée, jamais relancée en boucle.
+- [ ] La planification est un `CronJob` en déploiement (24) et un minuteur en local.
 
 ## Lot 2. Vie de la connexion
 

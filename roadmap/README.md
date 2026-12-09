@@ -69,7 +69,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | fix-11 | [Honnêteté de l'interface : menu, connexion et devise des prix](fix-11-honnetete-interface/) | — | — | — | Planifiée | 7 |
 | 31 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](31-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
 | 32 | [Connexion Google, Apple et clé d'accès (passkey)](32-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
-| 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 69 |
+| 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
 | 34 | [Assistant IA : pistes d'optimisation (offre Pro)](34-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
 | 35 | [Serveur MCP : accéder à Azimut depuis un assistant IA (offre Pro)](35-serveur-mcp/) | — ᶠ | — | — | Planifiée | 50 |
 | 36 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](36-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
@@ -119,7 +119,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | fix-11 | [Honnêteté de l'interface](fix-11-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 7 points. |
 | 31 | [Dashboard réel](31-dashboard-reel/) | V2 · 2 | 13, 15, 21, fix-11 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
 | 32 | [Connexion Google, Apple et clé d'accès](32-connexion-sociale-passkey/) | V2 · 5 | 02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
-| 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 69 points. |
+| 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 75 points. |
 | 34 | [Assistant IA](34-assistant-ia-conseils/) | V2+ · 10 | 13, 14, 28, 15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 57 points. |
 | 35 | [Serveur MCP](35-serveur-mcp/) | V2+ · 11 | 28, 13, 14, 21 | Jeton personnel, outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 50 points. |
 | 36 | [Crédits à l'usage](36-credits-paiement-usage/) | V2+ · 6b | 28, 34 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 64 points. |
