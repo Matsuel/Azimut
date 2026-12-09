@@ -27,7 +27,7 @@ function countingRepo() {
     const calls = { search: 0, details: 0, assets: 0, closes: 0 }
     const repo = {
         search: async () => (calls.search++, []),
-        getDetails: async () => (calls.details++, []),
+        getDetails: async () => (calls.details++, { currency: "USD", points: [] }),
         getAssets: async (symbols: string[]) => (calls.assets++, symbols.map((symbol) => ({ symbol }) as MarketAsset)),
         getDailyCloses: async () => (calls.closes++, {}),
     } as unknown as IMarketRepository

@@ -123,28 +123,36 @@ test("search ne garde que les résultats Yahoo complets, nom court sinon long si
 
 test("getDetails rend l'historique en ISO et omet les intervalles sans clôture", async () => {
     mockChart({
+        meta: { currency: "EUR" },
         quotes: [
             { date: new Date("2024-01-02T00:00:00Z"), close: 10 },
             { date: new Date("2024-01-03T00:00:00Z"), close: null },
         ],
     })
 
-    expect(await new MarketRepository().getDetails("AAPL", "1m")).toEqual([{ date: "2024-01-02T00:00:00.000Z", price: 10 }])
+    expect(await new MarketRepository().getDetails("AAPL", "1m")).toEqual({ currency: "EUR", points: [{ date: "2024-01-02T00:00:00.000Z", price: 10 }] })
+})
+
+test("getDetails convertit une sous-unité (GBp) en devise principale", async () => {
+    mockChart({ meta: { currency: "GBp" }, quotes: [{ date: new Date("2024-01-02T00:00:00Z"), close: 250 }] })
+
+    expect(await new MarketRepository().getDetails("VOD.L", "1m")).toEqual({ currency: "GBP", points: [{ date: "2024-01-02T00:00:00.000Z", price: 2.5 }] })
 })
 
 test("getAssets garde l'ordre demandé et omet un actif indisponible sans bloquer les autres", async () => {
     spies.push(
         spyOn(yahoo, "quote").mockImplementation(async (symbol) => {
             if (symbol === "BAD") throw new Error("not found")
-            return { symbol, shortName: `${symbol} Inc`, regularMarketPrice: 100, regularMarketChangePercent: -1.5 }
+            return { symbol, shortName: `${symbol} Inc`, currency: symbol === "AAPL" ? "GBp" : "USD", regularMarketPrice: 100, regularMarketChangePercent: -1.5 }
         }),
     )
-    mockChart({ quotes: [{ date: new Date("2024-01-02T00:00:00Z"), close: 99 }] })
+    mockChart({ meta: { currency: "USD" }, quotes: [{ date: new Date("2024-01-02T00:00:00Z"), close: 99 }] })
 
     const assets = await new MarketRepository().getAssets(["MSFT", "BAD", "AAPL"])
 
     expect(assets.map((asset) => asset.symbol)).toEqual(["MSFT", "AAPL"])
-    expect(assets[0]).toMatchObject({ name: "MSFT Inc", price: 100, change24h: -1.5, volume24h: null, history: [{ price: 99 }] })
+    expect(assets[1]).toMatchObject({ currency: "GBP", price: 1, history: [{ price: 0.99 }] })
+    expect(assets[0]).toMatchObject({ name: "MSFT Inc", currency: "USD", price: 100, change24h: -1.5, volume24h: null, history: [{ price: 99 }] })
 })
 
 test("getProfile : nom du fournisseur et description de l'entreprise", async () => {

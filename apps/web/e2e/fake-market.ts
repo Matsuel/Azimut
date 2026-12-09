@@ -9,6 +9,7 @@ import {
     marketAssetSchema,
     marketDataSchema,
     marketDetailsSchema,
+    marketHistorySchema,
     marketProfileSchema,
     optionChainSchema,
     optionInputsSchema,
@@ -66,6 +67,7 @@ const toAsset = (data: MarketData): MarketAsset => {
     return marketAssetSchema.parse({
         symbol: data.symbol,
         name: data.name,
+        currency: "USD",
         price: closeOn(data.symbol, today),
         change24h: 0.5,
         volume24h: 1_000_000,
@@ -163,9 +165,10 @@ function route(url: URL): unknown {
     if (path.startsWith("/details/")) {
         const symbol = decodeURIComponent(path.slice("/details/".length))
         const today = Math.floor(Date.now() / DAY_MS)
-        return Array.from({ length: 30 }, (_, i) => today - 29 + i).map((day) =>
+        const points = Array.from({ length: 30 }, (_, i) => today - 29 + i).map((day) =>
             marketDetailsSchema.parse({ date: new Date(day * DAY_MS).toISOString(), price: closeOn(symbol, day) }),
         )
+        return marketHistorySchema.parse({ currency: "USD", points })
     }
     if (path.startsWith("/profile/")) {
         // Profil d'un actif connu ; un symbole inconnu : 404 SYMBOL_NOT_FOUND. L'indice n'a pas de description, comme chez Yahoo

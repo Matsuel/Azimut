@@ -20,7 +20,7 @@ const basketInputs = spyOn(MarketService.prototype, "getBasketInputs").mockResol
 const optionChain = spyOn(MarketService.prototype, "getOptionChain").mockResolvedValue({ symbol: "SPY", spot: 582, expirations: ["2026-12-19"], expiration: "2026-12-19", calls: [], puts: [] })
 const profile = spyOn(MarketService.prototype, "getMarketProfile").mockResolvedValue({ symbol: "AAPL", name: "Apple Inc.", description: null })
 const search = spyOn(MarketService.prototype, "searchMarket").mockResolvedValue([])
-const details = spyOn(MarketService.prototype, "getMarketDetails").mockResolvedValue([])
+const details = spyOn(MarketService.prototype, "getMarketDetails").mockResolvedValue({ currency: "USD", points: [] })
 const defaults = spyOn(MarketService.prototype, "getDefaultsMarketAssets").mockResolvedValue({ data: [], count: 0, page: 1, pageSize: 10 } as never)
 
 let app: Awaited<ReturnType<typeof startApp>>

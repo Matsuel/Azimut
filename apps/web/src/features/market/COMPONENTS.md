@@ -28,7 +28,7 @@
 ### PriceChart
 
 - **Import** : `import { PriceChart } from "@/features/market/price-chart"`.
-- **Rôle** : carte « Prix » d'un symbole avec onglets `FilterTabs` sur `periods` (`1d` par défaut ; libellés `market.periods.*`, pas des points `market.intervals.*`) ; charge via `useMarketDetails`, affiche en `MARKET_CURRENCY`.
+- **Rôle** : carte « Prix » d'un symbole avec onglets `FilterTabs` sur `periods` (`1d` par défaut ; libellés `market.periods.*`, pas des points `market.intervals.*`) ; charge via `useMarketDetails`, affiche dans la devise de cotation `currency` de la réponse.
 - **Props** :
   - `symbol` : Symbole yahoo.
 - **Source** : `src/features/market/price-chart.tsx`.
@@ -76,11 +76,10 @@ Source : `src/features/market/hook.ts`.
 
 ### `features/market/constants.ts`
 
-- **Import** : `import { MARKET_CURRENCY } from "@/features/market/constants"`.
+- **Import** : `import { periods } from "@/features/market/constants"`.
 
 | Export | Rôle |
 | --- | --- |
-| `MARKET_CURRENCY` | Devise d'affichage des cours (yahoo ne les convertit pas). |
 | `MIN_SEARCH_LENGTH` | Longueur minimale d'une recherche de symbole (le backend exige 2). |
 | `periods` | Périodes du graphique, dans l'ordre des onglets ; libellés et pas des points dans `messages/*.json`, namespace `market`. |
 
@@ -92,7 +91,7 @@ Source : `src/features/market/constants.ts`.
 
 | Export | Type | Colonnes |
 | --- | --- | --- |
-| `useMarketColumns()` | `Column<MarketAsset>[]` | Symbole (`SymbolCell`), Prix (`formatPrice` en `MARKET_CURRENCY`), Variation 24 h (`ChangeCell`, pourcentage), Volume 24 h (`formatVolume`), Tendance (`Sparkline` de `history`, couleur selon le signe de la variation) ; `<Dash />` pour une valeur `null` (tendance comprise si la variation est inconnue). En-têtes Prix, Variation, Volume, Tendance en `InfoHint`. |
+| `useMarketColumns()` | `Column<MarketAsset>[]` | Symbole (`SymbolCell`), Prix (`formatPrice` dans `currency` de l'actif), Variation 24 h (`ChangeCell`, pourcentage), Volume 24 h (`formatVolume`), Tendance (`Sparkline` de `history`, couleur selon le signe de la variation) ; `<Dash />` pour une valeur `null` (tendance comprise si la variation est inconnue). En-têtes Prix, Variation, Volume, Tendance en `InfoHint`. |
 
 Source : `src/features/market/column.tsx`.
 
@@ -103,8 +102,8 @@ Source : `src/features/market/column.tsx`.
 | Export | Forme |
 | --- | --- |
 | `Period` | contrat : `"1d" \| "1w" \| "1m" \| "1y" \| "max"` |
-| `MarketAsset` | contrat : `{ symbol; name; logoUrl?; price: number \| null; change24h: number \| null (pourcentage, 1,5 = +1,5 %); volume24h: number \| null; history: MarketDetails[] }` (`null` si le fournisseur n'a pas la valeur) |
-| `MarketDetails` | contrat : `{ date: string (ISO datetime); price: number }` (intervalles sans clôture omis) |
+| `MarketAsset` | contrat : `{ symbol; name; logoUrl?; currency: string (ISO 4217); price: number \| null; change24h: number \| null (pourcentage, 1,5 = +1,5 %); volume24h: number \| null; history: { date; price }[] }` (`null` si le fournisseur n'a pas la valeur) |
+| `MarketHistory` | contrat : `{ currency: string (ISO 4217, `GBp` → `GBP`); points: { date: string (ISO datetime); price: number }[] }` (intervalles sans clôture omis) |
 | `MarketProfile` | contrat : `{ symbol; name; logoUrl?; description: string \| null }` (`null` : actif sans profil, indice, crypto, devise) |
 | `MarketData` | contrat : `{ symbol; name; exchange; assetType; logoUrl? }` |
 

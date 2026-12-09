@@ -65,9 +65,9 @@ Catalogue des routes internes de market-service (port 8001, données yahoo-finan
 - **Entrée** :
   - params : `id` (`marketIdSchema`, string non vide après `trim`) = symbole yahoo (`AAPL`, `BTC-USD`, `^GSPC`), encodé par l'appelant (`encodeURIComponent`) ;
   - query : `period` (`periodSchema`) **requis** : `"1d"` (24 h, points de 5 min), `"1w"` (7 jours, 1 h), `"1m"` (1 mois, 1 jour), `"1y"` (1 an, 1 semaine), `"max"` (depuis 1970, 1 mois).
-- **Réponse** : `200`, `MarketDetails[]` : un point par intervalle, `date` ISO, `price` = cours de clôture dans la devise de cotation (`close` yahoo) ; un intervalle sans clôture est omis.
+- **Réponse** : `200`, `MarketHistory` : `currency` = code ISO 4217 de la devise de cotation ; `points` = un point par intervalle, `date` ISO, `price` = cours de clôture (`close` yahoo) dans `currency` ; un intervalle sans clôture est omis. Un titre coté en sous-unité (`GBp`, `ILA`, `ZAc`) est rendu dans sa devise principale (÷ 100).
   ```json
-  [{ "date": "2026-10-28T13:30:00.000Z", "price": 268.41 }]
+  { "currency": "USD", "points": [{ "date": "2026-10-28T13:30:00.000Z", "price": 268.41 }] }
   ```
 - **Erreurs** : `400 { "error": "Invalid query", "code": "INVALID_QUERY" }` → `id` vide après `trim` ; `400 { "error": "Invalid query", "code": "INVALID_QUERY", "issues": [ZodIssue] }` → `period` absent ou hors liste ; `502 { "error": "Service unavailable", "code": "SERVICE_UNAVAILABLE" }` → le fournisseur ne rend aucune série ; `500` → symbole inconnu ou erreur yahoo-finance2.
 - **Effets** : aucun.
@@ -97,14 +97,15 @@ Catalogue des routes internes de market-service (port 8001, données yahoo-finan
   - `count` : nombre total de symboles par défaut (`DEFAULT_TICKERS.length`, soit 15), toutes pages confondues ;
   - `page`, `pageSize` : valeurs appliquées (défauts inclus) ;
   - `data` : `MarketAsset[]` de la page ; `[]` si `page` dépasse la dernière page (`200`, pas d'erreur). Un symbole en échec est omis (loggué en `error`) sans faire échouer la route : `data.length` peut alors être inférieur à `pageSize` même hors dernière page, et ne doit pas servir à calculer le nombre de pages (utiliser `count`).
-  - `price` : `regularMarketPrice`, devise de cotation | null ;
+  - `currency` : code ISO 4217 de la devise de cotation (`GBp` → `GBP`, prix et `history` divisés par 100) ;
+  - `price` : `regularMarketPrice`, dans `currency` | null ;
   - `change24h` : `regularMarketChangePercent`, **pourcentage** (`1.5` = +1,5 %) | null ;
   - `volume24h` : `regularMarketVolume`, nombre d'unités échangées | null ;
   - `history` : `MarketDetails[]` des dernières 24 h, points horaires, clôtures `null` exclues.
   ```json
   // GET /api/market/defaults?page=1&pageSize=5
   {
-    "data": [{ "symbol": "AAPL", "name": "Apple Inc.", "price": 268.41, "change24h": 1.23, "volume24h": 41234567, "history": [{ "date": "2026-10-27T14:30:00.000Z", "price": 266.9 }], "logoUrl": "https://img.logo.dev/ticker/AAPL?token=…&size=64" }],
+    "data": [{ "symbol": "AAPL", "name": "Apple Inc.", "currency": "USD", "price": 268.41, "change24h": 1.23, "volume24h": 41234567, "history": [{ "date": "2026-10-27T14:30:00.000Z", "price": 266.9 }], "logoUrl": "https://img.logo.dev/ticker/AAPL?token=…&size=64" }],
     "count": 15,
     "page": 1,
     "pageSize": 5

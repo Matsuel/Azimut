@@ -11,7 +11,7 @@ import { useApiErrorMessages } from "@/lib/api-error"
 import { useFormatters } from "@/lib/format"
 import { trendOf, trendStyles } from "@/lib/trend"
 import { cn } from "@/lib/utils"
-import { MARKET_CURRENCY, periods } from "./constants"
+import { periods } from "./constants"
 import { useMarketDetails } from "./hook"
 import type { Period } from "./types"
 
@@ -60,18 +60,18 @@ export function PriceChart({ symbol }: { symbol: string }) {
                     <LoadingState className="h-82.5" />
                 ) : isError ? (
                     <ErrorState message={errorMessage(error)} onRetry={refetch} className="h-82.5" />
-                ) : data.length === 0 ? (
+                ) : data.points.length === 0 ? (
                     <p className="flex h-82.5 items-center justify-center text-body text-muted-foreground">
                         {t("chart.empty")}
                     </p>
                 ) : (
                     <AreaSeriesChart
-                        data={data}
+                        data={data.points}
                         series={[
                             {
                                 key: "price",
                                 label: t("chart.title"),
-                                color: trendStyles[trendOfPeriod(data)].color,
+                                color: trendStyles[trendOfPeriod(data.points)].color,
                                 fill: true,
                             },
                         ]}
@@ -79,7 +79,7 @@ export function PriceChart({ symbol }: { symbol: string }) {
                             tick: formatDateWith(tickFormats[period]),
                             tooltip: formatDateWith(tooltipFormat(period)),
                         }}
-                        valueFormat={{ tooltip: (v) => formatPrice(v, MARKET_CURRENCY) }}
+                        valueFormat={{ tooltip: (v) => formatPrice(v, data.currency) }}
                         className={cn("transition-opacity", isPlaceholderData && "opacity-50")}
                     />
                 )}
