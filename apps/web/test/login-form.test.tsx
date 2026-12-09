@@ -19,7 +19,6 @@ afterEach(() => {
     push.mockClear()
 })
 
-// Refus d'identifiants non testé ici : `onSubmit` laisse remonter le rejet de `mutateAsync` (TECH-DEBT, rejet non géré)
 function respond() {
     login.mockImplementation(async () => {})
 }
@@ -59,4 +58,21 @@ test("connexion réussie : ouvre la page demandée et relit la session", async (
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/app/backtest"))
     expect(refresh).toHaveBeenCalled()
+})
+
+test("identifiants refusés : message traduit, aucune redirection ni rejet non géré", async () => {
+    const unhandled = mock()
+    process.on("unhandledRejection", unhandled)
+    login.mockImplementation(async () => {
+        throw new AuthError({ code: "INVALID_EMAIL_OR_PASSWORD" })
+    })
+    renderForm()
+
+    fill("ada@azimut.fr", "mauvais-mdp")
+
+    expect(await screen.findByText(fr.auth.errors.INVALID_EMAIL_OR_PASSWORD)).toBeTruthy()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    process.off("unhandledRejection", unhandled)
+    expect(unhandled).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
 })
