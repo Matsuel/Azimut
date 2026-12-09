@@ -78,10 +78,11 @@ Tâches : T-04, T-05, T-12.
 **En tant qu'** utilisateur, **je veux** inviter un proche et être récompensé **afin de** l'aider et de gagner des crédits.
 
 Critères d'acceptation :
-- [ ] Un lien personnel de parrainage ; le parrain et le filleul reçoivent un crédit après le premier backtest terminé du filleul (D5).
+- [ ] Un lien personnel de parrainage ; le parrain et le filleul reçoivent un crédit quand le filleul a terminé 3 étapes : e-mail vérifié, premier backtest terminé, portefeuille ou alerte créé (D5, D8).
+- [ ] Le filleul voit sa checklist sur le Dashboard (`53.6`, `53.7`) ; le parrain voit l'avancement de chaque filleul, anonymisé (`53.4`).
 - [ ] Une récompense n'est versée qu'une fois par filleul ; un auto-parrainage est refusé.
 
-Tâches : T-08.
+Tâches : T-08, T-14.
 
 #### US-06 · Des e-mails qui aident à démarrer — SHOULD
 
