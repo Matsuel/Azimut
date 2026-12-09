@@ -1,0 +1,35 @@
+# Image publiée par .github/workflows/images.yml (tag = SHA du commit, écrit dans deploy/envs/<env>/core-backend.yaml)
+image:
+  repository: ghcr.io/matsuel/azimut-core-backend
+  tag: ""
+  pullPolicy: IfNotPresent
+# Secrets d'accès au registre si le paquet GHCR est privé (liste de noms de Secret)
+imagePullSecrets: []
+
+replicas: 1
+
+# Port du conteneur, publié dans la variable d'environnement `portEnvName`
+port: 8000
+portEnvName: PORT
+
+# Variables non secrètes (ConfigMap). Les URL des autres services sont les noms de leurs Service dans le namespace.
+env:
+  KAFKA_BROKERS: kafka-kafka-bootstrap:9092
+  KAFKA_CLIENT_ID: core-backend
+  MARKET_SERVICE_URL: http://market-service:8001
+  NOTIFICATION_SERVICE_URL: http://notification-service:8002
+  BACKTEST_ENGINE_HEALTH_URL: http://backtest-engine:8003
+  RISK_ENGINE_HEALTH_URL: http://risk-engine:8004
+  # Un reverse proxy (l'ingress) devant l'API : sans lui, toutes les limites de débit partagent l'IP du proxy
+  TRUST_PROXY: "1"
+  # À définir par environnement : adresse publique (BETTER_AUTH_URL, WEB_URL), voir deploy/envs/<env>/core-backend.yaml
+
+# Variables lues dans un Secret : { name, secret, key, optional }
+secretEnv:
+  - { name: DATABASE_URL, secret: trading-db-app, key: uri }
+  - { name: BETTER_AUTH_SECRET, secret: azimut-secrets, key: BETTER_AUTH_SECRET }
+  - { name: INTERNAL_API_KEY, secret: azimut-secrets, key: INTERNAL_API_KEY }
+
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 512Mi }
