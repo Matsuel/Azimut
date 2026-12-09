@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  biome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+        working-directory: apps/web
+
+  # Toutes les migrations Prisma rejouées sur des bases vides : une migration cassée (SQL invalide, ordre faux) échoue ici,
+  # alors que la base de dev, qui a déjà son historique, ne la verrait pas
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: trading
+          POSTGRES_PASSWORD: trading
+          POSTGRES_DB: trading_migrate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trading"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bunx prisma migrate deploy
+        working-directory: apps/core-backend
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/trading_migrate
+      # notification-service a sa propre base (notifications)
+      - run: psql postgresql://trading:trading@localhost:5432/trading_migrate -c "CREATE DATABASE notifications_migrate"
+      - run: bunx prisma migrate deploy
+        working-directory: apps/notification-service
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/notifications_migrate
+
+  test:
+    runs-on: ubuntu-latest
+    # PostgreSQL pour les tests de repositories de core-backend (base trading_test, voir test/setup.ts) et de notification-service (base notifications_test, créée par prisma migrate deploy)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: trading
+          POSTGRES_PASSWORD: trading
+          POSTGRES_DB: trading_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trading"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [core-backend, market-service, backtest-engine, risk-engine, notification-service, web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      # Le client Prisma n'est pas versionné
+      # DATABASE_URL factice : la config Prisma l'exige, `generate` ne se connecte pas
+      - run: bun run db:generate
+        if: matrix.app == 'core-backend'
+        working-directory: apps/core-backend
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/trading_test
+      # DATABASE_URL factice : la config Prisma l'exige, `generate` ne se connecte pas (les tests forcent notifications_test)
+      - run: bun run db:generate
+        if: matrix.app == 'notification-service'
+        working-directory: apps/notification-service
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/notifications_test
+      - run: bun test
+        working-directory: apps/${{ matrix.app }}
+
+  # Règles mécaniques des AGENTS.md + tsc + lint sur le diff de la PR (tests et format sont dans les jobs ci-dessus)
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      # Le client Prisma n'est pas versionné : requis par tsc de core-backend
+      - run: bun run db:generate
+        working-directory: apps/core-backend
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/trading_test
+      - run: bun run db:generate
+        working-directory: apps/notification-service
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/notifications_test
+      # Les types globaux PageProps/LayoutProps de Next ne sont pas versionnés : requis par tsc du web
+      - run: bunx next typegen
+        working-directory: apps/web
+      - run: bun .claude/skills/verify/verify.ts origin/develop --ci
+
+  # Parcours E2E (Playwright) sur toute la stack : PostgreSQL et Kafka jetables (apps/web/e2e/docker-compose.yml), services
+  # Bun, faux market-service (cours fixes, sans Yahoo), web buildé. Même script qu'en local : `bun run e2e`
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      # Le runner de Playwright tourne sous Node
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - name: Cache des navigateurs Playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: bun run e2e
+        env:
+          CI: "true"
+      - name: Rapport, traces et journaux des services en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+            apps/web/e2e/.logs/
+          retention-days: 7

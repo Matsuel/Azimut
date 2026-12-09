@@ -1,0 +1,37 @@
+# Image publiée par .github/workflows/images.yml (tag = SHA du commit, écrit dans deploy/envs/<env>/notification-service.yaml)
+image:
+  repository: ghcr.io/matsuel/azimut-notification-service
+  tag: ""
+  pullPolicy: IfNotPresent
+# Secrets d'accès au registre si le paquet GHCR est privé (liste de noms de Secret)
+imagePullSecrets: []
+
+replicas: 1
+
+# Port du conteneur, publié dans la variable d'environnement `portEnvName`
+port: 8002
+portEnvName: PORT
+
+# Routes de sondes (feature 16)
+probes:
+  liveness: /liveness
+  readiness: /readiness
+
+# Variables non secrètes (ConfigMap)
+env:
+  KAFKA_BROKERS: kafka-kafka-bootstrap:9092
+  KAFKA_CLIENT_ID: notification-service
+
+# Variables lues dans un Secret : { name, secret, key, optional }
+secretEnv:
+  - { name: DATABASE_URL, secret: notifications-db-app, key: uri }
+  - { name: INTERNAL_API_KEY, secret: azimut-secrets, key: INTERNAL_API_KEY }
+
+resources:
+  requests: { cpu: 50m, memory: 192Mi }
+  limits: { memory: 384Mi }
+
+# Job de migration Prisma exécuté avant chaque déploiement (templates/migrate-job.yaml) ; image `migrate` publiée avec celle du service, même tag
+migrate:
+  enabled: true
+  repository: ghcr.io/matsuel/azimut-notification-service-migrate

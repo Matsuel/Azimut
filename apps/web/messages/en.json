@@ -1,0 +1,2998 @@
+{
+    "metadata": {
+        "description": "Simulated portfolio lab: backtests, risk and optimisation, with no real money."
+    },
+    "common": {
+        "loading": "Loading…",
+        "retry": "Retry",
+        "error": "Something went wrong."
+    },
+    "errors": {
+        "generic": "Something went wrong. Try again in a moment.",
+        "UNAUTHORIZED": "Your session has expired. Sign in again.",
+        "ACCESS_DENIED": "You don’t have access to this resource.",
+        "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Try again later.",
+        "INTERNAL_ERROR": "Internal server error. Try again later.",
+        "INVALID_QUERY": "The request parameters are invalid.",
+        "INVALID_BODY": "The submitted data is invalid.",
+        "INVALID_BACKTEST": "The backtest parameters are invalid.",
+        "NAME_REQUIRED": "The name is required.",
+        "PORTFOLIO_NOT_FOUND": "Portfolio not found.",
+        "BACKTEST_NOT_FOUND": "Backtest not found.",
+        "NOTIFICATION_NOT_FOUND": "Notification not found.",
+        "BACKTEST_NO_RESULT": "This backtest has no completed result yet.",
+        "EXECUTION_IN_PROGRESS": "An execution is already in progress for this backtest.",
+        "BACKTEST_QUEUE_FAILED": "The backtest could not be queued. Run it again.",
+        "INVALID_RISK_LIMIT": "The drawdown limit must be a whole number from 1% to 99%.",
+        "INVALID_PRICING": "The bond input is invalid.",
+        "INVALID_STRUCTURED_SUITABILITY": "The client need is invalid.",
+        "INVALID_STRUCTURED_PRODUCT": "The structured product is invalid.",
+        "STRUCTURED_PRODUCT_NOT_FOUND": "This structured product was not found.",
+        "STRUCTURED_PRODUCT_NOT_DRAFT": "Only a draft can be changed or issued.",
+        "STRUCTURED_PRODUCT_NOT_REVALUABLE": "Only an issued autocallable with a result can be revalued.",
+        "STRUCTURED_PRODUCT_NOT_PRICED": "A product without a result has no term sheet: run its pricing first.",
+        "PRICING_NOT_FOUND": "This calculation was not found.",
+        "PRICING_QUEUE_FAILED": "The calculation could not be started. Try again.",
+        "SYMBOLS_NOT_UNIQUE": "Each asset can only appear once.",
+        "WEIGHTS_NOT_100": "Weights must add up to 100%.",
+        "END_BEFORE_START": "The end date must be after the start date.",
+        "RECURRING_AMOUNT_REQUIRED": "The monthly contribution is required in recurring mode.",
+        "RECURRING_AMOUNT_NOT_ALLOWED": "The monthly contribution is only allowed in recurring mode.",
+        "INITIAL_AMOUNT_NOT_POSITIVE": "The initial capital must be positive.",
+        "IDS_NOT_DISTINCT": "Pick two different backtests.",
+        "START_DATES_NOT_UNIQUE": "Start dates must be different.",
+        "START_TOO_CLOSE_TO_END": "A start date must be at least one year before the end.",
+        "SYMBOL_NOT_FOUND": "This symbol was not found.",
+        "INSUFFICIENT_HISTORY": "The price history these underlyings share is too short to estimate their correlations.",
+        "STRUCTURED_TRACKING_LIMIT_REACHED": "Too many products under automatic tracking: turn off tracking on another product."
+    },
+    "notFound": {
+        "title": "Page not found",
+        "description": "The page you are looking for does not exist or has been moved.",
+        "backToDashboard": "Back to dashboard",
+        "viewMarket": "View the market"
+    },
+    "navigation": {
+        "sections": {
+            "laboratory": "Laboratory",
+            "analysis": "Analysis",
+            "derivatives": "Derivatives",
+            "followUp": "Follow-up",
+            "administration": "Administration"
+        },
+        "tabs": {
+            "dashboard": "Dashboard",
+            "notifications": "Notifications",
+            "market": "Market",
+            "backtests": "Backtests",
+            "compare": "Comparison",
+            "paperTrading": "Paper trading",
+            "risk": "Risk",
+            "projection": "Projection",
+            "optimization": "Optimisation",
+            "rates": "Rates",
+            "options": "Options",
+            "reports": "Reports",
+            "monitoring": "Monitoring",
+            "users": "Users",
+            "referenceData": "Reference data",
+            "account": "Account",
+            "structured": "Structuring"
+        },
+        "descriptions": {
+            "dashboard": "Overview of your portfolios, backtests and key indicators.",
+            "notifications": "Events from your calculations and runs, read or unread.",
+            "market": "Prices, symbol search and instrument details.",
+            "backtests": "Run, follow and review your portfolio simulations.",
+            "compare": "Compare the results of several backtests side by side.",
+            "paperTrading": "Test a strategy on a virtual portfolio.",
+            "risk": "Correlations, VaR, CVaR and risk contributions.",
+            "projection": "Project a portfolio's value with a Monte Carlo simulation.",
+            "optimization": "Explore allocations for a given objective.",
+            "rates": "Yield curve, bond price and duration.",
+            "options": "Price of a European call and put, and their profit or loss at expiry.",
+            "reports": "Management reports for your portfolios.",
+            "monitoring": "Status of the services and their dependencies.",
+            "users": "User accounts and roles.",
+            "referenceData": "Reference data used by the calculations.",
+            "account": "Your profile, virtual portfolio and appearance.",
+            "structured": "Build a structured product and see its breakdown, fair value and the issuer's margin."
+        },
+        "sectionDescriptions": {
+            "laboratory": "Your simulated portfolios and the market that feeds them.",
+            "analysis": "Compare, measure risk and project your results.",
+            "derivatives": "Rates, bonds, options and structured products.",
+            "followUp": "Notifications from your calculations and runs.",
+            "administration": "Service supervision, users and reference data."
+        },
+        "tagline": "Portfolio laboratory",
+        "logout": "Log out"
+    },
+    "theme": {
+        "toggle": "Change theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+    },
+    "auth": {
+        "fields": {
+            "name": "Name",
+            "email": "Email",
+            "password": "Password"
+        },
+        "validation": {
+            "required": "Required",
+            "invalidEmail": "Invalid email",
+            "minLength": "At least {count} characters",
+            "maxLength": "At most {count} characters"
+        },
+        "errors": {
+            "INVALID_EMAIL_OR_PASSWORD": "Incorrect email or password.",
+            "USER_ALREADY_EXISTS": "An account already exists with this email.",
+            "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account already exists with this email. Use another one.",
+            "INVALID_EMAIL": "Invalid email.",
+            "PASSWORD_TOO_SHORT": "Password is too short.",
+            "PASSWORD_TOO_LONG": "Password is too long.",
+            "EMAIL_NOT_VERIFIED": "Email not verified.",
+            "FAILED_TO_CREATE_USER": "The account could not be created."
+        },
+        "login": {
+            "title": "Log in",
+            "description": "Log in with your email and password",
+            "submit": "Log in",
+            "failed": "Invalid credentials",
+            "noAccount": "No account yet?",
+            "createAccount": "Create an account"
+        },
+        "register": {
+            "metaTitle": "Sign up",
+            "title": "Create an account",
+            "description": "Fill in your details to create your account",
+            "submit": "Create account",
+            "failed": "Sign-up failed",
+            "hasAccount": "Already have an account?",
+            "login": "Log in"
+        }
+    },
+    "settings": {
+        "title": "Settings",
+        "description": "Manage your profile, your notifications and appearance.",
+        "tabs": {
+            "profile": "Profile",
+            "wallet": "Portfolio",
+            "notifications": "Notifications",
+            "appearance": "Appearance"
+        },
+        "profile": {
+            "title": "Profile",
+            "description": "This information is only visible to you.",
+            "name": "Full name",
+            "email": "Email",
+            "emailNote": "Read-only: changing your email is not supported.",
+            "save": "Save",
+            "saved": "Profile saved.",
+            "failed": "Saving your profile failed.",
+            "validation": {
+                "nameRequired": "Name is required.",
+                "nameMaxLength": "Name cannot exceed {count} characters."
+            }
+        },
+        "notifications": {
+            "title": "Notifications",
+            "description": "Choose the notification categories that matter to you.",
+            "loadFailed": "Could not load your preferences.",
+            "saveFailed": "The preference could not be saved.",
+            "categories": {
+                "BACKTESTS": {
+                    "label": "Backtests",
+                    "description": "When a backtest has completed or failed."
+                },
+                "RISK": {
+                    "label": "Risk",
+                    "description": "When a risk constraint is violated."
+                }
+            }
+        },
+        "reset": {
+            "title": "Data",
+            "description": "Manage your account data.",
+            "action": "Reset my data",
+            "warning": "Deletes all your backtests, portfolios, pricing calculations and notifications. This cannot be undone.",
+            "button": "Reset",
+            "dialog": {
+                "title": "Reset my data?",
+                "description": "This cannot be undone. Everything you created in the app will be permanently deleted.",
+                "families": {
+                    "backtests": "Backtests and their executions",
+                    "portfolios": "Portfolios",
+                    "pricing": "Pricing calculations",
+                    "notifications": "Notifications and preferences"
+                },
+                "deleted": "Deleted",
+                "confirmWord": "RÉINITIALISER",
+                "prompt": "Type {word} to confirm",
+                "cancel": "Cancel",
+                "confirm": "Reset my data",
+                "done": "Your data has been reset."
+            }
+        },
+        "theme": {
+            "title": "Theme",
+            "description": "Choose how the interface looks."
+        },
+        "language": {
+            "title": "Language and region",
+            "description": "Display format for text, dates and numbers.",
+            "label": "Language"
+        }
+    },
+    "components": {
+        "symbolSearch": {
+            "tooShort": "Enter at least {count} characters.",
+            "failed": "The search failed",
+            "empty": "No results for “{query}”.",
+            "results": "Results"
+        },
+        "symbolPicker": {
+            "title": "Search for a symbol",
+            "description": "Stocks, ETFs, cryptos and indices."
+        },
+        "infoHint": {
+            "shownValue": "Displayed value",
+            "purpose": "What it is for",
+            "computation": "How it is calculated",
+            "unit": "Unit",
+            "readingTip": "How to read it",
+            "source": "Source: {source}"
+        },
+        "optionSelect": {
+            "placeholder": "Select…"
+        },
+        "symbolsField": {
+            "add": "Add",
+            "remove": "Remove {symbol}",
+            "pickerTitle": "Add a symbol"
+        },
+        "pagination": {
+            "range": "{from}–{to} of {count}",
+            "previous": "Previous",
+            "previousAria": "Previous page",
+            "next": "Next",
+            "nextAria": "Next page"
+        },
+        "alertDialog": {
+            "cancel": "Cancel",
+            "confirm": "Confirm"
+        },
+        "dataTable": {
+            "empty": "No data."
+        },
+        "dateField": {
+            "placeholder": "mm/dd/yyyy"
+        }
+    },
+    "backtest": {
+        "list": {
+            "title": "Backtests",
+            "description": "History of the strategy runs executed.",
+            "action": "New backtest",
+            "tableTitle": "All backtests",
+            "tableDescription": "Sorted by launch date",
+            "empty": "No backtests."
+        },
+        "new": {
+            "title": "New backtest",
+            "description": "Set up a strategy: a test will run to see whether this strategy holds up"
+        },
+        "detail": {
+            "metaTitle": "Backtest",
+            "dividends": "Dividends and currency",
+            "rerun": "Run again",
+            "failed": "The backtest failed: {error}",
+            "unknownError": "unknown error",
+            "pending": "Results will appear when the calculation ends.",
+            "rebalancing": "{frequency} rebalancing",
+            "benchmark": "benchmark {symbol}",
+            "executedIn": "ran in {duration}",
+            "robustness": "Robustness",
+            "risk": "Risk"
+        },
+        "noBenchmark": "None",
+        "executionErrors": {
+            "NO_MARKET_DATA": "no market data for one of the symbols",
+            "NOTHING_INVESTED": "nothing was invested over the period",
+            "ENGINE_FAILED": "the calculation hit an error",
+            "EXECUTION_TIMEOUT": "the calculation did not finish in time, run the backtest again"
+        },
+        "disclaimer": "Past performance does not predict future results. Educational simulation, not investment advice.",
+        "investmentMode": {
+            "LUMP_SUM": "Lump sum",
+            "RECURRING": "Lump sum + monthly contributions"
+        },
+        "strategy": {
+            "RECURRING": "Monthly DCA",
+            "LUMP_SUM": "Lump sum"
+        },
+        "rebalanceFrequency": {
+            "NONE": "None",
+            "MONTHLY": "Monthly",
+            "QUARTERLY": "Quarterly",
+            "YEARLY": "Yearly"
+        },
+        "executionRule": {
+            "CLOSE_ON_SCHEDULED_DAY": "Buy at the close of the first trading day of each due date"
+        },
+        "priceType": {
+            "CLOSE_SPLIT_ADJUSTED": "Close adjusted for splits, excluding dividends",
+            "TOTAL_RETURN": "Close adjusted for splits, dividends reinvested, in euros"
+        },
+        "status": {
+            "DRAFT": "Draft",
+            "PENDING": "Pending",
+            "RUNNING": "Running",
+            "COMPLETED": "Completed",
+            "FAILED": "Failed",
+            "CANCELLED": "Cancelled"
+        },
+        "tradeSide": {
+            "BUY": "Buy",
+            "SELL": "Sell"
+        },
+        "filters": {
+            "all": "All",
+            "running": "Running",
+            "done": "Completed",
+            "failed": "Failed"
+        },
+        "metrics": {
+            "cagr": "CAGR",
+            "totalReturn": "Total return",
+            "finalValue": "Final value",
+            "volatility": "Volatility",
+            "sharpeRatio": "Sharpe",
+            "maxDrawdown": "Max drawdown",
+            "recovery": "Recovery",
+            "rowHeader": "Metric"
+        },
+        "recovery": {
+            "noDrawdown": "No drawdown",
+            "notRecovered": "Not recovered"
+        },
+        "duration": {
+            "minutesSeconds": "{minutes} min {seconds} s",
+            "seconds": "{seconds} s",
+            "after": "After {duration}"
+        },
+        "benchmarkLabel": "Benchmark {symbol}",
+        "columns": {
+            "name": "Name",
+            "strategy": "Strategy",
+            "allocation": "Allocation",
+            "period": "Period",
+            "return": "Return",
+            "cagr": "CAGR",
+            "status": "Status",
+            "duration": "Duration",
+            "date": "Date",
+            "symbol": "Symbol",
+            "side": "Side",
+            "price": "Price",
+            "quantity": "Quantity",
+            "amount": "Amount",
+            "fees": "Fees",
+            "value": "Value"
+        },
+        "stats": {
+            "total": "Total backtests",
+            "sinceCreation": "Since creation",
+            "active": "Running",
+            "activeCaption": "Active backtests",
+            "completed": "Completed",
+            "successRate": "Success rate",
+            "failed": "Failed",
+            "failedRuns": "Runs in error"
+        },
+        "trades": {
+            "title": "Orders",
+            "recent": "{shown} most recent of {total}",
+            "all": "Buys and sells, most recent first",
+            "seeAll": "See all {count} orders",
+            "showRecent": "Show most recent",
+            "empty": "No orders."
+        },
+        "form": {
+            "submit": "Run the backtest",
+            "general": {
+                "title": "General",
+                "description": "Name and investment mode"
+            },
+            "allocationSection": {
+                "title": "Allocation and period",
+                "description": "Assets, weights and historical window"
+            },
+            "name": "Backtest name",
+            "investmentMode": "Investment mode",
+            "recurringAmount": "Monthly contribution ({currency})",
+            "start": "Start",
+            "end": "End",
+            "initialAmount": "Initial capital ({currency})",
+            "fee": "Fee per order (%)",
+            "allocations": "Assets and weights",
+            "rebalance": "Rebalancing",
+            "rebalanceDescription": "Brings the weights back to target",
+            "benchmark": "Benchmark",
+            "benchmarkDescription": "Replayed with the same contributions and fees; remove it to simulate without a benchmark",
+            "benchmarkAdd": "Choose",
+            "multipleStarts": "Several start dates",
+            "multipleStartsDescription": "Runs the same strategy from 2 to 10 dates and compares the results, to see whether the entry date matters"
+        },
+        "allocation": {
+            "add": "Add an asset",
+            "remove": "Remove {symbol}",
+            "total": "Total: {total}%"
+        },
+        "validation": {
+            "required": "Required",
+            "integer": "Whole percent",
+            "minWeight": "At least 1%",
+            "atLeastOne": "Add at least one asset",
+            "maxAllocations": "At most {max} assets",
+            "total": "The total must be {total}%",
+            "endAfterStart": "Must be after the start date",
+            "greaterThanZero": "Must be greater than 0",
+            "startCount": "Between {min} and {max} start dates",
+            "startsDistinct": "Start dates must be different"
+        },
+        "quick": {
+            "name": "Quick test {symbol}",
+            "symbol": "Symbol",
+            "analysedData": "Data analysed",
+            "days": "{count, plural, one {# day} other {# days}}",
+            "hint": "Quick test on this symbol. To compare several symbols, use the Backtests page.",
+            "advanced": "Advanced setup",
+            "run": "Run the test"
+        },
+        "preview": {
+            "title": "Summary",
+            "description": "What the backtest will run",
+            "steps": {
+                "data": {
+                    "label": "Data",
+                    "description": "Daily closing prices of the assets"
+                },
+                "simulation": {
+                    "label": "Simulation",
+                    "description": "Contributions, orders and rebalancing"
+                },
+                "metrics": {
+                    "label": "Metrics",
+                    "description": "Return, risk and drawdown"
+                }
+            },
+            "plannedRebalances": "Planned rebalances",
+            "plannedContributions": "Planned contributions",
+            "dataSource": "Data source",
+            "estimate": "Calendar estimate: weekdays Monday to Friday, public holidays unknown until prices are loaded."
+        },
+        "overview": {
+            "finalValue": "Final value",
+            "profit": "Profit",
+            "invested": "{amount} invested",
+            "benchmarkReturn": "{symbol} over the same period: {return}",
+            "portfolio": "Portfolio",
+            "lumpSum": "Lump sum",
+            "drawdown": "Drawdown",
+            "on": "on"
+        },
+        "dividends": {
+            "metaTitle": "Dividends and currency",
+            "finalValue": "Final value",
+            "description": "Reinvested dividends and currency effect, amounts in EUR",
+            "back": "Back to the result",
+            "empty": "This backtest has no dividend received and no currency effect to detail. A result from before this feature has no such data.",
+            "points": "{value} pts",
+            "invested": "Invested {amount}",
+            "totalReturn": "Total return",
+            "priceOnly": "Price only: {value}",
+            "reinvested": "reinvested",
+            "dividendTotal": "Dividends received",
+            "dividendCaption": "At the ex-date price, no fee",
+            "fx": "Currency effect",
+            "fxCaption": "Local return {value}",
+            "breakdown": {
+                "title": "Return breakdown",
+                "description": "From the price in local currency to the return in EUR, in % points",
+                "price": "Price (local currency)",
+                "dividends": "Dividends reinvested",
+                "local": "= Return in local currency",
+                "fx": "Currency contribution",
+                "total": "= Return in EUR",
+                "note": "Local return + currency contribution = return in EUR, within 0.1 point. Converted at the day's rate.",
+                "noteEur": "Holdings quoted in euros: no conversion."
+            },
+            "chart": {
+                "title": "Portfolio value",
+                "description": "In EUR, from {from} to {to}",
+                "reinvested": "Dividends reinvested",
+                "priceOnly": "Price only",
+                "gap": "Final gap: {amount} due to reinvested dividends"
+            },
+            "table": {
+                "title": "Dividends received",
+                "description": "Payments · reinvested at the ex-date",
+                "empty": "No dividend received",
+                "total": "Total over the period: {total} in {count, plural, one {# payment} other {# payments}}. Taxes and withholding not included.",
+                "exDate": "Ex-date",
+                "symbol": "Asset",
+                "amount": "Amount",
+                "quantity": "Shares bought"
+            }
+        },
+        "result": {
+            "performance": {
+                "title": "Performance",
+                "description": "Return, excluding contributions"
+            },
+            "risk": {
+                "title": "Risk",
+                "annualised": "Annualised",
+                "annualisedRiskFree": "Annualised, risk-free rate {rate}",
+                "trough": "Trough reached on",
+                "peak": "Maximum drop from the high of {date}"
+            },
+            "costs": {
+                "title": "Costs and activity",
+                "noRebalancing": "No rebalancing",
+                "rebalancing": "{frequency} rebalancing",
+                "description": "{rebalancing} · fees deducted from the value, buys and sells",
+                "fees": "Fees paid",
+                "trades": "Orders",
+                "rebalances": "Rebalances",
+                "total": "Total"
+            },
+            "portfolio": "Portfolio",
+            "lumpSum": {
+                "label": "Invested all at once on day 1",
+                "summary": "{final}, i.e. {gap} {direction, select, less {less} other {more}} than DCA",
+                "single": "Lump sum",
+                "dcaGap": "DCA gap"
+            }
+        },
+        "assumptions": {
+            "period": "Period",
+            "currency": "Currency",
+            "fees": "Fees",
+            "feesValue": "{rate} per order, buy and sell",
+            "rebalancing": "Rebalancing",
+            "benchmark": "Benchmark",
+            "riskFree": "Risk-free rate",
+            "executionRule": "Execution rule",
+            "dataSource": "Data source",
+            "fetchedAt": "Data fetched on",
+            "fingerprint": "Data fingerprint"
+        },
+        "details": {
+            "positions": "Final positions",
+            "positionsEmpty": "Positions not available for this result.",
+            "assumptions": "Assumptions",
+            "assumptionsSummary": "Simulation conditions",
+            "history": "Execution history",
+            "historyCount": "{count, plural, one {# execution} other {# executions}}",
+            "show": "Show",
+            "hide": "Hide"
+        },
+        "history": {
+            "pending": "Queued",
+            "running": "Calculating",
+            "unknownError": "Unknown error",
+            "completed": "Completed",
+            "completedSummary": "{count, plural, one {# order} other {# orders}} · {return}"
+        },
+        "compare": {
+            "title": "Comparison",
+            "description": "Two completed backtests, same metrics side by side",
+            "copy": "Copy link",
+            "copied": "Link copied",
+            "invalidLink": "This link does not point to two different backtests: choose two.",
+            "choose": "Choose two completed backtests to compare.",
+            "selection": {
+                "a": "Backtest A",
+                "b": "Backtest B",
+                "swap": "Swap",
+                "hint": "Only your completed backtests are offered. The page link keeps the selection."
+            },
+            "overview": {
+                "title": "Portfolio value",
+                "description": "Drawdown under the curve, same time axis"
+            },
+            "metrics": {
+                "title": "Compared metrics",
+                "description": "Gap = A − B, in points (Sharpe has no unit)",
+                "delta": "Gap",
+                "points": "{value} pp"
+            },
+            "parameters": {
+                "title": "Parameters",
+                "description": "Those that differ are flagged",
+                "rowHeader": "Parameter",
+                "differs": "differs",
+                "period": "Period",
+                "mode": "Mode",
+                "allocation": "Allocation",
+                "rebalancing": "Rebalancing",
+                "fees": "Fees",
+                "benchmark": "Benchmark"
+            },
+            "banner": {
+                "title": "Non-homogeneous comparison: {differences}",
+                "note": "The gaps are still calculated, but no longer measure only the effect of the allocation."
+            },
+            "differences": {
+                "period": "different periods",
+                "feeRate": "different fees",
+                "benchmarkSymbol": "different benchmarks"
+            },
+            "details": {
+                "period": "A covers {a}, B {b}.",
+                "feeRate": "A pays {a} per order, B {b}.",
+                "benchmarkSymbol": "A’s benchmark: {a}, B’s: {b}."
+            }
+        },
+        "batch": {
+            "metaTitle": "Robustness",
+            "title": "Robustness · {name}",
+            "description": "Same strategy over {count, plural, one {# start date} other {# start dates}} · common end {end} · linked backtests",
+            "editStarts": "Edit starts",
+            "rerun": "Rerun the batch",
+            "stats": {
+                "medianCagr": "Median CAGR",
+                "starts": "{count, plural, one {# start} other {# starts}}",
+                "spread": "Worst–best gap: {value} pts",
+                "worstStart": "Worst start",
+                "worstStartPeriod": "CAGR from {from} to {to}",
+                "worstWindow": "Worst {years}-year window",
+                "perYear": "per year",
+                "entry": "Entry on {date}",
+                "negativeWindows": "Negative windows",
+                "years": "{count, plural, one {# year} other {# years}}",
+                "windowCount": "Out of {count, number} rolling windows"
+            },
+            "results": {
+                "title": "Results by start date",
+                "description": "Metrics computed by the engine for each backtest of the batch",
+                "empty": "No start.",
+                "note": "Starts have different durations: compare the CAGR (annualised), not the final value."
+            },
+            "columns": {
+                "start": "Start",
+                "duration": "Duration",
+                "volatility": "Volatility",
+                "maxDrawdown": "Max drawdown",
+                "finalValue": "Final value",
+                "status": "Status"
+            },
+            "rank": {
+                "BEST": "Best",
+                "WORST": "Worst"
+            },
+            "starts": {
+                "title": "Start dates",
+                "description": "2 to 10 dates for the same strategy · checked before calculation",
+                "launch": "Launch the batch ({count} starts)"
+            },
+            "rolling": {
+                "title": "Rolling windows",
+                "description": "Annualised return over every window · one business day step",
+                "empty": "Rolling windows unavailable: the earliest start is not finished or its history is shorter than a year.",
+                "window": "Duration",
+                "years": "{count, plural, one {# year} other {# years}}",
+                "worst": "Worst",
+                "median": "Median",
+                "best": "Best",
+                "negativeShare": "Negative share",
+                "seriesLabel": "Annualised return",
+                "worstMarker": "Worst {value}",
+                "caption": "Each point: annualised return of a {years, plural, one {# year} other {# years}} window, by its entry date."
+            }
+        },
+        "startDates": {
+            "label": "Start {n}",
+            "placeholder": "dd/mm/yyyy",
+            "add": "Add a date",
+            "count": "{count} / {max} dates",
+            "duplicate": "Rejected: date already used by another start.",
+            "tooClose": "Rejected: less than a year before the common end ({end})."
+        }
+    },
+    "market": {
+        "title": "Market",
+        "description": "Real-time prices via Yahoo Finance",
+        "search": {
+            "placeholder": "Search for a symbol…"
+        },
+        "sheet": {
+            "title": "Quick test · {symbol}",
+            "trigger": "Test",
+            "optionTrigger": "Price an option"
+        },
+        "columns": {
+            "symbol": "Symbol",
+            "price": "Price",
+            "change24h": "24h change",
+            "volume24h": "24h volume",
+            "trend": "Trend"
+        },
+        "profile": {
+            "showMore": "Show more",
+            "showLess": "Show less"
+        },
+        "chart": {
+            "title": "Price",
+            "description": "{symbol} · one point every {interval}",
+            "empty": "No data for this period."
+        },
+        "periods": {
+            "1d": "1D",
+            "1w": "1W",
+            "1m": "1M",
+            "1y": "1Y",
+            "max": "Max"
+        },
+        "intervals": {
+            "1d": "5 min",
+            "1w": "1 h",
+            "1m": "1 day",
+            "1y": "1 week",
+            "max": "1 month"
+        }
+    },
+    "glossary": {
+        "shared": {
+            "moneyUnit": "Amount shown in euros. Prices are not converted: for an asset listed in dollars, the amount is actually in dollars.",
+            "marketMoneyUnit": "Amount shown in dollars. Prices are not converted: for an asset listed in another currency (e.g. in euros on Euronext), the value is actually in its listing currency.",
+            "twr": "The engine chains the portfolio’s performance day after day, measured before the day’s contribution: a monthly contribution is not counted as performance (time-weighted return, TWR)."
+        },
+        "finalValue": {
+            "title": "Final value",
+            "purpose": "What the portfolio is worth on the last day of the period: the amount you would get by selling everything that day, before selling fees.",
+            "computation": "Sum, for each asset, of the quantity held multiplied by its last known closing price. Fees already paid are deducted, since they reduced the quantities bought.",
+            "formula": "final value = Σ quantity(asset) × price(asset, last day)",
+            "unit": "{moneyUnit}",
+            "readingTip": "Compare it with the amount invested: the difference between the two is the profit."
+        },
+        "profit": {
+            "title": "Profit",
+            "purpose": "The gain (or loss) in euros, once everything you paid in is subtracted.",
+            "computation": "Final value minus total amount invested.",
+            "formula": "profit = final value − amount invested",
+            "unit": "{moneyUnit} Negative in case of a loss."
+        },
+        "totalInvested": {
+            "title": "Amount invested",
+            "purpose": "All the money that left your pocket: initial capital and, with DCA, each contribution.",
+            "computation": "Sum of the contributions, fees included: a €6,000 order costs €6,000, fees included. Rebalancing is self-financing and does not increase it.",
+            "unit": "{moneyUnit}"
+        },
+        "priceReturn": {
+            "title": "Return excluding dividends",
+            "purpose": "Isolate what prices alone return, to measure what dividends add.",
+            "computation": "The engine replays the simulation paying no dividend. The gap with the total return comes from the reinvested dividends.",
+            "formula": "dividend contribution = total return − return excluding dividends",
+            "unit": "Ratio displayed as a percentage.",
+            "readingTip": "Equal to the total return when the holdings pay nothing."
+        },
+        "dividendTotal": {
+            "title": "Dividends received",
+            "purpose": "See how much the holdings paid in dividends, already put back into the portfolio.",
+            "computation": "On each ex-dividend date, the dividend per share is multiplied by the shares held. That amount is bought back at that day's price, with no fee. Dollar dividends are converted to euros at the day's rate.",
+            "formula": "dividends = Σ shares held × dividend per share",
+            "unit": "{moneyUnit}",
+            "readingTip": "They are already included in the final value and the total return."
+        },
+        "fxContribution": {
+            "title": "Currency effect",
+            "purpose": "Understand the share of the return due to the euro moving against the currency of the holdings.",
+            "computation": "The engine replays the simulation in local currency, without conversion, then subtracts that return from the return in euros.",
+            "formula": "currency effect = return in euros − return in local currency",
+            "unit": "Ratio points displayed as a percentage.",
+            "readingTip": "+3%: the dollar added 3 points of return against the euro. A dollar stock can gain in price and lose in euros."
+        },
+        "localPriceReturn": {
+            "title": "Price return in local currency",
+            "purpose": "See what prices alone return, before dividends and before conversion to euros.",
+            "computation": "The engine replays the simulation with no dividend, with prices in their trading currency, without conversion.",
+            "unit": "Ratio displayed as a percentage.",
+            "readingTip": "Differs from the return excluding dividends in euros when a holding trades in dollars: the currency effect is not counted yet."
+        },
+        "dividendContribution": {
+            "title": "Contribution of reinvested dividends",
+            "purpose": "Measure what reinvested dividends add to the price return.",
+            "computation": "Local-currency return with dividends, minus local-currency return without dividends.",
+            "formula": "contribution = local return with dividends − local return without dividends",
+            "unit": "Ratio points displayed as a percentage.",
+            "readingTip": "+1.2 pt: reinvested dividends added 1.2 points to the return."
+        },
+        "localReturn": {
+            "title": "Return in local currency",
+            "purpose": "See the return before the currency effect: prices and dividends, without conversion to euros.",
+            "computation": "The engine replays the simulation with prices in their trading currency, dividends reinvested.",
+            "formula": "local return = price + reinvested dividends",
+            "unit": "Ratio displayed as a percentage.",
+            "readingTip": "Adding the currency effect gives the return in euros."
+        },
+        "dividendGain": {
+            "title": "Gap due to dividends",
+            "purpose": "Know how much reinvested dividends earned in euros over the period.",
+            "computation": "Final value of the portfolio minus the final value of the same portfolio without reinvested dividends. The reinvested shares grew with prices too: the gap exceeds the total received.",
+            "formula": "gap = final value − final value without dividends",
+            "unit": "{moneyUnit}",
+            "readingTip": "Higher than the dividends received when the shares bought back gained value."
+        },
+        "dividendAmount": {
+            "title": "Dividend amount",
+            "purpose": "See how much a payment returned on the ex-dividend date.",
+            "computation": "Shares held on the ex-date multiplied by the dividend per share, converted to euros at that day's rate, rounded to the cent.",
+            "formula": "amount = shares held × dividend per share",
+            "unit": "{moneyUnit}",
+            "readingTip": "Taxes and withholding are not included."
+        },
+        "dividendQuantity": {
+            "title": "Shares bought back",
+            "purpose": "See how many shares the dividend added to the portfolio.",
+            "computation": "Dividend amount divided by the ex-date closing price, with no fee. Shares are fractional.",
+            "formula": "shares = amount ÷ ex-date price",
+            "unit": "Number of shares, up to 6 decimals.",
+            "readingTip": "These shares receive the following dividends in turn."
+        },
+        "totalReturn": {
+            "title": "Total return",
+            "purpose": "The gain relative to what you paid in, over the whole period, regardless of its length.",
+            "computation": "Profit divided by the amount invested. With DCA, the latest contributions had little time to work: this return cannot be compared across durations, use the CAGR for that.",
+            "formula": "total return = (final value − amount invested) / amount invested",
+            "unit": "Ratio displayed as a percentage.",
+            "readingTip": "+15%: for every €100 paid in, €115 is left at the end."
+        },
+        "cagr": {
+            "title": "CAGR (annualised return)",
+            "purpose": "The average return per year, to compare strategies over different durations.",
+            "computation": "{twr} The cumulative performance is then scaled to a 365.25-day calendar year, including for a period shorter than one year (extrapolation).",
+            "formula": "CAGR = (final index / initial index)^(365.25 / days) − 1",
+            "unit": "Annual ratio displayed as a percentage.",
+            "readingTip": "+7%: the portfolio grew by 7% a year on average. Over less than a year the figure is extrapolated and can look extreme."
+        },
+        "volatility": {
+            "title": "Volatility",
+            "purpose": "How widely the portfolio swings: the higher it is, the bumpier the ride.",
+            "computation": "{twr} The engine takes the standard deviation of these daily returns (over the whole simulated history), then annualises it by multiplying by √252, the number of trading days in a year.",
+            "formula": "volatility = standard deviation(daily returns) × √252",
+            "unit": "Annual ratio displayed as a percentage.",
+            "readingTip": "15%: over a year, the return typically strays ±15% from its average."
+        },
+        "sharpeRatio": {
+            "title": "Sharpe ratio",
+            "purpose": "The return earned per unit of risk taken: it separates two strategies with similar returns.",
+            "computation": "CAGR minus the risk-free rate, divided by the annualised volatility. Absent if volatility is zero.",
+            "formula": "Sharpe = (CAGR − risk-free rate) / volatility",
+            "unit": "No unit.",
+            "readingTip": "Above 1, the return pays well for the risk; below 0, the strategy did worse than the risk-free investment."
+        },
+        "riskFreeRate": {
+            "title": "Risk-free rate",
+            "purpose": "The return of a risk-free investment, subtracted from the CAGR in the Sharpe ratio.",
+            "computation": "A fixed assumption of the engine, published with every result so you know which rate the Sharpe was computed with.",
+            "unit": "Annual ratio displayed as a percentage."
+        },
+        "maxDrawdown": {
+            "title": "Max drawdown",
+            "purpose": "The worst loss along the way: the largest fall of the portfolio from its previous peak. It is the “worst moment” you would have had to sit through without selling.",
+            "computation": "{twr} Each day, the engine compares this index with its highest value so far; the max drawdown is the deepest fall. On the result, the note in the Risk block gives the date of that peak and the panel the date of the trough.",
+            "formula": "drawdown(t) = index(t) / max index(s ≤ t) − 1\nmax drawdown = min drawdown(t)",
+            "unit": "Ratio displayed as a percentage, always ≤ 0%. 0% means no fall.",
+            "readingTip": "−12.99%: at its worst, the portfolio was worth 12.99% less than its previous best level. The closer to 0, the smoother the ride."
+        },
+        "recovery": {
+            "title": "Recovery",
+            "purpose": "How long it took to wipe out the worst fall (max drawdown).",
+            "computation": "{twr} Recovery counts the calendar days between the peak of this index preceding the worst fall and the first day the index regains that level. With DCA, the portfolio value can rise earlier thanks to contributions: they are not taken into account. If the peak is not regained before the end of the period, the fall is not recovered.",
+            "unit": "Duration in calendar days, displayed in days, months or years.",
+            "readingTip": "4 months: it took 4 months to get back to the level before the fall. “Not recovered”: the peak was not regained."
+        },
+        "equityCurve": {
+            "title": "Value curve",
+            "purpose": "Track the portfolio value day after day over the period, contributions included.",
+            "computation": "Each trading day, value of the positions at the closing price, after any contribution and rebalancing of the day. A missing price is carried forward from the last known day.",
+            "unit": "{moneyUnit} One point per trading day.",
+            "readingTip": "With DCA, the curve also rises at each contribution: to judge performance, read the CAGR or the drawdown, which ignore contributions."
+        },
+        "drawdownCurve": {
+            "title": "Drawdown curve",
+            "purpose": "See, for each day, how far the portfolio is below its previous peak.",
+            "computation": "{twr} Each point is the day’s index divided by its highest value so far, minus 1.",
+            "formula": "drawdown(t) = index(t) / max index(s ≤ t) − 1",
+            "unit": "Ratio displayed as a percentage, always ≤ 0%.",
+            "readingTip": "The curve touches 0% at each new peak; its lowest point is the max drawdown."
+        },
+        "benchmark": {
+            "title": "Benchmark",
+            "purpose": "A point of comparison: the same savings invested 100% in a reference index (ETF), to see whether your strategy beats a passive investment.",
+            "computation": "The engine replays exactly the same contributions, on the same dates and with the same fees, on the benchmark symbol alone, without rebalancing. Its metrics are computed like those of the portfolio.",
+            "unit": "Same units as the portfolio metrics.",
+            "readingTip": "Its figures appear in the column under its symbol and as a dashed line on the value curve."
+        },
+        "lumpSum": {
+            "title": "Lump sum and DCA gap",
+            "purpose": "Answer “would it have been better to invest everything on day one?” for a monthly contribution strategy (DCA).",
+            "computation": "The engine replays the same total paid in as a single purchase on the first day: same capital, same period, same fees, only the spread over time changes. The gap is the final value of the DCA minus that of the lump sum.",
+            "formula": "gap = final value (DCA) − final value (lump sum)",
+            "unit": "{moneyUnit}",
+            "readingTip": "A positive gap means the DCA did better. Without a benchmark, the lump sum is the dashed curve."
+        },
+        "totalFees": {
+            "title": "Fees paid",
+            "purpose": "The total cost of the orders placed during the simulation, rebalancing buys and sells included.",
+            "computation": "Sum, over every order, of the order amount multiplied by the fee rate. Fees are already deducted from the final value.",
+            "formula": "fees = Σ amount(order) × fee rate",
+            "unit": "{moneyUnit}"
+        },
+        "totalTrades": {
+            "title": "Orders",
+            "purpose": "The number of buy and sell orders placed: an indicator of activity and therefore of fees.",
+            "computation": "One buy per asset at each contribution (split by weights). At each rebalancing, one sell per asset above its target and one buy per asset below it, if the gap to the target is at least 0.01 in the backtest currency (one cent).",
+            "unit": "Number of orders."
+        },
+        "rebalanceCount": {
+            "title": "Rebalances",
+            "purpose": "The number of times the portfolio was brought back to its target weights.",
+            "computation": "On the first trading day of each period (month, quarter, year), excluding the first day, the engine sells the holdings above their target weight and buys back those below it, with no new money. The day only counts if at least one holding is above its target and another below it, by a gap of at least 0.01 in the backtest currency (one cent).",
+            "unit": "Number of rebalances."
+        },
+        "holdingQuantity": {
+            "title": "Quantity held",
+            "purpose": "The number of shares of each asset held on the last day.",
+            "computation": "Sum of the shares bought minus those sold at rebalancing. Purchases are fractional: (order amount − fees) / price.",
+            "unit": "Number of shares, up to 6 decimals."
+        },
+        "holdingValue": {
+            "title": "Position value",
+            "purpose": "How much each asset weighs in the final value.",
+            "computation": "Quantity held multiplied by the asset’s last known closing price.",
+            "formula": "value = quantity × price (last day)",
+            "unit": "{moneyUnit}"
+        },
+        "tradeSide": {
+            "title": "Order side",
+            "purpose": "Tell a buy from a sell.",
+            "computation": "Buy at each contribution and for holdings below their target at rebalancing; sell for holdings above their target.",
+            "unit": "Buy or sell."
+        },
+        "tradePrice": {
+            "title": "Execution price",
+            "purpose": "The price at which the order was executed.",
+            "computation": "Closing price, adjusted for stock splits, on the day of the contribution or rebalancing. If the asset did not trade that day, its last known price is carried forward.",
+            "unit": "Asset price in its listing currency, without conversion."
+        },
+        "tradeQuantity": {
+            "title": "Order quantity",
+            "purpose": "The number of shares bought or sold.",
+            "computation": "Buy: (amount − fees) / price. Sell: number of shares sold to return to the target weight.",
+            "unit": "Number of shares, up to 6 decimals."
+        },
+        "tradeAmount": {
+            "title": "Order amount",
+            "purpose": "The money committed or received by the order.",
+            "computation": "Buy at a contribution: share of the contribution according to the asset’s weight, fees included. Buy at a rebalancing: share of the day’s net sale proceeds, in proportion to the asset’s gap to its target, fees included. Sell: gross proceeds, quantity × price, before fees.",
+            "unit": "{moneyUnit}"
+        },
+        "tradeFee": {
+            "title": "Order fee",
+            "purpose": "What the order cost in fees.",
+            "computation": "Order amount multiplied by the fee rate. Paid on a buy, withheld from the proceeds of a sell.",
+            "formula": "fee = amount × fee rate",
+            "unit": "{moneyUnit}"
+        },
+        "executionRule": {
+            "title": "Execution rule",
+            "purpose": "Say at what price orders are simulated, to avoid using a price that could not have been known (look-ahead bias).",
+            "computation": "Each contribution is scheduled: it is executed at the closing price of its due date.",
+            "unit": "Named rule."
+        },
+        "dataSource": {
+            "title": "Data source",
+            "purpose": "Know where the replayed prices come from and what type of price they are.",
+            "computation": "Price provider (Yahoo Finance) and price type: close adjusted for stock splits. Recent results reinvest dividends and convert holdings to euros; older ones do not.",
+            "unit": "Provider · price type."
+        },
+        "dataFingerprint": {
+            "title": "Data fingerprint",
+            "purpose": "Identify exactly the prices used: two executions with the same fingerprint replayed the same data.",
+            "computation": "SHA-256 fingerprint of the price series, independent of the order of symbols: it changes as soon as a price, a date or a symbol changes. Only the first characters are shown; hovering shows the full fingerprint.",
+            "unit": "Hexadecimal (64 characters).",
+            "readingTip": "Two different results with the same fingerprint come from the parameters, not from the data."
+        },
+        "plannedContributions": {
+            "title": "Planned contributions",
+            "purpose": "Know how many times money will enter the portfolio before launching the backtest.",
+            "computation": "Estimate over the working days of the period (Monday to Friday): 1 for a lump sum; with DCA, one contribution per month, the first day also receiving the initial capital. Public holidays are unknown until prices are loaded.",
+            "unit": "Number of contribution days."
+        },
+        "plannedRebalances": {
+            "title": "Planned rebalances",
+            "purpose": "Estimate how many times the portfolio will be brought back to its target weights.",
+            "computation": "Number of rebalancing periods (month, quarter, year) over the working days of the period, minus the first. High estimate: at execution, a rebalancing without a large enough gap is not counted.",
+            "unit": "Number of rebalances."
+        },
+        "completedRate": {
+            "title": "Success rate",
+            "purpose": "The share of your backtests whose latest execution finished with a result.",
+            "computation": "Backtests whose latest execution completed, divided by the total number of backtests (0 with no backtest).",
+            "formula": "rate = completed / total",
+            "unit": "Ratio displayed as a percentage."
+        },
+        "failedRate": {
+            "title": "Failure rate",
+            "purpose": "The share of your backtests whose latest execution failed (missing data, engine error).",
+            "computation": "Backtests whose latest execution failed, divided by the total number of backtests (0 with no backtest).",
+            "formula": "rate = failed / total",
+            "unit": "Ratio displayed as a percentage."
+        },
+        "executionDuration": {
+            "title": "Execution duration",
+            "purpose": "The calculation time of the latest execution, from its start by the engine to its result.",
+            "computation": "Difference between the end time and the start time of the execution (or its creation time if it has no start time). Absent until the execution is finished.",
+            "unit": "Duration in minutes and seconds."
+        },
+        "comparisonDelta": {
+            "title": "Gap A − B",
+            "purpose": "Measure at a glance by how much A does better or worse than B on each metric.",
+            "computation": "A’s metric minus B’s same metric. Green if the gap favours A (more return, less volatility, a shallower drawdown), red if it is unfavourable, neutral if zero.",
+            "formula": "gap = metric(A) − metric(B)",
+            "unit": "Percentage points for ratios (pp), no unit for the Sharpe.",
+            "readingTip": "+4.4 pp of CAGR: A earns 4.4% more per year than B."
+        },
+        "investmentMode": {
+            "title": "Investment mode",
+            "purpose": "Choose how money enters the portfolio: all on the first day, or through regular contributions (DCA).",
+            "computation": "Lump sum: the initial capital is invested on the first day. Monthly contributions (DCA): the first day receives the initial capital and the first monthly contribution, then one contribution on the first trading day of each following month.",
+            "unit": "Mode.",
+            "readingTip": "With DCA, the result also shows what the same total invested in one go would have produced."
+        },
+        "allocation": {
+            "title": "Assets and weights",
+            "purpose": "Define the target split of the portfolio among its assets.",
+            "computation": "Each contribution is split among the assets according to their weight; the weights add up to 100%. Rebalancing brings the portfolio back to these weights.",
+            "unit": "Weight as a percentage, sum = 100%."
+        },
+        "feeRate": {
+            "title": "Fee per order",
+            "purpose": "Simulate brokerage cost, which reduces performance on every buy and sell.",
+            "computation": "Percentage charged on the amount of each order, buy or sell.",
+            "formula": "fee = order amount × fee rate",
+            "unit": "Percentage of the order amount."
+        },
+        "rebalanceFrequency": {
+            "title": "Rebalancing",
+            "purpose": "Regularly bring the portfolio back to its target weights, so the asset that rose the most does not take over.",
+            "computation": "On the first trading day of each period, the engine sells the holdings above their target and buys back those below it, with no new money. Each order pays fees. “None”: never sells.",
+            "unit": "Frequency (none, monthly, quarterly, yearly)."
+        },
+        "price": {
+            "title": "Price",
+            "purpose": "The asset’s last known price.",
+            "computation": "Market price of the current session, or closing price if the market is closed, provided by Yahoo Finance.",
+            "unit": "{marketMoneyUnit}"
+        },
+        "change24h": {
+            "title": "24h change",
+            "purpose": "How much the asset has moved since the last close.",
+            "computation": "Change of the current price relative to the previous close, provided by Yahoo Finance.",
+            "formula": "change = (price − previous close) / previous close",
+            "unit": "Percentage."
+        },
+        "volume24h": {
+            "title": "24h volume",
+            "purpose": "Activity on the asset: a high volume signals heavy trading, hence a more reliable price.",
+            "computation": "Number of shares traded during the current session, provided by Yahoo Finance.",
+            "unit": "Number of shares, abbreviated (K, M, B)."
+        },
+        "trend": {
+            "title": "Trend",
+            "purpose": "See at a glance how the price moved over the last 24 hours.",
+            "computation": "Hourly closing prices over the last 24 hours; green if the change is positive or zero, red if it is negative.",
+            "unit": "Mini-chart without axes."
+        },
+        "priceChart": {
+            "title": "Price chart",
+            "purpose": "Follow the asset’s price over the chosen period.",
+            "computation": "Closing prices provided by Yahoo Finance, one point per interval (5 min over 1 day, 1 h over 1 week, 1 day over 1 month, 1 week over 1 year, 1 month beyond). An interval without a close (market closed) is omitted.",
+            "unit": "{marketMoneyUnit}"
+        },
+        "rollingWindow": {
+            "title": "Rolling windows",
+            "purpose": "Answers “how much would I have lost entering at the wrong time?”: the return obtained by entering on each trading day and leaving 1, 3 or 5 years later.",
+            "computation": "{twr} For each start day, the return is that of the index between that day and the first trading day one, three or five years later, scaled to one year; starts without a full window are ignored.",
+            "formula": "Annualised return = (index at window end / index at start)^(1 / years) − 1",
+            "unit": "Annual ratio displayed as a percentage; negative share = share of windows with a negative return.",
+            "readingTip": "Worst −4.1%/yr over 3 years: entering at the worst time would have returned −4.1% a year for 3 years."
+        },
+        "medianCagr": {
+            "title": "Median CAGR",
+            "purpose": "The typical annualised return of the strategy, across all start dates.",
+            "computation": "Median of the CAGRs of the batch’s starts (each backtest’s CAGR, see its definition).",
+            "unit": "Annual ratio displayed as a percentage; the worst–best gap is in percentage points.",
+            "readingTip": "A narrow worst–best gap means the strategy is not very sensitive to the entry date."
+        },
+        "worstStart": {
+            "title": "Worst start",
+            "purpose": "The entry date that gave the lowest annualised return.",
+            "computation": "The batch start with the lowest CAGR, over the period from its start to the common end.",
+            "unit": "Annual ratio displayed as a percentage.",
+            "readingTip": "Starts have different durations: only the (annualised) CAGR is comparable."
+        },
+        "worstWindow": {
+            "title": "Worst window",
+            "purpose": "The worst return obtained by staying invested for the window’s duration, whatever the entry date.",
+            "computation": "Lowest annualised return among the 3-year windows of the earliest start, one window per entry trading day.",
+            "unit": "Annual ratio displayed as a percentage.",
+            "readingTip": "The entry day shown is the one of the least favourable window."
+        },
+        "negativeWindows": {
+            "title": "Negative windows",
+            "purpose": "How often an entry, held for the window’s duration, would have ended in a loss.",
+            "computation": "Share of rolling windows whose return is strictly negative, on the earliest start.",
+            "unit": "Ratio displayed as a percentage of windows.",
+            "readingTip": "8%: out of 100 possible entry days, 8 would have lost money over the chosen duration."
+        },
+        "riskVolatility": {
+            "title": "Volatility (risk)",
+            "purpose": "How much the portfolio at target weights, and each asset, swings.",
+            "computation": "The risk engine takes daily returns in euros (FX included) on the trading days shared by every asset, weighted at constant target weights, then annualizes their standard deviation by √252. Contributions and rebalancing play no part.",
+            "formula": "volatility = √(wᵀ Σ w) × √252",
+            "unit": "Annual ratio shown as a percentage.",
+            "readingTip": "It may differ from the result volatility, which follows the actually simulated portfolio."
+        },
+        "valueAtRisk": {
+            "title": "Historical VaR 95%",
+            "purpose": "The loss of a bad day: 1 day in 20 was worse in history.",
+            "computation": "Daily portfolio returns at target weights are sorted; with n returns and k = ⌈5% × n⌉, the VaR is the k-th smallest.",
+            "unit": "One-day ratio shown as a percentage (negative = loss).",
+            "readingTip": "−1.4%: one day in twenty, the portfolio lost more than 1.4%."
+        },
+        "expectedShortfall": {
+            "title": "Historical CVaR 95%",
+            "purpose": "The average loss of the worst days, beyond the VaR.",
+            "computation": "Mean of the k smallest daily returns, with the same k as the VaR.",
+            "unit": "One-day ratio shown as a percentage (negative = loss).",
+            "readingTip": "Always lower than or equal to the VaR: it tells how much a very bad day costs."
+        },
+        "concentration": {
+            "title": "Concentration",
+            "purpose": "Measures whether capital rests on few assets.",
+            "computation": "Herfindahl index of target weights: sum of squared weights. Effective assets = 1 / HHI; the large value is the maximum weight.",
+            "formula": "HHI = Σ wᵢ²",
+            "unit": "HHI: ratio from 0 to 1; effective assets: number.",
+            "readingTip": "30/30/30/10: HHI 0.28, i.e. 3.6 effective assets."
+        },
+        "correlation": {
+            "title": "Correlation",
+            "purpose": "Tells whether two assets rise and fall together.",
+            "computation": "Pearson correlation of daily returns in euros, on shared trading days.",
+            "unit": "Number from −1 to +1.",
+            "readingTip": "Close to 1: little diversification; negative: one cushions the other."
+        },
+        "riskContribution": {
+            "title": "Risk contribution",
+            "purpose": "Each asset’s share of portfolio volatility, to compare with its weight.",
+            "computation": "Share of portfolio variance carried by the asset at target weights: wᵢ (Σw)ᵢ / σ². Shares sum to 100%.",
+            "formula": "contributionᵢ = wᵢ (Σw)ᵢ / (wᵀ Σ w)",
+            "unit": "Ratio shown as a percentage.",
+            "readingTip": "An asset that is 30% of capital can carry 44% of the risk."
+        },
+        "projectionPercentile": {
+            "title": "Projection percentiles",
+            "purpose": "The range of values the portfolio could reach: P10 an unfavourable scenario, median the central one, P90 a favourable one.",
+            "computation": "The risk engine draws thousands of paths by resampling blocks of days from the common price history, at constant target weights, then reads the percentiles of their value at each horizon. Only the percentiles are stored.",
+            "unit": "Amount in euros, on the backtest's starting capital.",
+            "readingTip": "P10: 9 scenarios out of 10 do better. Median: a coin flip. P90: 1 scenario out of 10 does better."
+        },
+        "projectionLossProbability": {
+            "title": "Probability of loss",
+            "purpose": "The share of scenarios that end below the invested amount at the chosen horizon.",
+            "computation": "Share of the paths whose value is strictly below the starting capital at that horizon.",
+            "unit": "Ratio shown as a percentage.",
+            "readingTip": "Computed on historical scenarios, not a promise: the future can fall outside this range."
+        },
+        "bondPrice": {
+            "title": "Discounted price",
+            "purpose": "What the bond is worth today: the sum of its future cash flows brought back to today.",
+            "computation": "Each cash flow (coupon, then the principal at the last date) is multiplied by its discount factor; the price is the sum of these present values.",
+            "formula": "Price = Σ cash flow ÷ (1 + rate)^year",
+            "unit": "Euros, for the entered face value.",
+            "readingTip": "A price below the face value means the discount rate is above the coupon."
+        },
+        "macaulayDuration": {
+            "title": "Macaulay duration",
+            "purpose": "The average time, in years, after which you get the bond back, discounted cash flows included.",
+            "computation": "Average of the payment years weighted by the present value of each cash flow, divided by the price.",
+            "formula": "Σ year × present value ÷ price",
+            "unit": "Years.",
+            "readingTip": "For a zero-coupon bond it equals the maturity exactly."
+        },
+        "modifiedDuration": {
+            "title": "Modified duration",
+            "purpose": "The price sensitivity to rates: how much it drops when rates rise.",
+            "computation": "Macaulay duration divided by (1 + rate). A 1-point rise in rates moves the price by about −modified duration × 1%.",
+            "formula": "Macaulay ÷ (1 + rate)",
+            "unit": "Years; the price change shown is a ratio displayed as a percentage.",
+            "readingTip": "First-order approximation: reliable for small rate moves."
+        },
+        "discountFactor": {
+            "title": "Discount factor",
+            "purpose": "What one euro received at the payment date is worth today.",
+            "computation": "1 divided by (1 + rate) raised to the number of years (annual compound discounting, 365 basis).",
+            "formula": "1 ÷ (1 + rate)^year",
+            "unit": "Ratio without unit, below 1 for a positive rate.",
+            "readingTip": "The later the payment date, the smaller the factor."
+        },
+        "interpolatedRate": {
+            "title": "Rate used",
+            "purpose": "The discount rate applied to every cash flow of the bond.",
+            "computation": "Entered rate (flat rate), or the US curve rate read at the bond maturity by linear interpolation between the two points around it. Outside the curve, the calculation fails: no extrapolation.",
+            "unit": "Annual ratio shown as a percentage.",
+            "readingTip": "The curve is American, in dollars; there is no free and reliable euro curve."
+        },
+        "serviceState": {
+            "title": "Service state",
+            "purpose": "Tells whether a service can work and, if not, whether the service itself or one of its dependencies is failing.",
+            "computation": "core-backend calls the /readiness probe of every other service with a 2 s timeout, and runs its own checks (database, Kafka) without a network call. 200 response: operational. 503 response: degraded, the service answers but a dependency (database, Kafka or Yahoo) is down. No response within the timeout, refused connection or unreadable response: offline. The summary cards count the services in each state.",
+            "unit": "State among operational, degraded and offline; numbers of services.",
+            "readingTip": "A degraded service is still running: the “Down” line on its card names the dependency to fix."
+        },
+        "probeLatency": {
+            "title": "Probe latency",
+            "purpose": "Spots a slow service before it exceeds the timeout and goes offline.",
+            "computation": "Time measured by core-backend between sending the /readiness call and receiving the response, rounded to the millisecond; for core-backend, the duration of its own checks. Missing when the service is offline.",
+            "unit": "Milliseconds."
+        },
+        "optionPrice": {
+            "title": "Option price",
+            "purpose": "What the right to buy (call) or sell (put) a stock at the strike price at expiry is worth today.",
+            "computation": "European Black-Scholes model with continuous dividend: discounted expected payoff at expiry, under constant volatility.",
+            "formula": "Call = S·e^(−qT)·N(d1) − K·e^(−rT)·N(d2)",
+            "unit": "Currency of the underlying, per share.",
+            "readingTip": "Time value = price − intrinsic value: what the market pays for the remaining uncertainty."
+        },
+        "optionBreakEven": {
+            "title": "Break-even",
+            "purpose": "The final stock price from which buying the option pays back the premium.",
+            "computation": "Strike + premium for a call, strike − premium for a put.",
+            "unit": "Currency of the underlying.",
+            "readingTip": "Below (call) or above (put) the break-even, the purchase loses part of the premium; the maximum loss is the premium."
+        },
+        "callPutParity": {
+            "title": "Call-put parity",
+            "purpose": "Consistency check: a call and a put with the same strike and expiry are linked by an exact relation.",
+            "computation": "Call − Put must equal the discounted spot net of dividends minus the discounted strike; the gap measures what the engine does not respect.",
+            "formula": "C − P = S·e^(−qT) − K·e^(−rT)",
+            "unit": "Currency of the underlying.",
+            "readingTip": "A gap of zero (to 6 decimals) means the two prices are consistent with each other."
+        },
+        "optionVolatility": {
+            "title": "Volatility used",
+            "purpose": "The assumed yearly amplitude of price moves: the parameter that moves an option price the most.",
+            "computation": "Prefilled with the standard deviation of daily log returns over 1 year, times √252; you can change it.",
+            "formula": "σ = stdev(ln(Pt ÷ Pt−1)) × √252",
+            "unit": "Annual percentage.",
+            "readingTip": "It is a past volatility, not an implied one: the options market may expect another."
+        },
+        "impliedVolatility": {
+            "title": "Implied volatility",
+            "purpose": "The volatility the market “pays”: the one that, plugged into Black-Scholes, gives back the option’s quoted price.",
+            "computation": "Black-Scholes inversion by bisection between 1% and 300% on the mid price (bid + ask) / 2, within 1e-6 on the price. Never copied from Yahoo.",
+            "unit": "Annual ratio, shown as a percentage.",
+            "readingTip": "The higher it is, the more movement the market expects; compare it with historical volatility."
+        },
+        "historicalVolatility30": {
+            "title": "30-day historical volatility",
+            "purpose": "What actually happened recently, to compare with what the market expects.",
+            "computation": "Standard deviation of daily log returns over the last 30 trading days, annualised by √252.",
+            "unit": "Annual ratio, shown as a percentage; the gap to ATM IV is in points.",
+            "readingTip": "ATM IV above it: the market expects more movement than the recent past."
+        },
+        "volatilitySmile": {
+            "title": "Volatility smile",
+            "purpose": "Shows that implied volatility depends on the strike, while Black-Scholes assumes it constant.",
+            "computation": "For each expiry, implied volatility of the kept out-of-the-money contracts: puts below spot, calls above.",
+            "unit": "Annual ratio by strike.",
+            "readingTip": "A curve rising toward low strikes: the market pays more for downside protection."
+        },
+        "quoteFilter": {
+            "title": "Quote quality filter",
+            "purpose": "Drops unusable quotes before any calculation, and counts them.",
+            "computation": "Dropped: empty bid and ask, no mid price (only one of the two at zero), implied volatility outside [1%, 300%].",
+            "unit": "Number of contracts.",
+            "readingTip": "Many discarded contracts point to an illiquid chain, not to an engine error."
+        },
+        "monteCarloPrice": {
+            "title": "Monte Carlo price",
+            "purpose": "The price of the option obtained by simulation, where no formula exists.",
+            "computation": "Thousands of price paths are drawn (geometric Brownian motion, drift r − q); the price is the average payoff at maturity, discounted at the risk-free rate.",
+            "unit": "Underlying currency, per share.",
+            "readingTip": "Same seed: same price. The price is an estimator: read it with its standard error."
+        },
+        "standardError": {
+            "title": "Standard error (SE)",
+            "purpose": "The precision of the simulated price: the smaller it is, the more reliable the price.",
+            "computation": "Standard deviation of the discounted payoffs divided by the square root of the number of paths.",
+            "formula": "SE = σ(payoffs) ÷ √N",
+            "unit": "Underlying currency.",
+            "readingTip": "Four times more paths halve the error. A price within 3 SE of the formula is validated."
+        },
+        "barrierOption": {
+            "title": "Barrier option",
+            "purpose": "An option that disappears (knock-out) or only exists (knock-in) if the price touches a level.",
+            "computation": "The barrier is monitored at every daily close of every path. On the same paths, knock-out + knock-in = vanilla option.",
+            "unit": "Underlying currency.",
+            "readingTip": "A knock-out is cheaper than the vanilla: it can disappear. It is the building block of structured products."
+        },
+        "monteCarloPaths": {
+            "title": "Paths",
+            "purpose": "The number of simulated price scenarios used to estimate the price.",
+            "computation": "Integer from 10,000 to 1,000,000; the draw seed is fixed, so the result can be replayed.",
+            "unit": "Number of paths.",
+            "readingTip": "The larger it is, the lower the standard error, at the cost of a longer computation."
+        },
+        "greekDelta": {
+            "title": "Delta",
+            "purpose": "How much the option price moves when the underlying moves by 1.",
+            "computation": "Derivative of the Black-Scholes price with respect to spot, at the mid price.",
+            "formula": "Call: e^(−qT)·N(d1)",
+            "unit": "No unit (call between 0 and 1, put between −1 and 0).",
+            "readingTip": "A delta of 0.5: the option gains about 0.5 for +1 on the underlying."
+        },
+        "greekGamma": {
+            "title": "Gamma",
+            "purpose": "How fast delta changes with spot.",
+            "computation": "Second derivative of the price with respect to spot.",
+            "unit": "Per unit of spot.",
+            "readingTip": "High near the money and near expiry."
+        },
+        "greekVega": {
+            "title": "Vega",
+            "purpose": "Sensitivity of the price to volatility.",
+            "computation": "Derivative of the price with respect to volatility, expressed for +1 point.",
+            "unit": "Underlying currency per volatility point.",
+            "readingTip": "A vega of 0.9: +1 volatility point adds about 0.9 to the price."
+        },
+        "greekTheta": {
+            "title": "Theta",
+            "purpose": "What the passing of time costs the buyer.",
+            "computation": "Derivative of the price with respect to time, per calendar day.",
+            "unit": "Underlying currency per day.",
+            "readingTip": "Negative for a purchase: the option loses value every day."
+        },
+        "greekRho": {
+            "title": "Rho",
+            "purpose": "Sensitivity of the price to the risk-free rate.",
+            "computation": "Derivative of the price with respect to the rate, expressed for +1 point.",
+            "unit": "Underlying currency per rate point.",
+            "readingTip": "Positive for a call, negative for a put."
+        },
+        "optionFinalSpot": {
+            "title": "Final price",
+            "purpose": "The underlying price assumed at expiry, for which the row computes the option's outcome.",
+            "computation": "Grid of 21 evenly spaced points, from 70% of the lower of spot and strike to 130% of the higher.",
+            "unit": "Underlying currency, per share."
+        },
+        "optionPayoff": {
+            "title": "Payoff at expiry",
+            "purpose": "What the option pays at expiry for this final price, before deducting the premium paid.",
+            "computation": "Call: max(final price − strike, 0). Put: max(strike − final price, 0).",
+            "formula": "Call = max(S − K, 0) · Put = max(K − S, 0)",
+            "unit": "Underlying currency, per share.",
+            "readingTip": "Never negative: an option buyer loses at worst the premium."
+        },
+        "optionNet": {
+            "title": "Net result",
+            "purpose": "Gain or loss of buying the option, premium included, if the final price is the row's.",
+            "computation": "Payoff at expiry minus the Black-Scholes model premium, undiscounted.",
+            "unit": "Underlying currency, per share. Green: gain, red: loss.",
+            "readingTip": "Negative while the payoff does not cover the premium; zero at the break-even."
+        },
+        "quoteBidAsk": {
+            "title": "Bid and ask",
+            "purpose": "Quoted market prices: the bid is the highest price a buyer offers, the ask the lowest a seller wants.",
+            "computation": "Read as quoted by Yahoo Finance, no calculation.",
+            "unit": "Underlying currency, per share.",
+            "readingTip": "A wide bid-ask spread points to an illiquid contract."
+        },
+        "midPrice": {
+            "title": "Mid price",
+            "purpose": "The price kept for the contract: the starting point of the implied volatility and Greeks calculation.",
+            "computation": "Average of bid and ask. Zero, the quote is discarded.",
+            "formula": "(bid + ask) / 2",
+            "unit": "Underlying currency, per share."
+        },
+        "yahooVolatility": {
+            "title": "Yahoo implied volatility",
+            "purpose": "The implied volatility supplied with the quote, shown to compare with the engine's.",
+            "computation": "Read as received from Yahoo Finance, never used in a calculation.",
+            "unit": "Annual ratio, shown as a percentage.",
+            "readingTip": "A gap with the engine IV comes from the mid price and Black-Scholes assumptions, not from an error."
+        },
+        "structuredFairValue": {
+            "title": "Fair value",
+            "purpose": "What the product is worth today, brick by brick, regardless of the price it is sold at.",
+            "computation": "Sum of the bricks: discounted zero-coupon or bond, plus the option bought, minus the option sold. The autocallable is simulated (Monte Carlo, fixed seed).",
+            "unit": "Euros, and share of the nominal."
+        },
+        "structuredMargin": {
+            "title": "Structurer's margin",
+            "purpose": "What the seller of the product earns: the gap between what the client pays and what the product is worth.",
+            "computation": "Client price (the nominal, 100 %) minus the fair value. The issuer's hedging and funding costs are not modelled.",
+            "unit": "Euros, and share of the client price.",
+            "readingTip": "A negative margin means the promised coupon exceeds what the fair value funds."
+        },
+        "structuredParticipation": {
+            "title": "Participation",
+            "purpose": "The share of the underlying's rise the client receives on top of the guaranteed capital.",
+            "computation": "Option budget (nominal minus zero-coupon minus margin) divided by the price of a call at the chosen strike.",
+            "unit": "Percentage of the underlying's rise.",
+            "readingTip": "The higher the guarantee, the smaller the option budget, and the participation with it."
+        },
+        "structuredOptionBudget": {
+            "title": "Option budget",
+            "purpose": "What is left to buy the call once the guaranteed capital is funded and the margin taken.",
+            "computation": "Nominal minus the zero-coupon that returns the guarantee, minus the structuring margin.",
+            "unit": "Euros."
+        },
+        "structuredRecallProbability": {
+            "title": "Recall probability",
+            "purpose": "The share of scenarios where the product is redeemed early, on a given observation date.",
+            "computation": "Share of simulated paths whose level is above the recall level on that date, without having been before.",
+            "unit": "Percentage of paths.",
+            "readingTip": "The maturity line gives the share of paths that reach the end without being recalled."
+        },
+        "structuredProtectionBarrier": {
+            "title": "Protection barrier",
+            "purpose": "The underlying level below which the capital is no longer returned at maturity.",
+            "computation": "Observed at maturity only: below the barrier, the client receives the nominal times the final level.",
+            "unit": "Percentage of the initial level.",
+            "readingTip": "A lower barrier protects more capital: the fair value rises."
+        },
+        "structuredRecallLevel": {
+            "title": "Recall level",
+            "purpose": "The underlying level from which the product is redeemed early, with its accumulated coupons.",
+            "computation": "Observed every year: a level above the threshold repays the nominal plus the accumulated coupon and ends the product.",
+            "unit": "Percentage of the initial level."
+        },
+        "structuredClientPrice": {
+            "title": "Client price",
+            "purpose": "What the client pays to buy the product at issue.",
+            "computation": "The nominal, at 100 %: the target margin sets the fair value and the offered condition, not the price.",
+            "unit": "Basket currency, and share of the nominal."
+        },
+        "structuredOfferedCoupon": {
+            "title": "Offered condition",
+            "purpose": "What the client gets for the price: the coupon (reverse convertible, autocallable) or the participation in the upside (capital guaranteed).",
+            "computation": "Solved by the engine from the target margin: the coupon or participation that leaves exactly that margin to the structurer, same draws for a Monte Carlo product.",
+            "unit": "Coupon: ratio of the nominal per year and per observation period; participation: ratio of the upside.",
+            "readingTip": "A higher target margin lowers the offered condition: this is the trade-off of the Margin step."
+        },
+        "structuredSuitability": {
+            "title": "Product fit",
+            "purpose": "Tells whether a product type meets the described need: recommended, possible or poor fit.",
+            "computation": "Educational backend rules: a starting score from the main need, minus one point per reservation (view, profile, tolerated loss below the usual 60 % barrier, horizon under 2 years).",
+            "unit": "No unit: three levels and reasons.",
+            "readingTip": "This is not investment advice: the tool shows how a structurer reasons."
+        },
+        "structuredBasketMode": {
+            "title": "Basket mode",
+            "purpose": "Rule that turns the levels of the underlyings into a single level, the one that drives the payoff, the barrier and the recall.",
+            "computation": "Worst-of: the lowest level, as a ratio of each initial level. Best-of: the highest. Weighted average: the sum of the levels times their weights.",
+            "unit": "Ratio of the initial level.",
+            "readingTip": "A worst-of is cheaper for the client but exposes them to the worst underlying: the offered coupon is higher."
+        },
+        "structuredCorrelation": {
+            "title": "Correlation",
+            "purpose": "Measures whether two underlyings move together; it changes the price of a worst-of basket.",
+            "computation": "Pearson correlation of daily log returns over 1 year, on the shared trading dates; editable for a stress test.",
+            "unit": "Ratio from −1 to 1.",
+            "readingTip": "The higher it is, the less the worst underlying drifts from the basket."
+        },
+        "structuredMemoryCoupon": {
+            "title": "Memory coupon",
+            "purpose": "Coupons skipped because the underlying was too low are not lost: they are caught up as soon as an observation allows.",
+            "computation": "At each observation where the level clears the coupon barrier, the engine pays the period coupon plus those left pending.",
+            "unit": "Yes or no.",
+            "readingTip": "Memory has a cost: at equal margin, the coupon offered is lower."
+        },
+        "structuredTargetMargin": {
+            "title": "Target margin",
+            "purpose": "The share of the nominal the issuer wants to keep. The client price stays the nominal; the coupon or the participation adjusts.",
+            "computation": "Target fair value = nominal × (1 − target margin). The engine solves the coupon or participation that uses exactly that fair value.",
+            "unit": "Percentage of the nominal.",
+            "readingTip": "A margin too high makes the coupon negative: the engine refuses it."
+        },
+        "structuredFundingSpread": {
+            "title": "Funding spread",
+            "purpose": "The rate gap the issuer pays over the government. It lowers the value of the zero-coupon that returns the capital, hence the option budget.",
+            "computation": "Discount rate = risk-free rate + spread; it discounts the zero-coupon.",
+            "unit": "Basis points (100 bp = 1 %).",
+            "readingTip": "The higher the spread, the higher the coupon can go, at the price of more issuer risk."
+        },
+        "structuredImpliedVolatility": {
+            "title": "Implied volatility",
+            "purpose": "The volatility the options market expects for the underlying; it sets the price of the product's options.",
+            "computation": "Read from the nearest option chain, otherwise falls back to one-year historical volatility. Editable.",
+            "unit": "Annualised percentage.",
+            "readingTip": "A historical fallback is not a market volatility: the price is less reliable."
+        },
+        "structuredDiscountRate": {
+            "title": "Discount rate",
+            "purpose": "The rate that discounts the zero-coupon returning the capital at maturity.",
+            "computation": "Risk-free rate + funding spread, as the engine used it.",
+            "unit": "Compounded annual percentage."
+        },
+        "structuredDelta": {
+            "title": "Delta",
+            "purpose": "How much the product’s value changes when an underlying rises.",
+            "computation": "Fair value repriced with the underlying +1%, same draws, minus the starting fair value.",
+            "unit": "Currency, per +1% of the underlying.",
+            "readingTip": "A delta of −120 €: if the underlying rises 1%, the product loses about 120 €."
+        },
+        "structuredVega": {
+            "title": "Vega",
+            "purpose": "How much the product’s value changes when an underlying’s volatility rises.",
+            "computation": "Fair value repriced with volatility +1 point, same draws, minus the starting fair value.",
+            "unit": "Currency, per +1 point of volatility.",
+            "readingTip": "A negative vega: the product is worth less when volatility rises, which favours the issuer."
+        },
+        "structuredCorrelationSensitivity": {
+            "title": "Correlation sensitivity",
+            "purpose": "What a stronger correlation between the basket’s underlyings costs or earns.",
+            "computation": "Fair value repriced with the average correlation up 10 points (matrix kept valid), minus the starting fair value.",
+            "unit": "Currency, per +10 points of correlation.",
+            "readingTip": "For a worst-of, higher correlation brings the worst underlying closer to the basket."
+        },
+        "structuredNetMargin": {
+            "title": "Net margin",
+            "purpose": "What the structurer keeps once hedging is paid.",
+            "computation": "Margin minus the entered hedging cost (% of the nominal).",
+            "unit": "Currency, and share of the client price.",
+            "readingTip": "A negative net margin: hedging costs more than the margin taken."
+        },
+        "structuredSnapshots": {
+            "title": "Snapshots",
+            "purpose": "A dated valuation of the product, added at each revaluation.",
+            "computation": "The engine replays the product with real prices since issue, then values the rest of its life on the offered terms; at most 90 snapshots are kept.",
+            "unit": "Base 100: fair value over the nominal.",
+            "readingTip": "Below 100, the product is worth less than the nominal invested."
+        },
+        "structuredGainToDate": {
+            "title": "Gain to date",
+            "purpose": "What the product has earned or lost since issue.",
+            "computation": "Value to date (cash already received plus fair value of the remaining life) minus the nominal.",
+            "unit": "Currency, and share of the nominal."
+        },
+        "structuredAutoTracking": {
+            "title": "Automatic tracking",
+            "purpose": "Revalues the product every day without a click, and alerts you when a contract event happens.",
+            "computation": "After the close, a core-backend job requests the same revaluation as the button; at most one per product per day, and a limited number of tracked products per user.",
+            "unit": "One snapshot per day.",
+            "readingTip": "A redeemed or matured product leaves tracking."
+        },
+        "structuredStressMarket": {
+            "title": "Stress · market",
+            "purpose": "Measure the loss if every underlying falls 30 %.",
+            "computation": "The engine reprices the product with each underlying at −30 % of its level, volatility, rates and offered terms unchanged.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A large loss reveals the market exposure before maturity."
+        },
+        "structuredStressVolatility": {
+            "title": "Stress · volatility",
+            "purpose": "Measure the effect of volatility rising 10 points.",
+            "computation": "The engine reprices the product with each underlying’s volatility raised by 10 points; for a basket, the definition shows the average.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A falling value means the product sells volatility (sold put)."
+        },
+        "structuredStressRate": {
+            "title": "Stress · rates",
+            "purpose": "Measure the effect of rates rising 1 point.",
+            "computation": "The engine reprices the product with the discount rate and the risk-free rate raised by 1 point, offered terms fixed.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A zero-coupon is worth less when rates rise: protection only applies at maturity."
+        },
+        "structuredStressTime": {
+            "title": "Stress · one year elapsed",
+            "purpose": "See the exit price one year later, market unchanged.",
+            "computation": "The engine reprices the remaining life (maturity minus one year); a reverse convertible adds the coupons already paid. Not available if the maturity is one year or less.",
+            "unit": "Currency, and change in % of fair value.",
+            "readingTip": "A capital-guaranteed product moves toward its guarantee over time."
+        },
+        "structuredPerformanceUnfavorable": {
+            "title": "Performance · unfavorable",
+            "purpose": "See the redemption if the underlying ends 20 % lower.",
+            "computation": "The engine replays the product with a final level of −20 % for each underlying; undiscounted redemption and compound annual return.",
+            "unit": "Currency, and compound annual ratio.",
+            "readingTip": "Below the barrier, the capital follows the underlying."
+        },
+        "structuredPerformanceNeutral": {
+            "title": "Performance · neutral",
+            "purpose": "See the redemption if the underlying ends 10 % higher.",
+            "computation": "The engine replays the product with a final level of +10 %; an autocallable is recalled at the first allowed observation if the threshold is reached.",
+            "unit": "Currency, and compound annual ratio.",
+            "readingTip": "An early recall gives a high annual return over a short duration."
+        },
+        "structuredPerformanceFavorable": {
+            "title": "Performance · favorable",
+            "purpose": "See the redemption if the underlying ends 40 % higher.",
+            "computation": "The engine replays the product with a final level of +40 %; a capital-guaranteed product only receives its participation in the rise.",
+            "unit": "Currency, and compound annual ratio.",
+            "readingTip": "An autocallable caps its gain at the coupon whatever the rise."
+        },
+        "structuredWorstStress": {
+            "title": "Worst stress",
+            "purpose": "Spot the shock that lowers the product’s value the most.",
+            "computation": "Among the computed scenarios, the one with the most negative change in fair value, designated by the API.",
+            "unit": "Change in % of fair value.",
+            "readingTip": "Dash: none of the shocks lowers the value."
+        }
+    },
+    "pages": {
+        "dashboard": {
+            "description": "Overview of your backtests, portfolios and recent signals."
+        },
+        "notifications": {
+            "description": "Simulation results and risk signals."
+        },
+        "paperTrading": {
+            "description": "Strategies followed from today on a virtual portfolio."
+        },
+        "risk": {
+            "description": "Correlations, concentration, VaR/CVaR and risk contribution of a portfolio."
+        },
+        "projection": {
+            "description": "Plausible futures of a portfolio through Monte Carlo simulation.",
+            "computed": "Computed",
+            "title": "Projection · {name}",
+            "titleEmpty": "Projection",
+            "subtitle": "{allocations} · {period} · {paths} scenarios · {horizon} horizon",
+            "history": {
+                "title": "Calculation history",
+                "duration": "in {duration}",
+                "state": {
+                    "COMPUTED": "Computed",
+                    "INSUFFICIENT_DATA": "Insufficient data",
+                    "UNAVAILABLE": "Unavailable"
+                }
+            },
+            "states": {
+                "pending": "Projection being computed…",
+                "empty": "Choose a completed backtest to see its plausible futures.",
+                "insufficientData": "Insufficient data: fewer than 2 trading days common to all assets, the projection is not computed.",
+                "unavailable": "This result has no projection yet. Rerun the backtest to compute it.",
+                "rerun": "Rerun the backtest",
+                "error": "The projection could not be loaded.",
+                "horizonMissing": "This horizon is not available for this projection."
+            },
+            "stats": {
+                "median": "Median capital at {horizon}",
+                "medianCaption": "Invested {capital}",
+                "pessimistic": "Unfavourable scenario",
+                "pessimisticCaption": "9 scenarios out of 10 do better",
+                "optimistic": "Favourable scenario",
+                "optimisticCaption": "1 scenario out of 10 does better",
+                "loss": "Probability of loss",
+                "lossCaption": "Historical scenarios, not a promise",
+                "p50": "P50",
+                "p10": "P10",
+                "p90": "P90"
+            },
+            "chart": {
+                "title": "Fan of trajectories",
+                "description": "Capital value over the horizon, in EUR · percentiles of {paths} scenarios",
+                "today": "Today",
+                "median": "Median",
+                "band50": "P25–P75",
+                "band80": "P10–P90",
+                "invested": "Amount invested",
+                "investedLabel": "Invested {capital}",
+                "note": "Probability of ending below the amount invested: {loss} at {horizon}, computed on historical scenarios, not a promise."
+            },
+            "percentiles": {
+                "title": "Percentiles by horizon",
+                "description": "Only the percentiles are stored, not the paths",
+                "columns": {
+                    "horizon": "Horizon",
+                    "p10": "P10",
+                    "median": "Median",
+                    "p90": "P90",
+                    "loss": "Loss prob."
+                },
+                "note": "Computed on historical scenarios, not a promise. Deposits and withdrawals are not modelled."
+            },
+            "params": {
+                "title": "Projection parameters",
+                "description": "Fixed: same seed, identical result",
+                "horizon": "Horizon",
+                "invested": "Amount invested",
+                "paths": "Scenarios",
+                "seed": "Seed",
+                "blockSize": "Block size",
+                "blockDays": "{count} business days",
+                "history": "History used",
+                "historyValue": "{period} ({days} days)"
+            }
+        },
+        "rates": {
+            "title": "Rates and bonds",
+            "badge": "US rates only",
+            "description": "Yahoo curve of {date} · annual compound discounting, 365 basis · linear interpolation",
+            "reset": "Reset",
+            "retry": "Retry",
+            "cards": {
+                "irx": "13-week rate",
+                "fvx": "5-year rate",
+                "tnx": "10-year rate",
+                "tyx": "30-year rate",
+                "caption": "US rate on {date}"
+            },
+            "curve": {
+                "title": "US rate curve",
+                "subtitle": "Yield by maturity · {count} points",
+                "months": "{count} m",
+                "market": "Market point",
+                "interpolated": "Interpolated · {maturity} {rate}",
+                "note": "US rates only, no euro curve. No 2-year point: an intermediate rate is linearly interpolated between two points."
+            },
+            "form": {
+                "title": "Bond price",
+                "description": "Enter a cash flow and a maturity",
+                "type": "Type",
+                "types": {
+                    "ZERO": "Zero-coupon",
+                    "COUPON": "With coupons"
+                },
+                "nominal": "Face value (€)",
+                "coupon": "Annual coupon (%)",
+                "zeroHint": "Zero-coupon: no coupon.",
+                "maturity": "Maturity (years)",
+                "valueDate": "Value date",
+                "discount": "Discount rate",
+                "discounts": {
+                    "CURVE": "Interpolated US curve",
+                    "FLAT": "Entered euro rate"
+                },
+                "flatRate": "Flat euro rate (%)",
+                "flatHint": "Entered by you: no free and reliable euro source.",
+                "submit": "Calculate the price",
+                "validation": {
+                    "nominal": "The face value must be greater than 0.",
+                    "coupon": "The coupon is a percentage from 0 to 100.",
+                    "maturity": "The maturity is a whole number of years, from 1 to 30.",
+                    "valueDate": "Choose a value date.",
+                    "flatRate": "The rate is a percentage from 0 to 100."
+                }
+            },
+            "result": {
+                "title": "Result",
+                "subtitle": "{kind} {years} discounted at {rate}",
+                "kinds": {
+                    "zero": "Zero-coupon",
+                    "coupon": "Coupon bond"
+                },
+                "price": "Discounted price",
+                "priceCaption": "for {nominal} in {years}",
+                "macaulay": "Duration",
+                "macaulayCaption": "Macaulay",
+                "modified": "Modified duration",
+                "modifiedCaption": "{change} if rates +1 pt",
+                "columns": {
+                    "year": "Year",
+                    "flow": "Cash flow",
+                    "factor": "Factor",
+                    "presentValue": "Present value"
+                },
+                "range": "{from} to {to}",
+                "total": "Total",
+                "footnote": "One euro in {years} is worth €{factor} today at {rate} per year."
+            },
+            "method": {
+                "title": "Method and source",
+                "description": "What was used for the calculation",
+                "source": "Rate source",
+                "sourceValue": "Yahoo · {symbols}",
+                "curveDate": "Rate date",
+                "rateUsed": "Rate used",
+                "rateUsedValue": {
+                    "CURVE": "{rate} · interpolated US curve",
+                    "FLAT": "{rate} · entered euro rate"
+                },
+                "discounting": "Discounting",
+                "discountingValue": "Annual compound, 365 basis",
+                "interpolation": "Interpolation",
+                "interpolationValue": "Linear between two points",
+                "euroCurve": "Euro curve",
+                "euroCurveValue": "Not available",
+                "credit": "Credit risk",
+                "creditValue": "Not modelled",
+                "note": "Market conventions (continuous rates, 360 basis) are not applied."
+            },
+            "states": {
+                "empty": "Enter a bond, then calculate its price.",
+                "pending": "Calculating…",
+                "failed": "The calculation failed: {reason}",
+                "readError": "The result could not be loaded.",
+                "curveError": "The rate curve could not be loaded."
+            }
+        },
+        "options": {
+            "title": "Option calculator",
+            "titleSymbol": "Option calculator · {symbol}",
+            "badge": "Black-Scholes · European",
+            "description": "Spot {spot} · strike {strike} · maturity {maturity} · indicative data",
+            "descriptionEmpty": "Price of a European call and put · indicative data",
+            "reset": "Reset",
+            "cards": {
+                "perAction": "per share",
+                "call": "Call price",
+                "put": "Put price",
+                "timeCaption": "Time value {time} · intrinsic {intrinsic}",
+                "parity": "Call-put parity",
+                "parityVerified": "Verified",
+                "parityGap": "Gap",
+                "parityBadge": "gap {gap}",
+                "parityCaption": "C − P = {value} on both sides",
+                "volatility": "Volatility used",
+                "volatilityHistorical": "historical",
+                "volatilityEntered": "entered",
+                "volatilityHistoricalCaption": "Prefilled over 1 year, edited or not",
+                "volatilityEnteredCaption": "Entered by you"
+            },
+            "form": {
+                "title": "Parameters",
+                "description": "European option on a stock, continuous dividend",
+                "spot": "Spot",
+                "strike": "Strike",
+                "maturity": "Maturity (days)",
+                "rate": "Risk-free rate (%)",
+                "dividendYield": "Continuous dividend q (%)",
+                "volatility": "Volatility (%)",
+                "volatilityHint": "Prefilled: 1-year historical volatility.",
+                "note": "Exercise at expiry only. American options and discrete dividends are out of scope.",
+                "submit": "Calculate",
+                "validation": {
+                    "spot": "Spot must be greater than 0.",
+                    "strike": "Strike must be greater than 0.",
+                    "maturity": "Maturity is a whole number of days, from 1 to {max}.",
+                    "rate": "The rate is between −10 and 100 %.",
+                    "dividendYield": "The dividend is between 0 and 100 %.",
+                    "volatility": "Volatility is greater than 0 and at most 500 %."
+                }
+            },
+            "chart": {
+                "title": "Profit or loss at expiry",
+                "subtitle": "Buying one option, premium deducted · per share",
+                "call": "Call",
+                "put": "Put",
+                "strike": "Strike {value}",
+                "note": "Break-evens: {call} for the call, {put} for the put. Maximum loss: the premium paid."
+            },
+            "parity": {
+                "title": "Call-put parity",
+                "subtitle": "Engine consistency check",
+                "term": "Term",
+                "value": "Value",
+                "callMinusPut": "Call − Put",
+                "right": "S·e^(−qT) − K·e^(−rT)",
+                "gap": "Gap",
+                "verified": "{gap} · verified",
+                "notVerified": "{gap} · gap",
+                "note": "Engine test: parity holds to within 1e-6."
+            },
+            "grid": {
+                "title": "Payoff grid",
+                "subtitle": "Net result at expiry by final price, per share",
+                "finalSpot": "Final price",
+                "callPayoff": "Call payoff",
+                "putPayoff": "Put payoff",
+                "callNet": "Net call",
+                "putNet": "Net put"
+            },
+            "states": {
+                "empty": "Enter an option’s parameters, then calculate its price.",
+                "pending": "Calculating…",
+                "failed": "The calculation failed: {reason}",
+                "readError": "The result could not be loaded.",
+                "prefillError": "The values for {symbol} could not be prefilled: enter them by hand."
+            },
+            "tabs": {
+                "calculator": "Calculator",
+                "chain": "Greeks and smile",
+                "monteCarlo": "Monte Carlo pricing"
+            },
+            "impliedVolatility": "Implied volatility"
+        },
+        "optimization": {
+            "description": "Allocation explorer and efficient frontier."
+        },
+        "reports": {
+            "description": "Management reports generated from your simulations."
+        },
+        "monitoring": {
+            "description": "Service status: liveness, readiness and dependencies"
+        },
+        "users": {
+            "description": "Manage accounts, roles and access to the platform."
+        },
+        "referenceData": {
+            "description": "Imported instruments, price histories and dataset versions."
+        },
+        "optionMonteCarlo": {
+            "title": "Monte Carlo pricing",
+            "titleSymbol": "Monte Carlo pricing · {symbol}",
+            "badge": "Risk-neutral GBM",
+            "description": "Call strike {strike} · {maturity} · {paths} paths · daily steps · seed {seed} · barrier monitored at every close",
+            "descriptionEmpty": "Price of a call by simulation, with its barrier versions · indicative data",
+            "reset": "Reset",
+            "cards": {
+                "monteCarlo": "Monte Carlo price",
+                "standardError": "± {value}",
+                "vanillaCaption": "Vanilla call · standard error",
+                "blackScholes": "Black-Scholes",
+                "gap": "{gap} SE",
+                "validatedCaption": "Gap < 3 standard errors",
+                "notValidatedCaption": "Gap ≥ 3 standard errors",
+                "knockOut": "Knock-out",
+                "knockIn": "Knock-in",
+                "barrierDown": "Lower barrier {barrier}",
+                "barrierUp": "Upper barrier {barrier}",
+                "parityCaption": "KO + KI = {value} = vanilla",
+                "parityGapCaption": "KO + KI: gap {gap}"
+            },
+            "form": {
+                "title": "Parameters",
+                "description": "Same assumptions as the other calculators",
+                "spot": "Spot",
+                "strike": "Strike",
+                "maturity": "Maturity (days)",
+                "volatility": "Volatility (%)",
+                "rate": "Risk-free rate (%)",
+                "dividendYield": "Continuous dividend (q) (%)",
+                "barrier": "Barrier",
+                "barrierHint": "Monitored at every close.",
+                "paths": "Paths",
+                "seedNote": "Fixed seed: same parameters, same price, to the cent.",
+                "submit": "Run the simulation",
+                "validation": {
+                    "spot": "The spot must be greater than 0.",
+                    "strike": "The strike must be greater than 0.",
+                    "maturity": "The maturity is a whole number of days, from 1 to {max}.",
+                    "rate": "The rate is between −10 and 100%.",
+                    "dividendYield": "The dividend is between 0 and 100%.",
+                    "volatility": "The volatility is greater than 0 and at most 500%.",
+                    "barrier": "The barrier is greater than 0 and different from the spot.",
+                    "paths": "The number of paths is a whole number from {min} to {max}."
+                }
+            },
+            "trajectories": {
+                "title": "Simulated paths",
+                "subtitle": "{shown} paths out of {total} · drift r − q",
+                "active": "Active",
+                "deactivated": "Deactivated",
+                "barrier": "Barrier",
+                "day": "day {day}",
+                "note": "{touched} paths out of {shown} touch the barrier: the knock-out cancels them, the knock-in activates them. Grey dashes: strike {strike}."
+            },
+            "convergence": {
+                "title": "Price convergence",
+                "subtitle": "Vanilla call, by N",
+                "monteCarlo": "Monte Carlo",
+                "band": "± 2 SE",
+                "blackScholes": "Black-Scholes",
+                "note": "The standard error falls as 1/√N: 4 times more paths for half the error."
+            },
+            "methods": {
+                "title": "Method comparison",
+                "subtitle": "Validation: gap below 3 standard errors",
+                "product": "Product",
+                "formula": "Formula",
+                "monteCarlo": "Monte Carlo",
+                "standardError": "SE",
+                "status": "Status",
+                "vanilla": "Vanilla call",
+                "knockOut": "Knock-out {barrier}",
+                "knockIn": "Knock-in {barrier}",
+                "parity": "KO + KI",
+                "validated": "Validated · {gap} SE",
+                "notValidated": "Gap · {gap} SE",
+                "noFormula": "No formula",
+                "equalsVanilla": "= vanilla",
+                "parityGap": "Gap {gap}",
+                "note": "On an option with no closed formula, only simulation gives a price; the standard error says how far it can be trusted."
+            },
+            "states": {
+                "empty": "Enter the parameters of an option, then run the simulation.",
+                "pending": "Simulation running…",
+                "failed": "The simulation failed: {reason}",
+                "readError": "The result could not be loaded.",
+                "prefillError": "The values for {symbol} could not be prefilled: enter them by hand."
+            }
+        },
+        "optionChain": {
+            "title": "Greeks and smile",
+            "titleSymbol": "Greeks and smile · {symbol}",
+            "badge": "Chain of {date}",
+            "description": "Implied volatility recomputed automatically (bisection) · indicative Yahoo data, today’s chain only",
+            "changeSymbol": "Change underlying",
+            "recompute": "Recompute",
+            "states": {
+                "noSymbol": "Open this page from a market symbol: an option chain belongs to one underlying.",
+                "readError": "The result could not be read.",
+                "failed": "The chain calculation failed: {reason}"
+            },
+            "stats": {
+                "kept": "Usable contracts",
+                "keptBadge": "kept",
+                "keptCaption": "After the quality filter",
+                "discarded": "Discarded contracts",
+                "discardedBadge": "counted",
+                "discardedCaption": "No price, empty bid/ask, IV out of bounds",
+                "atm": "ATM implied vol.",
+                "atmCaption": "Computed automatically",
+                "historical": "30-day historical vol.",
+                "historicalCaption": "Annualised standard deviation of returns",
+                "premium": "{points} pts",
+                "marketAnticipatesMore": "The market expects more"
+            },
+            "smile": {
+                "title": "Volatility smile",
+                "subtitle": "IV by strike, per expiry",
+                "spot": "Spot {spot}",
+                "strike": "Strike {strike}",
+                "note": "Black-Scholes assumes a constant volatility: every curve would be flat. The smile shows the market pays more for downside protection. Puts below spot, calls above."
+            },
+            "greeks": {
+                "title": "Greeks",
+                "subtitle": "Sensitivities of an option’s price, computed automatically",
+                "contractLabel": "Contract",
+                "contract": "{side} {strike} · {expiration}",
+                "CALL": "Call",
+                "PUT": "Put",
+                "impliedVolatility": "Computed implied vol.",
+                "greek": "Greek",
+                "value": "Value",
+                "unit": "Unit",
+                "readingTitle": "Reading",
+                "names": {
+                    "delta": "Delta",
+                    "gamma": "Gamma",
+                    "vega": "Vega",
+                    "theta": "Theta",
+                    "rho": "Rho"
+                },
+                "units": {
+                    "delta": "per unit of spot",
+                    "gamma": "per unit of spot",
+                    "vega": "per vol point",
+                    "theta": "per day",
+                    "rho": "per rate point"
+                },
+                "reading": {
+                    "delta": "+1 of {symbol} ≈ {change}",
+                    "gamma": "Delta moves by {value}",
+                    "vega": "+1 vol pt ≈ {change}",
+                    "thetaLoss": "Loses {value} per day",
+                    "thetaGain": "Gains {value} per day",
+                    "rho": "+1 rate pt ≈ {change}"
+                },
+                "note": "Each greek links to its definition in the glossary (contextual help)."
+            },
+            "chain": {
+                "title": "Chain · expiry {expiration}",
+                "subtitle": "Kept and discarded contracts · the filter is visible, not silent",
+                "strike": "Strike",
+                "type": "Type",
+                "CALL": "Call",
+                "PUT": "Put",
+                "bid": "Bid",
+                "ask": "Ask",
+                "mid": "Mid price",
+                "engineVolatility": "Engine IV",
+                "yahooVolatility": "Yahoo IV",
+                "status": "Status",
+                "empty": "No quote for this expiry.",
+                "footnote": "{discarded} contracts discarded out of {total}, counted: {noBidAsk} empty bid/ask, {noPrice} no price, {ivOutOfBounds} IV outside [1%, 300%]. Yahoo IV is shown for comparison, never used."
+            },
+            "status": {
+                "kept": "Kept",
+                "noBidAsk": "Discarded · empty bid/ask",
+                "noPrice": "Discarded · no price",
+                "ivOutOfBounds": "Discarded · IV out of bounds"
+            }
+        },
+        "structured": {
+            "title": "Product builder",
+            "products": {
+                "CAPITAL_GUARANTEED": "Capital guaranteed",
+                "REVERSE_CONVERTIBLE": "Reverse convertible",
+                "AUTOCALLABLE": "Autocallable"
+            },
+            "description": "{product} · {underlyings} · nominal {nominal} · data as of {date} · indicative prices, not advice",
+            "cards": {
+                "fairValue": "Fair value",
+                "fairValueCaption": "Sum of the bricks, before margin",
+                "clientPrice": "Client price",
+                "clientRatio": "100 %",
+                "clientCaption": "Issue price, derived from the margin",
+                "margin": "Margin",
+                "marginCaption": "Client price – fair value",
+                "participationBadge": "upside",
+                "offered": "Offered coupon",
+                "offeredCaption": "Solved for the target margin",
+                "perYear": "{annual} / year",
+                "periodUnit": {
+                    "ANNUAL": "yr",
+                    "SEMI_ANNUAL": "half",
+                    "QUARTERLY": "qtr"
+                }
+            },
+            "form": {
+                "maturity": "Maturity",
+                "maturityOption": "{years, plural, one {# year} other {# years}}",
+                "nominal": "Nominal (€)",
+                "guarantee": "Capital guarantee (%)",
+                "callStrike": "Call strike (% of initial level)",
+                "couponRate": "Annual coupon (%)",
+                "putStrike": "Put strike (% of initial level)",
+                "recallLevel": "Recall level (%)",
+                "protectionBarrier": "Protection barrier (%)",
+                "rate": "Zero-coupon rate (%)",
+                "volatility": "Volatility (%)",
+                "dividendYield": "Dividend yield (%)",
+                "validation": {
+                    "underlying": "Pick an underlying.",
+                    "nominal": "The nominal must be strictly positive.",
+                    "maturity": "Maturity: whole number from {min} to {max} years.",
+                    "rate": "Rate from 0 to 100 %.",
+                    "volatility": "Volatility: strictly positive, at most 500 %.",
+                    "dividendYield": "Dividend yield: 0 to 100 %.",
+                    "guarantee": "Guarantee: strictly positive, at most 100 %.",
+                    "strike": "Strike: strictly positive, at most 200 %.",
+                    "coupon": "Coupon: strictly positive, at most 100 %.",
+                    "recallLevel": "Recall level: strictly positive, at most 200 %.",
+                    "barrier": "Barrier: strictly positive, at most 100 %.",
+                    "required": "Required field.",
+                    "spot": "Initial level: strictly positive.",
+                    "weight": "Weight: above 0 up to 100 %.",
+                    "weightsTotal": "The weights of the average must sum to 100 %.",
+                    "name": "Name: 1 to 80 characters.",
+                    "maxLoss": "Pick a maximum loss.",
+                    "correlation": "Correlation: from −1 to 1.",
+                    "nonCall": "The non-call period must leave at least one observation.",
+                    "fundingSpread": "Spread: 0 to 1,000 bp.",
+                    "targetMargin": "Target margin: 0 to 50 %.",
+                    "hedgingCost": "Hedging cost: 0 to 100 %."
+                },
+                "frequencies": {
+                    "ANNUAL": "Annual",
+                    "SEMI_ANNUAL": "Semi-annual",
+                    "QUARTERLY": "Quarterly"
+                },
+                "memory": {
+                    "yes": "yes",
+                    "no": "no"
+                },
+                "guaranteeShort": "Guarantee",
+                "callStrikeShort": "call strike",
+                "putStrikeShort": "put strike",
+                "recallLevelShort": "recall",
+                "protectionBarrierShort": "protection"
+            },
+            "decomposition": {
+                "title": "Breakdown",
+                "subtitle": "The bricks that make the product, in EUR",
+                "brick": "Brick",
+                "role": "Role",
+                "value": "Value",
+                "ofNominal": "% nominal",
+                "fairValue": "Fair value",
+                "fairValueRole": "Sum of the bricks",
+                "margin": "Margin",
+                "marginRole": "Client price − fair value",
+                "clientPrice": "Client price",
+                "legend": {
+                    "ZERO_COUPON": "Zero-coupon",
+                    "CALL": "Call",
+                    "AUTOCALL_NET_COUPONS": "Net coupons",
+                    "FAIR_VALUE": "Fair value",
+                    "MARGIN": "Margin"
+                },
+                "bricks": {
+                    "CAPITAL_GUARANTEED": {
+                        "ZERO_COUPON": {
+                            "name": "{years}-year zero-coupon",
+                            "role": "Returns the guaranteed capital"
+                        },
+                        "CALL": {
+                            "name": "Call × {participation}",
+                            "role": "Participation in the upside"
+                        }
+                    },
+                    "REVERSE_CONVERTIBLE": {
+                        "BOND": {
+                            "name": "{years}-year bond",
+                            "role": "Capital + coupons"
+                        },
+                        "PUT": {
+                            "name": "Put sold",
+                            "role": "Premium received, loss if the underlying falls"
+                        }
+                    },
+                    "AUTOCALLABLE": {
+                        "ZERO_COUPON": {
+                            "name": "{years}-year zero-coupon",
+                            "role": "Returns the capital"
+                        },
+                        "AUTOCALL_NET_COUPONS": {
+                            "name": "Coupons net of the put",
+                            "role": "Coupons − barrier put"
+                        }
+                    }
+                },
+                "notes": {
+                    "CAPITAL_GUARANTEED": "Participation = option budget ÷ call price = {budget} ÷ {call} = {participation}. Hedging and funding costs not included.",
+                    "REVERSE_CONVERTIBLE": "Coupon of {coupon} per year: bond {bond} − put premium {put} = {fairValue}. Hedging and funding costs not included.",
+                    "AUTOCALLABLE": "Expected bricks over {paths} paths: zero-coupon {zeroCoupon} + coupons net of the barrier put {net} = {fairValue}. Hedging and funding costs not included."
+                }
+            },
+            "payoff": {
+                "title": "Payoff at maturity",
+                "subtitle": "For {nominal}, depending on the underlying",
+                "underlying": "Underlying",
+                "notes": {
+                    "CAPITAL_GUARANTEED": "Below 0 %: capital returned ({capital}). Above: {participation} of the upside. Underlying dividends not received.",
+                    "REVERSE_CONVERTIBLE": "Above 0 %: capital + {years} coupons of {coupon} ({total} in total). Below: loss equal to the underlying's under the {strike} strike, coupons kept. Underlying dividends not received.",
+                    "AUTOCALLABLE": "No early redemption scenario. Below {barrier}: loss of the underlying. From {barrier} to {recall}: capital returned. From {recall}: capital + {years} coupons of {coupon}. Underlying dividends not received."
+                }
+            },
+            "observations": {
+                "title": "Autocallable · observation dates",
+                "subtitle": "Coupon {coupon} per year, recall at {recall}, protection {barrier}",
+                "price": "Monte Carlo price",
+                "priceCaption": "± {error} (standard error)",
+                "barrier": "Protection barrier",
+                "barrierCaption": "observed at maturity",
+                "date": "Observation",
+                "recallLevel": "Recall level",
+                "coupon": "Coupon",
+                "probability": "Recall prob.",
+                "end": "Maturity · {date}",
+                "note": "No closed formula: priced by simulation, {paths} paths, seed {seed}."
+            },
+            "states": {
+                "failed": "The computation failed: {reason}",
+                "readError": "Could not read the result of the request."
+            },
+            "reset": "Reset",
+            "steps": {
+                "badge": "Step {step} of {total}",
+                "need": "Need",
+                "underlyings": "Underlyings",
+                "payoff": "Payoff",
+                "market": "Market",
+                "margin": "Margin",
+                "result": "Result",
+                "previous": "Previous · {step}",
+                "next": "Next · {step}"
+            },
+            "summary": {
+                "title": "Product summary",
+                "description": "Recomputed at every change, at every step",
+                "rows": {
+                    "name": "Name",
+                    "product": "Product",
+                    "underlyings": "Underlyings",
+                    "nominal": "Nominal · maturity",
+                    "observation": "Observation",
+                    "barriers": "Barriers",
+                    "market": "Market",
+                    "margin": "Target margin"
+                },
+                "level": "{name} {value}",
+                "observation": "{frequency} · memory {memory} · non-call {nonCall}",
+                "atMaturity": "At maturity",
+                "market": "{volatility} vol. · spread {spread} bp",
+                "volatility": {
+                    "implied": "implied",
+                    "historical": "historical"
+                },
+                "margin": "{margin} · hedging {hedging}"
+            },
+            "need": {
+                "title": "Client need",
+                "description": "What the client is after, before any product",
+                "name": "Product name",
+                "nameHelp": "1 to 80 characters · prefilled “type · underlyings”, editable",
+                "view": "Market view",
+                "riskProfile": "Risk profile",
+                "mainNeed": "Main need",
+                "horizon": "Horizon",
+                "maxLoss": "Maximum tolerated loss",
+                "horizonOption": "{years, plural, one {# year} other {# years}}",
+                "lossOption": "−{loss} %",
+                "noLoss": "No loss",
+                "views": {
+                    "BULLISH": "Bullish",
+                    "NEUTRAL": "Neutral",
+                    "CAUTIOUS": "Cautious"
+                },
+                "riskProfiles": {
+                    "PRUDENT": "Prudent",
+                    "BALANCED": "Balanced",
+                    "DYNAMIC": "Dynamic"
+                },
+                "needs": {
+                    "PROTECTION": "Protection",
+                    "INCOME": "Income",
+                    "PARTICIPATION": "Participation"
+                }
+            },
+            "suitability": {
+                "title": "Products considered",
+                "description": "Fit with the need described above",
+                "product": "Product",
+                "fit": "Fit",
+                "why": "Why",
+                "loading": "Computing the fit…",
+                "error": "Could not compute the fit of the products.",
+                "fits": {
+                    "RECOMMENDED": "Recommended",
+                    "POSSIBLE": "Possible",
+                    "POOR": "Poor fit"
+                },
+                "reasons": {
+                    "CAPITAL_PROTECTED": "capital protected",
+                    "PARTICIPATION_TO_RISE": "participation in the upside",
+                    "NO_COUPON": "no coupon",
+                    "FIXED_COUPON": "fixed coupon",
+                    "REGULAR_COUPON": "regular coupon",
+                    "EARLY_RECALL": "early redemption possible",
+                    "NO_EARLY_RECALL": "no early redemption",
+                    "CAPITAL_EXPOSED_FROM_START": "capital exposed from the start",
+                    "CAPITAL_EXPOSED_BELOW_BARRIER": "capital exposed below the barrier",
+                    "VIEW_CAUTIOUS": "suits a cautious view",
+                    "VIEW_BULLISH_CAPPED": "upside capped",
+                    "PROFILE_PRUDENT": "suits a prudent profile",
+                    "PROFILE_DYNAMIC": "suits a dynamic profile",
+                    "LOSS_BELOW_BARRIER": "loss possible below the barrier",
+                    "SHORT_HORIZON": "short horizon"
+                }
+            },
+            "underlyings": {
+                "modes": {
+                    "WORST_OF": "Worst-of",
+                    "BEST_OF": "Best-of",
+                    "AVERAGE": "Weighted average"
+                },
+                "modesShort": {
+                    "WORST_OF": "worst-of",
+                    "BEST_OF": "best-of",
+                    "AVERAGE": "average"
+                },
+                "modeHelp": {
+                    "WORST_OF": "Worst-of: the payoff follows the worst underlying. Weights only apply to the weighted average.",
+                    "BEST_OF": "Best-of: the payoff follows the best underlying. Weights only apply to the weighted average.",
+                    "AVERAGE": "Weighted average: the payoff follows the average of the underlyings by their weights, which sum to 100 %."
+                },
+                "singleHelp": "A single underlying: the product is priced with a closed formula. Add one to form a basket.",
+                "basket": {
+                    "title": "Basket and nominal",
+                    "description": "Amount invested and the rule that drives the payoff"
+                },
+                "nominal": "Nominal",
+                "currency": "Basket currency",
+                "mode": "Basket mode",
+                "weights": {
+                    "title": "Basket weights",
+                    "description": "No effect in worst-of and best-of",
+                    "add": "Add an underlying ({count} of {max})",
+                    "total": "Total"
+                },
+                "list": {
+                    "title": "Underlyings",
+                    "description": "Symbol search · initial level = last price, editable"
+                },
+                "symbol": "Underlying (search)",
+                "initialLevel": "Initial level",
+                "remove": "Remove {symbol}"
+            },
+            "payoffStep": {
+                "settings": {
+                    "title": "Payoff and settings",
+                    "description": "Product type and parameters of the chosen product"
+                },
+                "productType": "Product type",
+                "recommended": "Recommended for this need: {product}",
+                "frequency": "Observation frequency",
+                "nonCall": "Non-call (observations)",
+                "nonCallYears": "i.e. {years}",
+                "memory": "Memory coupon",
+                "memoryYes": "Yes",
+                "memoryNo": "No",
+                "solved": {
+                    "CAPITAL_GUARANTEED": "The participation is not entered: the engine solves it at step 5.",
+                    "REVERSE_CONVERTIBLE": "The coupon is not entered: the engine solves it at step 5.",
+                    "AUTOCALLABLE": "The coupon is not entered: the engine solves it at step 5."
+                },
+                "levels": {
+                    "title": "Price levels",
+                    "description": "Derived from the percentages and each underlying's initial level",
+                    "underlying": "Underlying",
+                    "initial": "Initial",
+                    "strike": "Strike",
+                    "recall": "Recall",
+                    "protection": "Protection",
+                    "pending": "Levels appear once the product is priced."
+                },
+                "chartPending": "The payoff appears once the product is priced."
+            },
+            "marketStep": {
+                "rate": {
+                    "title": "Rates and funding",
+                    "description": "Rate curve and issuer spread",
+                    "riskFree": "5-year risk-free rate (%)",
+                    "spread": "Funding spread (bp)",
+                    "curve": "Reference curve",
+                    "curveValue": "US Treasury · 5 years",
+                    "discount": "Discount rate",
+                    "help": "Discount rate = risk-free rate + spread. It discounts the zero-coupon that returns the capital."
+                },
+                "volatility": {
+                    "title": "Implied volatility",
+                    "description": "One value per underlying · scale from 0 to 100 %",
+                    "label": "Volatility per underlying",
+                    "IMPLIED": "implied",
+                    "HISTORICAL": "historical (fallback)"
+                },
+                "correlations": {
+                    "title": "Correlations",
+                    "description": "1-year history · scale from −1 to 1 · editable for a stress",
+                    "label": "Correlation per pair",
+                    "historical": "historical {value}",
+                    "modified": "edited",
+                    "revert": "Back to history",
+                    "note": "An edited value replaces the history in the calculation.",
+                    "single": "A single underlying: no correlation to enter.",
+                    "failed": "Historical correlations unavailable: enter them."
+                },
+                "dividends": {
+                    "title": "Dividends and sources",
+                    "description": "Continuous dividend, volatility source and starting level",
+                    "underlying": "Underlying",
+                    "dividend": "Continuous dividend (%)",
+                    "source": "Volatility source",
+                    "initial": "Initial level"
+                }
+            },
+            "marginStep": {
+                "target": {
+                    "title": "Target margin",
+                    "description": "Share of the nominal the issuer keeps",
+                    "margin": "Target margin (% of nominal)",
+                    "hedging": "Hedging cost (% of nominal)",
+                    "help": "The higher the margin, the lower the coupon offered. The hedging cost is not part of the price: it feeds the net margin at step 6."
+                },
+                "tradeOff": {
+                    "title": "Margin · coupon trade-off",
+                    "description": "Recomputed by the engine for each margin, same market assumptions",
+                    "margin": "Target margin",
+                    "fairValue": "Target fair value",
+                    "participation": "Participation",
+                    "annualCoupon": "Annual coupon",
+                    "periodCoupon": {
+                        "ANNUAL": "Annual coupon",
+                        "SEMI_ANNUAL": "Semi-annual coupon",
+                        "QUARTERLY": "Quarterly coupon"
+                    },
+                    "status": "Status",
+                    "target": "{margin} · target",
+                    "negative": "negative",
+                    "note": "Unreachable margin: if the computed coupon would turn negative, the engine refuses the margin and says so, without showing a price.",
+                    "pending": "The trade-off appears once the product is priced.",
+                    "statuses": {
+                        "SELECTED": "Selected",
+                        "POSSIBLE": "Possible",
+                        "UNREACHABLE": "Unreachable"
+                    }
+                }
+            },
+            "resultStep": {
+                "pending": "The result appears once the product is priced.",
+                "correlations": {
+                    "title": "Basket correlations",
+                    "description": "Used by the engine · from −1 to 1",
+                    "missing": "Correlations not kept for this earlier result.",
+                    "reading": {
+                        "WORST_OF": "The higher the correlation, the less the worst underlying strays from the basket.",
+                        "BEST_OF": "The higher the correlation, the more alike the underlyings: the best one's edge shrinks.",
+                        "AVERAGE": "The higher the correlation, the less the average diversifies: it moves like each underlying."
+                    }
+                },
+                "risk": {
+                    "title": "Product risk",
+                    "description": "Price sensitivities, in currency · offered terms held fixed",
+                    "underlying": "Underlying",
+                    "delta": "Delta (+1%)",
+                    "vega": "Vega (+1 point)",
+                    "netMargin": "Net margin",
+                    "netMarginCaption": "{ratio} of the client price, after hedging cost",
+                    "hedgingCost": "Hedging cost",
+                    "hedgingCostCaption": "Entered in the Margin step",
+                    "correlation": "Correlation (+10 points)",
+                    "correlationCaption": "Change in fair value",
+                    "correlationSingle": "Not applicable to a single underlying",
+                    "note": "Each sensitivity is the change in fair value when one parameter moves, the others and the random draws staying the same.",
+                    "missing": "Risk not computed for this earlier result."
+                }
+            },
+            "list": {
+                "title": "My products",
+                "description": "Structured products you built, saved as drafts or issued",
+                "new": "New product",
+                "tableTitle": "All products",
+                "tableDescription": "Sorted by creation date",
+                "filters": {
+                    "all": "All",
+                    "DRAFT": "Drafts",
+                    "ISSUED": "Issued"
+                },
+                "columns": {
+                    "name": "Name",
+                    "type": "Type",
+                    "underlyings": "Underlyings",
+                    "status": "Status",
+                    "fairValue": "Fair value",
+                    "margin": "Margin",
+                    "date": "Date",
+                    "actions": "Actions"
+                },
+                "status": {
+                    "DRAFT": "Draft",
+                    "ISSUED": "Issued",
+                    "REDEEMED": "Redeemed"
+                },
+                "open": "Open",
+                "duplicate": "Duplicate",
+                "delete": "Delete",
+                "deleteTitle": {
+                    "DRAFT": "Delete this draft?",
+                    "OTHER": "Delete this product?"
+                },
+                "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
+                "copySuffix": " (copy)",
+                "empty": "No saved product: build one with “New product”.",
+                "stats": {
+                    "total": "Products in total",
+                    "totalCaption": "Since creation",
+                    "drafts": "Drafts",
+                    "draftsCaption": "Editable, not issued",
+                    "issued": "Issued",
+                    "issuedCaption": "Terms frozen",
+                    "issuedOf": "{issued} of {total}"
+                }
+            },
+            "save": {
+                "draft": "Save as draft",
+                "issue": "Issue the product",
+                "issueTitle": "Issue this product?",
+                "issueDescription": "Issuing freezes the terms: the product can no longer be edited, only duplicated as a draft.",
+                "issueConfirm": "Issue",
+                "saved": "Draft saved",
+                "invalid": "Some fields of the journey are invalid or the market is not loaded yet: fix the steps concerned before saving.",
+                "termSheet": "Term sheet"
+            },
+            "sheet": {
+                "subtitle": "{product} · {years} years · nominal {nominal} · issued {issued} · indicative prices, not advice",
+                "subtitleRedeemed": "{product} · {years} years · nominal {nominal} · issued {issued} · redeemed {redeemed} · indicative prices, not advice",
+                "actions": {
+                    "rename": "Rename",
+                    "save": "Save",
+                    "cancel": "Cancel",
+                    "duplicate": "Duplicate as draft",
+                    "revalue": "Revalue",
+                    "revaluing": "Revaluing…",
+                    "delete": "Delete",
+                    "deleteTitle": "Delete this product?",
+                    "deleteDescription": "“{name}” will be permanently deleted, with its valuations.",
+                    "nameLabel": "Product name",
+                    "nameHint": "The name can be changed at any time, even after issue · 1 to 80 characters · the contract terms stay frozen",
+                    "revalueFailed": "The revaluation failed (prices unavailable or timed out): no snapshot was added.",
+                    "termSheet": "Term sheet"
+                },
+                "stats": {
+                    "fairValue": "Fair value",
+                    "fairValueAt": "Valued on {date}",
+                    "fairValueIssue": "At issue",
+                    "netMargin": "Net margin",
+                    "netMarginCaption": "Margin − hedging cost, at issue",
+                    "delta": "Delta",
+                    "deltaMissing": "Not computed at each snapshot",
+                    "gain": "Gain to date",
+                    "gainMissing": "Not kept by the snapshot"
+                },
+                "snapshots": {
+                    "title": "Snapshot history",
+                    "description": "Base 100 at issue, one valuation per snapshot",
+                    "descriptionRedeemed": "Base 100 at issue · the curve stops at redemption",
+                    "empty": "No snapshot: “Revalue” adds today’s value.",
+                    "fairValue": "Fair value",
+                    "barrier": "Barrier touched · {date}",
+                    "recalled": "Called · {date}",
+                    "note": "Markers: red = barrier touched, green = called. The delta curve is not kept by snapshots."
+                },
+                "terms": {
+                    "title": "Contract terms",
+                    "description": "Frozen at issue, no longer editable",
+                    "product": "Product",
+                    "underlyings": "Underlyings",
+                    "nominal": "Nominal · maturity",
+                    "nominalValue": "{nominal} · {years} years",
+                    "observation": "Observation",
+                    "observationValue": "{frequency} · {memory} · non-call {nonCall}",
+                    "memoryOn": "memory",
+                    "memoryOff": "no memory",
+                    "nonCallCount": "{count, plural, =0 {none} other {# obs.}}",
+                    "barriers": "Barriers",
+                    "barriersValue": "Call {recall} · protection {protection}",
+                    "price": "Client price · margin",
+                    "priceValue": "{price} · {margin}",
+                    "coupon": "Offered coupon",
+                    "couponValue": "{coupon} per year",
+                    "periodCouponValue": "{coupon} per period",
+                    "participation": "Participation",
+                    "missing": "Not kept"
+                },
+                "timeline": {
+                    "title": "Contract timeline",
+                    "description": "Past observations, call, barrier touched and redemption",
+                    "date": "Date",
+                    "event": "Event",
+                    "status": "Status",
+                    "kind": {
+                        "issue": "Issue",
+                        "observation": "Observation {index}",
+                        "maturity": "Maturity",
+                        "barrier": "Protection barrier",
+                        "redemption": "Redemption"
+                    },
+                    "statuses": {
+                        "past": "Past",
+                        "upcoming": "Upcoming",
+                        "notRecalled": "Not called",
+                        "recalled": "Called",
+                        "barrierTouched": "Touched",
+                        "redeemed": "Redeemed"
+                    },
+                    "details": {
+                        "issue": "Terms frozen · client price {price}",
+                        "observation": "Called if the worst underlying is at {recall} or more · cumulative coupon {coupon}",
+                        "maturity": "Last observation · cumulative coupon {coupon}",
+                        "barrier": "Seen touched on this date",
+                        "redemption": "Capital {nominal} repaid, the product is stopped"
+                    },
+                    "detail": "Detail"
+                },
+                "tracking": {
+                    "title": "Automatic tracking",
+                    "description": "One snapshot per business day, with no action from you",
+                    "label": "Automatic tracking",
+                    "hint": "Revalues the product every day after the close",
+                    "next": "Next snapshot: tomorrow after the close"
+                }
+            },
+            "stress": {
+                "title": "Stress · four fixed scenarios",
+                "description": "Immediate repricing of the product, offered terms held fixed",
+                "columns": {
+                    "scenario": "Scenario",
+                    "definition": "Definition",
+                    "price": "Price",
+                    "change": "Change"
+                },
+                "label": {
+                    "MARKET": "Market {shock}",
+                    "VOLATILITY": "Volatility +{points} pts",
+                    "RATE": "Rate +{points} pt",
+                    "TIME": "{years, plural, one {+# year elapsed} other {+# years elapsed}}"
+                },
+                "short": {
+                    "MARKET": "market",
+                    "VOLATILITY": "volatility",
+                    "RATE": "rate",
+                    "TIME": "time"
+                },
+                "definition": {
+                    "MARKET": "Underlying {shock}",
+                    "VOLATILITY": "{from} → {to}",
+                    "RATE": "{from} → {to}",
+                    "TIME": "{years, plural, one {One year goes by} other {# years go by}}"
+                },
+                "reference": "Reference",
+                "noShock": "No shock",
+                "unavailable": "Not available",
+                "note": "Fixed scenarios, not adjustable: one factor moves at a time and the offered terms stay those of the result. “Not available”: a year elapsed is not computed when the maturity is one year or less.",
+                "missing": "Stress not computed for this result: run the pricing again to get it."
+            },
+            "termSheet": {
+                "metaTitle": "Term sheet",
+                "title": "Term sheet · {name}",
+                "description": "Sheet of a saved product · web page · educational document, not an issuance document",
+                "back": "Back to the product",
+                "stats": {
+                    "fairValue": "Fair value",
+                    "fairValueCaption": "As of {date}",
+                    "clientPrice": "Client price",
+                    "clientRatio": "Notional",
+                    "clientPriceCaption": "Notional {nominal}",
+                    "margin": "Margin",
+                    "marginCaption": "Before hedging costs",
+                    "worstStress": "Worst stress",
+                    "worstStressNone": "No shock lowers the value",
+                    "worstStressCaption": "Value {price} · {shock}"
+                },
+                "characteristics": {
+                    "title": "Features",
+                    "description": "What the product promises",
+                    "type": "Type",
+                    "underlyings": "Underlyings",
+                    "currency": "Currency",
+                    "nominal": "Notional",
+                    "startDate": "Start date",
+                    "maturity": "Maturity",
+                    "maturityValue": "{years} years",
+                    "protection": "Capital protection",
+                    "protectionValue": "{guarantee} at maturity",
+                    "participation": "Participation",
+                    "participationValue": "{participation} of the rise",
+                    "barriers": "Barriers",
+                    "barriersValue": "Recall {recall} · protection {protection}",
+                    "coupon": "Offered coupon",
+                    "couponValue": "{coupon} per year",
+                    "clientPrice": "Client price",
+                    "issuer": "Issuer",
+                    "issuerValue": "Fictitious · credit not modelled"
+                },
+                "performance": {
+                    "title": "Performance scenarios at maturity",
+                    "description": "Fixed final underlying level, redemption and annual return",
+                    "columns": {
+                        "scenario": "Scenario",
+                        "underlying": "Underlying",
+                        "redemption": "Redemption",
+                        "duration": "Duration",
+                        "annual": "Per year"
+                    },
+                    "scenarios": {
+                        "UNFAVORABLE": "Unfavorable",
+                        "NEUTRAL": "Neutral",
+                        "FAVORABLE": "Favorable"
+                    },
+                    "note": "Fixed scenarios, not a promise: an autocallable is recalled at the first allowed observation if the final level reaches its threshold.",
+                    "missing": "Scenarios not computed for this result: run the pricing again to get them."
+                },
+                "risks": {
+                    "title": "Risks",
+                    "description": "To read before any decision",
+                    "codes": {
+                        "EARLY_EXIT": "Exit before maturity: the price follows the market and the protection does not apply ({change} in the worst stress).",
+                        "ISSUER_CREDIT": "Issuer credit risk: not modelled in this sheet.",
+                        "CAPPED_PARTICIPATION": "Gain limited to {participation} of the underlying’s rise.",
+                        "DIVIDENDS_NOT_RECEIVED": "The underlying’s dividends are not received.",
+                        "RATE_RISE": "Rising rates: the value falls before maturity ({change} for +1 point).",
+                        "CAPITAL_PROTECTION_AT_MATURITY": "Capital protection ({guarantee} of the notional) applies at maturity only.",
+                        "LOSS_BELOW_BARRIER": "Capital loss if the underlying ends below {level} of its initial level.",
+                        "EARLY_RECALL": "Early recall possible: the capital comes back sooner and must be reinvested, without the remaining coupons."
+                    }
+                }
+            }
+        }
+    },
+    "home": {
+        "metaTitle": "Azimut — Market simulator",
+        "metaDescription": "Explore the markets, test your strategies and manage a virtual portfolio, with no real money.",
+        "intro": "A simulated financial market platform to learn to invest without risk: explore prices, test your strategies on the past and practise with a virtual portfolio.",
+        "cta": "Open the app",
+        "disclaimer": "Educational project: no real transactions, no financial advice.",
+        "features": {
+            "market": {
+                "title": "Market",
+                "description": "Search for a symbol, see its price and its price history on a chart."
+            },
+            "backtests": {
+                "title": "Backtests",
+                "description": "Replay a strategy (lump sum or monthly DCA) on historical data and measure return and drawdown."
+            },
+            "portfolio": {
+                "title": "Virtual portfolio",
+                "description": "Coming soon: place orders with a fictional balance and follow your positions in real time."
+            }
+        }
+    },
+    "risk": {
+        "title": "Risk · {name}",
+        "titleEmpty": "Risk",
+        "computed": "Computed",
+        "subtitle": "{allocations} · {period} · daily returns",
+        "states": {
+            "empty": "Choose a completed backtest to see where its risk comes from.",
+            "insufficientData": "Fewer than 250 trading days shared by every asset: risk is not computed.",
+            "unavailable": "This result has no computed risk yet. Run the backtest again to compute it.",
+            "rerun": "Run the backtest again",
+            "error": "Risk could not be loaded."
+        },
+        "stats": {
+            "volatility": "Annualized volatility",
+            "period": "period",
+            "volatilityCaption": "On daily returns",
+            "var": "VaR 95%",
+            "cvar": "CVaR 95%",
+            "historical": "historical",
+            "varCaption": "Historical, one day · 1 day in 20 is worse",
+            "cvarCaption": "Historical, one day · beyond the VaR",
+            "concentration": "Concentration",
+            "hhi": "HHI {value}",
+            "concentrationCaption": "Max weight · {count} effective assets"
+        },
+        "matrix": {
+            "title": "Correlation matrix",
+            "description": "Correlation of daily returns, from −1 to +1",
+            "reading": "{first} and {second} move together ({correlation}): holding both adds little diversification."
+        },
+        "contributions": {
+            "title": "Risk contribution",
+            "description": "Share of total volatility brought by each asset",
+            "row": "Weight {weight} · Risk {risk}",
+            "total": "Total of contributions",
+            "reading": "Reading: {symbol} is {weight} of the capital but {risk} of the risk."
+        },
+        "constraint": {
+            "title": "Drawdown constraint",
+            "description": "Checked on the backtest history · only constraint of the MVP",
+            "limit": "Maximum accepted drawdown (%)",
+            "check": "Check",
+            "invalid": "Enter a whole number from 1 to 99%.",
+            "columns": {
+                "check": "Check",
+                "limit": "Limit",
+                "measured": "Measured",
+                "status": "Status"
+            },
+            "current": "Current",
+            "previous": "Previous · {limit}",
+            "respected": "Respected",
+            "violated": "Not respected",
+            "disclaimer": "The past does not guarantee the future: a limit respected on history may be exceeded tomorrow."
+        },
+        "exposures": {
+            "title": "Exposures by asset",
+            "description": "Weight, own volatility and share of risk",
+            "columns": {
+                "asset": "Asset",
+                "weight": "Weight",
+                "volatility": "Volatility",
+                "share": "Share of risk"
+            },
+            "total": "Total",
+            "note": "Exposures by sector and region: not available in this version."
+        }
+    },
+    "notifications": {
+        "unread": "{count, plural, one {# unread} other {# unread}}",
+        "markAllRead": "Mark all as read",
+        "close": "Close",
+        "view": "View",
+        "retention": "Kept for {days} days",
+        "loadError": "Could not load notifications.",
+        "empty": "No notifications.",
+        "tabs": {
+            "all": "All · {count}",
+            "unread": "Unread · {count}",
+            "BACKTESTS": "Backtests",
+            "RISK": "Risk"
+        },
+        "groups": {
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "week": "This week",
+            "older": "Older"
+        },
+        "categories": {
+            "BACKTESTS": "Backtests",
+            "RISK": "Risk"
+        },
+        "types": {
+            "BACKTEST_COMPLETED": {
+                "title": "Backtest completed",
+                "detail": "{name} · CAGR {cagr}, Sharpe {sharpe}, max drawdown {drawdown}"
+            },
+            "BACKTEST_FAILED": {
+                "title": "Backtest failed",
+                "detail": "{name} · {reason}"
+            },
+            "RISK_CONSTRAINT_VIOLATED": {
+                "title": "Constraint not met",
+                "detail": "{name} · drawdown {drawdown} for a limit of {limit}"
+            },
+            "PROJECTION_COMPLETED": {
+                "title": "Projection completed",
+                "detail": "{name} · {scenarios} paths · loss probability {lossProbability}"
+            },
+            "STRUCTURED_PRODUCT_EVENT": {
+                "title": "Structured product",
+                "detail": {
+                    "RECALLED": "{name} · called on {date}, the product is redeemed",
+                    "BARRIER_TOUCHED": "{name} · protection barrier touched on {date}",
+                    "MATURITY_NEAR": "{name} · matures on {date}"
+                }
+            },
+            "PRICING_COMPLETED": {
+                "title": "Calculation finished",
+                "detail": "{kind} · the result is ready"
+            },
+            "PRICING_FAILED": {
+                "title": "Calculation failed",
+                "detail": "{kind} · the calculation did not complete, run it again"
+            },
+            "PRICING_KINDS": {
+                "BOND": "Bond",
+                "OPTION": "Option",
+                "OPTION_CHAIN": "Option chain",
+                "OPTION_MC": "Monte Carlo option",
+                "STRUCTURED": "Structured product"
+            }
+        }
+    },
+    "monitoring": {
+        "stats": {
+            "available": "Available services",
+            "availableValue": "{up} / {total}",
+            "availableCaption": "readiness green",
+            "degraded": "Degraded",
+            "degradedCaption": "dependency down",
+            "down": "Offline",
+            "interval": "Interval",
+            "intervalCaption": "automatic refresh"
+        },
+        "services": {
+            "title": "Services",
+            "subtitle": "/readiness probes · every {interval}",
+            "downBadge": "{count, plural, one {# service offline} other {# services offline}}"
+        },
+        "states": {
+            "up": "Operational",
+            "degraded": "Degraded",
+            "down": "Offline"
+        },
+        "checks": {
+            "database": "Database",
+            "kafka": "Kafka",
+            "provider": "Yahoo"
+        },
+        "dependency": {
+            "ok": "OK",
+            "down": "Down"
+        },
+        "card": {
+            "probe": "/readiness probe",
+            "noResponse": "No response",
+            "latency": "Latency",
+            "milliseconds": "{ms, number} ms",
+            "checked": "Checked {ago}"
+        },
+        "error": {
+            "title": "Service status unavailable",
+            "description": "core-backend did not respond. Retrying automatically in {interval}."
+        }
+    }
+}

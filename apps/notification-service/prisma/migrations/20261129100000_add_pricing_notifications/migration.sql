@@ -1,0 +1,3 @@
+-- AlterEnum
+ALTER TYPE "NotificationType" ADD VALUE 'PRICING_COMPLETED';
+ALTER TYPE "NotificationType" ADD VALUE 'PRICING_FAILED';

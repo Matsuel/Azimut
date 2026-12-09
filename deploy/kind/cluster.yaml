@@ -1,0 +1,21 @@
+# Cluster kind local : un seul nœud (control-plane) qui sert aussi à faire tourner les pods.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: azimut
+nodes:
+  - role: control-plane
+    # Étiquette lue par ingress-nginx (valeurs kind) : le contrôleur se place sur ce nœud
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    # Les ports 80 et 443 du Mac arrivent sur le nœud : http://dev.azimut.localtest.me ouvre le web sans port-forward
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP

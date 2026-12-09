@@ -1,0 +1,17 @@
+{{- range .Values.databases }}
+---
+# Instance `{{ .name }}-db` : service en lecture-écriture `{{ .name }}-db-rw`, Secret `{{ .name }}-db-app`
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .name }}-db
+spec:
+  instances: 1
+  imageName: {{ $.Values.imageName }}
+  bootstrap:
+    initdb:
+      database: {{ .name }}
+      owner: {{ .name }}
+  storage:
+    size: {{ .storageSize }}
+{{- end }}

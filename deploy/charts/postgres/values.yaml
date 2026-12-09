@@ -1,0 +1,10 @@
+# Même version majeure que le docker-compose.yml (postgres:17)
+imageName: ghcr.io/cloudnative-pg/postgresql:17
+
+# Une instance par base : `trading` appartient à core-backend, `notifications` à notification-service (une base, un seul écrivain).
+# L'opérateur crée l'utilisateur, un mot de passe aléatoire et le Secret `<name>-db-app` (clé `uri`) lu par les services.
+databases:
+  - name: trading
+    storageSize: 2Gi
+  - name: notifications
+    storageSize: 1Gi

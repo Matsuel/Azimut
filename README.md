@@ -1,6 +1,6 @@
-# MarketFlow — Distributed Exchange Simulator
+# Azimut — Distributed Portfolio Lab
 
-> Plateforme de marché financier **simulée**, distribuée et pilotée par événements. Projet de mastère conçu pour démontrer des choix d’architecture, de fiabilité et d’exploitation — sans prétendre reproduire une bourse réelle ni fournir un conseil financier.
+> Laboratoire **simulé** de stratégie et de gestion de portefeuille, distribué et piloté par événements. Projet de mastère conçu pour apprendre et démontrer les concepts de la gestion d’actifs (backtest, risque, optimisation, projection) ainsi que des choix d’architecture, de fiabilité et d’exploitation — sans prétendre reproduire une plateforme professionnelle ni fournir un conseil financier.
 
 ## Table des matières
 
@@ -17,6 +17,7 @@
 - [Données et stockages](#données-et-stockages)
 - [API et temps réel](#api-et-temps-réel)
 - [Portfolio Management Lab : portefeuille, risque et optimisation](#portfolio-management-lab--portefeuille-risque-et-optimisation)
+- [Structuration : taux, options et produits structurés](#structuration--taux-options-et-produits-structurés)
 - [Strategy Lab : DCA, backtest et paper trading](#strategy-lab--dca-backtest-et-paper-trading)
 - [Simulation, bots et replay](#simulation-bots-et-replay)
 - [Fiabilité, sécurité et observabilité](#fiabilité-sécurité-et-observabilité)
@@ -29,27 +30,33 @@
 
 ## Vision
 
-MarketFlow simule une place de marché : des utilisateurs et des agents automatisés envoient des ordres d’achat ou de vente ; un moteur de matching les exécute selon des règles déterministes ; les positions, le portefeuille et les données de marché sont mis à jour en temps réel.
+Azimut est un laboratoire de portefeuille : l’utilisateur décrit une stratégie (actifs, poids, versements, rebalancement, frais), la simule sur des données historiques, mesure son rendement et son risque, compare des alternatives et projette des scénarios futurs plausibles. Les calculs lourds tournent dans des workers asynchrones pilotés par Kafka.
 
-Le but n’est pas de bâtir une plateforme de trading prête pour la production. Le but est de rendre démontrables, à une échelle maîtrisable, les propriétés d’une infrastructure de marché :
+Le but n’est pas de bâtir un outil de gestion prêt pour la production. Le but est de comprendre, à une échelle maîtrisable, comment une stratégie se comporte selon la période, l’allocation et le niveau de risque, et de rendre démontrables les propriétés d’une architecture distribuée :
 
 - traitement asynchrone et orienté événements ;
-- ordre total et déterminisme là où cela est indispensable ;
-- séparation entre données transactionnelles, données chaudes et analytique ;
-- traçabilité d’un ordre de l’interface jusqu’à son exécution ;
+- calculs financiers purs, déterministes et reproductibles ;
+- séparation entre données transactionnelles, données de marché et analytique ;
+- traçabilité d’une simulation de la demande jusqu’au résultat ;
 - déploiement reproductible et observabilité exploitable.
+
+Le marché simulé (carnet d’ordres, matching engine, trading entre comptes) est un **module bonus** (COULD) : sa conception est conservée dans ce document, mais il ne conditionne ni le MVP ni la soutenance.
+
+Le projet sert aussi de **terrain d’apprentissage pour le métier de structureur** (produits structurés, dérivés actions) : après le moteur de portefeuille et de risque, il couvre les taux, les obligations, les options et la décomposition d’un produit structuré en briques (voir [Structuration](#structuration--taux-options-et-produits-structurés)). Chaque feature est choisie pour faire comprendre un concept ou un outil de ce métier ; celles qui n’y contribuent pas sont reléguées en COULD.
 
 ### Objectifs pédagogiques
 
-1. Concevoir un système où la cohérence d’un carnet d’ordres est prioritaire sur la distribution maximale.
-2. Justifier l’usage de Kafka, PostgreSQL, Redis et ClickHouse par des besoins distincts.
-3. Mettre en place une chaîne de livraison moderne : conteneurs, Kubernetes, Helm et GitOps.
-4. Prouver le comportement par des tests, des métriques, des traces et une démonstration de panne maîtrisée.
+1. Implémenter et expliquer les concepts de gestion de portefeuille : rendement, volatilité, drawdown, Sharpe, corrélation, rebalancement, Monte Carlo.
+2. Comprendre et pricer les briques d’un produit structuré : actualisation et obligations, options, grecques, volatilité implicite, Monte Carlo, décomposition obligation + options.
+3. Concevoir des moteurs de calcul purs, testés et reproductibles, séparés de l’orchestration.
+4. Justifier l’usage de Kafka, PostgreSQL, Redis et ClickHouse par des besoins distincts.
+5. Mettre en place une chaîne de livraison moderne : conteneurs, Kubernetes, Helm, CI/CD et GitOps.
+6. Prouver le comportement par des tests, des métriques, des traces et une démonstration de panne maîtrisée.
 
 ### Hors périmètre
 
 - argent réel, courtage, KYC/AML, fiscalité, conformité financière ou conservation d’actifs ;
-- options, marge, liquidation, multi-devises, haute fréquence et latence microseconde ;
+- négociation d’options (ordres, marge, exercice, liquidation) : les options sont **pricées et analysées**, jamais échangées ; multi-devises dans les comptes, haute fréquence et latence microseconde ;
 - microservices pour le principe : le MVP conserve peu de services et des frontières nettes.
 
 ## Périmètre et priorités
@@ -64,34 +71,40 @@ Les étiquettes suivantes évitent de sacrifier un projet fini à une architectu
 
 ### MVP réaliste (MUST)
 
-- Un marché simulé, avec **un seul instrument** (`ACME-EUR`) et une monnaie virtuelle (`EUR`).
-- Comptes de démonstration, portefeuille virtuel et solde initial fixe.
-- Ordres limités `BUY`/`SELL`, création et annulation.
-- Carnet d’ordres centralisé par instrument, priorité prix-temps, exécutions partielles.
-- Publication d’événements Kafka et projection de portefeuille transactionnelle.
-- Interface Next.js : graphique simple, carnet, derniers échanges, portefeuille, formulaire d’ordre.
-- Mises à jour WebSocket, Docker Compose local, tests essentiels et tableau Grafana de base.
+- Comptes authentifiés, recherche d’actifs et graphiques historiques servis par Azimut.
+- Backtest asynchrone via Kafka : DCA ou investissement unique, frais, courbe de valeur, transactions simulées, comparaison DCA / investissement unique.
+- Portefeuille multi-actifs avec poids, rebalancement et benchmark.
+- Métriques : CAGR, volatilité, max drawdown, durée de récupération, Sharpe.
+- Résultats reproductibles (moteur pur, tests automatisés) et hypothèses affichées (période, devise, frais, règle d’exécution, source des données).
+- Docker Compose local, tests essentiels et tableau Grafana de base.
 
 ### Après le MVP
 
-- **SHOULD** : plusieurs instruments, bots, replay, ClickHouse, Kubernetes, Helm, CI/CD, OpenTelemetry et GitOps.
-- **COULD** : MinIO, chaos engineering avancé, Keycloak, scénarios de backtesting complets, multi-région simulée.
+- **SHOULD** : dividendes et splits, métriques glissantes, Risk Engine, projection Monte Carlo, taux et obligations, options (Black-Scholes, grecques, volatilité implicite), pricing Monte Carlo, produits structurés avec term sheet, ClickHouse, Kubernetes, Helm, CI/CD, OpenTelemetry et GitOps.
+- **COULD** : optimisation d’allocations, paper trading, notifications, profils de clients fictifs, couverture delta (delta-hedging), options exotiques au-delà de la barrière, marché simulé (carnet d’ordres, matching engine, bots, replay), MinIO, chaos engineering avancé, Keycloak, multi-région simulée.
 
 ## Fonctionnalités
 
 | Domaine | MUST | SHOULD | COULD |
 | --- | --- | --- | --- |
-| Trading | Ordres limités, annulation, remplissages partiels | Ordres au marché, expiration, plusieurs instruments | Stop orders, auctions d’ouverture/clôture |
-| Marché | Carnet L2, derniers trades, prix de référence | OHLCV et profondeur configurable | Indicateurs techniques |
-| Portefeuille | Cash réservé, positions, P&L simple | P&L réalisé/non réalisé, historique | Risque et limites par compte |
-| Strategy Lab | Backtest DCA historique, frais, comparaison DCA/investissement unique | Portefeuille virtuel planifié à partir d’aujourd’hui, plusieurs actifs, dividendes | Rééquilibrage et scénarios de crise personnalisés |
-| Simulation | Prix initial et bots simples | Scénarios de volatilité, seed déterministe | Modèles statistiques plus riches |
+| Strategy Lab | Backtest DCA / investissement unique, frais, comparaison des deux | Dividendes et splits | Paper trading à partir d’aujourd’hui, scénarios de crise personnalisés |
+| Portefeuille | Poids, rebalancement, benchmark, CAGR, volatilité, drawdown, Sharpe | Métriques glissantes, comparaison de dates de départ, effet devise | Attribution de performance |
+| Risque | Drawdown et durée de récupération | Corrélations, VaR/CVaR, contribution au risque, contraintes, stress de scénarios | Analyse factorielle |
+| Projection | — | Monte Carlo seedé (moteur réutilisé pour le pricing) | Objectifs financiers et taux de retrait |
+| Taux et obligations | — | Courbe de taux, actualisation, prix d’obligation, duration, zéro-coupon | Convexité |
+| Options | — | Payoffs, Black-Scholes, grecques, volatilité implicite, smile et surface | Options américaines |
+| Produits structurés | — | Décomposition en briques, capital garanti, reverse convertible, autocallable, juste valeur contre prix client, term sheet | Worst-of, couverture delta (delta-hedging) |
+| Optimisation | — | — | Explorateur d’allocations, frontière efficiente, validation hors échantillon |
+| Notifications | — | — | Toaster, page dédiée, lu / non lu, préférences par type, e-mail |
+| Marché simulé (bonus) | — | — | Carnet d’ordres, ordres limités, matching engine, bots, replay |
 | Exploitation | Logs, métriques et dashboard minimal | Traces distribuées, alertes | Chaos testing programmé |
 | Déploiement | Compose local | Kubernetes + Helm + Argo CD | Environnement éphémère par PR |
 
 ## Architecture cible
 
-Le front-end ne parle jamais directement au moteur de matching **ni à un fournisseur de données externe**. Il lit exclusivement les API et WebSockets de MarketFlow. Les commandes synchrones passent par une API ; les faits de marché circulent ensuite comme événements. Kafka est le journal d’intégration, pas une base de données ni un RPC déguisé.
+> Le schéma ci-dessous inclut le module bonus « marché simulé » (matching engine). Dans le MVP, le calcul asynchrone est porté par `backtest-engine` (consomme `backtest.requested`, publie le résultat) et les données de marché par `market-service`, appelé via le proxy du `core-backend`.
+
+Le front-end ne parle jamais directement au moteur de matching **ni à un fournisseur de données externe**. Il lit exclusivement les API et WebSockets de Azimut. Les commandes synchrones passent par une API ; les faits de marché circulent ensuite comme événements. Kafka est le journal d’intégration, pas une base de données ni un RPC déguisé.
 
 ```text
                        ┌────────────────────┐
@@ -100,7 +113,7 @@ Le front-end ne parle jamais directement au moteur de matching **ni à un fourni
                     HTTPS/REST │       │ WebSocket
                                ▼       │
                   ┌────────────────────▼───────────────────┐
-                  │ Core backend MarketFlow                 │
+                  │ Core backend Azimut                 │
                   │ API • auth • portefeuilles • admin      │
                   │ consumers Kafka • projections • WS      │
                   └───┬───────────────┬───────────────┬─────┘
@@ -122,9 +135,9 @@ Un instrument doit être traité séquentiellement par **une seule instance logi
 
 ## Modèle de données et source de vérité
 
-MarketFlow possède et persiste ses propres données. L’interface n’est pas une simple surcouche de Yahoo Finance : elle affiche le résultat des données écrites et projetées par **ta** plateforme.
+Azimut possède et persiste ses propres données. L’interface n’est pas une simple surcouche de Yahoo Finance : elle affiche le résultat des données écrites et projetées par **ta** plateforme.
 
-| Donnée visible dans l’UI | Source de vérité MarketFlow | Mise à jour |
+| Donnée visible dans l’UI | Source de vérité Azimut | Mise à jour |
 | --- | --- | --- |
 | Compte, profil et droits | `users` / `accounts` dans PostgreSQL ; identité liée au `subject` JWT | Création/connexion et administration |
 | Solde disponible et réservé | `ledger_entries` et projections `accounts` | Réservation, exécution, annulation |
@@ -138,7 +151,7 @@ MarketFlow possède et persiste ses propres données. L’interface n’est pas 
 
 Yahoo Finance peut alimenter l’**importeur de données de référence**, par exemple pour rechercher `AAPL`, enregistrer son nom, son secteur, sa devise et importer des bougies historiques afin de proposer de jolis graphiques. Après import, l’application sert ces données depuis sa propre base et son cache.
 
-Il ne doit ni gérer les comptes, ni détenir les portefeuilles, ni décider les exécutions, ni fournir directement l’état du carnet. Les prix d’exécution, les trades et les portefeuilles restent entièrement simulés et appartiennent à MarketFlow. Prévoir aussi un jeu de données local de démonstration : la démo reste fonctionnelle si le fournisseur externe est indisponible ou si ses conditions d’accès changent.
+Il ne doit ni gérer les comptes, ni détenir les portefeuilles, ni décider les exécutions, ni fournir directement l’état du carnet. Les prix d’exécution, les trades et les portefeuilles restent entièrement simulés et appartiennent à Azimut. Prévoir aussi un jeu de données local de démonstration : la démo reste fonctionnelle si le fournisseur externe est indisponible ou si ses conditions d’accès changent.
 
 ## Stack : quoi utiliser et quand
 
@@ -162,13 +175,15 @@ Il ne doit ni gérer les comptes, ni détenir les portefeuilles, ni décider les
 
 ## Services et responsabilités
 
-Le MVP ne comporte que **trois déploiements**. Le backend est un monolithe modulaire : plus rapide à construire, plus facile à déboguer, tout en gardant Kafka et le matching engine séparés là où la frontière apporte une vraie valeur.
+Le MVP comporte **quatre déploiements**. Le backend est un monolithe modulaire : plus rapide à construire, plus facile à déboguer, tout en gardant les calculs lourds dans un worker séparé là où la frontière apporte une vraie valeur.
 
 | Déploiement | Priorité | Responsabilité | Modules internes / dépendances |
 | --- | --- | --- | --- |
-| `web` | MUST | Pages connexion, portefeuilles, recherche, fiche actif, Strategy Lab et administration | Next.js ; REST + WebSocket du backend |
-| `core-backend` | MUST | Toute l’application métier hors matching : API, autorisation, portefeuilles, ordres, ledger, catalogue, Strategy Lab, admin, logs métier, WebSocket et projections Kafka | Modules `auth`, `portfolio`, `orders`, `market-data`, `instruments`, `strategy-lab`, `admin` ; PostgreSQL, Redis, Kafka |
-| `matching-engine` | MUST | Consomme les commandes ordonnées, maintient les carnets et produit les événements d’ordre/trade | Kafka ; snapshot de récupération PostgreSQL au départ |
+| `web` | MUST | Pages connexion, recherche, fiche actif, Strategy Lab, portefeuilles et rapports | Next.js ; REST + WebSocket du backend |
+| `core-backend` | MUST | Toute l’application métier hors calcul : API, autorisation, portefeuilles, catalogue, Strategy Lab, statuts d’exécution, projections Kafka | Modules `auth`, `portfolio`, `backtest`, `market` ; PostgreSQL, Kafka |
+| `backtest-engine` | MUST | Worker Kafka sans HTTP ni base : calcule backtests, métriques, projections et optimisations, publie le résultat | Kafka ; données de marché |
+| `market-service` | MUST | Données de marché (recherche, historiques), appelé uniquement via le proxy du `core-backend` | yahoo-finance2 |
+| `matching-engine` | COULD | Module bonus : consomme les commandes ordonnées, maintient les carnets et produit les événements d’ordre/trade | Kafka ; snapshot de récupération PostgreSQL au départ |
 
 Les éléments suivants ne sont **pas** des services permanents :
 
@@ -176,13 +191,15 @@ Les éléments suivants ne sont **pas** des services permanents :
 | --- | --- | --- |
 | `reference-data-import` | SHOULD | Commande planifiée ou manuelle qui importe instruments, informations et bougies dans PostgreSQL. |
 | `strategy-scheduler` | SHOULD | Déclenche les échéances des stratégies de paper trading ; le calcul reste dans le module `strategy-lab`. |
-| `market-bots` | SHOULD | Module/worker lancé pour une session de simulation ; utilise les mêmes commandes que les utilisateurs. |
+| `market-bots` | COULD | Module/worker lancé pour une session de simulation ; utilise les mêmes commandes que les utilisateurs. |
 | `replay` | SHOULD | Commande de maintenance qui rejoue un scénario isolé. |
 | `analytics-export` | COULD | Consumer déclenché seulement lorsque ClickHouse est réellement introduit. |
 
 Ainsi, `portfolio-projector`, `market-data-projector`, `analytics-projector`, `risk-service` et `api-gateway` **ne sont pas des microservices séparés**. Les deux premiers sont des consumers/modules du `core-backend`; l’analytique et le risque restent des extensions futures. PostgreSQL, Redis et Kafka sont des dépendances d’infrastructure, pas des services métier supplémentaires à développer.
 
 ## Cycle de vie d’un ordre
+
+> Module bonus « marché simulé » (COULD).
 
 ```text
 1. UI -> POST /v1/orders (JWT + Idempotency-Key)
@@ -200,6 +217,8 @@ L’API répond **`202 Accepted`** après persistance de la commande et publicat
 Éviter le double problème « ligne écrite en base mais message non publié » : dans une transaction PostgreSQL, créer l’ordre/réservation **et** une ligne `outbox`. Un relay publie ensuite cette ligne vers Kafka puis la marque comme publiée. C’est plus réaliste qu’une prétendue transaction distribuée PostgreSQL–Kafka.
 
 ## Matching engine et carnet d’ordres
+
+> Module bonus « marché simulé » (COULD).
 
 ### Pourquoi ce service existe
 
@@ -376,9 +395,9 @@ Le ledger est append-only ; les positions et soldes sont des projections pratiqu
 | `GET` | `/v1/markets/{instrumentId}/order-book` | Snapshot cohérent du carnet. |
 | `GET` | `/v1/markets/{instrumentId}/trades` | Derniers échanges. |
 | `GET` | `/v1/portfolio` | Cash, positions, P&L. |
-| `GET` | `/v1/instruments?query=apple` | Recherche dans le catalogue **stocké par MarketFlow**. |
+| `GET` | `/v1/instruments?query=apple` | Recherche dans le catalogue **stocké par Azimut**. |
 | `GET` | `/v1/instruments/{instrumentId}` | Fiche instrument, informations et provenance de référence. |
-| `GET` | `/v1/instruments/{instrumentId}/candles?interval=1d` | Bougies historiques depuis la base MarketFlow. |
+| `GET` | `/v1/instruments/{instrumentId}/candles?interval=1d` | Bougies historiques depuis la base Azimut. |
 | `POST` | `/v1/strategies/backtests` | Crée et lance un backtest DCA historique. |
 | `GET` | `/v1/backtests/{runId}` | Résultat, séries graphiques et transactions simulées d’un backtest. |
 | `POST` | `/v1/strategies` | Crée une stratégie de paper trading à partir d’aujourd’hui. |
@@ -393,6 +412,8 @@ Canal unique `/v1/ws`, authentifié lors de la connexion. Le client s’abonne �
 ```json
 { "action": "subscribe", "channels": ["book:ACME-EUR", "trades:ACME-EUR", "portfolio"] }
 ```
+
+Les notifications ne passent pas par ce canal : elles sont poussées en SSE (`GET /api/notifications/stream`, voir [Notifications](#notifications)).
 
 Chaque message de carnet contient `marketSequence`. À la reconnexion, le client récupère un snapshot REST, puis ignore les deltas antérieurs ou égaux à cette séquence. Prévoir heartbeat, limites de souscription et backpressure (un client lent reçoit un nouveau snapshot plutôt qu’une file infinie).
 
@@ -516,7 +537,9 @@ Drawdown cible : <= 15 %
 
 Le résultat doit montrer **si la stratégie historique respecte ou non la contrainte**, sans présenter cette contrainte comme une garantie pour le futur.
 
-### V3 : Portfolio Optimizer
+### V3 : Portfolio Optimizer (COULD)
+
+> Reclassé COULD : utile pour comprendre le compromis rendement/risque, mais éloigné du métier de structureur. À faire après la structuration, dans une version minimale (Max Sharpe et min variance).
 
 Après validation du Risk Engine, ajouter une optimisation sous contraintes.
 
@@ -540,7 +563,36 @@ tout en maximisant une métrique choisie.
 
 Les optimisations doivent toujours être testées sur une période différente de celle utilisée pour choisir les paramètres afin de limiter le **surapprentissage**.
 
-### V4 : profils de clients fictifs
+#### Explorateur d'allocations
+
+Première forme concrète de l'optimiseur : à partir d'un panier choisi par l'utilisateur (par exemple `AAPL` + `MSFT`), tester automatiquement de nombreuses répartitions et montrer laquelle a offert le meilleur compromis rendement/risque.
+
+L'objectif n'est **jamais** « maximiser le rendement passé » : sans contrainte, la réponse serait toujours 100 % sur l'actif qui a le plus monté. Les objectifs proposés sont ajustés du risque :
+
+| Objectif | Question |
+| --- | --- |
+| Max Sharpe | Quel mix offre le meilleur rendement par unité de volatilité ? |
+| Min variance | Quel mix fluctue le moins ? |
+| Risk parity | Quel mix fait contribuer chaque actif autant au risque ? |
+| Rendement sous contrainte | Quel mix rapporte le plus avec, par exemple, un drawdown ≤ 20 % ? |
+
+Fonctionnement :
+
+```text
+1. Balayage   : grille de poids (pas de 5 %) → un backtest par mix, calculé dans backtest-engine
+2. Frontière  : chaque mix placé sur un graphe volatilité / rendement (frontière efficiente)
+3. Validation : allocation choisie sur la période d'apprentissage (ex. 2010 → 2018),
+                rejouée sur la période de test (ex. 2019 → 2025) et comparée au mix équipondéré
+4. Robustesse : même optimisation sur plusieurs dates de départ ; une allocation instable est signalée
+```
+
+Prérequis dans le moteur actuel : poids par actif dans `backtest.requested`, rebalancement périodique (sinon l'allocation dérive), et métriques CAGR, volatilité et Sharpe.
+
+Le résultat est formulé au passé (« ce mix **aurait** offert… ») avec sa performance hors échantillon face au mix équipondéré. Si l'allocation optimisée ne bat pas ce mix naïf sur la période de test, l'interface le dit explicitement.
+
+### V4 : profils de clients fictifs (COULD)
+
+> Reclassé COULD : relève de l’adéquation client en gestion privée, pas de la structuration.
 
 Créer plusieurs profils pédagogiques :
 
@@ -580,6 +632,8 @@ Ces profils sont fictifs et ne constituent pas une fonctionnalité de conseil fi
 
 ### V5 : reporting gestionnaire
 
+> Remplacé pour la structuration par la **term sheet** d’un produit (voir [Structuration](#structuration--taux-options-et-produits-structurés)). Le rapport gestionnaire de portefeuille reste utile comme base, sans priorité propre.
+
 Générer un rapport lisible contenant :
 
 - allocation actuelle ;
@@ -597,7 +651,9 @@ Le rapport doit permettre de répondre simplement à :
 
 > « Qu'est-ce qui s'est passé avec ce portefeuille et quel risque a été pris pour obtenir cette performance ? »
 
-### V6 : paper trading
+### V6 : paper trading (COULD)
+
+> Reclassé COULD : peu de valeur d’apprentissage pour la structuration.
 
 Une fois les simulations historiques fiables, permettre de lancer une stratégie **à partir d'aujourd'hui** avec de l'argent virtuel.
 
@@ -615,6 +671,92 @@ PAPER TRADING
 
 Le second ne prédit pas le futur : il mesure uniquement ce qui se passe après le lancement.
 
+### Extensions d'analyse
+
+Ces analyses complètent le backtest sans le remplacer. Tous les calculs vivent dans `backtest-engine/engine/` ; le web ne fait qu'afficher.
+
+#### Métriques glissantes
+
+Un backtest donne un seul résultat pour une seule date d'entrée. Les métriques glissantes calculent le rendement, la volatilité et le drawdown sur **toutes les fenêtres** d'une durée donnée (1, 3 ou 5 ans) contenues dans la période.
+
+Question traitée :
+
+> « Dans le pire des cas, combien un investisseur entré au mauvais moment a-t-il perdu sur 3 ans ? »
+
+Affichage : courbe du rendement glissant et distribution (pire, médiane, meilleure fenêtre, part des fenêtres négatives).
+
+#### Projection Monte Carlo
+
+Le backtest raconte **le** passé ; la projection Monte Carlo montre **les** futurs plausibles construits à partir de ce passé :
+
+```text
+1. Rendements journaliers historiques de l'allocation (sur la période choisie)
+2. Construction d'une trajectoire future en tirant ces rendements au hasard (bootstrap par blocs,
+   pour conserver une partie de l'enchaînement des jours)
+3. Répétition sur 10 000 trajectoires
+4. Lecture de la distribution : percentiles 10 / 50 / 90, probabilité de perte, valeur finale
+```
+
+- Affichage en **fan chart** : médiane et bandes de percentiles dans le temps.
+- La simulation prend une **seed** explicite : même seed et mêmes entrées donnent le même résultat, ce qui rend le moteur testable.
+- Limite à afficher : les scénarios ne contiennent que des rendements déjà observés ; une crise plus grave que l'historique n'y figure pas.
+
+Le même moteur servira plus tard au pricing de produits structurés (moyenne actualisée des gains sur des trajectoires simulées).
+
+#### Objectif financier et taux de retrait (COULD)
+
+Extension de la projection Monte Carlo : des flux sont ajoutés à chaque trajectoire simulée.
+
+```text
+Retrait   : 300 000 €, retrait de 1 200 €/mois pendant 30 ans
+            → probabilité que le capital ne soit jamais épuisé
+Objectif  : atteindre 100 000 € en 15 ans
+            → versement mensuel nécessaire pour 80 % de probabilité de succès
+```
+
+Le résultat est une probabilité calculée sur des scénarios historiques, jamais une promesse.
+
+#### Effet devise
+
+Un investisseur en euros qui détient une action cotée en dollars subit aussi la variation EUR/USD. L'analyse convertit chaque cours dans la devise de l'investisseur avec le taux de change du jour et compare :
+
+```text
+Rendement de l'actif en devise locale (USD)
+Rendement vu par l'investisseur (EUR)
+Contribution du change = différence entre les deux
+```
+
+Il s'agit uniquement d'une conversion analytique des historiques : les comptes, le ledger et le marché simulé restent mono-devise (`EUR`), conformément au hors périmètre.
+
+### Notifications (COULD)
+
+> Reclassé COULD : confort d’interface sans valeur d’apprentissage financier.
+
+Les simulations sont asynchrones : l’utilisateur doit être prévenu quand un résultat arrive ou qu’un signal mérite son attention, sans rester sur la page concernée.
+
+Sources, toutes issues d’événements déjà produits par le système :
+
+| Événement | Notification |
+| --- | --- |
+| `backtest.completed` / `backtest.failed` | « Backtest terminé » ou « Backtest en échec », avec lien vers le résultat |
+| Contrainte de risque non respectée | « Contrainte non respectée » sur le portefeuille concerné |
+| Échéance de paper trading (versement, rebalancement) | « Versement exécuté », « Rebalancement effectué » |
+| Rapport généré | « Rapport T3 disponible » |
+
+Fonctionnement :
+
+```text
+core-backend (transition gardée appliquée) → `notification.requested` → notification-service
+    → ligne `notifications` (base propre, idempotente par `dedupKey`) → push SSE → toaster côté web
+```
+
+- **Toaster** : si l’utilisateur est sur une autre page, la notification s’affiche en bas à droite de l’écran (empilement, fermeture automatique, action « Voir »).
+- **Page dédiée** `Notifications` (menu de la sidebar, avec compteur de non lues) : liste complète, filtres par type, état lu / non lu, « Tout marquer comme lu ».
+- Le `notification-service` (base `notifications` propre) est seul propriétaire des notifications (création, état lu, purge) ; `core-backend` publie l’événement et relaie l’API et le flux SSE ; le web ne fait qu’afficher.
+- Types : `BACKTEST_COMPLETED`, `BACKTEST_FAILED`, `RISK_CONSTRAINT_VIOLATED`, `PROJECTION_COMPLETED`, `STRUCTURED_PRODUCT_EVENT`, `PRICING_COMPLETED`, `PRICING_FAILED` ; l’événement porte des valeurs chiffrées, le web traduit.
+- Une notification rejouée (Kafka at-least-once) ne crée pas de doublon : clé unique sur `dedupKey`.
+- Conservation : 90 jours (purge périodique).
+
 ### Principes de validité des backtests
 
 Le moteur de backtest doit explicitement lutter contre les biais classiques.
@@ -625,12 +767,18 @@ Ne jamais utiliser une information qui n'était pas disponible au moment de la d
 
 Exemple : si la décision est prise avant l'ouverture, ne pas exécuter artificiellement au cours de clôture connu plus tard.
 
-Le MVP doit utiliser une règle explicite d'exécution, par exemple :
+Le MVP utilise une règle explicite d'exécution, qui dépend de la nature de la décision :
 
 ```text
-Décision à la date T
-→ exécution au prochain prix d'ouverture disponible
+Décision planifiée (versement DCA, rebalancement à date fixe)
+→ connue à l'avance, indépendante des cours
+→ exécution à la clôture du jour de bourse de l'échéance
+
+Décision qui dépend d'un cours (signal, seuil, indicateur calculé sur la clôture T)
+→ exécution au plus tôt au jour de bourse suivant (T+1)
 ```
+
+Le MVP ne contient que des décisions planifiées : l'exécution à la clôture du jour de l'échéance n'utilise aucune information future. La règle T+1 s'appliquera dès qu'une stratégie décidera à partir des prix.
 
 #### Survivorship bias
 
@@ -672,7 +820,7 @@ Le projet peut s'inspirer des fonctionnalités de plateformes publiques comme :
 - **Portfolio Visualizer** : analyse et backtest de portefeuilles ;
 - **QuantConnect** : backtesting et analyse de stratégies programmatiques.
 
-Ces plateformes servent de **références fonctionnelles**. MarketFlow ne cherche pas à les copier ; l'objectif est de construire une version cohérente avec les objectifs pédagogiques du projet et l'architecture distribuée déjà prévue.
+Ces plateformes servent de **références fonctionnelles**. Azimut ne cherche pas à les copier ; l'objectif est de construire une version cohérente avec les objectifs pédagogiques du projet et l'architecture distribuée déjà prévue.
 
 ### Ordre de développement recommandé
 
@@ -687,49 +835,90 @@ Ne pas commencer par l'optimisation ou Kubernetes.
         ↓
 4. Métriques de performance
         ↓
-5. Comparaison de dates de départ
+5. Comparaison de dates de départ, dividendes, splits
         ↓
 6. Risk Engine
         ↓
-7. Optimisation sous contraintes
+7. Projection Monte Carlo
         ↓
-8. Profils de clients fictifs
+8. Taux et obligations
         ↓
-9. Reporting
+9. Options : Black-Scholes, grecques, volatilité implicite
         ↓
-10. Paper trading
+10. Pricing Monte Carlo et produits structurés, term sheet
         ↓
-11. Architecture distribuée avancée
+11. Plateforme de déploiement : CI/CD, Kubernetes, Helm, GitOps, observabilité
+        ↓
+12. Résilience et soutenance
 ```
+
+Optimisation, paper trading, notifications, profils de clients et couverture delta sont des extensions (COULD), à insérer seulement si le calendrier le permet.
 
 Le **backtest est la priorité absolue** : tant que son résultat n'est pas reproductible, explicable et correctement testé, il ne faut pas construire l'optimiseur au-dessus.
 
 
+## Structuration : taux, options et produits structurés
+
+Objectif : comprendre comment un produit structuré se **décompose, se price et se couvre**. Un produit structuré est, en première approximation, une **obligation** (la part sûre) plus une ou plusieurs **options** (la part de pari encadré). Tous les calculs vivent dans `backtest-engine/engine/` (ou un module `pricing/` voisin, pur et testé) ; le web affiche.
+
+### Briques, dans l’ordre d’apprentissage
+
+| Brique | Ce qu’elle apprend | Contenu |
+| --- | --- | --- |
+| Taux et obligations | Un euro futur vaut moins qu’un euro aujourd’hui | Actualisation `PV = flux / (1 + taux)^années`, courbe de taux interpolée, prix d’une obligation, zéro-coupon, duration |
+| Options vanilles | Payer pour profiter d’une hausse ou d’une baisse sans le risque inverse | Payoffs call et put, Black-Scholes, parité call-put (test de cohérence du moteur), dividendes dans le forward |
+| Grecques | Comment le prix réagit | Delta, gamma, vega, theta, rho |
+| Volatilité implicite | Ce que le marché anticipe, contre ce qui s’est passé | Volatilité implicite calculée **par le moteur** (inversion de Black-Scholes) à partir du prix de marché, smile et surface |
+| Pricing Monte Carlo | Pricer ce qui n’a pas de formule | Moteur Monte Carlo seedé de la projection, validé contre Black-Scholes sur une option européenne, puis option à barrière |
+| Produits structurés | Assembler les briques | Capital garanti (zéro-coupon + call), reverse convertible (coupon + vente de put), autocallable (observations périodiques, barrière), décomposition obligation + options |
+| Juste valeur et marge | D’où vient la rémunération du structureur | Prix théorique contre prix client, marge affichée |
+| Stress de scénarios | Où est l’exposition cachée | Chocs sur le sous-jacent, la volatilité et les taux, lecture de la perte ou du gain |
+| Term sheet | Lire et écrire la fiche d’un produit | Paramètres, scénarios favorable / neutre / défavorable, risques, prix ; remplace le rapport gestionnaire |
+| Couverture delta (COULD) | Pourquoi un prix existe | Simulation de delta-hedging sur historique, P&L de réplication |
+
+### Données
+
+Constat sur `yahoo-finance2` 4.0.4/4.0.5, appel réel sur `SPY` le 2026-11-03 :
+
+- **Chaîne d’options** : 32 échéances, de 2026-11-03 à 2029-01-19 (maturités longues disponibles).
+- **Qualité** : sur l’échéance la plus proche, `bid` et `ask` valent `0` et `impliedVolatility` vaut `0` ou est aberrante pour 91 contrats sur 220 (41 %), même près de la monnaie. Cause non établie : la séance était peut-être fermée. Règle : **le moteur recalcule la volatilité implicite** à partir de `lastPrice` (ou du milieu `bid`/`ask` quand il existe) et écarte les contrats sans prix exploitable ; la valeur Yahoo n’est pas une source de vérité.
+- **Dividendes** : disponibles via `chart` avec `events: 'div|split'` (11 dividendes de `SPY` depuis 2024, aucun split).
+- **Taux** : seuls des points de la courbe US sont disponibles (`^IRX` 3 mois, `^FVX` 5 ans, `^TNX` 10 ans, `^TYX` 30 ans), pas de 2 ans ni de courbe euro. Source complémentaire : FRED pour les taux US ; pour l’euro, un taux plat saisi par l’utilisateur.
+- **Change** : `EURUSD=X` via `quote` / `chart`.
+- **Pas d’historique d’options** : la chaîne est celle du jour. Pour backtester avec la volatilité implicite du passé, il faudrait un instantané quotidien en base ; sinon, volatilité historique ou valeur choisie par l’utilisateur.
+- Terrain de test : actions et ETF US liquides (`SPY`, `AAPL`, `MSFT`).
+
+Ajouts à `market-service` : `options/:symbol` (chaîne par échéance), dividendes et splits (via `events` de `chart`), taux. Chaque route est cataloguée dans `apps/market-service/API.md`, et son type partagé dans `packages/contracts/src/market.ts`.
+
+### Limites à afficher
+
+Black-Scholes suppose une volatilité constante, des marchés sans friction et aucun risque de crédit sur l’émetteur. Les prix produits par Azimut sont des **valeurs pédagogiques**, pas des prix exécutables ; les produits longs utilisent une volatilité choisie par l’utilisateur.
+
 ## Strategy Lab : DCA, backtest et paper trading
 
-Le **Strategy Lab** est la fonctionnalité qui différencie MarketFlow d’un simple tableau de trading. Il permet à une personne qui hésite à investir de tester une règle simple sur une période passée, puis de l’observer avec de l’argent virtuel à partir d’aujourd’hui. Il s’agit d’un outil pédagogique : aucun résultat historique ne constitue une prédiction ou un conseil d’investissement.
+Le **Strategy Lab** est la fonctionnalité qui différencie Azimut d’un simple tableau de trading. Il permet à une personne qui hésite à investir de tester une règle simple sur une période passée, puis de l’observer avec de l’argent virtuel à partir d’aujourd’hui. Il s’agit d’un outil pédagogique : aucun résultat historique ne constitue une prédiction ou un conseil d’investissement.
 
 ### Deux modes complémentaires
 
 | Mode | Question répondue | Données et exécution | Matching engine |
 | --- | --- | --- | --- |
-| **Backtest historique** | « Qu’aurait donné 100 € par mois sur cet actif entre deux dates passées ? » | Bougies historiques persistées dans MarketFlow ; calcul déterministe et reproductible | **Non** : une exécution synthétique est plus honnête qu’un carnet fictif dans le passé |
+| **Backtest historique** | « Qu’aurait donné 100 € par mois sur cet actif entre deux dates passées ? » | Bougies historiques persistées dans Azimut ; calcul déterministe et reproductible | **Non** : une exécution synthétique est plus honnête qu’un carnet fictif dans le passé |
 | **Paper trading futur** | « Que se passe-t-il si je commence cette stratégie maintenant ? » | Stratégie planifiée, portefeuille virtuel et nouvelles données au fil du temps | **Optionnel** : oui si la stratégie envoie un ordre au marché simulé ; non si elle suit un cours de référence |
 
 ### MVP : backtest DCA simple
 
 L’utilisateur choisit un instrument, une date de début et de fin, un apport initial éventuel, un montant périodique, une fréquence mensuelle et des frais. Exemple : « investir 100 € le premier jour de bourse de chaque mois sur `AAPL` entre janvier 2018 et janvier 2025 ».
 
-Le module `strategy-lab` vit dans le `core-backend`; ce n’est pas un microservice supplémentaire. Il :
+Le `core-backend` valide les paramètres, crée l’exécution et publie `backtest.requested` ; le `backtest-engine` calcule ; le `core-backend` enregistre le résultat. Le calcul :
 
-1. valide les paramètres et fige la version des données de marché utilisées ;
-2. aligne chaque échéance sur le prochain jour de bourse disponible ;
-3. exécute l’achat simulé au **prochain prix d’ouverture disponible** et applique les frais ;
-4. enregistre chaque mouvement dans `simulation_transactions` ;
+1. fige la version des données de marché utilisées ;
+2. aligne chaque échéance sur le premier jour de bourse de la période ;
+3. exécute l’achat simulé au **cours de clôture de ce jour de bourse** et applique les frais ;
+4. conserve chaque achat simulé avec le résultat ;
 5. calcule la valeur du portefeuille et les métriques ;
 6. retourne une série exploitable par le graphique et un rapport lisible.
 
-La règle « prochain prix d’ouverture » évite d’utiliser un prix de clôture qui n’était pas encore connu au moment de la décision : c’est une protection simple contre le biais de regard vers le futur (*look-ahead bias*).
+L’exécution à la clôture du jour de l’échéance n’introduit pas de biais de regard vers le futur (*look-ahead bias*) : la date d’un versement DCA est fixée à l’avance et ne dépend d’aucun cours (voir [Principes de validité des backtests](#principes-de-validité-des-backtests)).
 
 ### Résultats affichés dans l’UI
 
@@ -747,13 +936,17 @@ Le graphique doit toujours afficher la période, la devise, les frais, la règle
 
 Une stratégie active, par exemple « 100 € chaque premier lundi du mois », crée un portefeuille virtuel distinct. Un job planifié détecte les échéances, crée une transaction ou un ordre virtuel, puis le `core-backend` met à jour le portefeuille. L’utilisateur voit au fil du temps les décisions réalisées et leur valeur avec les nouvelles données.
 
-Pour éviter une ambiguïté : ce mode mesure le résultat **après** le lancement de la stratégie ; il ne prédit jamais le prix futur. Si les achats doivent interagir avec le carnet et les bots MarketFlow, ils passent alors par Kafka et le matching engine comme les autres ordres. Si l’objectif est seulement de suivre une stratégie DCA sur un cours de référence, une exécution synthétique suffit.
+Pour éviter une ambiguïté : ce mode mesure le résultat **après** le lancement de la stratégie ; il ne prédit jamais le prix futur. Si les achats doivent interagir avec le carnet et les bots Azimut, ils passent alors par Kafka et le matching engine comme les autres ordres. Si l’objectif est seulement de suivre une stratégie DCA sur un cours de référence, une exécution synthétique suffit.
 
 ### Limites à rendre visibles
 
 - Les données historiques peuvent contenir des ajustements de split ou dividende : leur traitement doit être déclaré et testé avant d’être activé.
-- Le MVP utilise une fréquence mensuelle, un actif et des bougies journalières ; pas de stratégie intraday ni d’optimisation automatique.
+- Les backtests utilisent des bougies journalières (versements quotidiens à annuels) ; pas de stratégie intraday ni d’optimisation automatique.
 - Les frais, la fiscalité, la liquidité et le slippage réel ne sont pas connus avec précision ; le MVP ne simule que les frais configurés.
+- **Dividendes réinvestis (feature 11)** : les résultats `priceType: TOTAL_RETURN` réinvestissent les dividendes au cours de l’ex-date, sans frais, et convertissent les titres non cotés en euros au taux du jour (Yahoo Finance seul, via `market-service`). Les résultats `CLOSE_SPLIT_ADJUSTED` antérieurs n’en tiennent pas compte et restent lisibles tels quels.
+- **Taux sans risque à 0** : le Sharpe vaut `(CAGR − 0) / volatilité` (`RISK_FREE_RATE` de l’engine), publié avec chaque résultat (`riskFreeRate`) et affiché dans ses hypothèses.
+- **Pas de conversion de devise (mois 5)** : les montants saisis sont affichés en `EUR`, mais les ordres sont passés au cours de cotation de l’actif sans taux de change. Pour un actif coté en USD (`AAPL`, `MSFT`, `URTH`), 1 € versé achète 1 $ de titres ; l’effet devise n’est pas mesuré.
+- **Rebalancement à la clôture du premier jour de la période** : au premier jour de cotation de chaque mois, trimestre ou année civile, jamais le premier jour de la simulation, après le versement du jour. Les lignes surpondérées sont vendues, le produit net des ventes rachète les lignes sous-pondérées : à cause des frais, ces lignes finissent légèrement sous leur cible (environ 2 × frais de leur écart). Le calendrier est celui des jours de cotation de l’allocation, à partir du premier jour où l’allocation et le benchmark ont tous un cours : un benchmark coté plus tard retarde donc le départ de la stratégie. Un cours absent un jour du calendrier (benchmark compris) est reporté de la dernière clôture connue.
 - L’UI affiche : « Les performances passées ne préjugent pas des performances futures. Simulation pédagogique, pas un conseil en investissement. »
 
 ## Simulation, bots et replay
@@ -812,7 +1005,7 @@ Métriques Prometheus initiales :
 - JWT signés et vérifiés par l’API ; autorisation systématique : un compte ne lit/modifie que ses ressources.
 - Validation stricte de tous les payloads, limites de taille, rate limiting sur la soumission et le WebSocket.
 - CORS restrictif, dépendances scannées, images conteneur non-root et minimales.
-- Données fictives uniquement. Ne jamais présenter MarketFlow comme une interface de trading réel.
+- Données fictives uniquement. Ne jamais présenter Azimut comme une interface de trading réel.
 
 Supabase Auth est approprié si l’objectif est de livrer vite ; Keycloak est pertinent si l’auto-hébergement, les rôles et l’administration d’identité font partie de la démonstration. L’application métier ne doit dépendre que des claims JWT, pas du fournisseur choisi.
 
@@ -861,7 +1054,7 @@ Pour un développeur seul, commencer par Compose + CI. Kubernetes, Helm et Argo 
 Un monorepo simplifie le partage de contrats et le démarrage solo.
 
 ```text
-marketflow/
+azimut/
 ├── apps/
 │   ├── web/                         # Next.js
 │   ├── core-backend/                 # API, auth, portefeuille, admin, WS, consumers Kafka
@@ -879,7 +1072,7 @@ marketflow/
 ├── infra/
 │   ├── compose/
 │   ├── kafka/                       # création topics/config local
-│   ├── helm/marketflow/
+│   ├── helm/azimut/
 │   └── observability/
 ├── gitops/                           # valeurs par environnement (SHOULD)
 ├── docs/
@@ -903,42 +1096,37 @@ Cette roadmap suppose un travail individuel régulier. Chaque phase se termine p
 
 | Période | Objectif | Livrables / preuve |
 | --- | --- | --- |
-| **Mois 1** | Cadrage et socle local | ADR initiaux, monorepo, Compose, CI minimale, modèle de domaine, catalogue local d’instruments et maquette UI. |
-| **Mois 2** | Moteur déterministe | Carnet en mémoire, ordres limités, annulation, tests unitaires/propriété, CLI de scénario. |
-| **Mois 3** | Flux transactionnel | PostgreSQL, API, outbox, Kafka, projecteur de portefeuille, idempotence testée. |
-| **Mois 4** | MVP visible | Next.js, REST, WebSocket, carnet/transactions/portefeuille, démonstration d’un trade complet. |
-| **Mois 5** | Strategy Lab MVP | Backtest DCA sur un actif, résultats graphiques, transactions simulées, comparaison investissement unique, tests de reproductibilité. |
-| **Mois 6** | Portfolio Management V1 | Portefeuille multi-actifs, allocations, rebalancement, frais, comparaison de dates de départ, CAGR, volatilité, drawdown, Sharpe et benchmark. |
-| **Mois 7** | Risk Engine | Corrélations, expositions, concentration, contraintes de risque et premiers rapports de risque. **Gel fonctionnel du moteur de simulation avant optimisation.** |
-| **Mois 8** | Optimisation | Optimisation sous contraintes, validation hors échantillon, scénarios et profils de clients fictifs. |
-| **Mois 9** | Paper trading et reporting | Portefeuilles virtuels, suivi à partir d’aujourd’hui, reporting gestionnaire et historique des décisions. |
-| **Mois 10** | Simulation et historique | Bots seedés, plusieurs instruments, importeur optionnel de données de référence, OHLCV, ClickHouse et replay simple. |
-| **Mois 11** | Plateforme de déploiement | Images, Kubernetes, Helm, Argo CD, OpenTelemetry et environnements `dev`/`demo`. |
-| **Mois 12** | Soutenance | Résilience, tests finaux, documentation, dataset reproductible, script de démo et rapport. |
-| **Mois 7** | Simulation et historique | Bots seedés, plusieurs instruments, importeur optionnel de données de référence, OHLCV, ClickHouse et replay simple. |
-| **Mois 8** | Plateforme de déploiement | Images, Kubernetes, Helm, environnements `dev`/`demo`. |
-| **Mois 9** | GitOps et traçabilité | Argo CD, OpenTelemetry, dashboard/trace d’un ordre, runbooks. |
-| **Mois 10** | Résilience | Reprise projecteur/moteur, sauvegarde-restauration, scénarios de panne contrôlés. |
-| **Mois 11** | Stabilisation | Charge mesurée, correction de dette ciblée, tests de non-régression, audit sécurité de base. |
-| **Mois 12** | Soutenance | Script de démo, dataset reproductible, schémas, métriques avant/après panne, rapport. |
+| **Mois 1** | Cadrage et socle local | ADR initiaux, monorepo, Compose, CI minimale, auth, Kafka, `market-service` et maquette UI. |
+| **Mois 2** | Strategy Lab MVP | Backtest asynchrone DCA / investissement unique, frais, courbe de valeur, transactions simulées, historique des exécutions, tests du moteur. |
+| **Mois 3** | Clôture du Strategy Lab | Comparaison DCA / investissement unique, total des frais, quantités accumulées, règle d’exécution et source des données affichées, tests de reproductibilité. |
+| **Mois 4** | Portfolio Management V1 | Poids par actif, rebalancement, benchmark, CAGR, volatilité, durée de récupération et Sharpe. |
+| **Mois 5** | Robustesse et données | Internationalisation FR / EN (urgente, avant toute nouvelle page), comparaison de dates de départ, métriques glissantes, effet devise, dividendes et splits (`events` de `chart`), dataset de référence versionné. |
+| **Mois 6** | Risk Engine | Corrélations, expositions, concentration, VaR/CVaR, contribution au risque, contraintes de risque, stress de portefeuille (choc sur le sous-jacent). **Gel fonctionnel du moteur de simulation avant la structuration.** |
+| **Mois 7** | Projection | Projection Monte Carlo seedée (fan chart, percentiles, probabilité de perte). Le moteur est réutilisé au mois 10 pour le pricing. |
+| **Mois 8** | Monitoring, taux et obligations | Page Monitoring des services (statuts) et sondes `/liveness` / `/readiness` sur chaque service, avant Kubernetes. Source de taux (FRED, points `^IRX`/`^FVX`/`^TNX`/`^TYX`), courbe interpolée, actualisation, prix d’obligation, zéro-coupon, duration. |
+| **Mois 9** | Options | Route `options/:symbol`, payoffs call et put, Black-Scholes avec dividendes, parité call-put, grecques, volatilité implicite recalculée par le moteur, smile et surface. |
+| **Mois 10** | Pricing et produits structurés | Pricing Monte Carlo validé contre Black-Scholes, option à barrière, constructeur de produits (capital garanti, reverse convertible, autocallable), décomposition obligation + options, juste valeur contre prix client, stress de produit (sous-jacent, volatilité, taux), term sheet. |
+| **Mois 11** | Plateforme de déploiement | Images, CI/CD, Kubernetes, Helm, Argo CD, OpenTelemetry, trace d’une simulation de bout en bout, runbooks et environnements `dev`/`demo`, ClickHouse si une requête analytique le justifie. |
+| **Mois 12** | Résilience et soutenance | Reprise des consumers et du worker, sauvegarde-restauration, scénarios de panne contrôlés, charge mesurée, tests de non-régression, audit sécurité de base, documentation, dataset reproductible, schémas, métriques avant/après panne, script de démo et rapport. |
+| **Extensions** | COULD | Couverture delta (delta-hedging), optimisation minimale (Max Sharpe, min variance), paper trading, notifications, profils de clients fictifs, objectifs financiers et taux de retrait. |
+| **Bonus** | Marché simulé | Carnet en mémoire, ordres limités, matching engine, outbox, WebSocket, bots et replay — seulement si le reste est stable. |
 
 ### Ordre strict de priorité
 
-Si le temps manque : finir le MVP du mois 6, documenter ses limites et préparer une excellente démo. ClickHouse, Kubernetes, Argo CD et chaos engineering sont des extensions, pas des prérequis au succès du projet.
+Si le temps manque : finir le MVP du mois 4, documenter ses limites et préparer une excellente démo. Le marché simulé, ClickHouse, Kubernetes, Argo CD et chaos engineering sont des extensions, pas des prérequis au succès du projet.
 
 ## Définition de terminé
 
 ### MVP terminé lorsque
 
 - [ ] Un nouvel environnement démarre avec une commande documentée et un jeu de données de démo.
-- [ ] Un utilisateur authentifié ou un compte de démonstration peut soumettre et annuler un ordre limite.
-- [ ] Deux ordres compatibles produisent une exécution, une mise à jour de portefeuille et une mise à jour UI.
 - [ ] Un backtest DCA mensuel sur un actif historique est reproductible, liste ses transactions et affiche sa courbe de valeur.
 - [ ] Le résultat compare explicitement le DCA à un investissement unique et indique les frais, période et règle d’exécution.
-- [ ] Une répétition de requête avec la même `Idempotency-Key` ne crée pas de double ordre.
-- [ ] Les règles de matching et invariants critiques sont couverts par des tests automatisés.
-- [ ] Kafka, PostgreSQL et Redis sont observables ; un dashboard montre au moins ordre, lag et erreurs.
-- [ ] La recherche d’instruments, la fiche et le graphique lisent les données persistées par MarketFlow, sans appel navigateur vers un fournisseur externe.
+- [x] Un portefeuille multi-actifs avec poids et rebalancement affiche CAGR, volatilité, max drawdown, durée de récupération, Sharpe et benchmark.
+- [x] Un message `backtest.requested` rejoué ne crée ni double exécution ni double résultat.
+- [ ] Les calculs du moteur et les invariants critiques sont couverts par des tests automatisés.
+- [ ] Kafka et PostgreSQL sont observables ; un dashboard montre au moins simulations, lag et erreurs.
+- [ ] La recherche d’instruments, la fiche et le graphique lisent les données persistées par Azimut, sans appel navigateur vers un fournisseur externe.
 - [ ] Le README contient l’installation, les limites et le scénario de démo.
 
 ### Extension terminée lorsque
@@ -952,20 +1140,22 @@ Si le temps manque : finir le MVP du mois 6, documenter ses limites et préparer
 
 ### Démonstration principale (5 à 7 minutes)
 
-1. Ouvrir deux comptes virtuels et le tableau de marché.
-2. Montrer le carnet vide, puis placer un ordre vendeur depuis le premier compte.
-3. Placer un ordre acheteur compatible depuis le second ; montrer l’exécution partielle et la priorité prix-temps.
-4. Suivre le même `correlationId` dans la trace, les logs et les métriques.
-5. Montrer la mise à jour cohérente : derniers trades, carnet, cash, position et ledger.
-6. Arrêter un projecteur, générer quelques événements, puis le redémarrer pour prouver qu’il rattrape son retard sans doubler les écritures.
+1. Composer un portefeuille (par exemple 60 % `AAPL` / 40 % `MSFT`, rebalancement annuel, frais) et lancer le backtest.
+2. Montrer le traitement asynchrone : statut `PENDING` → `RUNNING` → `COMPLETED`, puis la courbe de valeur, le drawdown et les métriques face au benchmark.
+3. Comparer deux allocations et deux dates de départ ; expliquer le compromis rendement/risque.
+4. Afficher la projection Monte Carlo (fan chart, probabilité de perte).
+5. Construire un produit à capital garanti : décomposition en zéro-coupon et call, prix théorique, marge, term sheet ; montrer le smile de volatilité de `SPY` et l’effet d’un stress (volatilité +10 points, sous-jacent −20 %).
+6. Suivre le même `executionId` dans la trace, les logs et les métriques.
+7. Arrêter le worker, lancer quelques backtests, puis le redémarrer pour prouver qu’il rattrape son retard sans doubler les résultats.
 
 ### Questions auxquelles le projet doit répondre clairement
 
-- Pourquoi Kafka plutôt qu’un appel HTTP direct entre tous les services ?
-- Comment l’ordre est-il garanti pour un instrument sans prétendre à un ordre global ?
-- Pourquoi PostgreSQL, Redis et ClickHouse coexistent-ils ?
-- Comment évitez-vous les doubles exécutions et les doubles mises à jour de portefeuille ?
-- Quelle est la frontière entre ce simulateur et une vraie plateforme de trading réglementée ?
+- Pourquoi Kafka plutôt qu’un appel HTTP direct entre le backend et le moteur de calcul ?
+- Comment un résultat de simulation est-il rendu reproductible et testable ?
+- Comment se décompose un produit à capital garanti, et d’où vient la marge du structureur ?
+- Pourquoi la volatilité implicite diffère-t-elle de la volatilité historique, et comment le moteur la calcule-t-il ?
+- Comment évitez-vous les doubles exécutions et les doubles résultats ?
+- Quelle est la frontière entre ce laboratoire et un vrai service de conseil en investissement réglementé ?
 
 Préparer une fiche d’architecture d’une page, un diagramme de séquence d’ordre, un dashboard propre et une vidéo de secours de la démo. Une démonstration reproductible vaut mieux qu’un grand nombre de technologies simplement installées.
 
@@ -994,4 +1184,4 @@ Préparer une fiche d’architecture d’une page, un diagramme de séquence d�
 
 ---
 
-MarketFlow est un simulateur pédagogique. Les comptes, portefeuilles, ordres, prix d’exécution et événements sont fictifs et persistent dans MarketFlow. Le catalogue ou les historiques de référence peuvent, si souhaité, provenir d’une source externe ; ils ne transforment pas le simulateur en plateforme de trading réel.
+Azimut est un simulateur pédagogique. Les comptes, portefeuilles, ordres, prix d’exécution et événements sont fictifs et persistent dans Azimut. Le catalogue ou les historiques de référence peuvent, si souhaité, provenir d’une source externe ; ils ne transforment pas le simulateur en plateforme de trading réel.

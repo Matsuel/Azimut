@@ -13,6 +13,12 @@
 # testing
 /coverage
 
+# E2E (Playwright) : session de test, journaux des services, rapports
+/e2e/.auth/
+/e2e/.logs/
+/test-results/
+/playwright-report/
+
 # next.js
 /.next/
 /out/
@@ -39,3 +45,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Gabarit versionné
+!.env.example

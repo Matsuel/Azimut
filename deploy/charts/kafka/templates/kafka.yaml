@@ -1,0 +1,37 @@
+# Le nœud : un broker qui est aussi contrôleur KRaft (pas de ZooKeeper). L'étiquette strimzi.io/cluster le rattache au cluster ci-dessous.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: broker
+  labels:
+    strimzi.io/cluster: {{ .Values.name }}
+spec:
+  replicas: 1
+  roles: [controller, broker]
+  storage:
+    type: persistent-claim
+    size: {{ .Values.storageSize }}
+    deleteClaim: false
+---
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: {{ .Values.name }}
+spec:
+  kafka:
+    version: {{ .Values.version }}
+    # Listener interne sans TLS : accessible seulement depuis le cluster, sur le port 9092 de `<name>-kafka-bootstrap`
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+  # Topic Operator : crée et met à jour les topics à partir des objets KafkaTopic
+  entityOperator:
+    topicOperator: {}

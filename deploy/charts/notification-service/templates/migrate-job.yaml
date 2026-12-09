@@ -1,0 +1,48 @@
+{{- if .Values.migrate.enabled }}
+# Migrations Prisma avant chaque déploiement. `pre-install,pre-upgrade` est un « hook » Helm : Argo CD l'exécute en phase PreSync,
+# avant de créer ou de mettre à jour le Deployment. Si le Job échoue, la synchronisation s'arrête et l'ancienne version continue de tourner.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Chart.Name }}-migrate
+  labels: {{- include "azimut.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  # La base peut mettre quelques secondes à démarrer : Kubernetes relance le Job (délai croissant) avant d'abandonner
+  backoffLimit: 8
+  template:
+    metadata:
+      labels: {{- include "azimut.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: migrate
+          image: "{{ .Values.migrate.repository }}:{{ required "image.tag est obligatoire (SHA du commit publié)" .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- range .Values.secretEnv }}
+            {{- if eq .name "DATABASE_URL" }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .secret }}
+                  key: {{ .key }}
+            {{- end }}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+{{- end }}

@@ -1,0 +1,24 @@
+# Contexte de build = racine du dépôt : tout ce qui n'est pas utile à une image reste dehors.
+# Secrets : un .env ne doit jamais entrer dans une image (les variables arrivent à l'exécution).
+**/.env
+**/.env.*
+
+# Dépendances et artefacts locaux : reconstruits dans l'image
+**/node_modules
+**/.next
+**/generated
+**/playwright-report
+**/test-results
+**/e2e/.logs
+**/e2e/.auth
+
+# Historique, outils et documentation
+.git
+.github
+.claude
+.vscode
+.idea
+graphify-out
+roadmap
+docs
+**/*.md

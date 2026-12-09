@@ -1,0 +1,13 @@
+{
+    "name": "@azimut/utils",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./roles": "./src/roles.ts"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.6"
+    }
+}

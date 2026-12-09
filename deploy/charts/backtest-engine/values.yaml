@@ -1,0 +1,32 @@
+# Image publiée par .github/workflows/images.yml (tag = SHA du commit, écrit dans deploy/envs/<env>/backtest-engine.yaml)
+image:
+  repository: ghcr.io/matsuel/azimut-backtest-engine
+  tag: ""
+  pullPolicy: IfNotPresent
+# Secrets d'accès au registre si le paquet GHCR est privé (liste de noms de Secret)
+imagePullSecrets: []
+
+replicas: 1
+
+# Port du conteneur, publié dans la variable d'environnement `portEnvName`
+port: 8003
+portEnvName: HEALTH_PORT
+
+# Routes de sondes (feature 16)
+probes:
+  liveness: /liveness
+  readiness: /readiness
+
+# Variables non secrètes (ConfigMap)
+env:
+  KAFKA_BROKERS: kafka-kafka-bootstrap:9092
+  KAFKA_CLIENT_ID: backtest-engine
+  MARKET_SERVICE_URL: http://market-service:8001
+
+# Variables lues dans un Secret : { name, secret, key, optional }
+secretEnv:
+  - { name: INTERNAL_API_KEY, secret: azimut-secrets, key: INTERNAL_API_KEY }
+
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 768Mi }

@@ -1,0 +1,37 @@
+# Image publiée par .github/workflows/images.yml (tag = SHA du commit, écrit dans deploy/envs/<env>/web.yaml)
+image:
+  repository: ghcr.io/matsuel/azimut-web
+  tag: ""
+  pullPolicy: IfNotPresent
+# Secrets d'accès au registre si le paquet GHCR est privé (liste de noms de Secret)
+imagePullSecrets: []
+
+replicas: 1
+
+# Port du conteneur, publié dans la variable d'environnement `portEnvName`
+port: 3000
+portEnvName: PORT
+
+# Routes de sondes (feature 16) ; le web, qui n'en expose pas, utilise `/`
+probes:
+  liveness: /
+  readiness: /
+
+# Variables non secrètes (ConfigMap)
+env: {}
+
+# Variables lues dans un Secret : { name, secret, key, optional }
+secretEnv: []
+
+resources:
+  requests: { cpu: 50m, memory: 192Mi }
+  limits: { memory: 512Mi }
+
+# Entrée HTTP du cluster : `/api` vers core-backend, le reste vers le web, sous un même domaine (host défini par environnement)
+ingress:
+  enabled: false
+  className: nginx
+  host: ""
+  api:
+    service: core-backend
+    port: 8000
