@@ -12,6 +12,9 @@ metadata:
 spec:
   # La base peut mettre quelques secondes à démarrer : Kubernetes relance le Job (délai croissant) avant d'abandonner
   backoffLimit: 8
+  # Un pod bloqué en ImagePullBackOff n'échoue jamais : sans limite de durée, le Job reste actif, la synchronisation Argo CD attend
+  # indéfiniment et son `retry` ne relance rien. Passé ce délai le Job échoue, et la nouvelle tentative utilise le tag courant.
+  activeDeadlineSeconds: 300
   template:
     metadata:
       labels: {{- include "azimut.labels" . | nindent 8 }}
