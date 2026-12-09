@@ -77,6 +77,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 38 | [Lancement et acquisition : faire connaître Azimut](38-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 58 |
 | 39 | [Frais et fiscalité (France) : résultats après impôt](39-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 61 |
 | 40 | [Parrainage : inviter un proche, avec une checklist des deux côtés](40-parrainage/) | — ᶠ | — | — | Planifiée | 30 |
+| 41 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](41-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 54 |
 
 ᵃ estimés a posteriori d’après les diffs.
 ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
@@ -129,6 +130,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 38 | [Lancement et acquisition](38-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (feature 40). 58 points. |
 | 39 | [Frais et fiscalité (France)](39-frais-et-fiscalite/) | V3 · 1 | 08, 11, fix-10 (27 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 61 points. |
 | 40 | [Parrainage](40-parrainage/) | après 36 et 37 | 36, 37 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 30 points. |
+| 41 | [Administration des utilisateurs en lot](41-admin-utilisateurs-lot/) | après 28 et 36 | 04, 28, 36 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 54 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
@@ -158,6 +160,7 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 7a | 37 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 43 |
 | 7b | 36 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
 | 7c | 40 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 30 |
+| 7d | 41 Administration des utilisateurs en lot | Utile dès la bêta (testeurs, comptes à nettoyer) ; les cadeaux exigent 28 et 36, les actions en lot sont libres. | 54 |
 | 8 | 24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
 | 9 | 33 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
 | 10 | 34 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |
