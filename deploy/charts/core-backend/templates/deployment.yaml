@@ -50,11 +50,11 @@ spec:
           {{- end }}
           # liveness : « le process répond-il ? » (sinon Kubernetes le redémarre) ; readiness : « ses dépendances sont-elles prêtes ? » (sinon il ne reçoit pas de trafic)
           livenessProbe:
-            httpGet: { path: /liveness, port: http }
+            httpGet: { path: {{ .Values.probes.liveness }}, port: http }
             initialDelaySeconds: 10
             periodSeconds: 10
           readinessProbe:
-            httpGet: { path: /readiness, port: http }
+            httpGet: { path: {{ .Values.probes.readiness }}, port: http }
             initialDelaySeconds: 5
             periodSeconds: 10
           securityContext:

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: backtest-engine
+description: Worker Kafka de calcul des backtests (sondes sur HEALTH_PORT)
+type: application
+version: 0.1.0

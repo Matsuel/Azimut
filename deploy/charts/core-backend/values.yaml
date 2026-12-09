@@ -12,6 +12,11 @@ replicas: 1
 port: 8000
 portEnvName: PORT
 
+# Routes de sondes (feature 16) ; le web, qui n'en expose pas, utilise `/`
+probes:
+  liveness: /liveness
+  readiness: /readiness
+
 # Variables non secrètes (ConfigMap). Les URL des autres services sont les noms de leurs Service dans le namespace.
 env:
   KAFKA_BROKERS: kafka-kafka-bootstrap:9092
