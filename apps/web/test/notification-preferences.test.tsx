@@ -16,8 +16,7 @@ mock.module("../src/features/settings/api", () => ({
     resetAccountData: async () => {},
 }))
 const { NotificationPreferencesCard } = await import("../src/features/settings/notification-preferences-card")
-const toastError = mock(() => "")
-toast.error = toastError
+const toastError = toast.error as unknown as ReturnType<typeof mock>
 
 beforeEach(() => {
     getNotificationPreferences.mockReset()

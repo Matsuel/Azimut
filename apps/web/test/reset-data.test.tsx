@@ -14,8 +14,7 @@ mock.module("../src/features/settings/api", () => ({
     updateNotificationPreferences: async () => ({ BACKTESTS: true, RISK: true }),
 }))
 const { ResetDataCard } = await import("../src/features/settings/reset-data-card")
-const toastSuccess = mock(() => "")
-toast.success = toastSuccess
+const toastSuccess = toast.success as unknown as ReturnType<typeof mock>
 
 const word = fr.settings.reset.dialog.confirmWord
 let queryClient: QueryClient

@@ -6,8 +6,8 @@
 
 | Couche | Existant | Manque |
 | --- | --- | --- |
-| `.github/` | Absent. | Workflows CI et images. |
-| `apps/*/Dockerfile` | Absent sur les quatre applications. | Un Dockerfile par application. |
+| `.github/` | `ci.yml` (fix-05) : format, tests, verify, E2E. | Workflow des images, job de migrations. |
+| Dockerfiles | Aucun. | Six images : un `Dockerfile` commun aux cinq services Bun (`ARG APP`) et `apps/web/Dockerfile`. |
 | `package.json (racine)` | Scripts `dev`, `dev:backend`, `dev:market`, `dev:web`, `dev:backtest`. | Pas de script de vérification. |
 | `apps/web/next.config.ts` | Présent ; `output` non défini (à vérifier au démarrage). | `output: 'standalone'`. |
 | `docker-compose.yml` | Kafka, PostgreSQL (x2), Conduktor : développement local. | Rien : Compose reste l'outil local. |
@@ -63,7 +63,7 @@ Tâches : T-08 (détail dans `TASKS.md`).
 **En tant que** développeur, **je veux** des images Docker construites à chaque commit, taggées par SHA **afin de** déployer exactement le code testé..
 
 Critères d’acceptation :
-- [ ] Quatre images publiées par commit sur `main`.
+- [ ] Six images publiées par commit sur `develop` et `main`.
 - [ ] Aucun secret dans une image.
 
 Tâches : T-02, T-03, T-04, T-05, T-06 (détail dans `TASKS.md`).

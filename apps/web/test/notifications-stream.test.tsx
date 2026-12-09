@@ -3,14 +3,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, render, waitFor } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 import type { ReactElement } from "react"
+import { toast as sonnerToast } from "sonner"
 import fr from "../messages/fr.json"
 import type { NotificationView } from "../src/features/notifications/types"
 
 const toast = {
-    custom: mock<(render: (id: string) => ReactElement, options: { id: string }) => void>(() => {}),
-    dismiss: mock<(id: string) => void>(() => {}),
+    custom: sonnerToast.custom as unknown as ReturnType<
+        typeof mock<(render: (id: string) => ReactElement, options: { id: string }) => void>
+    >,
+    dismiss: sonnerToast.dismiss as unknown as ReturnType<typeof mock<(id: string) => void>>,
 }
-mock.module("sonner", () => ({ toast, Toaster: () => null }))
 mock.module("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }))
 const getUnreadCount = mock(async () => ({ count: 3 }))
 mock.module("../src/features/notifications/api", () => ({
