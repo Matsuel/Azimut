@@ -140,6 +140,59 @@ Critères d'acceptation :
 
 Tâches : T-11.
 
+### Lot 6 — Résiliation et moyens de paiement
+
+#### US-09 · Résilier en deux clics — MUST
+
+**En tant qu'**abonné, **je veux** résilier depuis la page Abonnement **afin de** ne plus être facturé, sans démarche.
+
+Critères d'acceptation :
+- [ ] Bouton « Résilier l'abonnement » visible sans défiler ni chercher (`59`) ; une confirmation (`59.1`) explique la date de fin et les conséquences ; motif facultatif.
+- [ ] La résiliation prend effet en fin de période payée ; l'écran affiche « Résilié, actif jusqu'au … » et propose « Reprendre mon abonnement » (`59.2`) ; un e-mail confirme.
+- [ ] Aucune donnée supprimée ; l'offre gratuite s'applique à la fin ; les crédits restent acquis (D7).
+- [ ] Un Pro offert (41) n'affiche pas ce bouton.
+
+Tâches : T-14, T-17, T-18, T-23.
+
+#### US-10 · Gérer mes moyens de paiement — MUST
+
+**En tant qu'**abonné, **je veux** ajouter, changer et supprimer ma carte **afin de** garder mon abonnement sans accroc.
+
+Critères d'acceptation :
+- [ ] Liste des cartes : marque, quatre derniers chiffres, expiration, « Par défaut » (`59`).
+- [ ] Ajout dans l'application avec confirmation 3-D Secure (`59.3`) ; aucun numéro de carte ne passe par core-backend.
+- [ ] Définir une carte par défaut ; suppression avec confirmation (`59.4`) ; la dernière carte d'un abonnement actif non résilié est refusée (D5).
+
+Tâches : T-01, T-15, T-17, T-19, T-23.
+
+#### US-11 · Réagir à un paiement refusé — MUST
+
+**En tant qu'**abonné, **je veux** être prévenu et pouvoir corriger **afin de** ne pas perdre Pro par accident.
+
+Critères d'acceptation :
+- [ ] Bandeau « Votre dernier paiement a échoué » avec action « Mettre à jour » (`59.5`) ; carte refusée signalée dans la liste.
+- [ ] Délai de grâce avant retour à l'offre gratuite (D6) ; un paiement réussi efface le bandeau.
+
+Tâches : T-21, T-23.
+
+#### US-12 · Factures et informations de facturation — SHOULD
+
+**En tant qu'**abonné, **je veux** retrouver mes factures et mes informations de facturation **afin de** les comptabiliser.
+
+Critères d'acceptation :
+- [ ] Liste des paiements (abonnement et crédits) avec lien PDF ; nom, adresse et numéro de TVA modifiables.
+
+Tâches : T-16, T-20.
+
+#### US-13 · Rester informé — SHOULD
+
+**En tant qu'**abonné, **je veux** recevoir des e-mails clairs **afin de** garder la maîtrise.
+
+Critères d'acceptation :
+- [ ] E-mails : résiliation confirmée, fin proche de la période, carte qui expire dans 30 jours, paiement refusé ; types dans `notification.requested`, jamais de texte rendu dans l'événement.
+
+Tâches : T-22.
+
 ---
 
 ## Récapitulatif
@@ -154,3 +207,8 @@ Tâches : T-11.
 | US-06 | Mentions légales et CGU | MUST | 3 | core-backend, web |
 | US-07 | Supprimer mon compte | MUST | 3 | core-backend, web |
 | US-08 | Exporter mes données | SHOULD | 3 | core-backend, web |
+| US-09 | Résilier en deux clics | MUST | 6 | core-backend, web |
+| US-10 | Gérer mes moyens de paiement | MUST | 6 | core-backend, web |
+| US-11 | Réagir à un paiement refusé | MUST | 6 | core-backend, web |
+| US-12 | Factures et informations de facturation | SHOULD | 6 | core-backend, web |
+| US-13 | Rester informé | SHOULD | 6 | core-backend, notification-service |

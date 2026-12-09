@@ -169,7 +169,7 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/messages/`, documents légaux
 
 Critères d'acceptation :
-- [ ] CGU et politique de confidentialité couvrent : crédits prépayés (36), parrainage et affichage de l'e-mail du filleul à son parrain (40), cadeaux d'administration (41), logs d'exploitation sans donnée personnelle (42) ; nouvelle version = ré-acceptation (T-03) ; les textes décrivent aussi la résiliation en fin de période et la gestion des cartes (44).
+- [ ] CGU et politique de confidentialité couvrent : crédits prépayés (36), parrainage et affichage de l'e-mail du filleul à son parrain (40), cadeaux d'administration (41), logs d'exploitation sans donnée personnelle (42) ; nouvelle version = ré-acceptation (T-03) ; les textes décrivent aussi la résiliation en fin de période et la gestion des cartes (28, lot 6).
 
 ### T-14 · Export et suppression de compte : parrainage, cadeaux, crédits, journal d'audit
 

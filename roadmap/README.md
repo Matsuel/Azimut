@@ -79,7 +79,6 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 40 | [Parrainage : inviter un proche, avec une checklist des deux côtés](40-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
 | 41 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](41-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 63 |
 | 43 | [Journal d'audit des actions sensibles](43-journal-audit/) | — ᶠ | — | — | Planifiée | 13 |
-| 44 | [Abonnement : résilier et gérer ses moyens de paiement](44-abonnement-resiliation-paiement/) | — ᶠ | — | — | Planifiée | 46 |
 | 42 | [Logs et exploitation depuis la page Monitoring](42-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 61 |
 
 ᵃ estimés a posteriori d’après les diffs.
@@ -119,7 +118,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | 24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
 | 26 | Résilience et soutenance | 12 | 25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
 | 27 | [Portefeuille réel : positions, import et analyse](27-portefeuille-reel/) | — ᵉ | 13, 14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 50 points. |
-| 28 | [Offres et abonnement : plans, facturation et cadre légal](28-offres-et-abonnement/) | — ᵉ | 27, fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 45 points. |
+| 28 | [Offres et abonnement : plans, facturation et cadre légal](28-offres-et-abonnement/) | — ᵉ | 27, fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 89 points, dont résiliation et moyens de paiement. |
 | 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | 16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
 | 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | 29, fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 71 points. |
 | fix-11 | [Honnêteté de l'interface](fix-11-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 9 points. |
@@ -135,7 +134,6 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 40 | [Parrainage](40-parrainage/) | après 36 et 37 | 36, 37 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
 | 41 | [Administration des utilisateurs en lot](41-admin-utilisateurs-lot/) | après 28 et 36 | 04, 28, 36 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 63 points. |
 | 43 | [Journal d'audit](43-journal-audit/) | avant 35, 41 et 42 (lot 2) | 04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 13 points. |
-| 44 | [Résiliation et moyens de paiement](44-abonnement-resiliation-paiement/) | avec la 28 | 28, 15, 37 | Résilier en deux clics, cartes (ajout, défaut, suppression), factures, paiement refusé. 46 points. |
 | 42 | [Logs et exploitation](42-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | 16 (lot 1), 24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 61 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
@@ -163,8 +161,7 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 4 | 27 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 50 |
 | 5 | 32 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
 | 6 | 29 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
-| 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 45 |
-| 7′ | 44 Résiliation et moyens de paiement | À livrer avec la 28 : une offre payante sans résiliation simple n'est pas légale ni acceptable. | 46 |
+| 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 89 |
 | 7a | 37 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 48 |
 | 7b | 36 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
 | 7c | 40 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 33 |
@@ -200,6 +197,7 @@ Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, of
 | 2026-12-09 | Promotion continue : on annonce chaque feature livrée (journal public, une publication par semaine) au lieu d'attendre un produit fini ; la liste d'attente et la landing démarrent avant la V2 ; ajout à la définition de terminé. | [38](38-lancement-et-acquisition/) |
 | 2026-12-09 | Feature 39 : fiscalité française (impôt simulé, jamais conseil fiscal) ; l'utilisateur déclare ses réglages dans Paramètres > Fiscalité ; engine pur, barème versionné et validé par un spécialiste, résultats nouveaux nullables. | [39](39-frais-et-fiscalite/) |
 | 2026-12-09 | Nom de marque : **Azimut** (remplace « MarketFlow » dans toutes les maquettes). Maquettes du Dashboard (31) et de la sidebar (fix-11) **validées** : ces deux features peuvent être codées ; les autres maquettes restent proposées. |
+| 2026-12-09 | Résiliation et moyens de paiement : intégrés à la feature 28 (lot 6, T-13 à T-23, 89 points au total) au lieu d'une feature séparée ; écrans `59` à `59.5` dans la section Figma de la 28. Une offre payante ne s'ouvre pas sans résiliation simple. |
 
 ## Conventions communes
 

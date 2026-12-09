@@ -10,7 +10,7 @@
 | T-02 | Contrat : plans, limites, vue du plan, code `PLAN_LIMIT` | US-01 | contracts | MUST | 3 | — | — |
 | T-03 | Modèle : plan, abonnement, CGU, événements Stripe | US-03, US-06 | core-backend | MUST | 3 | T-01, T-02 | — |
 | T-04 | Service de plan : limites appliquées côté serveur | US-02 | core-backend | MUST | 5 | T-02, T-03 | — |
-| T-05 | Routes : plan, paiement et portail client | US-01, US-03, US-04 | core-backend | MUST | 5 | T-03, T-04 | — |
+| T-05 | Routes : plan et paiement (Checkout) | US-01, US-03 | core-backend | MUST | 5 | T-03, T-04 | — |
 | T-06 | Webhook Stripe signé et idempotent | US-05 | core-backend | MUST | 5 | T-01, T-03 | — |
 | T-07 | Web : onglet Abonnement | US-01, US-03, US-04 | web | MUST | 5 | T-05 | — |
 | T-08 | Web : états verrouillés et limite atteinte | US-02 | web | MUST | 3 | T-05, T-07 | — |
@@ -18,8 +18,19 @@
 | T-10 | Suppression de compte | US-07 | core-backend | MUST | 5 | T-03, T-05 | — |
 | T-11 | Export des données en JSON | US-08 | core-backend | SHOULD | 3 | T-03 | — |
 | T-12 | E2E : limite, abonnement, CGU et suppression de compte | US-02, US-03, US-06, US-07 | web | MUST | 3 | T-08, T-09, T-10 | — |
+| T-13 | Contrat : état de l'abonnement, cartes, factures | US-09, US-10 | contracts | MUST | 3 | T-01 | — |
+| T-14 | Service de résiliation et de reprise, idempotent, synchronisé par webhook | US-09 | core-backend | MUST | 5 | T-13 | — |
+| T-15 | Service des moyens de paiement : ajout, liste, défaut, suppression, règle de la dernière carte | US-10 | core-backend | MUST | 5 | T-13 | — |
+| T-16 | Factures et informations de facturation (lecture Stripe) | US-12 | core-backend | SHOULD | 3 | T-13 | — |
+| T-17 | Routes et `API.md` | US-09, US-10 | core-backend | MUST | 3 | T-14, T-15 | — |
+| T-18 | Web : bloc abonnement, résiliation en deux étapes, reprise | US-09 | web | MUST | 5 | T-17 | — |
+| T-19 | Web : moyens de paiement (liste, Stripe Elements, défaut, suppression) | US-10 | web | MUST | 8 | T-17 | — |
+| T-20 | Web : factures et informations de facturation | US-12 | web | SHOULD | 3 | T-16, T-17 | — |
+| T-21 | Paiement refusé : webhook, délai de grâce, bandeau | US-11 | core-backend, web | MUST | 3 | T-14 | — |
+| T-22 | E-mails : résiliation, fin de période, carte qui expire, paiement refusé | US-13 | core-backend, notification-service | SHOULD | 3 | T-14, T-15 | — |
+| T-23 | E2E (mode test Stripe) : résilier puis reprendre, ajouter et supprimer une carte | US-09, US-10, US-11 | web | MUST | 3 | T-18, T-19, T-21 | — |
 
-**Total** : 45 points — MUST 42, SHOULD 3.
+**Total** : 89 points — MUST 77, SHOULD 12.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
@@ -28,6 +39,7 @@
 | 3. Écrans | T-07 → T-09 | 11 |
 | 4. Données personnelles | T-10 → T-11 | 8 |
 | 5. Tests | T-12 | 3 |
+| 6. Résiliation et moyens de paiement | T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22, T-23 | 44 |
 
 **Chemin critique** (26 points) : T-01 → T-03 → T-04 → T-05 → T-07 → T-08 → T-12. Les deux tâches les plus risquées sont T-01 (le plugin Stripe de better-auth couvre-t-il le besoin ?) et T-06 (webhooks rejoués et désordonnés) : les commencer tôt.
 
@@ -37,6 +49,22 @@
 
 ```mermaid
 flowchart LR
+    T01[T-01] --> T13[T-13]
+    T13[T-13] --> T14[T-14]
+    T13[T-13] --> T15[T-15]
+    T13[T-13] --> T16[T-16]
+    T14[T-14] --> T17[T-17]
+    T15[T-15] --> T17[T-17]
+    T17[T-17] --> T18[T-18]
+    T17[T-17] --> T19[T-19]
+    T16[T-16] --> T20[T-20]
+    T17[T-17] --> T20[T-20]
+    T14[T-14] --> T21[T-21]
+    T14[T-14] --> T22[T-22]
+    T15[T-15] --> T22[T-22]
+    T18[T-18] --> T23[T-23]
+    T19[T-19] --> T23[T-23]
+    T21[T-21] --> T23[T-23]
     T01[T-01 Choix Stripe] --> T03[T-03 Modèle]
     T02[T-02 Contrat] --> T03
     T02 --> T04[T-04 Limites]
@@ -70,6 +98,7 @@ Critères d'acceptation :
 - [ ] Lecture du code et de la documentation du plugin Stripe de better-auth (version compatible avec celle installée) : modèle d'abonnement, webhooks, idempotence, gestion du portail.
 - [ ] D5 mise à jour avec le choix et la raison (plugin ou SDK `stripe` direct) ; une seule dépendance ajoutée.
 - [ ] Mode test de Stripe utilisable en local (clés dans `env.ts`, validées par `zod`, jamais dans le dépôt).
+- [ ] Pour le lot 6 : ajout de carte avec Stripe Elements et `SetupIntent` essayé en mode test, résiliation en fin de période (`cancel_at_period_end`), ce que couvre le plugin Stripe de better-auth ; délai de grâce d'un paiement refusé confirmé (7 jours proposés).
 
 ### T-02 · Contrat : plans, limites, vue du plan, code `PLAN_LIMIT`
 
@@ -106,14 +135,14 @@ Critères d'acceptation :
 
 ## Lot 2 — Facturation
 
-### T-05 · Routes : plan, paiement et portail client
+### T-05 · Routes : plan et paiement (Checkout)
 
 - **US** : US-01, US-03, US-04 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-03, T-04 · **Commits** : —
 - **Fichiers** : `apps/core-backend/controller/billing.controller.ts` (nouveau), `services/billing.service.ts` (nouveau), `routes/`, `env.ts`, `API.md`, `test/`
 
 Critères d'acceptation :
-- [ ] `GET` du plan (plan, limites, usage), création d'une session Checkout et d'une session de portail ; chacune renvoie l'URL Stripe.
-- [ ] Un utilisateur déjà abonné ne crée pas un second abonnement ; un utilisateur gratuit n'ouvre pas le portail.
+- [ ] `GET` du plan (plan, limites, usage), création d'une session Checkout ; chacune renvoie l'URL Stripe.
+- [ ] Un utilisateur déjà abonné ne crée pas un second abonnement .
 - [ ] Clés et identifiant de prix lus dans `env.ts`, validés par `zod`.
 - [ ] Entrées `API.md` ; tests de routes avec `startApp` et un Stripe espionné.
 
@@ -198,3 +227,93 @@ Critères d'acceptation :
 - [ ] Parcours : inscription avec la case CGU, limite de portefeuilles atteinte (dialog), clic sur « Passer à l'offre payante » (la redirection vers Stripe est vérifiée, pas le paiement), suppression du compte.
 - [ ] Le webhook est déclenché par un événement signé avec un secret de test, sans appeler Stripe.
 - [ ] Les E2E vérifient que chaque étape apparaît à l'écran, pas de chiffres exacts ; `bun run e2e` passe.
+
+## Lot 6 — Résiliation et moyens de paiement
+
+### T-13 · Contrat : état de l'abonnement, cartes, factures
+
+- **US** : US-09, US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-01 · **Commits** : —
+- **Fichiers** : `packages/contracts`
+
+Critères d'acceptation :
+- [ ] Schémas zod : état (actif, résilié le, fin de période, paiement refusé), carte (marque, quatre derniers chiffres, expiration, défaut), facture ; unités et dates `YYYY-MM-DD` commentées.
+
+### T-14 · Service de résiliation et de reprise, idempotent, synchronisé par webhook
+
+- **US** : US-09 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-13 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/subscription.service.ts`, `test/`
+
+Critères d'acceptation :
+- [ ] Résiliation = `cancel_at_period_end` ; reprise = annulation de la demande ; transitions gardées par statut ; un rejeu ne change rien ; webhook (28) aligne l'état ; écriture dans le journal d'audit (43).
+
+### T-15 · Service des moyens de paiement : ajout, liste, défaut, suppression, règle de la dernière carte
+
+- **US** : US-10 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-13 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/payment-method.service.ts`, `test/`
+
+Critères d'acceptation :
+- [ ] `SetupIntent` créé côté serveur, secret client renvoyé seulement à l'utilisateur ; liste, défaut, détachement ; la dernière carte d'un abonnement actif non résilié est refusée (D5) ; aucune donnée de carte reçue ni loguée.
+
+### T-16 · Factures et informations de facturation (lecture Stripe)
+
+- **US** : US-12 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-13 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/billing.service.ts`, `test/`
+
+Critères d'acceptation :
+- [ ] Liste des factures Stripe avec lien PDF ; nom, adresse et numéro de TVA lus et modifiés sur le client Stripe.
+
+### T-17 · Routes et `API.md`
+
+- **US** : US-09, US-10 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-14, T-15 · **Commits** : —
+- **Fichiers** : `apps/core-backend/routes/`, `controller/`, `API.md`
+
+Critères d'acceptation :
+- [ ] Résilier, reprendre, `SetupIntent`, cartes (liste, défaut, suppression), factures, informations de facturation ; accès limité à l'utilisateur ; test de route par route.
+
+### T-18 · Web : bloc abonnement, résiliation en deux étapes, reprise
+
+- **US** : US-09 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-17 · **Commits** : —
+- **Fichiers** : `apps/web/src/features/subscription/`, `messages/`, `COMPONENTS.md`, `test/`
+
+Critères d'acceptation :
+- [ ] Maquettes `59`, `59.1`, `59.2` : bouton visible, confirmation avec date de fin et motif facultatif, état « Résilié », reprise ; le web affiche les dates reçues.
+
+### T-19 · Web : moyens de paiement (liste, Stripe Elements, défaut, suppression)
+
+- **US** : US-10 · **Priorité** : MUST · **Points** : 8 · **Dépend de** : T-17 · **Commits** : —
+- **Fichiers** : `apps/web/src/features/subscription/`, `messages/`, `test/`
+
+Critères d'acceptation :
+- [ ] Maquettes `59`, `59.3`, `59.4` : liste, ajout par Stripe Elements avec 3-D Secure, défaut, suppression avec confirmation et refus de la dernière carte.
+
+### T-20 · Web : factures et informations de facturation
+
+- **US** : US-12 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-16, T-17 · **Commits** : —
+- **Fichiers** : `apps/web/src/features/subscription/`, `messages/`, `test/`
+
+Critères d'acceptation :
+- [ ] Maquette `59` : factures avec lien PDF, informations de facturation modifiables.
+
+### T-21 · Paiement refusé : webhook, délai de grâce, bandeau
+
+- **US** : US-11 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-14 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/`, `apps/web/src/features/subscription/`
+
+Critères d'acceptation :
+- [ ] Événement de paiement refusé : état, délai de grâce, retour à l'offre gratuite à son terme ; bandeau `59.5` avec action « Mettre à jour » ; un paiement réussi l'efface.
+
+### T-22 · E-mails : résiliation, fin de période, carte qui expire, paiement refusé
+
+- **US** : US-13 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-14, T-15 · **Commits** : —
+- **Fichiers** : `packages/contracts`, `apps/core-backend`, `apps/notification-service`
+
+Critères d'acceptation :
+- [ ] Types de notification : résiliation confirmée, fin de période proche, carte qui expire dans 30 jours, paiement refusé ; valeurs chiffrées, `dedupKey` par abonnement et événement ; contrat mis à jour des deux côtés.
+
+### T-23 · E2E (mode test Stripe) : résilier puis reprendre, ajouter et supprimer une carte
+
+- **US** : US-09, US-10, US-11 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-18, T-19, T-21 · **Commits** : —
+- **Fichiers** : `apps/web/e2e/subscription.e2e.ts`
+
+Critères d'acceptation :
+- [ ] Stripe en mode test : résilier puis voir « Résilié », reprendre ; ajouter une carte, la définir par défaut, supprimer l'autre ; refus de supprimer la dernière carte.
