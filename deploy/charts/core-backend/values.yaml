@@ -38,3 +38,8 @@ secretEnv:
 resources:
   requests: { cpu: 100m, memory: 256Mi }
   limits: { memory: 512Mi }
+
+# Job de migration Prisma exécuté avant chaque déploiement (templates/migrate-job.yaml) ; image `migrate` publiée avec celle du service, même tag
+migrate:
+  enabled: true
+  repository: ghcr.io/matsuel/azimut-core-backend-migrate

@@ -28,6 +28,14 @@ FROM build AS prod-deps
 ARG APP
 RUN rm -rf node_modules && bun install --frozen-lockfile --production --omit=peer --filter "./apps/${APP}"
 
+# Image de migration (core-backend et notification-service) : garde la CLI Prisma et les migrations, que `runtime` n'a pas.
+# docker build --build-arg APP=core-backend --target migrate -t azimut-core-backend-migrate . ; lancée par le Job de deploy/charts/<service>/templates/migrate-job.yaml
+FROM build AS migrate
+ARG APP
+WORKDIR /repo/apps/${APP}
+USER bun
+CMD ["bun", "--bun", "run", "db:deploy"]
+
 FROM oven/bun:${BUN_VERSION} AS runtime
 ARG APP
 ENV NODE_ENV=production

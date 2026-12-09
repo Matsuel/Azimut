@@ -17,7 +17,7 @@ env:
 
 jobs:
   images:
-    name: images (${{ matrix.app }})
+    name: images (${{ matrix.app }}${{ matrix.suffix }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -32,6 +32,9 @@ jobs:
           - { app: backtest-engine, file: Dockerfile }
           - { app: risk-engine, file: Dockerfile }
           - { app: web, file: apps/web/Dockerfile }
+          # Images de migration (étape `migrate` du Dockerfile) des deux services qui ont une base
+          - { app: core-backend, file: Dockerfile, target: migrate, suffix: -migrate }
+          - { app: notification-service, file: Dockerfile, target: migrate, suffix: -migrate }
     steps:
       - uses: actions/checkout@v7
 
@@ -39,7 +42,7 @@ jobs:
 
       # Le nom d'une image GHCR est en minuscules ; le propriétaire du dépôt peut avoir des majuscules
       - name: Nom de l'image
-        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.app }}" >> "$GITHUB_ENV"
+        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.app }}${{ matrix.suffix }}" >> "$GITHUB_ENV"
 
       # Build chargé dans le démon local pour le tester ; le cache de couches (GitHub Actions) accélère les builds suivants
       - name: Build
@@ -47,13 +50,14 @@ jobs:
         with:
           context: .
           file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
           build-args: |
             APP=${{ matrix.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           load: true
-          cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,scope=${{ matrix.app }},mode=max
+          cache-from: type=gha,scope=${{ matrix.app }}${{ matrix.suffix }}
+          cache-to: type=gha,scope=${{ matrix.app }}${{ matrix.suffix }},mode=max
 
       # Une image ne doit contenir aucun secret et ne pas tourner en root.
       # `|| true` : `find /` rend un code non nul dès qu'un dossier est illisible ; seul son contenu compte (le shell de GitHub tourne avec -e)
@@ -80,9 +84,10 @@ jobs:
         with:
           context: .
           file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
           build-args: |
             APP=${{ matrix.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           push: true
-          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-from: type=gha,scope=${{ matrix.app }}${{ matrix.suffix }}
