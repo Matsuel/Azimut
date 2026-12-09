@@ -18,7 +18,9 @@ probes:
   readiness: /
 
 # Variables non secrètes (ConfigMap)
-env: {}
+# Adresse de core-backend vue du serveur Next : l'adresse publique (localtest.me) vise 127.0.0.1 depuis un pod
+env:
+  API_INTERNAL_URL: http://core-backend:8000/api
 
 # Variables lues dans un Secret : { name, secret, key, optional }
 secretEnv: []

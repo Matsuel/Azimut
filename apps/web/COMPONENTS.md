@@ -96,7 +96,7 @@ Une ligne par entrée : le détail (import, props, exemple) est dans l'entrée l
   - [`lib/pagination.ts`](#libpaginationts) : exports `PaginationParams`, `getPageItems`, `paginate`
   - [`lib/routes.ts`](#libroutests) : exports `prefix`, `routes`, `safeRedirect`
   - [`lib/navigation.ts`](#libnavigationts) : exports `findActiveTab`, `findSectionPage`
-  - [`lib/env.ts`](#libenvts) : exports `env`
+  - [`lib/env.ts`](#libenvts) : exports `env`, `apiUrl`, `resolveApiUrl`
   - [`lib/trend.ts`](#libtrendts) : exports `Trend`, `Direction`, `Tone`, `trendOf`, `directionOf`, `toneOf`, `trendStyles`
   - [`lib/utils.ts`](#libutilsts) : exports `cn`
   - [`lib/auth.ts`](#libauthts) : exports `authClient`, `signIn`, `signUp`, `signOut`, `useSession`
@@ -1054,7 +1054,9 @@ Source : `src/lib/navigation.ts`.
 
 | Export | Rôle |
 | --- | --- |
-| `env` | Variables d'environnement validées par zod au chargement (erreur explicite si absente ou invalide). `NEXT_PUBLIC_API_URL` : base de core-backend, `http://localhost:8000/api`. Seul lecteur de `process.env`. |
+| `env` | Variables d'environnement validées par zod au chargement (erreur explicite si absente ou invalide). `NEXT_PUBLIC_API_URL` : base de core-backend, `http://localhost:8000/api`. `API_INTERNAL_URL` (facultative) : la même base vue du serveur Next (`http://core-backend:8000/api` sur un cluster). Seul lecteur de `process.env`. |
+| `apiUrl` | Base de core-backend pour le code en cours d'exécution : le navigateur utilise `NEXT_PUBLIC_API_URL`, le serveur Next préfère `API_INTERNAL_URL`. Utilisée par `apiFetch` et `authClient`. |
+| `resolveApiUrl(isServer, vars)` | Le choix ci-dessus, en fonction pure (testée). |
 
 Source : `src/lib/env.ts`.
 
