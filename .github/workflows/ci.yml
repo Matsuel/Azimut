@@ -20,6 +20,41 @@ jobs:
       - run: bun run format:check
         working-directory: apps/web
 
+  # Toutes les migrations Prisma rejouées sur des bases vides : une migration cassée (SQL invalide, ordre faux) échoue ici,
+  # alors que la base de dev, qui a déjà son historique, ne la verrait pas
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: trading
+          POSTGRES_PASSWORD: trading
+          POSTGRES_DB: trading_migrate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trading"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bunx prisma migrate deploy
+        working-directory: apps/core-backend
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/trading_migrate
+      # notification-service a sa propre base (notifications)
+      - run: psql postgresql://trading:trading@localhost:5432/trading_migrate -c "CREATE DATABASE notifications_migrate"
+      - run: bunx prisma migrate deploy
+        working-directory: apps/notification-service
+        env:
+          DATABASE_URL: postgresql://trading:trading@localhost:5432/notifications_migrate
+
   test:
     runs-on: ubuntu-latest
     # PostgreSQL pour les tests de repositories de core-backend (base trading_test, voir test/setup.ts) et de notification-service (base notifications_test, créée par prisma migrate deploy)
