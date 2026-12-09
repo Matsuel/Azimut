@@ -1,6 +1,6 @@
 # 38 · Lancement et acquisition — User stories
 
-> Sources : demande du 2026-12-08, le plan du `README.md` de cette feature, `roadmap/36-credits-paiement-usage/` (crédits de parrainage), `roadmap/37-cadre-legal-europeen/` (mesure sans cookie). Aucune maquette n'existe encore : les écrans sont à dessiner avant le code.
+> Sources : demande du 2026-12-08, le plan du `README.md` de cette feature, `roadmap/36-credits-paiement-usage/` (crédits de parrainage), `roadmap/37-cadre-legal-europeen/` (mesure sans cookie). Landing dessinée le 2026-12-09 (proposée) : bureau `784:29801`, mobile `784:30061`, section `784:29800` ; les autres écrans de la feature sont à dessiner avant le code.
 
 ## Point de départ
 
