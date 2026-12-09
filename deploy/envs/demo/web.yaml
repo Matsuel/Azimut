@@ -1,0 +1,8 @@
+# Image construite en local pour cet environnement (NEXT_PUBLIC_API_URL est figée à la construction) puis chargée dans kind : deploy/scripts/build-web.sh demo
+image:
+  repository: azimut-web
+  tag: demo
+  pullPolicy: IfNotPresent
+ingress:
+  enabled: true
+  host: demo.azimut.localtest.me

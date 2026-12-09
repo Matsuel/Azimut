@@ -1,0 +1,5 @@
+apiVersion: v2
+name: postgres
+description: Une instance PostgreSQL par base (trading, notifications), gérées par l'opérateur CloudNativePG
+type: application
+version: 0.1.0

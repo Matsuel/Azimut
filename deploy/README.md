@@ -1,0 +1,91 @@
+# Déploiement sur Kubernetes
+
+Ce dossier déploie toute la stack Azimut (six services, Kafka, deux bases PostgreSQL) sur un cluster Kubernetes **local** (kind), depuis Git, avec Helm et Argo CD. Docker Compose (`docker-compose.yml` à la racine) reste l'outil de développement au quotidien ; ce dossier prouve que l'architecture tourne aussi sur un cluster.
+
+## Les briques en bref
+
+| Brique | Rôle |
+| --- | --- |
+| **Kubernetes** (kind en local) | Fait tourner les conteneurs, les relance s'ils plantent, leur donne un nom réseau. |
+| **Helm** | Un *chart* est un modèle de fichiers Kubernetes ; un fichier de *valeurs* remplit les trous (image, adresse…). Mêmes charts pour `dev` et `demo`. |
+| **Opérateurs** (Strimzi, CloudNativePG) | Programmes qui installent et gèrent Kafka et PostgreSQL à partir d'un petit manifeste. |
+| **Argo CD** | Surveille ce dépôt Git et applique `deploy/` sur le cluster : pas de `kubectl apply` à la main. |
+
+## Plan du dossier
+
+| Chemin | Contenu |
+| --- | --- |
+| `kind/cluster.yaml` | Le cluster local (un nœud, ports 80 et 443 reliés à ton Mac). |
+| `scripts/` | `cluster-up.sh`, `cluster-down.sh`, `create-secrets.sh`, `build-web.sh`, `bootstrap.sh`. |
+| `charts/<service>/` | Un chart par service : `core-backend`, `notification-service`, `market-service`, `backtest-engine`, `risk-engine`, `web`. |
+| `charts/kafka/`, `charts/postgres/` | Le broker Kafka et ses dix topics ; les deux bases (`trading`, `notifications`). |
+| `argocd/root/` | L'application racine : génère les opérateurs, l'ingress et les applications de chaque environnement. |
+| `envs/dev/`, `envs/demo/` | Les valeurs de chaque environnement : tag d'image, adresse. |
+
+**Environnements** : `dev` (namespace `azimut-dev`, suit la branche `develop`, `http://dev.azimut.localtest.me`) et `demo` (namespace `azimut-demo`, suit `main`, `http://demo.azimut.localtest.me`).
+
+## Prérequis
+
+| Outil | À quoi il sert | Installation (macOS) |
+| --- | --- | --- |
+| Docker Desktop | Fait tourner les conteneurs ; kind s'en sert pour fabriquer le cluster | [docker.com](https://www.docker.com/products/docker-desktop/) |
+| `kind` | Crée un cluster Kubernetes dans Docker | `brew install kind` |
+| `kubectl` | Parle au cluster (voir, créer, supprimer des objets) | `brew install kubectl` |
+| `helm` | Génère les fichiers Kubernetes à partir des charts de `charts/` | `brew install helm` |
+| `openssl` | Fabrique les mots de passe aléatoires (déjà présent sur macOS) | — |
+
+Vérifie : `docker info`, `kind version`, `kubectl version --client`, `helm version`. Compte environ **6 Go de mémoire** alloués à Docker (Réglages → Resources) : la stack complète lance Kafka, deux bases et six services.
+
+## Créer et détruire le cluster
+
+```bash
+deploy/scripts/cluster-up.sh      # crée le cluster kind « azimut » (contexte kubectl : kind-azimut)
+deploy/scripts/cluster-down.sh    # le supprime, avec tout ce qu'il contient (bases et topics compris)
+```
+
+`cluster-up.sh` vérifie les prérequis, puis crée un cluster à un nœud (`kind/cluster.yaml`). Les ports 80 et 443 de ton Mac sont reliés au cluster : c'est ce qui permet d'ouvrir `http://dev.azimut.localtest.me`. `localtest.me` est un nom de domaine public qui pointe toujours vers `127.0.0.1` : aucune modification de `/etc/hosts`.
+
+## Installer
+
+Dans l'ordre, depuis la racine du dépôt. Chaque étape est sans risque à relancer.
+
+1. **Créer le cluster** : `deploy/scripts/cluster-up.sh`.
+2. **Créer les secrets** (un par environnement) : `deploy/scripts/create-secrets.sh dev` et `deploy/scripts/create-secrets.sh demo`. Les mots de passe internes (`INTERNAL_API_KEY`, `BETTER_AUTH_SECRET`) sont tirés au hasard et rangés dans le Secret `azimut-secrets`, jamais dans Git. Relancer le script ne change rien si le Secret existe (changer les valeurs déconnecterait tout le monde). `LOGO_DEV_TOKEN=... deploy/scripts/create-secrets.sh dev` ajoute le jeton des logos, facultatif.
+3. **Construire l'image web** de chaque environnement : `deploy/scripts/build-web.sh dev` puis `deploy/scripts/build-web.sh demo`. L'adresse de l'API est figée dans l'image web à la construction : il en faut une par environnement. Les cinq autres images viennent de GHCR (publiques, construites par `.github/workflows/images.yml`).
+4. **Installer Argo CD et l'application racine** : `deploy/scripts/bootstrap.sh`. Pour tester une branche avant de la fusionner : `deploy/scripts/bootstrap.sh feat/ma-branche` (les deux environnements la suivent). C'est la seule commande de déploiement : Argo CD installe ensuite les opérateurs, l'ingress, Kafka, les bases et les services.
+5. **Suivre** : `kubectl -n argocd get applications` (tout doit passer en `Synced` / `Healthy`, quelques minutes), puis `kubectl -n azimut-dev get pods`.
+6. **Ouvrir** `http://dev.azimut.localtest.me` : le web, et `/api` vers core-backend.
+
+Argo CD a aussi une interface : `kubectl -n argocd port-forward svc/argocd-server 8080:443`, puis `https://localhost:8080` (utilisateur `admin`, mot de passe : `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`).
+
+> **Première installation** : les images `*-migrate` (migrations) n'existent qu'après la fusion de la feature 24 dans `develop` et le passage de la CI. Avant, `core-backend` et `notification-service` restent bloqués sur leur Job de migration (`ImagePullBackOff`) : c'est normal, mets à jour les tags (section suivante) avec le SHA publié après la fusion.
+
+## Mettre à jour
+
+Tout passe par Git ; on ne modifie jamais le cluster à la main (Argo CD annulerait le changement).
+
+- **Déployer une nouvelle version d'un service** : prends le SHA du commit publié par la CI (onglet Actions → *Images*, ou `git rev-parse origin/develop`), écris-le dans `deploy/envs/<env>/<service>.yaml` (`image.tag`), commit et push sur la branche suivie par l'environnement (`develop` pour `dev`, `main` pour `demo`). Argo CD détecte le changement en quelques minutes (ou tout de suite : bouton *Refresh* dans son interface).
+- **Les migrations** s'exécutent seules : avant chaque déploiement de `core-backend` et de `notification-service`, un Job lance `prisma migrate deploy`. S'il échoue, la synchronisation s'arrête et l'ancienne version continue de tourner : `kubectl -n azimut-dev logs job/core-backend-migrate`.
+- **Mettre à jour le web** : `deploy/scripts/build-web.sh <env>` puis `kubectl -n azimut-<env> rollout restart deploy/web`.
+- **Changer un réglage** (adresse, ressources, nombre de réplicas) : modifie le fichier de valeurs de l'environnement, même chemin.
+- **Mettre à jour un opérateur** : change sa `version` dans `argocd/root/values.yaml`. Lis d'abord ses notes de version : une CRD peut changer. Pour Kafka, la `version` dans `charts/kafka/values.yaml` doit exister dans l'opérateur épinglé.
+
+## Revenir en arrière
+
+- **Retour à la version précédente d'un service** : `git revert` du commit qui a changé le tag, puis push. Argo CD redéploie l'ancienne image.
+- **Retour d'un réglage** : même chose, `git revert`.
+- **Attention aux migrations** : Prisma n'a pas de retour arrière. Revenir à une image plus ancienne ne défait pas une migration déjà appliquée ; un schéma se corrige par une nouvelle migration (la version précédente du code doit rester compatible avec le schéma, sinon ne reviens pas en arrière).
+- **Tout recommencer** : `deploy/scripts/cluster-down.sh` puis reprendre à « Installer ».
+
+## En cas de problème
+
+| Symptôme | Cause probable | Que faire |
+| --- | --- | --- |
+| Pod en `CreateContainerConfigError` | Secret `azimut-secrets` absent | `deploy/scripts/create-secrets.sh <env>` |
+| Pod en `ImagePullBackOff` | Tag d'image inexistant, ou image web non chargée | Vérifier le tag dans `envs/` ; relancer `build-web.sh <env>` |
+| Pod en `Pending` | Mémoire de Docker insuffisante | Augmenter la mémoire de Docker Desktop (6 Go) |
+| Application Argo CD `OutOfSync` / `Degraded` | Voir le détail dans l'interface Argo CD | `kubectl -n argocd describe application <nom>` |
+| Service qui redémarre en boucle | Base ou Kafka pas encore prêts | Attendre ; sinon `kubectl -n azimut-dev logs deploy/<service>` |
+| `http://dev.azimut.localtest.me` ne répond pas | Ingress pas prêt, ou port 80 déjà pris sur le Mac | `kubectl -n ingress-nginx get pods` ; libérer le port 80 |
+
+Voir l'état d'un environnement : `kubectl -n azimut-dev get pods,svc,ingress`. Les sondes de chaque service sont aussi lues par la page *Monitoring* du web.

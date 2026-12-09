@@ -1,0 +1,5 @@
+apiVersion: v2
+name: market-service
+description: Seul appelant de yahoo-finance2, avec cache mémoire
+type: application
+version: 0.1.0

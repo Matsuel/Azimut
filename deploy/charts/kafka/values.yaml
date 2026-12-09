@@ -1,0 +1,25 @@
+# Nom du cluster : les services joignent le broker par `<name>-kafka-bootstrap:9092` (KAFKA_BROKERS)
+name: kafka
+
+# Version de Kafka : doit figurer dans STRIMZI_KAFKA_IMAGES de la version de l'opérateur épinglée (deploy/argocd/operators.yaml)
+version: 4.2.2
+
+# Disque du broker (PersistentVolumeClaim ; la classe de stockage par défaut de kind suffit)
+storageSize: 2Gi
+
+# Un seul broker : réplication à 1 (aucun intérêt d'en avoir plus sur un cluster local)
+partitions: 1
+replicas: 1
+
+# Topics des contrats (packages/contracts/src/*.ts, constantes *_TOPICS). Un test (packages/contracts/test/deploy-topics.test.ts) vérifie que cette liste est complète.
+topics:
+  - backtest.requested
+  - backtest.started
+  - backtest.completed
+  - backtest.failed
+  - notification.requested
+  - pricing.requested
+  - pricing.completed
+  - pricing.failed
+  - projection.completed
+  - risk.completed

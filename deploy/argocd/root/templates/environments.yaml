@@ -1,0 +1,33 @@
+{{- range $env := .Values.environments }}
+{{- range $app := $.Values.apps }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $env.name }}-{{ $app.name }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $app.wave | quote }}
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: default
+  source:
+    repoURL: {{ $.Values.repoURL }}
+    targetRevision: {{ default $env.revision $.Values.revisionOverride }}
+    path: deploy/charts/{{ $app.name }}
+    helm:
+      # Mêmes charts pour tous les environnements ; seules les valeurs changent (US-03)
+      valueFiles: [../../envs/{{ $env.name }}/{{ $app.name }}.yaml]
+      ignoreMissingValueFiles: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: azimut-{{ $env.name }}
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    # SkipDryRunOnMissingResource : Kafka et Cluster sont des objets des opérateurs, dont les CRD peuvent arriver quelques secondes plus tard
+    syncOptions: [CreateNamespace=true, SkipDryRunOnMissingResource=true]
+    retry:
+      limit: 10
+      backoff: { duration: 15s, factor: 2, maxDuration: 5m }
+{{- end }}
+{{- end }}
