@@ -5,8 +5,8 @@
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/39-frais-et-fiscalite`
 - **Points** : 61 (MUST 49, SHOULD 12) — prévus
-- **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 54) : `54 · Paramètres · Fiscalité`, `54.1 · Résultat d'un backtest · après impôt`, `54.2 · Comparateur PEA / compte-titres`, `54.3 · Portefeuille · plus-value latente`
-- **Écrans modifiés** : `06 · Paramètres` : onglet « Fiscalité » ; `13 · Résultat d'un backtest` et `12 · Nouveau backtest` : choix de l'enveloppe et section « après impôt » ; `47.1 · Portefeuille · positions` (feature 27) : plus-value latente et impôt estimé — à dessiner
+- **Maquettes** : section Figma `782:29242` : `54 · Paramètres · Fiscalité` (`782:29243`), `54.4 · Paramètres · Fiscalité · sans réglages` (`782:29613`), `54.5 · Nouveau backtest · enveloppe fiscale` (`782:29977`), `54.1 · Résultat · après impôt` (`782:30405`), `54.2 · Résultat · comparateur PEA / compte-titres` (`782:31034`), `54.3 · Portefeuille · plus-value latente` (`782:31673`) — proposées, à valider. Les chiffres sont des valeurs d'exemple.
+- **Écrans modifiés** : `06 · Paramètres` : onglet « Fiscalité » (`54`, `54.4`) ; `12 · Nouveau backtest` (dernier état `738:24823`) : bloc « Enveloppe fiscale » (`54.5`) ; `13 · Résultat d'un backtest` (dernier état `738:24960`) : sections « Après impôt » (`54.1`) et « Comparer les enveloppes » (`54.2`) ; `47.1 · Portefeuille · positions` (`761:28049`, feature 27) : bloc « Fiscalité estimée » (`54.3`) — copies dessinées, à valider
 - **Dépend de** : 08 (frais du backtest), 11 (dividendes), fix-10 (page Paramètres). 27 (portefeuille réel) pour la plus-value latente (SHOULD).
 
 ## Objectif

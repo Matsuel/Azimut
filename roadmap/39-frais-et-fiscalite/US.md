@@ -1,6 +1,6 @@
 # 39 · Frais et fiscalité (France) — User stories
 
-> Sources : demande du 2026-12-09, `roadmap/IDEES.md` (n° 7), `roadmap/08-portfolio-v1/` (frais), `roadmap/11-dividendes-splits-devise/`, `roadmap/fix-10-parametres-profil/` (page Paramètres). Aucune maquette n'existe encore : les écrans sont à dessiner avant le code. Les règles et taux sont à confirmer par un spécialiste (T-01).
+> Sources : demande du 2026-12-09, `roadmap/IDEES.md` (n° 7), `roadmap/08-portfolio-v1/` (frais), `roadmap/11-dividendes-splits-devise/`, `roadmap/fix-10-parametres-profil/` (page Paramètres). Maquettes dessinées le 2026-12-09, proposées : `54` (`782:29243`), `54.4` (`782:29613`), `54.5` (`782:29977`), `54.1` (`782:30405`), `54.2` (`782:31034`), `54.3` (`782:31673`), section Figma `782:29242`. Les règles et taux sont à confirmer par un spécialiste (T-01).
 
 ## Point de départ
 
