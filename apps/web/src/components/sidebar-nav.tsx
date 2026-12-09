@@ -20,11 +20,11 @@ export function SidebarNav({ section }: { section: SidebarSection }) {
     const active = findActiveTab(usePathname())
 
     return (
-        <SidebarGroup>
+        <SidebarGroup className="px-2 py-0.5">
             <SidebarGroupLabel render={<Link href={routes.section(section.key)} />}>
                 {t(`sections.${section.key}`)}
             </SidebarGroupLabel>
-            <SidebarMenu>
+            <SidebarMenu className="mt-0.5 gap-0.5">
                 {section.tabs.map((tab) => (
                     <SidebarMenuItem key={tab.url}>
                         <SidebarMenuButton

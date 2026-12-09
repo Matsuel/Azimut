@@ -105,6 +105,7 @@
             "followUp": "Notifications de vos calculs et de vos exécutions.",
             "administration": "Supervision des services, utilisateurs et données de référence."
         },
+        "tagline": "Laboratoire de portefeuille",
         "logout": "Se déconnecter"
     },
     "theme": {

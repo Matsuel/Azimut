@@ -105,6 +105,7 @@
             "followUp": "Notifications from your calculations and runs.",
             "administration": "Service supervision, users and reference data."
         },
+        "tagline": "Portfolio laboratory",
         "logout": "Log out"
     },
     "theme": {

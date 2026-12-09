@@ -358,7 +358,7 @@ Primitives shadcn (base-ui), voir la doc shadcn. Seule base des briques d'interf
 ### AppSidebar
 
 - **Import** : `import { AppSidebar } from "@/components/app-sidebar"`.
-- **Rôle** : sidebar repliable de l'espace `/app` : marque (lien vers le dashboard), sections de `constants/sidebar.tsx` (les sections `adminOnly` seulement si `isAdmin`), menu utilisateur et choix du thème en pied.
+- **Rôle** : sidebar repliable de l'espace `/app` : marque et sous-titre `navigation.tagline` (lien vers le dashboard), sections de `constants/sidebar.tsx` (les sections `adminOnly` seulement si `isAdmin`), menu utilisateur et choix du thème en pied.
 - **Props** :
 
   | Nom | Type | Requis | Défaut | Description |
