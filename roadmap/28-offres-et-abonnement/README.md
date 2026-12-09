@@ -25,7 +25,7 @@ Le plan est un champ de l'utilisateur, écrit uniquement par `core-backend` à p
 | D2 | **Plan stocké sur `User`**, écrit par `core-backend` seul | Un seul propriétaire de la valeur ; lu par les services et par l'API. | `US.md` (à valider) |
 | D3 | **Contrôle côté serveur** ; le web affiche | Règle « Responsabilités » : un client ne décide jamais d'un droit. | `US.md` (à valider) |
 | D4 | **Calcul toujours exécuté, verrou à la lecture** | Aucun changement de moteur ni de contrat Kafka ; un passage en payant débloque tout de suite. | `US.md` (à valider) |
-| D5 | **Facturation Stripe** (Checkout et portail client), plugin Stripe de better-auth si adapté, sinon SDK `stripe` | Réutiliser la dépendance d'authentification déjà installée si elle couvre le besoin ; à vérifier en T-01. | `US.md` (à valider) |
+| D5 | **Facturation Stripe** (Checkout ; la gestion de l'abonnement, de la carte et des factures est dans l'application : feature 44, le portail client Stripe n'est plus utilisé), plugin Stripe de better-auth si adapté, sinon SDK `stripe` | Réutiliser la dépendance d'authentification déjà installée si elle couvre le besoin ; à vérifier en T-01. | `US.md` (à valider) |
 | D6 | **Webhook signé et idempotent** (clé : identifiant d'événement Stripe) | Les webhooks sont rejoués ; même discipline que les consommateurs Kafka. | `US.md` (à valider) |
 | D7 | **Comptes existants et dépassements** : tous gratuits au départ, rien n'est supprimé ; une limite bloque la création, pas la lecture de l'existant | Ne pas détruire des données d'utilisateurs qui ont des backtests. | `US.md` (à valider) |
 | D8 | **Administrateurs** : limites levées (`hasAdminRole`), sans abonnement | Le rôle existe déjà ; évite de se facturer soi-même. | `US.md` (à valider) |

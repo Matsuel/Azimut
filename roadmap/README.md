@@ -79,6 +79,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 40 | [Parrainage : inviter un proche, avec une checklist des deux côtés](40-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
 | 41 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](41-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 63 |
 | 43 | [Journal d'audit des actions sensibles](43-journal-audit/) | — ᶠ | — | — | Planifiée | 13 |
+| 44 | [Abonnement : résilier et gérer ses moyens de paiement](44-abonnement-resiliation-paiement/) | — ᶠ | — | — | Planifiée | 46 |
 | 42 | [Logs et exploitation depuis la page Monitoring](42-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 61 |
 
 ᵃ estimés a posteriori d’après les diffs.
@@ -134,6 +135,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 40 | [Parrainage](40-parrainage/) | après 36 et 37 | 36, 37 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
 | 41 | [Administration des utilisateurs en lot](41-admin-utilisateurs-lot/) | après 28 et 36 | 04, 28, 36 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 63 points. |
 | 43 | [Journal d'audit](43-journal-audit/) | avant 35, 41 et 42 (lot 2) | 04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 13 points. |
+| 44 | [Résiliation et moyens de paiement](44-abonnement-resiliation-paiement/) | avec la 28 | 28, 15, 37 | Résilier en deux clics, cartes (ajout, défaut, suppression), factures, paiement refusé. 46 points. |
 | 42 | [Logs et exploitation](42-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | 16 (lot 1), 24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 61 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
@@ -162,6 +164,7 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 5 | 32 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
 | 6 | 29 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
 | 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 45 |
+| 7′ | 44 Résiliation et moyens de paiement | À livrer avec la 28 : une offre payante sans résiliation simple n'est pas légale ni acceptable. | 46 |
 | 7a | 37 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 48 |
 | 7b | 36 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
 | 7c | 40 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 33 |
