@@ -5,7 +5,7 @@
 - **Période** : après 36 (crédits) et 37 (cadre légal)
 - **Branche / PR** : `feat/40-parrainage`
 - **Points** : 30 (MUST 0, SHOULD 30) — prévus
-- **Maquettes** : section Figma « 15 · F40 Parrainage » (proposées, à valider) : `55 · Code de parrainage` (page après l'inscription), `55.1 · Paramètres · Parrainage` (`785:30960`), `55.2 · Dashboard · checklist du filleul` (`789:30500`), `55.3 · Checklist filleul · états et mobile` (`789:30892`)
+- **Maquettes** : section Figma `793:30274` (proposées, à valider, dessinées le 2026-12-09) : `55 · Code de parrainage` page après l'inscription (`791:30229`), `55.4` prérempli par le lien (`791:30279`), `55.5` code inconnu (`791:30328`), `55.1 · Paramètres · Parrainage` (`785:30960`), `55.2 · Dashboard · checklist du filleul` (`789:30500`), `55.3 · Checklist filleul · états et mobile` (`789:30892`)
 - **Écrans modifiés** : `05 · Dashboard` : carte de checklist du filleul ; `02 · Inscription` : redirige vers la page `55` après la création du compte ; Paramètres : onglet Parrainage — à dessiner
 - **Dépend de** : 36 (registre de crédits : la récompense y est écrite), 37 (information du filleul, mentions FR/EN). Les étapes « premier backtest » et « portefeuille ou alerte » existent déjà ; 27 (portefeuille réel) enrichit la 3ᵉ étape.
 
