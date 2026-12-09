@@ -1,6 +1,6 @@
 # 24 · Kubernetes, Helm et Argo CD
 
-- **Statut** : Planifiée
+- **Statut** : En cours (code livré sur la branche, PR à ouvrir)
 - **Roadmap** : Mois 11 — Mois 11 — Plateforme de déploiement (Kubernetes, Helm, Argo CD, environnements dev et demo)
 - **Période** : à fixer au démarrage de la feature
 - **Branche / PR** : `feat/kubernetes-helm-argocd` — PR à ouvrir
