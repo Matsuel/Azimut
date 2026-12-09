@@ -18,6 +18,11 @@ Pour toute revue (`/code-review`, relecture d'une PR vers `develop`), les règle
 12. **Périmètre** : refactor, renommage, nouvelle dépendance ou code mort hors de la demande (AGENTS.md racine, « Règle d'or »).
 13. **Aide sur les données** : donnée calculée ou interprétée affichée (métrique, taux, écart, frais, paramètre qui change le calcul) sans `InfoHint`, sans entrée dans `constants/glossary.ts` ou sans textes `glossary.<clé>` dans `messages/fr.json` **et** `en.json` dans le même diff (apps/web/AGENTS.md, « Aide sur les données »).
 
+# Git
+
+- **Chaque commit est poussé** : `git push` de la branche de travail juste après le commit (jamais directement sur `develop` ni `main`).
+- **Fin de feature** : une fois la PR fusionnée, la branche est supprimée en local et sur `origin` (skill `finish-feature`).
+
 # Outils
 
 - Dépôt GitHub : `gh` (pas de MCP GitHub). Recherche de code : `rg`.
