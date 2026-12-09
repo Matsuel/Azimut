@@ -1,9 +1,9 @@
 # 22 · Stress de produit et term sheet
 
-- **Statut** : En cours (code livré sur la branche, E2E vert ; mesure de rendu à confirmer avant la PR)
+- **Statut** : Livrée
 - **Roadmap** : Mois 10 — Pricing et produits structurés (stress de produit sur sous-jacent, volatilité et taux ; term sheet)
-- **Période** : à fixer au démarrage de la feature
-- **Branche / PR** : `feat/22-stress-produit-term-sheet`, une PR vers `develop`
+- **Période** : 2026-12-04
+- **Branche / PR** : livrée directement sur `develop` (commits `0fb115e` à `5f5e43f`), sans PR
 - **Points** : 33 (MUST 31, SHOULD 2) — prévus. Replanifiée le 2026-11-30 après la livraison de la 21 (19 points au plan initial, écrit avant les lots 5a à 5e)
 - **Maquettes** : `40 · Term sheet` (node `467:13542`), à mettre à jour (T-01) : scénarios de D1, produit enregistré, points d'entrée
 - **Écrans modifiés** (copies dessinées le 2026-12-04, à valider par l'utilisateur avant le code web) : `39 · Constructeur de produit v3 (parcours) · 6 Résultat` (node `710:19256`) : carte « Stress » sous « Risque du produit » et bouton « Term sheet » à côté de « Enregistrer en brouillon » — dessiné dans la copie `· à modifier (F22)` (node `745:28011`) ; `39.2 · Fiche produit · Émis` (node `714:19590`) : bouton « Term sheet » dans l'en-tête — dessiné dans la copie (node `745:28528`) ; `40 · Term sheet` (node `467:13542`) : retour vers la fiche produit, badge de statut, note sur la ligne « non disponible » — dessiné dans la copie (node `745:27641`). L'ancienne copie `39 · Constructeur de produit · à modifier (F22)` (node `497:17526`, constructeur à une page remplacé en 21) est supprimée
@@ -48,7 +48,7 @@ Plan initial (2026-11-14) réécrit le 2026-11-30 : écrit avant les lots 5a à 
 
 ## Bilan
 
-Écrit avant la clôture, à compléter à la livraison.
+Clôturée le 2026-12-09 : code, tests et E2E dans `develop` depuis le 2026-12-04. Les quatre critères de T-01 (copies Figma) restent non recochés : leur état n'a pas été relu dans Figma à la clôture.
 
 - **Calcul** : le stress et la performance sont joints au résultat par le `PricingService` de **backtest-engine** (pas de core-backend, qui stocke le résultat tel quel) : `engine/structured-stress.ts`, `structured-performance.ts` et `structured-reprice.ts` (`offeredFairValue`, extrait de `structured-risk.ts` et partagé avec lui).
 - **Temps de calcul (T-03)** : pire cas mesuré, autocallable trimestriel à 10 ans sur un panier de 3 sous-jacents, 100 000 trajectoires : prix seul 0,2 s, stress ajouté 1,3 s (quatre reprices). Acceptable ; au-delà, réduire `AUTOCALL_PATHS` pour le stress.

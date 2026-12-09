@@ -38,10 +38,10 @@ Voir [`README.md`](README.md) : D1 à D9. À valider : D4 (niveaux finaux de la 
 **En tant que** structureur, **je veux** voir la valeur du produit dans quatre scénarios de choc **afin de** repérer l'exposition cachée.
 
 Critères d'acceptation :
-- [ ] Quatre lignes de stress (marché −30 %, volatilité +10 points, taux +1 point, +1 an écoulé) et une référence : prix en devise et variation en devise et en %, définition du choc affichée.
-- [ ] Un choc non applicable est une ligne « non disponible », jamais une erreur.
-- [ ] Un panier subit le choc de marché sur tous ses sous-jacents ensemble.
-- [ ] Aucune valeur n'est calculée par le web ; un résultat antérieur sans stress affiche `<Dash />`.
+- [x] Quatre lignes de stress (marché −30 %, volatilité +10 points, taux +1 point, +1 an écoulé) et une référence : prix en devise et variation en devise et en %, définition du choc affichée.
+- [x] Un choc non applicable est une ligne « non disponible », jamais une erreur.
+- [x] Un panier subit le choc de marché sur tous ses sous-jacents ensemble.
+- [x] Aucune valeur n'est calculée par le web ; un résultat antérieur sans stress affiche `<Dash />`.
 
 Tâches : T-01, T-02, T-03, T-05, T-07.
 
@@ -54,12 +54,12 @@ Tâches : T-01, T-02, T-03, T-05, T-07.
 **En tant que** structureur, **je veux** lire la term sheet d'un produit enregistré **afin de** savoir ce qu'il promet, ce qu'il vaut, ce qu'il fait si le marché va mal et quels risques il porte.
 
 Critères d'acceptation :
-- [ ] La fiche contient les caractéristiques, la juste valeur, le prix client, la marge, le stress, les trois scénarios de performance à l'échéance et les risques.
-- [ ] Les trois scénarios (défavorable −20 %, neutre +10 %, favorable +40 %) donnent le remboursement en devise et le rendement par an.
-- [ ] La mention « Scénarios historiques ou fixés, pas une promesse » et « document pédagogique, pas un document d'émission » figurent dans la fiche.
-- [ ] Les risques viennent du backend en codes, le web écrit les phrases FR et EN.
-- [ ] Un produit sans résultat n'a pas de fiche ; le bouton y mène depuis l'étape Résultat (après « Enregistrer ») et depuis la fiche produit.
-- [ ] Un `InfoHint` accompagne chaque scénario et chaque carte de synthèse (textes `glossary.<clé>` FR et EN).
+- [x] La fiche contient les caractéristiques, la juste valeur, le prix client, la marge, le stress, les trois scénarios de performance à l'échéance et les risques.
+- [x] Les trois scénarios (défavorable −20 %, neutre +10 %, favorable +40 %) donnent le remboursement en devise et le rendement par an.
+- [x] La mention « Scénarios historiques ou fixés, pas une promesse » et « document pédagogique, pas un document d'émission » figurent dans la fiche.
+- [x] Les risques viennent du backend en codes, le web écrit les phrases FR et EN.
+- [x] Un produit sans résultat n'a pas de fiche ; le bouton y mène depuis l'étape Résultat (après « Enregistrer ») et depuis la fiche produit.
+- [x] Un `InfoHint` accompagne chaque scénario et chaque carte de synthèse (textes `glossary.<clé>` FR et EN).
 
 Tâches : T-01, T-02, T-04, T-05, T-06, T-08, T-09, T-11.
 
@@ -72,7 +72,7 @@ Tâches : T-01, T-02, T-04, T-05, T-06, T-08, T-09, T-11.
 **En tant que** structureur, **je veux** voir le stress dès l'étape Résultat **afin de** juger le produit avant de l'enregistrer.
 
 Critères d'acceptation :
-- [ ] La carte « Stress » est affichée à l'étape Résultat sous la carte Risque, avec le même composant que la fiche.
+- [x] La carte « Stress » est affichée à l'étape Résultat sous la carte Risque, avec le même composant que la fiche.
 
 Tâches : T-10.
 

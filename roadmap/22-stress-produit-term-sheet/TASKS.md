@@ -86,10 +86,10 @@ Critères d'acceptation :
 - **Fichiers** : `packages/contracts/src/structured.ts`, `packages/contracts/test/structured.test.ts`
 
 Critères d'acceptation :
-- [ ] `stress` optionnel dans `StructuredResult` : une ligne par scénario (`id`, `status` `OK` ou `UNAVAILABLE`, prix en devise, variation en devise et en ratio), plus la référence ; unités commentées (devise, ratio, points de volatilité, points de taux).
-- [ ] `performance` optionnel : trois lignes (`FAVORABLE`, `NEUTRAL`, `UNFAVORABLE`) avec niveau final (ratio), remboursement (devise) et rendement par an (ratio).
-- [ ] `TermSheet` : caractéristiques, résultat, `risks` en `{ code, params }` ; aucun texte rendu.
-- [ ] Champs additifs : aucun résultat stocké ni test existant ne casse (D6).
+- [x] `stress` optionnel dans `StructuredResult` : une ligne par scénario (`id`, `status` `OK` ou `UNAVAILABLE`, prix en devise, variation en devise et en ratio), plus la référence ; unités commentées (devise, ratio, points de volatilité, points de taux).
+- [x] `performance` optionnel : trois lignes (`FAVORABLE`, `NEUTRAL`, `UNFAVORABLE`) avec niveau final (ratio), remboursement (devise) et rendement par an (ratio).
+- [x] `TermSheet` : caractéristiques, résultat, `risks` en `{ code, params }` ; aucun texte rendu.
+- [x] Champs additifs : aucun résultat stocké ni test existant ne casse (D6).
 
 ## Lot 2 — Moteur
 
@@ -99,10 +99,10 @@ Critères d'acceptation :
 - **Fichiers** : `apps/backtest-engine/engine/structured-stress.ts`, `apps/backtest-engine/test/structured-stress.test.ts`
 
 Critères d'acceptation :
-- [ ] Marché −30 % (tous les sous-jacents), volatilité +10 points, taux +1 point, +1 an écoulé, plus la référence sans choc ; reprice aux conditions offertes du résultat, mêmes tirages que `structuredRisk`.
-- [ ] Pur : graine et horloge en paramètre. +1 an écoulé avec une échéance restante ≤ 1 an : ligne `UNAVAILABLE`.
-- [ ] Tests : capital garanti (le marché −30 % baisse la valeur, le taux +1 point aussi), reverse convertible, autocallable et panier ; la référence égale la juste valeur du résultat.
-- [ ] Temps de pricing d'un autocallable en panier mesuré et noté dans le README de la feature.
+- [x] Marché −30 % (tous les sous-jacents), volatilité +10 points, taux +1 point, +1 an écoulé, plus la référence sans choc ; reprice aux conditions offertes du résultat, mêmes tirages que `structuredRisk`.
+- [x] Pur : graine et horloge en paramètre. +1 an écoulé avec une échéance restante ≤ 1 an : ligne `UNAVAILABLE`.
+- [x] Tests : capital garanti (le marché −30 % baisse la valeur, le taux +1 point aussi), reverse convertible, autocallable et panier ; la référence égale la juste valeur du résultat.
+- [x] Temps de pricing d'un autocallable en panier mesuré et noté dans le README de la feature.
 
 ### T-04 · Engine : scénarios de performance à l'échéance
 
@@ -110,9 +110,9 @@ Critères d'acceptation :
 - **Fichiers** : `apps/backtest-engine/engine/structured-performance.ts`, `apps/backtest-engine/test/structured-performance.test.ts`
 
 Critères d'acceptation :
-- [ ] Trois niveaux finaux fixes (−20 %, +10 %, +40 %), constantes nommées ; remboursement en devise et rendement par an à partir du nominal.
-- [ ] Capital garanti : plancher à la garantie ; reverse convertible : perte sous la barrière ; autocallable : trajectoire plate au niveau final dès la première observation (D4) ; panier : même niveau pour chaque sous-jacent.
-- [ ] Déterministe, sans Monte Carlo ; tests par type de produit.
+- [x] Trois niveaux finaux fixes (−20 %, +10 %, +40 %), constantes nommées ; remboursement en devise et rendement par an à partir du nominal.
+- [x] Capital garanti : plancher à la garantie ; reverse convertible : perte sous la barrière ; autocallable : trajectoire plate au niveau final dès la première observation (D4) ; panier : même niveau pour chaque sous-jacent.
+- [x] Déterministe, sans Monte Carlo ; tests par type de produit.
 
 ### T-05 · Jointure du stress et de la performance au résultat
 
@@ -120,9 +120,9 @@ Critères d'acceptation :
 - **Fichiers** : `apps/core-backend/services/pricing.service.ts`, `apps/core-backend/test/pricing.service.test.ts`
 
 Critères d'acceptation :
-- [ ] Un résultat `STRUCTURED` porte `stress` et `performance`, joints comme le risque (D31 de la 21), sans migration.
-- [ ] Un résultat déjà stocké sans ces champs reste valide (D6).
-- [ ] `API.md` précise les nouveaux champs de la réponse de `POST /api/pricing`.
+- [x] Un résultat `STRUCTURED` porte `stress` et `performance`, joints comme le risque (D31 de la 21), sans migration.
+- [x] Un résultat déjà stocké sans ces champs reste valide (D6).
+- [x] `API.md` précise les nouveaux champs de la réponse de `POST /api/pricing`.
 
 ## Lot 3 — Service
 
@@ -132,10 +132,10 @@ Critères d'acceptation :
 - **Fichiers** : `apps/core-backend/routes/structured-product/structured-product.routes.ts`, `controller/structured-product.controller.ts`, `services/structured-product.service.ts`, `services/structured-term-sheet.service.ts`, `constants/`, `API.md`, tests
 
 Critères d'acceptation :
-- [ ] `GET /api/structured-products/:id/term-sheet` : propriétaire seulement, `404` pour un produit d'un autre utilisateur, erreur à code stable (`STRUCTURED_PRODUCT_NOT_PRICED`) pour un produit sans résultat.
-- [ ] La fiche assemble les caractéristiques, le résultat, le stress et la performance sans rien recalculer ; un résultat antérieur donne `stress` et `performance` à `null`.
-- [ ] Les codes de risque (règles pures, tableau en constantes) dépendent du type et des chiffres du résultat ; aucun texte.
-- [ ] Controller sans règle métier, service sans `prisma` ; entrée dans `API.md`.
+- [x] `GET /api/structured-products/:id/term-sheet` : propriétaire seulement, `404` pour un produit d'un autre utilisateur, erreur à code stable (`STRUCTURED_PRODUCT_NOT_PRICED`) pour un produit sans résultat.
+- [x] La fiche assemble les caractéristiques, le résultat, le stress et la performance sans rien recalculer ; un résultat antérieur donne `stress` et `performance` à `null`.
+- [x] Les codes de risque (règles pures, tableau en constantes) dépendent du type et des chiffres du résultat ; aucun texte.
+- [x] Controller sans règle métier, service sans `prisma` ; entrée dans `API.md`.
 
 ## Lot 4 — Écrans
 
@@ -145,9 +145,9 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/src/features/structured/stress-card.tsx`, `apps/web/messages/fr.json`, `en.json`, `apps/web/src/constants/glossary.ts`, `features/structured/COMPONENTS.md`, `apps/web/test/`
 
 Critères d'acceptation :
-- [ ] Une ligne par scénario : définition, prix, variation en devise et en % ; ligne « non disponible » ; `<Dash />` si `stress` est absent.
-- [ ] Un `InfoHint` par scénario (`glossary.<clé>` FR et EN) ; aucun calcul dans le web.
-- [ ] Conforme au cadre T-01 ; mesure `verifier-rendu`.
+- [x] Une ligne par scénario : définition, prix, variation en devise et en % ; ligne « non disponible » ; `<Dash />` si `stress` est absent.
+- [x] Un `InfoHint` par scénario (`glossary.<clé>` FR et EN) ; aucun calcul dans le web.
+- [x] Conforme au cadre T-01 ; mesure `verifier-rendu`.
 
 ### T-08 · Page term sheet
 
@@ -155,10 +155,10 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/src/app/app/structured/[id]/term-sheet/page.tsx`, `apps/web/src/features/structured/term-sheet/`, `api.ts`, `apps/web/messages/*.json`, `COMPONENTS.md`, `apps/web/test/`
 
 Critères d'acceptation :
-- [ ] Page conforme à la maquette 40 mise à jour : quatre cartes de synthèse, caractéristiques, `StressCard`, scénarios de performance, risques (phrases depuis `messages/`).
-- [ ] Fil d'Ariane et retour à la fiche produit ; chargement, erreur (code traduit) et produit sans résultat gérés.
-- [ ] Mentions pédagogiques de US-02 ; `<Dash />` pour un résultat antérieur ; aucun texte ni locale en dur.
-- [ ] Mesure `verifier-rendu` contre le cadre.
+- [x] Page conforme à la maquette 40 mise à jour : quatre cartes de synthèse, caractéristiques, `StressCard`, scénarios de performance, risques (phrases depuis `messages/`).
+- [x] Fil d'Ariane et retour à la fiche produit ; chargement, erreur (code traduit) et produit sans résultat gérés.
+- [x] Mentions pédagogiques de US-02 ; `<Dash />` pour un résultat antérieur ; aucun texte ni locale en dur.
+- [x] Mesure `verifier-rendu` contre le cadre.
 
 ### T-09 · Points d'entrée : étape Résultat et fiche produit
 
@@ -166,8 +166,8 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/src/features/structured/result-step.tsx`, `product-actions.tsx`, `products/sheet-header.tsx`, `apps/web/test/`
 
 Critères d'acceptation :
-- [ ] Bouton « Term sheet » à l'étape Résultat, actif après « Enregistrer » ; bouton dans l'en-tête de la fiche produit (brouillon, émis, remboursé) quand le produit a un résultat.
-- [ ] Conforme aux copies `· à modifier (F22)` de T-01 ; l'original Figma est mis à jour au codage.
+- [x] Bouton « Term sheet » à l'étape Résultat, actif après « Enregistrer » ; bouton dans l'en-tête de la fiche produit (brouillon, émis, remboursé) quand le produit a un résultat.
+- [x] Conforme aux copies `· à modifier (F22)` de T-01 ; l'original Figma est mis à jour au codage.
 
 ### T-10 · Stress à l'étape Résultat
 
@@ -175,7 +175,7 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/src/features/structured/result-step.tsx`, `structured-cards.tsx`, tests
 
 Critères d'acceptation :
-- [ ] `StressCard` sous la carte Risque, alimentée par le résultat du calcul en cours.
+- [x] `StressCard` sous la carte Risque, alimentée par le résultat du calcul en cours.
 
 ### T-11 · E2E : parcours term sheet
 
@@ -183,5 +183,5 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/e2e/structured.e2e.ts`
 
 Critères d'acceptation :
-- [ ] Parcours : produit enregistré, bouton « Term sheet », la fiche affiche les cartes de synthèse, le stress, la performance et les risques (sans vérifier les chiffres exacts).
-- [ ] `bun run e2e` passe.
+- [x] Parcours : produit enregistré, bouton « Term sheet », la fiche affiche les cartes de synthèse, le stress, la performance et les risques (sans vérifier les chiffres exacts).
+- [x] `bun run e2e` passe.
