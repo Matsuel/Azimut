@@ -12,6 +12,7 @@ const heights = {
     clientHeight: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight"),
 }
 beforeEach(() => {
+    contentHeight = 0 // état du fichier : un test qui le change ne doit pas fausser les suivants
     Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get: () => contentHeight })
     Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, get: () => boxHeight })
 })
