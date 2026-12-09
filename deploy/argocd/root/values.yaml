@@ -8,7 +8,7 @@ revisionOverride: ""
 # Un environnement = un namespace `azimut-<name>` ; `revision` est la branche que son Argo CD suit (D7)
 environments:
   - { name: dev, revision: develop }
-  - { name: demo, revision: main }
+  # demo retiré pour l'instant : pour le remettre, ajouter `- { name: demo, revision: main }` (ses valeurs restent dans deploy/envs/demo/)
 
 # Applications d'un environnement. `wave` = ordre de synchronisation : les données (1) avant les services (2).
 # Les valeurs de chacune sont dans deploy/envs/<env>/<name>.yaml (facultatif).
