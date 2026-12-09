@@ -4,16 +4,23 @@ import { sidebarSections, userTabs } from "../src/constants/sidebar"
 import { findActiveTab, findSectionPage } from "../src/lib/navigation"
 import { routes } from "../src/lib/routes"
 
-test("le menu a six sections, l'administration étant la seule réservée aux admins", () => {
+test("le menu a cinq sections, l'administration étant la seule réservée aux admins", () => {
     expect(sidebarSections.map((s) => s.key)).toEqual([
         "laboratory",
         "analysis",
         "derivatives",
-        "virtualTrading",
         "followUp",
         "administration",
     ])
     expect(sidebarSections.filter((s) => s.adminOnly).map((s) => s.key)).toEqual(["administration"])
+})
+
+// Pages qui n'affichent qu'un titre (COULD) : routes conservées, jamais dans le menu tant qu'elles n'ont pas de contenu (fix-11)
+const pagesWithoutContent: string[] = [routes.optimization, routes.paperTrading, routes.reports]
+
+test("aucune entrée du menu ne mène à une page sans contenu", () => {
+    const urls = sidebarSections.flatMap((s) => s.tabs.map((t) => t.url))
+    expect(urls.filter((url) => pagesWithoutContent.includes(url))).toEqual([])
 })
 
 test("chaque onglet n'apparaît qu'une fois dans le menu", () => {
@@ -49,6 +56,7 @@ test("chaque page statique de l'app est rattachée à un onglet ou à une page d
     const orphans = pages
         .map((file) => `/${file.replace(/\/?page\.tsx$/, "").replace(/(^|\/)\([^/]+\)/g, "")}`.replace(/\/+/g, "/"))
         .filter((path) => !path.includes("["))
+        .filter((path) => !pagesWithoutContent.includes(path))
         .filter((path) => !findActiveTab(path) && !findSectionPage(path))
     expect(orphans).toEqual([])
 })
