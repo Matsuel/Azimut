@@ -75,6 +75,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 36 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](36-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
 | 37 | [Cadre légal européen : pages, consentements et transparence](37-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 43 |
 | 38 | [Lancement et acquisition : faire connaître Azimut](38-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 66 |
+| 39 | [Frais et fiscalité (France) : résultats après impôt](39-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 59 |
 
 ᵃ estimés a posteriori d’après les diffs.
 ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
@@ -125,6 +126,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 36 | [Crédits à l'usage](36-credits-paiement-usage/) | V2+ · 6b | 28, 34 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 64 points. |
 | 37 | [Cadre légal européen](37-cadre-legal-europeen/) | V2 · 6c | 28, 36, 34, 33 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 43 points. |
 | 38 | [Lancement et acquisition](38-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage. 66 points. |
+| 39 | [Frais et fiscalité (France)](39-frais-et-fiscalite/) | V3 · 1 | 08, 11, fix-10 (27 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 59 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
@@ -181,6 +183,7 @@ Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, of
 | 2026-12-08 | Feature 36 : paiement à l'usage par crédits prépayés, prix unitaire unique (aucune remise de volume), débit atomique et idempotent, l'abonné Pro ne dépense rien ; la grille est conçue pour que Pro soit plus avantageux dès environ 9 € de crédits par mois. Prix et marges à mesurer en T-01. | [36](36-credits-paiement-usage/) |
 | 2026-12-08 | Crédits (36) : pas de remboursement des crédits non utilisés, expiration à 12 mois, sauf rétractation légale de 14 jours sans crédit consommé. Feature 37 : cadre légal européen, textes validés par un juriste, aucun traceur non essentiel. Feature 38 : plan de lancement, acquisition organique d'abord, publicité seulement après preuve économique, landing et liste d'attente immédiates. | [36](36-credits-paiement-usage/), [37](37-cadre-legal-europeen/), [38](38-lancement-et-acquisition/) |
 | 2026-12-09 | Promotion continue : on annonce chaque feature livrée (journal public, une publication par semaine) au lieu d'attendre un produit fini ; la liste d'attente et la landing démarrent avant la V2 ; ajout à la définition de terminé. | [38](38-lancement-et-acquisition/) |
+| 2026-12-09 | Feature 39 : fiscalité française (impôt simulé, jamais conseil fiscal) ; l'utilisateur déclare ses réglages dans Paramètres > Fiscalité ; engine pur, barème versionné et validé par un spécialiste, résultats nouveaux nullables. | [39](39-frais-et-fiscalite/) |
 
 ## Conventions communes
 

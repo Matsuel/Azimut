@@ -1,0 +1,54 @@
+# 39 · Frais et fiscalité (France) : résultats après impôt
+
+- **Statut** : Planifiée
+- **Roadmap** : hors « Roadmap annuelle » — idée du 2026-12-09 (différenciation pour le public français), n° 7 de `roadmap/IDEES.md`
+- **Période** : à fixer au démarrage
+- **Branche / PR** : `feat/39-frais-et-fiscalite`
+- **Points** : 59 (MUST 49, SHOULD 10) — prévus
+- **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 54) : `54 · Paramètres · Fiscalité`, `54.1 · Résultat d'un backtest · après impôt`, `54.2 · Comparateur PEA / compte-titres`, `54.3 · Portefeuille · plus-value latente`
+- **Écrans modifiés** : `06 · Paramètres` : onglet « Fiscalité » ; `13 · Résultat d'un backtest` et `12 · Nouveau backtest` : choix de l'enveloppe et section « après impôt » ; `47.1 · Portefeuille · positions` (feature 27) : plus-value latente et impôt estimé — à dessiner
+- **Dépend de** : 08 (frais du backtest), 11 (dividendes), fix-10 (page Paramètres). 27 (portefeuille réel) pour la plus-value latente (SHOULD).
+
+## Objectif
+
+Un investisseur français voit ce que sa stratégie lui rapporte **après impôt** et sait si elle serait plus avantageuse dans un PEA ou dans un compte-titres. Il n'a rien à recalculer : il déclare une fois ses réglages fiscaux dans Paramètres, Azimut applique le barème en vigueur à ses simulations et lui montre l'écart entre le brut et le net. C'est la simulation d'un impôt marginal sur des placements, pas une déclaration fiscale ni un conseil.
+
+## Parcours métier (à valider avant la maquette)
+
+1. L'investisseur déclare ses enveloppes dans **Paramètres > Fiscalité** : PEA (date d'ouverture) et compte-titres (régime : prélèvement forfaitaire ou barème progressif avec sa tranche).
+2. Il choisit l'enveloppe d'un backtest ; la simulation brute ne change pas.
+3. À l'horizon, on suppose une vente totale : l'impôt se calcule sur la plus-value, et, au compte-titres, sur les dividendes année par année ; dans un PEA, l'imposition dépend de l'ancienneté de l'enveloppe.
+4. L'écran montre la valeur nette, l'impôt payé et la « traînée fiscale » (écart brut moins net), et compare PEA et compte-titres sur la même stratégie.
+5. Sur un portefeuille réel : plus-value latente, impôt estimé si tout était vendu aujourd'hui, temps restant avant les cinq ans du PEA.
+
+*Saisi par l'utilisateur* : enveloppe, date d'ouverture du PEA, régime et tranche. *Calculé par Azimut* : impôt, valeur nette, traînée, comparaison. *Lu sur une source de référence* : le barème fiscal (taux, plafonds), versionné et daté.
+
+## Comment
+
+Un **engine pur** calcule l'impôt (règles fiscales, valeurs de référence testées) et enrichit le résultat du backtest de champs **nullables** : un résultat antérieur montre `—`, jamais une valeur recalculée. Le profil fiscal est stocké par utilisateur dans core-backend ; le barème est un jeu de données **versionné et daté** (contrat partagé), validé par un spécialiste, jamais écrit en dur dans la logique. Le web affiche ; il ne calcule aucun impôt.
+
+## Décisions
+
+| # | Décision | Raison | Trace |
+| --- | --- | --- | --- |
+| D1 | L'utilisateur déclare ses réglages fiscaux dans Paramètres > Fiscalité (décision du 2026-12-09) | Une valeur saisie ne se demande qu'une fois ; une valeur calculée ne se demande jamais. | `US.md` |
+| D2 | Calcul dans un engine pur, résultats nouveaux nullables | Règle « Responsabilités » et « Résultats stockés qui évoluent ». | `US.md` |
+| D3 | Barème versionné et daté (taux, plafonds, durées), validé par un spécialiste, affiché avec sa date | Les taux changent : le code ne doit pas les contenir ; l'utilisateur voit la date de validité. | `US.md` |
+| D4 | Hypothèse de v1 : vente totale à l'horizon ; dividendes imposés chaque année au compte-titres ; un seul foyer, résident en France | Le plus petit modèle utile et honnête ; tout le reste est hors périmètre. | `US.md` |
+| D5 | L'enveloppe appartient au backtest (aucune, compte-titres ou PEA) avec un défaut venant du profil | Un même panier peut être testé dans deux enveloppes. | `US.md` |
+| D6 | Avertissement quand un actif n'est pas éligible au PEA, sans bloquer la simulation | L'éligibilité se juge sur l'actif ; l'utilisateur garde la main. | `US.md` |
+| D7 | Aucune recommandation d'optimisation fiscale, y compris par l'assistant IA (34) | Simulation, pas un conseil fiscal ni en investissement ; à faire valider. | `US.md` |
+| D8 | Les montants d'impôt sont des estimations arrondies et signalées comme telles | Ils ne remplacent ni la déclaration ni un professionnel. | `US.md` |
+
+## Écarts au plan
+
+Aucun (planification). Les taux et règles cités dans les critères sont des **exemples à confirmer** par T-01 ; aucun nombre fiscal n'est supposé exact ici.
+
+## Bilan
+
+Clôture seulement.
+
+## Fichiers
+
+- [`US.md`](US.md) — user stories et critères d'acceptation
+- [`TASKS.md`](TASKS.md) — tâches, points, dépendances
