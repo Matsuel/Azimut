@@ -102,7 +102,11 @@ bun run dev:backend    # core-backend seul
 bun run dev:web        # web seul
 bun run dev:backtest   # backtest-engine seul
 bun run dev:risk       # risk-engine seul
+docker build --build-arg APP=core-backend -t azimut-core-backend .   # image d'un service Bun (contexte = racine)
+docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_API_URL=<url>/api -t azimut-web .
 ```
+
+Les images sont construites par `.github/workflows/images.yml` (PR : build et test ; push sur `develop` et `main` : publication sur GHCR, tag = SHA). Pas de `.env` dans une image : la configuration arrive à l'exécution.
 
 ## Dette technique
 

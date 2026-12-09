@@ -1,9 +1,9 @@
 # 23 · Pipeline CI/CD et images
 
-- **Statut** : Planifiée
+- **Statut** : En cours
 - **Roadmap** : Mois 11 — Mois 11 — Plateforme de déploiement (images, CI/CD)
-- **Période** : à fixer au démarrage de la feature
-- **Branche / PR** : `feat/cicd-et-images` — PR à ouvrir
+- **Période** : 2026-12-09 →
+- **Branche / PR** : `feat/23-cicd-et-images` — PR à ouvrir
 - **Points** : 26 (MUST 22, SHOULD 4) — prévus
 - **Maquettes** : aucune (infrastructure)
 - **Écrans modifiés** : aucun (infrastructure)
@@ -25,9 +25,23 @@ GitHub Actions : un workflow de vérification par PR, un workflow de publication
 | D2 | **Registre** : GitHub Container Registry, tag = SHA | Gratuit avec le dépôt ; le SHA garantit qu'une image correspond à un commit. | `US.md` (à valider) |
 | D3 | **Déploiement** : Hors de cette feature | Le déploiement dépend du cluster (24) ; une image publiée ne déploie rien seule. | `US.md` (à valider) |
 
+| D4 | **Publication sur `develop` et `main`** (pas seulement `main`) : chaque merge publie les images, taguées par SHA | `develop` est la branche d'intégration ; sans cela, les images n'existeraient qu'à chaque release. | Décision du 2026-12-09 |
+| D5 | **Build sans push sur chaque PR** vers `develop` | Un Dockerfile cassé échoue avant le merge. | Décision du 2026-12-09 |
+| D6 | **Six images** : core-backend, notification-service, market-service, backtest-engine, risk-engine, web | Le plan en comptait quatre ; notification-service et risk-engine sont nés depuis. | Constat du 2026-12-09 |
+| D7 | **Un seul `Dockerfile` à la racine** (`ARG APP`) pour les cinq services Bun, plus `apps/web/Dockerfile` | Les cinq services ont la même forme (Bun exécute le TypeScript source) : six fichiers identiques seraient six endroits à corriger. | Décision du 2026-12-09 |
+| D8 | **Image sans la CLI Prisma** (`bun install --production --omit=peer`) : 1,5 Go → 494 Mo pour core-backend | Les migrations ne tournent pas dans l'image de service ; la feature 24 ajoutera un job de migration avec sa propre cible. | Décision du 2026-12-09 |
+| D9 | **`NEXT_PUBLIC_API_URL` figée au build du web** (`build-arg`, variable de dépôt `NEXT_PUBLIC_API_URL`, défaut `http://localhost:8000/api`) | Next remplace la variable dans le bundle client : une image web correspond à une URL d'API. À reprendre en 24 (une image par environnement, ou configuration lue à l'exécution). | TD-80 |
+
+## Protection de branche (T-08, réglage à faire par l'utilisateur)
+
+Réglage GitHub : *Settings → Branches → règle sur `develop`* : « Require status checks to pass before merging », avec ces checks requis :
+`biome`, `migrations`, `test (core-backend)`, `test (market-service)`, `test (backtest-engine)`, `test (risk-engine)`, `test (notification-service)`, `test (web)`, `verify`, `e2e`, `images (core-backend)`, `images (notification-service)`, `images (market-service)`, `images (backtest-engine)`, `images (risk-engine)`, `images (web)`.
+Un check n'apparaît dans la liste qu'après avoir tourné une fois sur une PR.
+
 ## Écarts au plan
 
-Aucun : feature planifiée, rien de livré.
+- **Lot 1 (CI) déjà en grande partie livré** par fix-05 avant cette feature : `ci.yml` (format, tests des six apps avec PostgreSQL, `verify` = tsc + lint + règles, E2E). T-01 n'a rien à ajouter ; seul T-07 (migrations) est neuf.
+- **Quatre images prévues, six livrées** (D6) ; un `Dockerfile` commun plutôt qu'un par app (D7).
 
 ## Bilan
 
