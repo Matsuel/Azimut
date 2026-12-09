@@ -1,0 +1,5 @@
+apiVersion: v2
+name: root
+description: Application racine (app-of-apps) qui génère les Applications Argo CD de la plateforme (opérateurs, ingress) et de chaque environnement
+type: application
+version: 0.1.0

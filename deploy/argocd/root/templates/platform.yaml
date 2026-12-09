@@ -1,0 +1,26 @@
+{{- range $name, $p := .Values.platform }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $name }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: default
+  source:
+    repoURL: {{ $p.repoURL }}
+    chart: {{ $p.chart }}
+    targetRevision: {{ $p.version }}
+    helm:
+      valuesObject: {{- toYaml $p.values | nindent 8 }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ $p.namespace }}
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    # ServerSideApply : les CRD des opérateurs dépassent la taille d'annotation que l'apply classique accepte
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+{{- end }}
