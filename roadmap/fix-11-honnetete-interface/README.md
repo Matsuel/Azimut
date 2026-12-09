@@ -1,12 +1,12 @@
 # fix-11 · Honnêteté de l'interface : menu, connexion et devise des prix
 
-- **Statut** : Planifiée
+- **Statut** : Livrée
 - **Roadmap** : hors « Roadmap annuelle » — revue « client » du 2026-12-08 (premier lot de la V2)
-- **Période** : à fixer au démarrage
+- **Période** : 2026-12-09
 - **Branche / PR** : `fix/11-honnetete-interface`
-- **Points** : 9 (MUST 9) — prévus
+- **Points** : 9 (MUST 9) — réels 9 + retouche de la sidebar
 - **Maquettes** : `05.4 · Sidebar · à modifier (fix-11)` (node `756:27497`, section Figma `756:26914`) — **validées le 2026-12-09** (nom de marque : Azimut) ; le code peut commencer
-- **Écrans modifiés** : sidebar de tous les écrans (`constants/sidebar.tsx`) : entrées Optimisation, Paper trading, Rapports et section « Trading virtuel » retirées — à mettre à jour (copie `05.4`)
+- **Écrans modifiés** : sidebar de tous les écrans (`constants/sidebar.tsx`) : entrées Optimisation, Paper trading, Rapports et section « Trading virtuel » retirées — mise à jour faite (copie `05.4`)
 - **Dépend de** : aucune
 
 ## Objectif
@@ -28,11 +28,13 @@ Un client qui ouvre l'application ne tombe plus sur des pages vides, ne voit plu
 
 ## Écarts au plan
 
-Aucun (planification).
+- T-03 change le contrat de `GET /api/market/details/:id` : la réponse devient `{ currency, points }` (`MarketHistory`), `MarketAsset` gagne `currency` ; market-service convertit les sous-unités (`GBp` → `GBP`). Le web n'avait aucune autre source de devise.
+- La sidebar a aussi été remise au gabarit de la maquette `05.4` (pas de 34 px entre entrées, écart de 4 px entre groupes, sous-titre `navigation.tagline` sous « Azimut »), mesuré aux cinq largeurs : demande du 2026-12-09.
 
 ## Bilan
 
-Clôture seulement.
+Menu sans page vide, rejet de connexion et d'inscription affiché, prix dans la devise de cotation. TD-45 et TD-56 fermées. E2E : 38/38 ; `bun run verify` à 0 échec. Redémarrer market-service et le web (contrat modifié).
+Non repris : le logo de la maquette (`trending-up`) diffère de l'icône actuelle de la marque ; à trancher avec la marque V2.
 
 ## Fichiers
 
