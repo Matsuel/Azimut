@@ -5,7 +5,7 @@
 - **Période** : la landing et la liste d'attente démarrent tout de suite ; le reste suit la V2
 - **Branche / PR** : `feat/38-lancement-et-acquisition`
 - **Points** : 66 (MUST 45, SHOULD 21) — prévus
-- **Maquettes** : section Figma `784:29800` : `53 · Landing publique · bureau` (`784:29801`) et `53 · Landing publique · mobile` (`784:30061`) — proposées, à valider ; restent à dessiner (numéros proposés) : `53.1 · Démo sans compte`, `53.2 · Résultat partagé (page publique)`, `53.3 · Partager un résultat (dialog)`, `53.4 · Parrainage`, `53.5 · Nouveautés`
+- **Maquettes** : section Figma `784:29800` (proposées, à valider) : `53 · Landing publique` bureau (`784:29801`) et mobile (`784:30061`), `53.1 · Démo sans compte` (`785:29837`), `53.2 · Résultat partagé · page publique` (`785:30032`), `53.3 · Partager un résultat` (`785:30326`), `53.4 · Paramètres · Parrainage` (`785:30960`), `53.5 · Nouveautés · journal public` (`785:30228`)
 - **Écrans modifiés** : `01 · Connexion` et `02 · Inscription` : lien de retour vers la landing ; page Risque et Résultat d'un backtest : bouton « Partager » — à dessiner
 - **Dépend de** : la landing et la liste d'attente (T-01, T-02) n'ont aucune dépendance. Le partage et la démo dépendent de la lecture publique des résultats ; le parrainage de 36 (crédits) ; l'ouverture publique de 37 (cadre légal) et de 32 (connexion facile).
 
