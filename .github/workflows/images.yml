@@ -159,3 +159,35 @@ jobs:
           cd /tmp/digests
           docker buildx imagetools create -t "${image}:${GITHUB_SHA}" $(printf "${image}@sha256:%s " *)
           docker buildx imagetools inspect "${image}:${GITHUB_SHA}"
+
+  # Environnement dev : après chaque publication sur develop, écrit le nouveau SHA dans deploy/envs/dev/ ; Argo CD, qui suit develop, redéploie.
+  # Un commit poussé avec GITHUB_TOKEN ne relance aucun workflow : pas de boucle, et pas d'images construites pour ce commit
+  # (le tag désigne les images du commit qui a déclenché la publication, qui existent déjà).
+  bump-dev:
+    name: tags dev
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: manifest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Une mise à jour à la fois : deux fusions rapprochées ne se marchent pas dessus
+    concurrency:
+      group: bump-dev
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+
+      - name: Mise à jour des tags
+        run: |
+          # Si develop a reçu depuis un changement hors deploy/envs, un commit plus récent a ses propres images : sa publication mettra
+          # les tags à jour, et on ne revient pas en arrière. On compare les contenus (un commit de fusion échappe à `git log -- chemin`).
+          if ! git diff --quiet "$GITHUB_SHA" HEAD -- . ':!deploy/envs'; then echo "develop a avancé : rien à faire."; exit 0; fi
+
+          deploy/scripts/bump-tags.sh dev "$GITHUB_SHA"
+          if git diff --quiet; then echo "Tags déjà à jour."; exit 0; fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(deploy): tags d'image dev sur ${GITHUB_SHA::7}"
+          git push origin develop
