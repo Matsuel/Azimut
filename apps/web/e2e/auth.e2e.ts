@@ -53,3 +53,14 @@ test("un mot de passe trop court est refusé avant tout envoi", async ({ page })
     await expect(page.getByText("Au moins 8 caractères")).toBeVisible()
     await expect(page).toHaveURL(/\/register$/)
 })
+
+test("des identifiants refusés affichent un message sans quitter la connexion", async ({ page }) => {
+    await page.goto("/login")
+
+    await page.getByLabel("Email").fill(`${unique("inconnu").replace(" ", "-")}@azimut.test`)
+    await page.getByLabel("Mot de passe").fill("mauvais-mdp-123")
+    await page.getByRole("button", { name: "Se connecter" }).click()
+
+    await expect(page.getByText("Email ou mot de passe incorrect.")).toBeVisible()
+    await expect(page).toHaveURL(/\/login$/)
+})

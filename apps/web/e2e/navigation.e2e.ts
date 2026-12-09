@@ -55,3 +55,16 @@ test.describe("section Administration", () => {
         expect((await page.goto("/app/sections/inconnue"))?.status()).toBe(404)
     })
 })
+
+test("la sidebar ne propose aucune page vide : Optimisation, Paper trading, Rapports et Trading virtuel en sont absents", async ({
+    page,
+}) => {
+    await page.goto("/app")
+
+    const sidebar = page.locator("[data-slot=sidebar]").first()
+    await expect(sidebar.getByRole("link", { name: "Backtests" })).toBeVisible()
+    for (const name of ["Optimisation", "Paper trading", "Rapports"]) {
+        await expect(sidebar.getByRole("link", { name })).toHaveCount(0)
+    }
+    await expect(sidebar.getByText("Trading virtuel")).toHaveCount(0)
+})
