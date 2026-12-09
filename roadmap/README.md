@@ -79,6 +79,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 40 | [Parrainage : inviter un proche, avec une checklist des deux côtés](40-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
 | 41 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](41-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 63 |
 | 43 | [Journal d'audit des actions sensibles](43-journal-audit/) | — ᶠ | — | — | Planifiée | 13 |
+| 45 | [Tableau de bord administrateur](45-dashboard-admin/) | — ᶠ | — | — | Planifiée | 43 |
 | 42 | [Logs et exploitation depuis la page Monitoring](42-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 61 |
 
 ᵃ estimés a posteriori d’après les diffs.
@@ -134,6 +135,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 40 | [Parrainage](40-parrainage/) | après 36 et 37 | 36, 37 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
 | 41 | [Administration des utilisateurs en lot](41-admin-utilisateurs-lot/) | après 28 et 36 | 04, 28, 36 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 63 points. |
 | 43 | [Journal d'audit](43-journal-audit/) | avant 35, 41 et 42 (lot 2) | 04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 13 points. |
+| 45 | [Tableau de bord administrateur](45-dashboard-admin/) | après 31 et 16 | 04, 16 (blocs : 28, 36, 38, 40, 42, 43) | Récap pour les administrateurs : chiffres clés, courbes, abonnés, entonnoir, services, points à surveiller. 43 points. |
 | 42 | [Logs et exploitation](42-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | 16 (lot 1), 24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 61 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
@@ -156,6 +158,7 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 0 | 38 Landing et liste d'attente (T-01, T-02) | Sans dépendance : démarre tout de suite et alimente la bêta ; le reste de la 38 suit la V2. | 11 |
 | 1 | fix-11 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 9 |
 | 2 | 31 Dashboard réel | Première page vue ; tout son contenu existe déjà. | 34 |
+| 2c | 45 Tableau de bord administrateur | Utile dès la bêta pour piloter ; ses blocs s'allument à mesure que les features livrent leurs données. | 43 |
 | 2b | 42 Logs et exploitation (lot 1 : logs) | Aucun prérequis lourd (seulement la page Monitoring existante) : chaque bug suivant se diagnostique plus vite ; le lot 2 (redémarrage) suit la 24. | 37 puis 24 |
 | 3 | 23 Pipeline CI/CD et images | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
 | 4 | 27 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 50 |
@@ -198,6 +201,7 @@ Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, of
 | 2026-12-09 | Feature 39 : fiscalité française (impôt simulé, jamais conseil fiscal) ; l'utilisateur déclare ses réglages dans Paramètres > Fiscalité ; engine pur, barème versionné et validé par un spécialiste, résultats nouveaux nullables. | [39](39-frais-et-fiscalite/) |
 | 2026-12-09 | Nom de marque : **Azimut** (remplace « MarketFlow » dans toutes les maquettes). Maquettes du Dashboard (31) et de la sidebar (fix-11) **validées** : ces deux features peuvent être codées ; les autres maquettes restent proposées. |
 | 2026-12-09 | Résiliation et moyens de paiement : intégrés à la feature 28 (lot 6, T-13 à T-23, 89 points au total) au lieu d'une feature séparée ; écrans `59` à `59.5` dans la section Figma de la 28. Une offre payante ne s'ouvre pas sans résiliation simple. |
+| 2026-12-09 | Maquettes de la feature 28 (offres, légal, résiliation, moyens de paiement) **validées** ; elle peut être codée. Feature 45 ajoutée : tableau de bord administrateur (récap de l'application). |
 
 ## Conventions communes
 
