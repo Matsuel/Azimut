@@ -1,20 +1,20 @@
 # 35 · Serveur MCP — User stories
 
-> Sources : demande du 2026-12-08, `roadmap/28-offres-et-abonnement/` (plan Pro), `apps/core-backend/API.md` (routes lues par les outils). Maquettes dessinées le 2026-12-08, proposées : `50` (`773:30211`), `50.1` (`773:30580`), `50.2` (`773:30713`), section Figma `773:28636`.
+> Sources : demande du 2026-12-08, `roadmap/28-offres-et-abonnement/` (plan Pro), `apps/core-backend/API.md` (routes lues par les outils). Maquettes refaites le 2026-12-09 sans clé API, proposées : `50` (`773:30211`), `50.1` (`773:30580`), section Figma `773:28636`.
 
 ## Point de départ
 
 | Couche | Existant | Manque |
 | --- | --- | --- |
-| `apps/core-backend` | Services backtest, risque, projection, produits ; better-auth (sessions) ; `express-rate-limit` | Authentification par jeton personnel, serveur MCP, audit |
-| `apps/core-backend/prisma` | Tables du domaine | `ApiToken`, journal d'audit |
+| `apps/core-backend` | Services backtest, risque, projection, produits ; better-auth (sessions) ; `express-rate-limit` | Autorisation OAuth du protocole MCP, serveur MCP, audit (43) |
+| `apps/core-backend/prisma` | Tables du domaine | `McpGrant` (autorisation d'un assistant) ; journal d'audit : feature 43 |
 | `packages/contracts` | Schémas de réponse des routes | Schémas d'entrée des outils |
-| `apps/web/src/features/settings` | Onglets Profil, Notifications, Apparence, Abonnement (28) | Onglet « Accès API » |
+| `apps/web/src/features/settings` | Onglets Profil, Notifications, Apparence, Abonnement (28) | Onglet « Assistants IA » et page de consentement |
 
 ## Hors périmètre
 
 - Écriture autre que `create_backtest` (D5) ; suppression de données par MCP.
-- Autres transports que HTTP ; authentification OAuth du protocole (les jetons suffisent).
+- Autres transports que HTTP ; clés API et jetons personnels copiables (volontairement absents, D3, D9) ; API publique.
 - Appels du modèle de langage par Azimut : feature 34.
 
 ## Décisions à valider
@@ -27,14 +27,15 @@ Voir le tableau D1 à D8 du `README.md`.
 
 ### Lot 1 — Accès sécurisé
 
-#### US-01 · Créer et révoquer un jeton — MUST
+#### US-01 · Connecter et révoquer un assistant — MUST
 
-**En tant qu'** abonné Pro, **je veux** créer un jeton d'accès personnel et le révoquer **afin de** connecter un assistant sans partager mon mot de passe.
+**En tant qu'** abonné Pro, **je veux** connecter mon assistant en collant l'adresse du serveur et en l'autorisant, puis pouvoir le révoquer **afin d'**utiliser Azimut depuis mon assistant sans manipuler de clé.
 
 Critères d'acceptation :
-- [ ] Le dialog demande un nom, des droits (lecture par défaut) et une expiration ; le jeton n'est montré qu'une fois.
-- [ ] Le jeton est stocké haché ; la liste montre nom, droits, dernière utilisation, expiration.
-- [ ] Révoquer rend le jeton inutilisable immédiatement ; un jeton expiré ou révoqué reçoit `401`.
+- [ ] Paramètres > Assistants IA (`50`) affiche l'adresse du serveur à copier et un guide de connexion ; aucun secret n'est affiché ni copiable.
+- [ ] L'assistant ouvre la page de consentement (`50.1`) : nom de l'assistant, droits demandés (lecture par défaut, écriture seulement si cochée), « Autoriser » ou « Refuser » ; l'utilisateur doit être connecté.
+- [ ] Les autorisations sont stockées hachées ; la liste montre l'assistant, ses droits, sa dernière utilisation et un bouton « Révoquer ».
+- [ ] Révoquer rend l'accès inutilisable immédiatement ; une autorisation révoquée ou expirée reçoit `401`.
 - [ ] L'offre gratuite reçoit `403` `PLAN_LIMIT` et la proposition de passer à Pro.
 
 Tâches : T-02, T-03, T-04, T-08, T-10.
@@ -58,7 +59,7 @@ Tâches : T-01, T-05, T-06, T-11.
 **En tant qu'** utilisateur, **je veux** autoriser mon assistant à lancer un backtest **afin de** tester une idée en conversation.
 
 Critères d'acceptation :
-- [ ] `create_backtest` exige un jeton `write` ; un jeton `read` reçoit une erreur d'outil explicite.
+- [ ] `create_backtest` exige le droit `write` ; une autorisation `read` reçoit une erreur d'outil explicite.
 - [ ] Les limites du plan (28) s'appliquent ; un même appel rejoué (clé d'idempotence) ne crée qu'un backtest.
 - [ ] Le backtest suit le flux asynchrone habituel et apparaît dans l'application.
 
@@ -68,12 +69,12 @@ Tâches : T-07, T-11.
 
 #### US-04 · Garder la main — MUST
 
-**En tant qu'** utilisateur, **je veux** limiter et auditer l'usage de mes jetons **afin de** détecter un abus.
+**En tant qu'** utilisateur, **je veux** limiter et auditer l'usage de mes assistants connectés **afin de** détecter un abus.
 
 Critères d'acceptation :
-- [ ] Limite de requêtes par jeton ; dépassement = `429`.
-- [ ] Chaque appel d'outil est journalisé (jeton, outil, date, issue) sans contenu de réponse ; la dernière utilisation s'affiche dans la liste.
-- [ ] Un guide dans l'écran indique comment connecter un client (URL du serveur, en-tête d'autorisation).
+- [ ] Limite de requêtes par assistant connecté ; dépassement = `429`.
+- [ ] Chaque appel d'outil est journalisé (assistant, outil, date, issue) sans contenu de réponse ; la dernière utilisation s'affiche dans la liste.
+- [ ] Un guide dans l'écran indique comment connecter un client (adresse du serveur, autorisation dans le navigateur).
 
 Tâches : T-09, T-10, T-12.
 
@@ -83,7 +84,7 @@ Tâches : T-09, T-10, T-12.
 
 | US | Titre | Priorité | Lot | Couches |
 | --- | --- | --- | --- | --- |
-| US-01 | Créer et révoquer un jeton | MUST | 1 | core-backend, web |
+| US-01 | Connecter et révoquer un assistant | MUST | 1 | core-backend, web |
 | US-02 | Lire mes données depuis mon assistant | MUST | 2 | core-backend |
 | US-03 | Lancer un backtest par l'assistant | MUST | 2 | core-backend |
 | US-04 | Garder la main | MUST | 3 | core-backend, web |

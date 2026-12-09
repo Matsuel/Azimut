@@ -71,7 +71,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 32 | [Connexion Google, Apple et clé d'accès (passkey)](32-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
 | 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
 | 34 | [Assistant IA : pistes d'optimisation (offre Pro)](34-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
-| 35 | [Serveur MCP : accéder à Azimut depuis un assistant IA (offre Pro)](35-serveur-mcp/) | — ᶠ | — | — | Planifiée | 50 |
+| 35 | [Serveur MCP : connecter un assistant IA à Azimut (offre Pro)](35-serveur-mcp/) | — ᶠ | — | — | Planifiée | 55 |
 | 36 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](36-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
 | 37 | [Cadre légal européen : pages, consentements et transparence](37-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 48 |
 | 38 | [Lancement et acquisition : faire connaître Azimut](38-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 58 |
@@ -126,7 +126,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 32 | [Connexion Google, Apple et clé d'accès](32-connexion-sociale-passkey/) | V2 · 5 | 02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
 | 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 75 points. |
 | 34 | [Assistant IA](34-assistant-ia-conseils/) | V2+ · 10 | 13, 14, 28, 15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 57 points. |
-| 35 | [Serveur MCP](35-serveur-mcp/) | V2+ · 11 | 28, 13, 14, 21 | Jeton personnel, outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 50 points. |
+| 35 | [Serveur MCP](35-serveur-mcp/) | V2+ · 11 | 28, 13, 14, 21 | Connexion d'un assistant par consentement (aucune clé API), outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 55 points. |
 | 36 | [Crédits à l'usage](36-credits-paiement-usage/) | V2+ · 6b | 28, 34 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 64 points. |
 | 37 | [Cadre légal européen](37-cadre-legal-europeen/) | V2 · 6c | 28, 36, 34, 33 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 43 points. |
 | 38 | [Lancement et acquisition](38-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (feature 40). 58 points. |
@@ -170,7 +170,7 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 8 | 24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
 | 9 | 33 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
 | 10 | 34 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |
-| 11 | 35 Serveur MCP | Argument Pro pour utilisateurs avancés ; dépend de l'offre (28) et des jetons. | 50 |
+| 11 | 35 Serveur MCP | Argument Pro pour utilisateurs avancés ; dépend de l'offre (28) et de l'autorisation par consentement. | 55 |
 
 Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, offre Pro) suivent la V2 (et le déploiement 23 à 24 qui les porte). Le moteur de calcul est gelé : aucune de ces features n'ajoute de calcul financier.
 

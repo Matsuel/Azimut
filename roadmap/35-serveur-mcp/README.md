@@ -1,21 +1,21 @@
-# 35 · Serveur MCP : accéder à Azimut depuis un assistant IA (offre Pro)
+# 35 · Serveur MCP : connecter un assistant IA à Azimut (offre Pro)
 
 - **Statut** : Planifiée
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (après la V2)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/35-serveur-mcp`
-- **Points** : 50 (MUST 47, SHOULD 3) — prévus
-- **Maquettes** : section Figma `773:28636` : `50 · Paramètres · Accès API` (`773:30211`), `50.1 · Créer un jeton` (`773:30580`), `50.2 · Jeton créé, à copier` (`773:30713`) — proposées, à valider
-- **Écrans modifiés** : `06 · Paramètres` : onglet « Accès API » — dessiné (`50`, `773:30211`)
+- **Points** : 55 (MUST 52, SHOULD 3) — prévus
+- **Maquettes** : section Figma `773:28636` (proposées, à valider ; refaites le 2026-12-09 sans clé API) : `50 · Paramètres · Assistants IA` (`773:30211`), `50.1 · Autoriser un assistant` (écran de consentement, `773:30580`) ; l'ancien `50.2 · Jeton créé, à copier` est retiré
+- **Écrans modifiés** : `06 · Paramètres` : onglet « Assistants IA » (remplace « Accès API », qui n'existe plus) ; page publique de consentement `/mcp/autoriser` — dessinés (`50`, `50.1`)
 - **Dépend de** : 28 (offre Pro, limites par plan), 13, 14 et 21 (données lues). Indépendante de la 34. ; 43 (journal d'audit partagé : la feature écrit dans le journal, elle ne crée pas sa propre table)
 
 ## Objectif
 
-Un utilisateur Pro branche son assistant IA habituel (Claude Desktop, un éditeur, un autre client compatible) sur son compte Azimut. L'assistant peut alors lister ses backtests, lire un risque ou une projection, consulter ses produits structurés et, s'il y est autorisé, lancer un backtest : « compare mon dernier backtest 60/40 avec le 80/20 ». L'utilisateur garde la main : un jeton personnel, des droits en lecture par défaut, révocable à tout moment.
+Un utilisateur Pro branche son assistant IA habituel (Claude Desktop, un éditeur, un autre client compatible) sur son compte Azimut. L'assistant peut alors lister ses backtests, lire un risque ou une projection, consulter ses produits structurés et, s'il y est autorisé, lancer un backtest : « compare mon dernier backtest 60/40 avec le 80/20 ». **Il n'y a ni clé API ni jeton à copier** : l'utilisateur colle l'adresse du serveur dans son assistant, une page d'Azimut lui demande d'autoriser l'assistant (lecture par défaut), et il peut le révoquer à tout moment.
 
 ## Comment
 
-Un **serveur MCP** (Model Context Protocol, transport HTTP) est monté sur core-backend, qui reste l'unique propriétaire des données : chaque outil appelle les services existants, avec la même autorisation et les mêmes règles de propriété que l'API web. Aucun outil ne calcule : il renvoie les valeurs déjà produites. L'authentification passe par un **jeton d'accès personnel** (table `ApiToken`, stocké haché, droits `read` ou `write`, expiration, dernière utilisation). Le SDK officiel du protocole est la seule dépendance ajoutée.
+Un **serveur MCP** (Model Context Protocol, transport HTTP) est monté sur core-backend, qui reste l'unique propriétaire des données : chaque outil appelle les services existants, avec la même autorisation et les mêmes règles de propriété que l'API web. Aucun outil ne calcule : il renvoie les valeurs déjà produites. La connexion suit le **flux d'autorisation du protocole MCP (OAuth 2.1)** : l'assistant découvre le serveur, ouvre une page de consentement d'Azimut où l'utilisateur est déjà connecté (session better-auth), choisit les droits, puis l'assistant reçoit lui-même un jeton d'accès court et un jeton de rafraîchissement, que l'utilisateur ne voit jamais. Les autorisations sont stockées hachées, listées dans Paramètres > Assistants IA et révocables. Le spike (T-01) tranche entre le plugin MCP de better-auth et une implémentation minimale.
 
 ## Décisions
 
@@ -23,12 +23,13 @@ Un **serveur MCP** (Model Context Protocol, transport HTTP) est monté sur core-
 | --- | --- | --- | --- |
 | D1 | Serveur MCP dans core-backend, pas un service séparé | Même base, mêmes services, mêmes règles d'accès ; une extraction reste possible. | `US.md` |
 | D2 | SDK TypeScript officiel du protocole MCP | Évite d'écrire et maintenir le protocole ; dépendance justifiée par le cycle de vie. | `US.md` |
-| D3 | Jeton personnel haché, montré une seule fois, droits `read` par défaut | Un jeton fuité ne doit ni être relisible en base ni écrire sans l'accord explicite de l'utilisateur. | `US.md` |
+| D3 | Pas de clé API ni de jeton copiable : autorisation par consentement (OAuth du protocole MCP), jetons gérés par l'assistant, stockés hachés, droits `read` par défaut | Aucun secret à copier, coller ou laisser traîner ; une autorisation se révoque d'un clic ; l'écriture exige l'accord explicite de l'utilisateur. | `US.md` |
 | D4 | Les outils appellent les services, pas l'API HTTP | Pas de second chemin d'accès ; l'autorisation vit au même endroit. | `US.md` |
 | D5 | Un seul outil d'écriture : `create_backtest` (droit `write`, limite du plan, idempotent) | Le plus petit usage utile ; le reste reste en lecture. | `US.md` |
-| D6 | Offre Pro seulement, limite de requêtes par jeton | Coût et abus ; plan lu côté serveur (28). | `US.md` |
-| D7 | Journal d'audit de chaque appel d'outil (jeton, outil, date, issue), sans les données | Traçabilité sans stocker de contenu sensible. | `US.md` |
+| D6 | Offre Pro seulement, limite de requêtes par assistant connecté | Coût et abus ; plan lu côté serveur (28). | `US.md` |
+| D7 | Journal d'audit de chaque appel d'outil (assistant, outil, date, issue), sans les données | Traçabilité sans stocker de contenu sensible. | `US.md` |
 | D8 | Résultats limités et paginés ; aucune donnée d'un autre utilisateur, jamais | Taille des réponses et isolation. | `US.md` |
+| D9 | Aucune API publique ni clé API : seul le serveur MCP expose Azimut à l'extérieur | Surface d'attaque minimale ; l'usage ciblé est un assistant IA. | `README.md` |
 
 ## Écarts au plan
 
