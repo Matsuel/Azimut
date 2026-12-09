@@ -3,9 +3,8 @@ name: Images
 # PR vers develop : build et test des images, sans publication (un Dockerfile cassé échoue avant le merge).
 # Push sur develop ou main : mêmes étapes, puis publication sur GHCR, taguée par le SHA du commit.
 #
-# Chaque image existe pour amd64 (serveurs, CI) et arm64 (Mac Apple Silicon, kind en local) : sans l'une des deux,
-# `kubectl` échoue avec « no match for platform in manifest ». Chaque architecture se construit sur un runner natif
-# (l'émulation QEMU est lente et Bun y plante) ; le job `manifest` réunit ensuite les deux en une image multi-architecture.
+# Chaque image est publiée pour amd64 (serveurs, CI) et arm64 (Mac Apple Silicon, kind en local) : sans l'une des deux,
+# Kubernetes échoue avec « no match for platform in manifest ». L'arm64 est émulé par QEMU, dans le même job.
 on:
   pull_request:
     branches: [develop]
@@ -20,17 +19,16 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
-  build:
-    name: build (${{ matrix.image.app }}${{ matrix.image.suffix }}, ${{ matrix.arch }})
-    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+  images:
+    name: images (${{ matrix.app }}${{ matrix.suffix }})
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm64]
-        image:
+        include:
           - { app: core-backend, file: Dockerfile }
           - { app: notification-service, file: Dockerfile }
           - { app: market-service, file: Dockerfile }
@@ -43,27 +41,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: docker/setup-qemu-action@v4
+
       - uses: docker/setup-buildx-action@v4
 
       # Le nom d'une image GHCR est en minuscules ; le propriétaire du dépôt peut avoir des majuscules
       - name: Nom de l'image
-        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.image.app }}${{ matrix.image.suffix }}" >> "$GITHUB_ENV"
+        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.app }}${{ matrix.suffix }}" >> "$GITHUB_ENV"
 
-      # Build chargé dans le démon local pour le tester ; le cache de couches (GitHub Actions) accélère les builds suivants
-      - name: Build
+      # Build amd64 chargé dans le démon local pour le tester (`load` ne sait pas charger deux architectures) ;
+      # le cache de couches (GitHub Actions) accélère les builds suivants
+      - name: Build (amd64, pour le test)
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ${{ matrix.image.file }}
-          target: ${{ matrix.image.target }}
-          platforms: linux/${{ matrix.arch }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
           build-args: |
-            APP=${{ matrix.image.app }}
+            APP=${{ matrix.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           load: true
-          cache-from: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}-${{ matrix.arch }}
-          cache-to: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}-${{ matrix.arch }},mode=max
+          cache-from: type=gha,scope=${{ matrix.app }}${{ matrix.suffix }}
+          cache-to: type=gha,scope=${{ matrix.app }}${{ matrix.suffix }},mode=max
 
       # Une image ne doit contenir aucun secret et ne pas tourner en root.
       # `|| true` : `find /` rend un code non nul dès qu'un dossier est illisible ; seul son contenu compte (le shell de GitHub tourne avec -e)
@@ -83,79 +83,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Publication « par empreinte » (sans tag) : le tag SHA n'est posé que par le job `manifest`, une fois les deux architectures prêtes.
-      # Couches déjà en cache : la publication reconstruit la même image sans la recalculer.
-      - name: Publication
-        id: push
-        if: github.event_name == 'push'
+      # Les deux architectures dans une seule image. Sur une PR l'image n'est pas publiée, mais l'arm64 est construit :
+      # un Dockerfile qui ne marche que sur amd64 échoue avant le merge. Couches déjà en cache pour l'amd64.
+      - name: Build (amd64 et arm64) et publication
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ${{ matrix.image.file }}
-          target: ${{ matrix.image.target }}
-          platforms: linux/${{ matrix.arch }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
           build-args: |
-            APP=${{ matrix.image.app }}
+            APP=${{ matrix.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}-${{ matrix.arch }}
-
-      - name: Empreinte
-        if: github.event_name == 'push'
-        run: |
-          mkdir -p /tmp/digests
-          digest="${{ steps.push.outputs.digest }}"
-          touch "/tmp/digests/${digest#sha256:}"
-
-      - uses: actions/upload-artifact@v7
-        if: github.event_name == 'push'
-        with:
-          # Architecture d'abord : le motif `digests-*-<image>` du job `manifest` ne confond pas `core-backend` et `core-backend-migrate`
-          name: digests-${{ matrix.arch }}-${{ matrix.image.app }}${{ matrix.image.suffix }}
-          path: /tmp/digests/*
-          if-no-files-found: error
-          retention-days: 1
-
-  # Une image par entrée : les deux empreintes (amd64, arm64) deviennent un seul tag multi-architecture
-  manifest:
-    name: manifest (${{ matrix.image.app }}${{ matrix.image.suffix }})
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        image:
-          - { app: core-backend }
-          - { app: notification-service }
-          - { app: market-service }
-          - { app: backtest-engine }
-          - { app: risk-engine }
-          - { app: web }
-          - { app: core-backend, suffix: -migrate }
-          - { app: notification-service, suffix: -migrate }
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          path: /tmp/digests
-          pattern: digests-*-${{ matrix.image.app }}${{ matrix.image.suffix }}
-          merge-multiple: true
-
-      - uses: docker/setup-buildx-action@v4
-
-      - name: Connexion au registre
-        uses: docker/login-action@v4
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Tag multi-architecture
-        run: |
-          image="${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.image.app }}${{ matrix.image.suffix }}"
-          cd /tmp/digests
-          docker buildx imagetools create -t "${image}:${GITHUB_SHA}" $(printf "${image}@sha256:%s " *)
-          docker buildx imagetools inspect "${image}:${GITHUB_SHA}"
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          push: ${{ github.event_name == 'push' }}
+          cache-from: type=gha,scope=${{ matrix.app }}${{ matrix.suffix }}
