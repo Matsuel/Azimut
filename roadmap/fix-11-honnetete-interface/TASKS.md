@@ -6,10 +6,10 @@
 
 | Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Retirer les entrées vides de la sidebar | US-01 | web | MUST | 2 | — | — |
-| T-02 | Gérer le rejet de connexion et d'inscription | US-02 | web | MUST | 2 | — | — |
-| T-03 | Prix dans la devise de cotation | US-03 | web, market-service | MUST | 3 | — | — |
-| T-04 | E2E : menu sans entrée vide, rejet de connexion et d'inscription | US-01, US-02 | web | MUST | 2 | T-01, T-02 | — |
+| T-01 | Retirer les entrées vides de la sidebar | US-01 | web | MUST | 2 | — | `4fb6373` |
+| T-02 | Gérer le rejet de connexion et d'inscription | US-02 | web | MUST | 2 | — | `36511c0` |
+| T-03 | Prix dans la devise de cotation | US-03 | web, market-service | MUST | 3 | — | `35278c7` |
+| T-04 | E2E : menu sans entrée vide, rejet de connexion et d'inscription | US-01, US-02 | web | MUST | 2 | T-01, T-02 | `64b2b19` |
 
 **Total** : 9 points — MUST 9, SHOULD 0.
 
@@ -38,7 +38,7 @@ flowchart LR
 
 ### T-01 · Retirer les entrées vides de la sidebar
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : `4fb6373`
 - **Fichiers** : `apps/web/src/constants/sidebar.tsx`, `apps/web/messages/fr.json`, `en.json`, `apps/web/test/`
 
 Critères d'acceptation :
@@ -48,7 +48,7 @@ Critères d'acceptation :
 
 ### T-02 · Gérer le rejet de connexion et d'inscription
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : — · **Commits** : `36511c0`
 - **Fichiers** : `apps/web/src/features/auth/login-form.tsx`, `register-form.tsx`, `apps/web/test/`, `TECH-DEBT.md`
 
 Critères d'acceptation :
@@ -58,7 +58,7 @@ Critères d'acceptation :
 
 ### T-03 · Prix dans la devise de cotation
 
-- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : — · **Commits** : —
+- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : — · **Commits** : `35278c7`
 - **Fichiers** : `apps/web/src/features/market/constants.ts`, `lib/format.ts`, composants de la liste et du graphique, `apps/market-service` si la devise manque, `COMPONENTS.md`
 
 Critères d'acceptation :
@@ -68,7 +68,7 @@ Critères d'acceptation :
 
 ### T-04 · E2E : menu sans entrée vide, rejet de connexion et d'inscription
 
-- **US** : US-01, US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-01, T-02 · **Commits** : —
+- **US** : US-01, US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-01, T-02 · **Commits** : `64b2b19`
 - **Fichiers** : `apps/web/e2e/`
 
 Critères d'acceptation :
