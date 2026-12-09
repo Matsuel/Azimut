@@ -5,7 +5,7 @@
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `fix/11-honnetete-interface`
 - **Points** : 7 (MUST 7) — prévus
-- **Maquettes** : `05.4 · Sidebar · à modifier (fix-11)` (node `756:27497`, section Figma `756:26914`) — proposée
+- **Maquettes** : `05.4 · Sidebar · à modifier (fix-11)` (node `756:27497`, section Figma `756:26914`) — **validées le 2026-12-09** (nom de marque : Azimut) ; le code peut commencer
 - **Écrans modifiés** : sidebar de tous les écrans (`constants/sidebar.tsx`) : entrées Optimisation, Paper trading, Rapports et section « Trading virtuel » retirées — à mettre à jour (copie `05.4`)
 - **Dépend de** : aucune
 

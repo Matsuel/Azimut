@@ -5,7 +5,7 @@
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/31-dashboard-reel`
 - **Points** : 34 (MUST 31, SHOULD 3) — prévus
-- **Maquettes** : section Figma `756:26914` : `05 · Dashboard · à modifier (F31)` (`756:26915`), `05.2 · premiers pas, compte vide` (`756:27109`), `05.3 · chargement` (`756:27303`), `05.4 · Sidebar · à modifier (fix-11)` (`756:27497`) — proposées
+- **Maquettes** : section Figma `756:26914` : `05 · Dashboard · à modifier (F31)` (`756:26915`), `05.2 · premiers pas, compte vide` (`756:27109`), `05.3 · chargement` (`756:27303`), `05.4 · Sidebar · à modifier (fix-11)` (`756:27497`) — **validées le 2026-12-09** (nom de marque : Azimut) ; le code peut commencer
 - **Écrans modifiés** : `05 · Dashboard` (`301:6083`, mode sombre `301:7064`) : contenu entièrement remplacé (la maquette d'origine montrait des données sans source : paper trading, explorateur, alertes) — à mettre à jour (copie `· à modifier (F31)` dessinée) ; le mode sombre `05.1` est à redessiner après validation
 - **Dépend de** : 13 (risque), 21 (produits), 15 (notifications), fix-11 (sidebar)
 

@@ -193,6 +193,7 @@ Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, of
 | 2026-12-08 | Crédits (36) : pas de remboursement des crédits non utilisés, expiration à 12 mois, sauf rétractation légale de 14 jours sans crédit consommé. Feature 37 : cadre légal européen, textes validés par un juriste, aucun traceur non essentiel. Feature 38 : plan de lancement, acquisition organique d'abord, publicité seulement après preuve économique, landing et liste d'attente immédiates. | [36](36-credits-paiement-usage/), [37](37-cadre-legal-europeen/), [38](38-lancement-et-acquisition/) |
 | 2026-12-09 | Promotion continue : on annonce chaque feature livrée (journal public, une publication par semaine) au lieu d'attendre un produit fini ; la liste d'attente et la landing démarrent avant la V2 ; ajout à la définition de terminé. | [38](38-lancement-et-acquisition/) |
 | 2026-12-09 | Feature 39 : fiscalité française (impôt simulé, jamais conseil fiscal) ; l'utilisateur déclare ses réglages dans Paramètres > Fiscalité ; engine pur, barème versionné et validé par un spécialiste, résultats nouveaux nullables. | [39](39-frais-et-fiscalite/) |
+| 2026-12-09 | Nom de marque : **Azimut** (remplace « MarketFlow » dans toutes les maquettes). Maquettes du Dashboard (31) et de la sidebar (fix-11) **validées** : ces deux features peuvent être codées ; les autres maquettes restent proposées. |
 
 ## Conventions communes
 
