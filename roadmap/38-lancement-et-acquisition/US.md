@@ -92,6 +92,17 @@ Critères d'acceptation :
 
 Tâches : T-09.
 
+#### US-08 · Suivre l'avancement du produit — MUST
+
+**En tant que** visiteur ou inscrit à la liste d'attente, **je veux** lire ce qui est livré et ce qui vient **afin de** suivre le produit et y revenir.
+
+Critères d'acceptation :
+- [ ] Une page publique « Nouveautés » liste les features livrées, chacune avec date, titre, une phrase de bénéfice et une capture, en FR et EN.
+- [ ] Une nouvelle entrée s'ajoute à chaque feature livrée visible par l'utilisateur ; le modèle d'entrée est écrit dans la page de contribution.
+- [ ] La liste d'attente et les inscrits (opt-in, US-06) peuvent être prévenus d'une nouvelle entrée.
+
+Tâches : T-13, T-11.
+
 ### Lot 3 — Mesurer
 
 #### US-07 · Voir l'entonnoir — MUST
@@ -117,3 +128,4 @@ Tâches : T-06, T-12.
 | US-05 | Parrainer un proche | SHOULD | 2 | core-backend, web |
 | US-06 | Des e-mails qui aident à démarrer | SHOULD | 2 | core-backend |
 | US-07 | Voir l'entonnoir | MUST | 3 | core-backend, web |
+| US-08 | Suivre l'avancement du produit | MUST | 2 | web |

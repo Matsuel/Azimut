@@ -4,7 +4,7 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (« un produit complet sans jamais de pub peut ne servir à rien »)
 - **Période** : la landing et la liste d'attente démarrent tout de suite ; le reste suit la V2
 - **Branche / PR** : `feat/38-lancement-et-acquisition`
-- **Points** : 63 (MUST 42, SHOULD 21) — prévus
+- **Points** : 66 (MUST 45, SHOULD 21) — prévus
 - **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 53) : `53 · Landing publique`, `53.1 · Démo sans compte`, `53.2 · Résultat partagé (page publique)`, `53.3 · Partager un résultat (dialog)`, `53.4 · Parrainage`
 - **Écrans modifiés** : `01 · Connexion` et `02 · Inscription` : lien de retour vers la landing ; page Risque et Résultat d'un backtest : bouton « Partager » — à dessiner
 - **Dépend de** : la landing et la liste d'attente (T-01, T-02) n'ont aucune dépendance. Le partage et la démo dépendent de la lecture publique des résultats ; le parrainage de 36 (crédits) ; l'ouverture publique de 37 (cadre légal) et de 32 (connexion facile).
@@ -45,12 +45,30 @@ L'activation est la mesure reine : sans elle, plus de trafic ne sert à rien. Le
 7. **Écoles et associations étudiantes** : le profil « mastère finance » est le terrain naturel de départ.
 8. **Publicité payante** : seulement après avoir prouvé qu'un inscrit rapporte plus qu'il ne coûte (coût d'acquisition inférieur à la valeur d'un abonné sur la durée), avec un petit budget de test.
 
+### Promotion au fil de l'eau : chaque feature livrée s'annonce
+
+On ne promeut pas un produit « fini » : on le construit en public. Dès aujourd'hui, avant la V2, le projet a une histoire à raconter et une liste d'attente à remplir. Règle : **une feature livrée et visible par l'utilisateur donne une annonce** (une entrée du journal public, une capture, une phrase de bénéfice, un message dans les canaux déjà ouverts). Cadence visée : une publication par semaine, même modeste.
+
+| Quand | Ce qui est livré | Ce qu'on raconte |
+| --- | --- | --- |
+| Maintenant | Landing et liste d'attente (38) | « Un laboratoire pour tester son portefeuille, en français » ; inscription à la bêta. |
+| fix-11 et 31 | Menu propre, vrai dashboard | Première capture du produit ; les 30 à 50 premiers invités de la bêta fermée. |
+| 27 | Portefeuille réel (saisie, import CSV) | « Je teste mon vrai PEA » : le cas d'usage central, un article et une démo. |
+| 32 | Connexion Google, Apple, passkey | Inscription en un geste ; moment pour relancer la liste d'attente. |
+| 37, 28 | Documents légaux, abonnement | Ouverture publique : lancement sur les plateformes de produits et les communautés. |
+| 29, 30 | Monnaie de base | Article « mon portefeuille dans ma devise ». |
+| 36 | Crédits | Annonce des tarifs, sans engagement. |
+| 33 | Synchronisation du PEA | Seconde vague : « mon portefeuille se met à jour tout seul ». |
+| 34, 35 | Pistes IA, serveur MCP | Contenu pour utilisateurs avancés, démonstration filmée. |
+
+Un journal public (changelog) tient la liste et sert de matière aux annonces ; il est aussi une page que les moteurs de recherche indexent. L'annonce n'attend jamais une feature « parfaite » : une capture honnête vaut mieux que le silence.
+
 ### Calendrier
 
 | Phase | Quand | Contenu | Sortie attendue |
 | --- | --- | --- | --- |
-| 0 · Préparation | Pendant la V2 | Landing et liste d'attente (T-02), 5 articles, mesure d'audience (T-06) | 200 adresses de liste d'attente |
-| 1 · Bêta fermée | Dès fix-11, 31 et 27 livrées | 30 à 50 invités (liste d'attente, école, communautés) ; entretiens courts | Défauts bloquants corrigés, premiers chiffres d'activation |
+| 0 · Préparation | Dès maintenant, pendant la V2 | Landing et liste d'attente (T-02), journal public (T-13), première annonce, mesure d'audience (T-06) | 200 adresses de liste d'attente |
+| 1 · Bêta fermée | Dès fix-11, 31 et 27 livrées | 30 à 50 invités (liste d'attente, école, communautés) ; entretiens courts ; une annonce par feature livrée | Défauts bloquants corrigés, premiers chiffres d'activation |
 | 2 · Lancement public | Après 37, 32 et 28 | Démo, partage, lancement sur les plateformes, communautés | Premiers abonnés |
 | 3 · Croissance | Ensuite | Contenu régulier, parrainage, écoles | Rétention et activation en hausse |
 | 4 · Payant | Si l'économie unitaire le permet | Publicité de test | Coût d'acquisition connu |
@@ -80,6 +98,7 @@ Landing publique et pages de contenu côté web ; une route publique en lecture 
 | D4 | Mesure d'audience sans cookie ni identifiant personnel | Cohérent avec la 37 ; pas de bandeau. | `US.md` |
 | D5 | Parrainage payé en crédits, déclenché après le premier backtest du filleul | Coût marginal faible, évite les faux comptes. | `US.md` |
 | D6 | La bêta fermée précède le lancement public | Mieux vaut corriger avec 40 personnes qu'avec 4 000. | `README.md` |
+| D7 | Promotion continue : une annonce par feature livrée, journal public tenu à jour | Une audience et une liste d'attente se construisent sur des mois ; attendre la fin du produit les laisse à zéro au lancement. | `README.md` |
 
 ## Écarts au plan
 

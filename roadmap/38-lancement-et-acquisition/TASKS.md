@@ -18,8 +18,9 @@
 | T-10 | Référencement technique : balises, plan du site, vitesse | US-01, US-03 | web | MUST | 3 | T-02 | — |
 | T-11 | Textes FR/EN conformes à la feature 37 | US-01 | web | MUST | 2 | T-02 | — |
 | T-12 | E2E : landing, démo, partage, événements | US-02, US-04, US-07 | web | MUST | 3 | T-02, T-03, T-05 | — |
+| T-13 | Journal public « Nouveautés » et modèle d'annonce par feature | US-08 | web | MUST | 3 | T-02 | — |
 
-**Total** : 63 points — MUST 42, SHOULD 21.
+**Total** : 66 points — MUST 45, SHOULD 21.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
@@ -35,6 +36,7 @@
 
 ```mermaid
 flowchart LR
+    T02[T-02] --> T13[T-13]
     T01[T-01] --> T02[T-02]
     T01[T-01] --> T03[T-03]
     T04[T-04] --> T05[T-05]
@@ -139,6 +141,16 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 - [ ] Fournisseur d'envoi derrière une interface ; bienvenue et relance à trois jours ; désinscription en un clic ; consentement enregistré.
+
+### T-13 · Journal public « Nouveautés » et modèle d'annonce
+
+- **US** : US-08 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : —
+- **Fichiers** : `apps/web/src/app/(base)/news/page.tsx`, `features/content/`, `messages/`, `roadmap/38-lancement-et-acquisition/ANNONCE.md`
+
+Critères d'acceptation :
+- [ ] Page publique listant les entrées (date, titre, bénéfice, capture) en FR et EN ; les entrées sont des données versionnées dans le dépôt, pas du texte en dur dans les composants.
+- [ ] Un modèle d'entrée (`ANNONCE.md`) : titre, une phrase de bénéfice, une capture, où publier ; relu à la clôture de chaque feature visible.
+- [ ] Première entrée publiée avec la landing.
 
 ## Lot 3. Mesurer
 
