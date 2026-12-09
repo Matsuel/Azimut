@@ -19,13 +19,14 @@
 | T-11 | Portefeuille réel : plus-value latente, impôt estimé, compte à rebours PEA | US-04 | core-backend, web | SHOULD | 5 | T-05 | — |
 | T-12 | Impact des frais : résultat avec et sans frais | US-05 | backtest-engine, web | SHOULD | 5 | T-05 | — |
 | T-13 | Tests des règles et E2E : déclarer, simuler, comparer | US-02, US-03 | backtest-engine, web | MUST | 4 | T-09 | — |
+| T-14 | Veille du barème : mise à jour annuelle et recoupement avec une source ouverte | US-01 | doc, backtest-engine | SHOULD | 2 | T-04 | — |
 
-**Total** : 59 points — MUST 49, SHOULD 10.
+**Total** : 61 points — MUST 49, SHOULD 12.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Réglages et calcul | T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10, T-13 | 49 |
-| 2. Portefeuille réel et frais | T-11, T-12 | 10 |
+| 2. Portefeuille réel, frais et veille | T-11, T-12, T-14 | 12 |
 
 **Chemin critique** (34 points) : T-01 → T-02 → T-04 → T-05 → T-07 → T-09 → T-13. La tâche la plus risquée est T-01 : sans un spécialiste qui valide règles et taux, le calcul n'a aucune base fiable ; c'est aussi elle qui borne l'effort de T-04.
 
@@ -35,6 +36,7 @@
 
 ```mermaid
 flowchart LR
+    T04[T-04] --> T14[T-14]
     T01[T-01] --> T02[T-02]
     T02[T-02] --> T03[T-03]
     T02[T-02] --> T04[T-04]
@@ -154,7 +156,7 @@ Critères d'acceptation :
 - [ ] Parcours : déclarer le profil, créer un backtest en PEA, lire le net, comparer au compte-titres.
 - [ ] L'E2E vérifie que chaque étape arrive à l'écran, jamais les montants exacts.
 
-## Lot 2. Portefeuille réel et frais
+## Lot 2. Portefeuille réel, frais et veille
 
 ### T-11 · Portefeuille réel : plus-value latente, impôt estimé, compte à rebours PEA
 
@@ -171,3 +173,12 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 - [ ] Valeur avec et sans frais, écart en montant et en pourcentage ; champs nullables pour les anciens résultats.
+
+### T-14 · Veille du barème
+
+- **US** : US-01 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-04 · **Commits** : —
+- **Fichiers** : `packages/contracts/src/tax.ts` (barème), `apps/backtest-engine/test/tax.reference.test.ts`, `roadmap/39-frais-et-fiscalite/README.md`
+
+Critères d'acceptation :
+- [ ] Une procédure écrite dit quand et comment mettre le barème à jour (après chaque loi de finances) et qui le valide.
+- [ ] Un test de recoupement compare quelques cas de l'engine à des résultats d'une source ouverte (OpenFisca ou tables de l'Institut des politiques publiques) et échoue si l'écart dépasse la tolérance.

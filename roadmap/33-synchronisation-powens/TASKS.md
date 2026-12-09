@@ -79,6 +79,7 @@ Critères d'acceptation :
 - [ ] Compte sandbox Powens, une connexion de test, lecture des investissements.
 - [ ] Réponse notée : champs de position (ISIN, quantité, valorisation), cycle de vie du jeton, signature et rejeu des webhooks, durée du consentement, courtiers couverts.
 - [ ] Décision sur D8 et D9 confirmée ou corrigée dans le README.
+- [ ] Pour un compte PEA de test : les champs fournis sont notés, en particulier une éventuelle date d'ouverture (la feature 39 en a besoin) ; absence confirmée si le champ n'existe pas.
 
 ### T-02 · Contrats : connexion et types de notification
 

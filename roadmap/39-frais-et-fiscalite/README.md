@@ -4,7 +4,7 @@
 - **Roadmap** : hors « Roadmap annuelle » — idée du 2026-12-09 (différenciation pour le public français), n° 7 de `roadmap/IDEES.md`
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/39-frais-et-fiscalite`
-- **Points** : 59 (MUST 49, SHOULD 10) — prévus
+- **Points** : 61 (MUST 49, SHOULD 12) — prévus
 - **Maquettes** : aucune pour l'instant, à dessiner avant le code (numéros proposés à partir de 54) : `54 · Paramètres · Fiscalité`, `54.1 · Résultat d'un backtest · après impôt`, `54.2 · Comparateur PEA / compte-titres`, `54.3 · Portefeuille · plus-value latente`
 - **Écrans modifiés** : `06 · Paramètres` : onglet « Fiscalité » ; `13 · Résultat d'un backtest` et `12 · Nouveau backtest` : choix de l'enveloppe et section « après impôt » ; `47.1 · Portefeuille · positions` (feature 27) : plus-value latente et impôt estimé — à dessiner
 - **Dépend de** : 08 (frais du backtest), 11 (dividendes), fix-10 (page Paramètres). 27 (portefeuille réel) pour la plus-value latente (SHOULD).
@@ -39,6 +39,8 @@ Un **engine pur** calcule l'impôt (règles fiscales, valeurs de référence tes
 | D6 | Avertissement quand un actif n'est pas éligible au PEA, sans bloquer la simulation | L'éligibilité se juge sur l'actif ; l'utilisateur garde la main. | `US.md` |
 | D7 | Aucune recommandation d'optimisation fiscale, y compris par l'assistant IA (34) | Simulation, pas un conseil fiscal ni en investissement ; à faire valider. | `US.md` |
 | D8 | Les montants d'impôt sont des estimations arrondies et signalées comme telles | Ils ne remplacent ni la déclaration ni un professionnel. | `US.md` |
+| D9 | La date d'ouverture du PEA est préremplie depuis Powens (33) si le compte la fournit, sinon saisie ; l'utilisateur peut toujours la corriger | Powens ne documente pas clairement ce champ pour un PEA (recherche du 2026-12-09) : la saisie reste la voie sûre, la synchronisation un confort. | `US.md` |
+| D10 | Aucun appel à une API fiscale tierce à l'exécution : le barème est un fichier versionné du dépôt, mis à jour après chaque loi de finances et recoupé avec une source ouverte | Aucune API officielle ne fournit « l'impôt du jour » prêt à l'emploi ; une dépendance externe changerait nos résultats sans prévenir. | `US.md` |
 
 ## Écarts au plan
 

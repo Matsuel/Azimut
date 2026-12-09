@@ -36,10 +36,11 @@ Voir le tableau D1 à D8 du `README.md`, et le parcours métier.
 Critères d'acceptation :
 - [ ] L'onglet Fiscalité demande : date d'ouverture du PEA (facultative), régime du compte-titres (prélèvement forfaitaire ou barème progressif avec tranche).
 - [ ] Les valeurs sont validées côté API (`zod`) et côté formulaire ; une date future est refusée.
+- [ ] Si un portefeuille synchronisé (33) fournit la date d'ouverture du PEA, elle préremplit le champ avec la mention « synchronisé » ; l'utilisateur peut la modifier.
 - [ ] Sans profil, aucune fiscalité n'est appliquée et les écrans l'indiquent (`<Dash />`), sans erreur.
-- [ ] L'écran affiche la date de validité du barème utilisé (D3) et la mention « simulation, pas un conseil fiscal ».
+- [ ] L'écran affiche la date de validité du barème utilisé (D3), tenu à jour après chaque loi de finances (D10) et la mention « simulation, pas un conseil fiscal ».
 
-Tâches : T-01, T-02, T-03, T-06, T-08, T-10.
+Tâches : T-01, T-02, T-03, T-06, T-08, T-10, T-14.
 
 #### US-02 · Voir un résultat après impôt — MUST
 
