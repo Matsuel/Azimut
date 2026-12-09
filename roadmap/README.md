@@ -66,19 +66,20 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | fix-10 | [Paramètres : profil, notifications et réinitialisation des données](fix-10-parametres-profil/) | — | 2026-11-24 | — | Livrée | 46 |
 | 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
 | 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 58 |
-| fix-11 | [Honnêteté de l'interface : menu, connexion et devise des prix](fix-11-honnetete-interface/) | — | — | — | Planifiée | 7 |
+| fix-11 | [Honnêteté de l'interface : menu, connexion et devise des prix](fix-11-honnetete-interface/) | — | — | — | Planifiée | 9 |
 | 31 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](31-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
 | 32 | [Connexion Google, Apple et clé d'accès (passkey)](32-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
 | 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
 | 34 | [Assistant IA : pistes d'optimisation (offre Pro)](34-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
 | 35 | [Serveur MCP : accéder à Azimut depuis un assistant IA (offre Pro)](35-serveur-mcp/) | — ᶠ | — | — | Planifiée | 50 |
 | 36 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](36-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
-| 37 | [Cadre légal européen : pages, consentements et transparence](37-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 43 |
+| 37 | [Cadre légal européen : pages, consentements et transparence](37-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 48 |
 | 38 | [Lancement et acquisition : faire connaître Azimut](38-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 58 |
 | 39 | [Frais et fiscalité (France) : résultats après impôt](39-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 61 |
-| 40 | [Parrainage : inviter un proche, avec une checklist des deux côtés](40-parrainage/) | — ᶠ | — | — | Planifiée | 30 |
-| 41 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](41-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 54 |
-| 42 | [Logs et exploitation depuis la page Monitoring](42-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 58 |
+| 40 | [Parrainage : inviter un proche, avec une checklist des deux côtés](40-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
+| 41 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](41-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 63 |
+| 43 | [Journal d'audit des actions sensibles](43-journal-audit/) | — ᶠ | — | — | Planifiée | 13 |
+| 42 | [Logs et exploitation depuis la page Monitoring](42-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 61 |
 
 ᵃ estimés a posteriori d’après les diffs.
 ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
@@ -120,7 +121,7 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 28 | [Offres et abonnement : plans, facturation et cadre légal](28-offres-et-abonnement/) | — ᵉ | 27, fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 45 points. |
 | 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | 16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
 | 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | 29, fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 71 points. |
-| fix-11 | [Honnêteté de l'interface](fix-11-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 7 points. |
+| fix-11 | [Honnêteté de l'interface](fix-11-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 9 points. |
 | 31 | [Dashboard réel](31-dashboard-reel/) | V2 · 2 | 13, 15, 21, fix-11 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
 | 32 | [Connexion Google, Apple et clé d'accès](32-connexion-sociale-passkey/) | V2 · 5 | 02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
 | 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 75 points. |
@@ -130,9 +131,10 @@ Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roa
 | 37 | [Cadre légal européen](37-cadre-legal-europeen/) | V2 · 6c | 28, 36, 34, 33 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 43 points. |
 | 38 | [Lancement et acquisition](38-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (feature 40). 58 points. |
 | 39 | [Frais et fiscalité (France)](39-frais-et-fiscalite/) | V3 · 1 | 08, 11, fix-10 (27 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 61 points. |
-| 40 | [Parrainage](40-parrainage/) | après 36 et 37 | 36, 37 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 30 points. |
-| 41 | [Administration des utilisateurs en lot](41-admin-utilisateurs-lot/) | après 28 et 36 | 04, 28, 36 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 54 points. |
-| 42 | [Logs et exploitation](42-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | 16 (lot 1), 24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 58 points. |
+| 40 | [Parrainage](40-parrainage/) | après 36 et 37 | 36, 37 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
+| 41 | [Administration des utilisateurs en lot](41-admin-utilisateurs-lot/) | après 28 et 36 | 04, 28, 36 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 63 points. |
+| 43 | [Journal d'audit](43-journal-audit/) | avant 35, 41 et 42 (lot 2) | 04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 13 points. |
+| 42 | [Logs et exploitation](42-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | 16 (lot 1), 24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 61 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
@@ -152,18 +154,19 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | Rang | Feature | Pourquoi ce rang | Points |
 | --- | --- | --- | --- |
 | 0 | 38 Landing et liste d'attente (T-01, T-02) | Sans dépendance : démarre tout de suite et alimente la bêta ; le reste de la 38 suit la V2. | 11 |
-| 1 | fix-11 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 7 |
+| 1 | fix-11 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 9 |
 | 2 | 31 Dashboard réel | Première page vue ; tout son contenu existe déjà. | 34 |
-| 2b | 42 Logs et exploitation (lot 1 : logs) | Aucun prérequis lourd (seulement la page Monitoring existante) : chaque bug suivant se diagnostique plus vite ; le lot 2 (redémarrage) suit la 24. | 34 puis 24 |
+| 2b | 42 Logs et exploitation (lot 1 : logs) | Aucun prérequis lourd (seulement la page Monitoring existante) : chaque bug suivant se diagnostique plus vite ; le lot 2 (redémarrage) suit la 24. | 37 puis 24 |
 | 3 | 23 Pipeline CI/CD et images | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
 | 4 | 27 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 50 |
 | 5 | 32 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
 | 6 | 29 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
 | 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 45 |
-| 7a | 37 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 43 |
+| 7a | 37 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 48 |
 | 7b | 36 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
-| 7c | 40 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 30 |
-| 7d | 41 Administration des utilisateurs en lot | Utile dès la bêta (testeurs, comptes à nettoyer) ; les cadeaux exigent 28 et 36, les actions en lot sont libres. | 54 |
+| 7c | 40 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 33 |
+| 7d | 43 Journal d'audit | Partagé par 35, 41 et 42 (lot 2) : à faire avant eux, évite trois tables différentes. | 13 |
+| 7e | 41 Administration des utilisateurs en lot | Utile dès la bêta (testeurs, comptes à nettoyer) ; les cadeaux exigent 28 et 36, les actions en lot sont libres. | 63 |
 | 8 | 24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
 | 9 | 33 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
 | 10 | 34 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |

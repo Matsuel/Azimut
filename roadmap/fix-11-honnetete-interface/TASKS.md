@@ -9,12 +9,13 @@
 | T-01 | Retirer les entrées vides de la sidebar | US-01 | web | MUST | 2 | — | — |
 | T-02 | Gérer le rejet de connexion et d'inscription | US-02 | web | MUST | 2 | — | — |
 | T-03 | Prix dans la devise de cotation | US-03 | web, market-service | MUST | 3 | — | — |
+| T-04 | E2E : menu sans entrée vide, rejet de connexion et d'inscription | US-01, US-02 | web | MUST | 2 | T-01, T-02 | — |
 
-**Total** : 7 points — MUST 7, SHOULD 0.
+**Total** : 9 points — MUST 9, SHOULD 0.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
-| 1. Correctifs | T-01 → T-03 | 7 |
+| 1. Correctifs | T-01, T-02, T-03, T-04 | 9 |
 
 **Chemin critique** (3 points) : T-03, la seule qui peut toucher market-service ; à commencer par vérifier que le contrat porte déjà la devise.
 
@@ -24,6 +25,8 @@
 
 ```mermaid
 flowchart LR
+    T01[T-01] --> T04[T-04]
+    T02[T-02] --> T04[T-04]
     T01[T-01 Sidebar]
     T02[T-02 Connexion]
     T03[T-03 Devise des prix]
@@ -62,3 +65,11 @@ Critères d'acceptation :
 - [ ] La devise vient de l'API ; `MARKET_CURRENCY` supprimé.
 - [ ] Test de `formatCurrency` avec EUR et JPY.
 - [ ] TD-56 fermée dans `TECH-DEBT.md`.
+
+### T-04 · E2E : menu sans entrée vide, rejet de connexion et d'inscription
+
+- **US** : US-01, US-02 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-01, T-02 · **Commits** : —
+- **Fichiers** : `apps/web/e2e/`
+
+Critères d'acceptation :
+- [ ] La sidebar ne contient aucune entrée sans page ; un mot de passe refusé affiche un message sans quitter l'écran.

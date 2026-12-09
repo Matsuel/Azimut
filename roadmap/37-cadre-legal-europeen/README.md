@@ -4,7 +4,7 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (condition d'un lancement public dans l'Union européenne)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/37-cadre-legal-europeen`
-- **Points** : 43 (MUST 36, SHOULD 7) — prévus
+- **Points** : 48 (MUST 41, SHOULD 7) — prévus
 - **Maquettes** : section Figma `794:30566` (proposées, à valider, dessinées le 2026-12-09) : `52 · Légal · centre d'information` (`794:30567`), `52.1 · Nos conditions ont changé` (`794:30716`) ; le gabarit d'une page légale existe déjà : `48.3 · Pages légales · CGU` (`763:28802`)
 - **Écrans modifiés** : `48.3 · Pages légales` : devient le gabarit commun des documents ; pied de page de toutes les pages publiques et de l'application — à dessiner
 - **Dépend de** : 28 (CGU et confidentialité, case à l'inscription), 36 (conditions de vente, rétractation), 34 (transparence de l'IA), 33 (information DSP2). **Les textes juridiques eux-mêmes sont rédigés ou validés par un juriste : cette feature livre les pages, les mécanismes et les gabarits, pas le droit.**

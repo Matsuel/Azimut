@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-01 | Prisma et service : cadeaux, plan effectif, cumul | US-01, US-02 | core-backend | SHOULD | 8 | — | — |
 | T-02 | Offre en lot : validation, idempotence, crédits (36), résultat par utilisateur | US-01, US-02 | core-backend | SHOULD | 8 | T-01 | — |
-| T-03 | Révocation, historique et journal d'audit | US-03 | core-backend | SHOULD | 5 | T-01, T-02 | — |
+| T-03 | Révocation, historique et écriture dans le journal d'audit (43) | US-03 | core-backend | SHOULD | 5 | T-01, T-02 | — |
 | T-04 | Routes administrateur et estimation de valeur côté serveur | US-01, US-03 | core-backend | SHOULD | 3 | T-02, T-03 | — |
 | T-05 | Notification d'e-mail au bénéficiaire | US-04 | core-backend, notification-service | SHOULD | 3 | T-02 | — |
 | T-06 | Web : sélection multiple, colonnes Offre et Crédits | US-01 | web | SHOULD | 3 | T-04 | — |
@@ -17,12 +17,15 @@
 | T-09 | E2E : offrir, résultat, révoquer | US-01, US-03 | web | SHOULD | 3 | T-06, T-07, T-08 | — |
 | T-10 | Actions en lot : statut de vérification, supprimer, réinitialiser, renvoyer la vérification | US-05 | core-backend | SHOULD | 8 | T-04 | — |
 | T-11 | Web : barre d'actions, filtre, dialogs de suppression et de réinitialisation | US-05 | web | SHOULD | 5 | T-06, T-10 | — |
+| T-12 | Liste paginée : recherche, filtres, sélection de tous les résultats | US-05 | core-backend | SHOULD | 3 | T-04 | — |
+| T-13 | Web : pagination, recherche et « tout sélectionner » | US-05 | web | SHOULD | 3 | T-06, T-12 | — |
+| T-14 | Données d'exemple de développement (seed Prisma) | US-05 | core-backend | SHOULD | 3 | T-01 | — |
 
-**Total** : 54 points — MUST 0, SHOULD 54.
+**Total** : 63 points — MUST 0, SHOULD 63.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
-| 1. Agir en lot | T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10, T-11 | 54 |
+| 1. Agir en lot | T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10, T-11, T-12, T-13, T-14 | 63 |
 
 **Chemin critique** (32 points) : T-01 → T-02 → T-03 → T-04 → T-10 → T-11.
 
@@ -32,6 +35,10 @@
 
 ```mermaid
 flowchart LR
+    T04[T-04] --> T12[T-12]
+    T06[T-06] --> T13[T-13]
+    T12[T-12] --> T13[T-13]
+    T01[T-01] --> T14[T-14]
     T01[T-01] --> T02[T-02]
     T01[T-01] --> T03[T-03]
     T02[T-02] --> T03[T-03]
@@ -71,7 +78,7 @@ Critères d'acceptation :
 - [ ] Opération de 1 à 100 utilisateurs, 1 à 12 mois, 1 à 500 crédits, motif obligatoire ; clé d'idempotence ; un échec n'arrête pas les autres.
 - [ ] Crédits : ligne du registre (36) de type cadeau, expiration 12 mois ; résultat par utilisateur (appliqué, prolongé, en attente, erreur).
 
-### T-03 · Révocation, historique et journal d'audit
+### T-03 · Révocation, historique et écriture dans le journal d'audit (43)
 
 - **US** : US-03 · **Priorité** : SHOULD · **Points** : 5 · **Dépend de** : T-01, T-02 · **Commits** : —
 - **Fichiers** : `apps/core-backend/services/grant.service.ts`, `repositories/`, `test/`
@@ -144,3 +151,27 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 - [ ] Maquettes `56`, `56.5`, `56.6` : colonne « E-mail vérifié », filtre, barre d'actions, confirmation par saisie, résultat par utilisateur.
+
+### T-12 · Liste paginée : recherche, filtres, sélection de tous les résultats
+
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-04 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/user.service.ts`, `repositories/`, `API.md`, `test/`
+
+Critères d'acceptation :
+- [ ] Liste paginée (curseur), recherche par nom ou e-mail, filtres rôle, offre, e-mail vérifié ; une action en lot accepte des identifiants ou « tous les résultats du filtre » (500 par opération au plus, au-delà refusée).
+
+### T-13 · Web : pagination, recherche et « tout sélectionner »
+
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-06, T-12 · **Commits** : —
+- **Fichiers** : `apps/web/src/features/users/`, `messages/`, `test/`
+
+Critères d'acceptation :
+- [ ] Recherche, filtres, pagination ; case « tout sélectionner » : la page, puis « les N résultats » avec message explicite avant une action destructive.
+
+### T-14 · Données d'exemple de développement (seed Prisma)
+
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-01 · **Commits** : —
+- **Fichiers** : `apps/core-backend/prisma/seed.ts`, `package.json`, `README.md`
+
+Critères d'acceptation :
+- [ ] `bun run seed` crée des utilisateurs d'exemple (e-mail vérifié ou non, offre gratuite, Pro, cadeau actif, filleuls à différentes étapes) pour tester les écrans 55 et 56 à la main ; refuse de tourner hors développement ; Prisma Client uniquement.

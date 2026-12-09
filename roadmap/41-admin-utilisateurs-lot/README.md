@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-09
 - **Période** : après 28 (offres) et 36 (crédits)
 - **Branche / PR** : `feat/41-admin-utilisateurs-lot`
-- **Points** : 41 (MUST 0, SHOULD 41) — prévus
+- **Points** : 63 (SHOULD 63) — prévus
 - **Maquettes** : section Figma `796:31116` (proposées, à valider, dessinées le 2026-12-09) : `56 · Utilisateurs · sélection` (`796:31117`), `56.1 · Offrir un abonnement ou des crédits` (`796:31792`), `56.2 · Résultat par utilisateur` (`797:30887`), `56.3 · Historique des offres` (`797:31179`), `56.4 · Abonnement · Pro offert, côté utilisateur` (`797:31421`), `56.5 · Supprimer des utilisateurs` (`798:31261`), `56.6 · Réinitialiser le mot de passe` (`798:31523`)
 - **Écrans modifiés** : `10 · Utilisateurs` (`192:3027`, feature 04) : cases à cocher, colonnes Offre et Crédits, barre d'actions ; `51 · Paramètres · Abonnement` (feature 36) : bandeau « Pro offert » — la page `10` utilise encore l'ancienne barre latérale, remplacée par celle de fix-11 dans la copie `56`
-- **Dépend de** : 28 (plan Pro, limites), 36 (registre de crédits), 04 (rôle administrateur, page Utilisateurs), 15 (notification d'e-mail)
+- **Dépend de** : 28 (plan Pro, limites), 36 (registre de crédits), 04 (rôle administrateur, page Utilisateurs), 15 (notification d'e-mail) ; 43 (journal d'audit partagé : la feature écrit dans le journal, elle ne crée pas sa propre table)
 
 ## Objectif
 

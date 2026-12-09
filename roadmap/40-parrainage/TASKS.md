@@ -15,12 +15,13 @@
 | T-07 | Web : Paramètres > Parrainage (lien, code, filleuls) | US-01 | web | SHOULD | 3 | T-04 | — |
 | T-08 | Information du filleul et textes FR/EN (37) | US-02 | web | SHOULD | 2 | T-05 | — |
 | T-09 | E2E : code, checklist, récompense | US-02, US-03 | web | SHOULD | 3 | T-05, T-06, T-07 | — |
+| T-10 | Notification au parrain : étape du filleul et récompense | US-01, US-04 | core-backend, notification-service | SHOULD | 3 | T-03 | — |
 
-**Total** : 30 points — MUST 0, SHOULD 30.
+**Total** : 33 points — MUST 0, SHOULD 33.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
-| 1. Parrainer | T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09 | 30 |
+| 1. Parrainer | T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10 | 33 |
 
 **Chemin critique** (19 points) : T-01 → T-02 → T-04 → T-05 → T-09.
 
@@ -30,6 +31,7 @@
 
 ```mermaid
 flowchart LR
+    T03[T-03] --> T10[T-10]
     T01[T-01] --> T02[T-02]
     T02[T-02] --> T03[T-03]
     T02[T-02] --> T04[T-04]
@@ -121,3 +123,11 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 - [ ] Inscription, page du code, première étape visible dans la checklist, récompense affichée.
+
+### T-10 · Notification au parrain : étape du filleul et récompense
+
+- **US** : US-01, US-04 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-03 · **Commits** : —
+- **Fichiers** : `packages/contracts`, `apps/core-backend`, `apps/notification-service`
+
+Critères d'acceptation :
+- [ ] Événement `notification.requested` de type parrainage (étape atteinte, récompense reçue, délai dépassé) avec valeurs chiffrées, jamais de texte rendu ; `dedupKey` par filleul et étape ; contrat mis à jour des deux côtés.

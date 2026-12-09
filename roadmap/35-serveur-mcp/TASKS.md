@@ -7,14 +7,14 @@
 | Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-01 | Spike : SDK MCP, transport HTTP, essai avec un client standard | US-02 | doc | MUST | 3 | — | — |
-| T-02 | Prisma : `ApiToken`, journal d'audit, migration | US-01 | core-backend | MUST | 3 | — | — |
+| T-02 | Prisma : `ApiToken`, migration (écriture dans le journal d'audit de la 43) | US-01 | core-backend | MUST | 3 | — | — |
 | T-03 | Service des jetons : création, hachage, droits, expiration, révocation, authentification | US-01 | core-backend | MUST | 5 | T-02 | — |
 | T-04 | Routes des jetons et `API.md` | US-01 | core-backend | MUST | 3 | T-03 | — |
 | T-05 | Serveur MCP monté sur core-backend, registre d'outils, authentification par jeton | US-02 | core-backend | MUST | 5 | T-01, T-03 | — |
 | T-06 | Outils de lecture : backtests, risque, projection, produits | US-02 | core-backend | MUST | 5 | T-05 | — |
 | T-07 | Outil `create_backtest` : droit `write`, limite du plan, idempotence | US-03 | core-backend | MUST | 5 | T-05 | — |
 | T-08 | Web : Paramètres > Accès API, liste, création, révocation | US-01 | web | MUST | 8 | T-04 | — |
-| T-09 | Limite de requêtes par jeton et journal d'audit | US-04 | core-backend | MUST | 3 | T-05 | — |
+| T-09 | Limite de requêtes par jeton et écriture dans le journal d'audit (43) | US-04 | core-backend | MUST | 3 | T-05 | — |
 | T-10 | Textes FR/EN et guide de connexion d'un client | US-01, US-04 | web | MUST | 2 | T-08 | — |
 | T-11 | Tests : authentification, droits, propriété, outils, idempotence | US-02, US-03 | core-backend | MUST | 5 | T-06, T-07 | — |
 | T-12 | E2E : créer un jeton, appeler un outil | US-04 | web | SHOULD | 3 | T-08, T-06 | — |
@@ -63,7 +63,7 @@ Critères d'acceptation :
 - [ ] Un serveur d'essai répond à un client MCP standard ; transport, authentification par en-tête et forme des outils notés.
 - [ ] Taille de la dépendance et version du SDK notées.
 
-### T-02 · Prisma : `ApiToken`, journal d'audit, migration
+### T-02 · Prisma : `ApiToken`, migration (écriture dans le journal d'audit de la 43)
 
 - **US** : US-01 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : — · **Commits** : —
 - **Fichiers** : `apps/core-backend/prisma/schema.prisma`, `migrations/`
@@ -142,7 +142,7 @@ Critères d'acceptation :
 
 ## Lot 3. Maîtrise
 
-### T-09 · Limite de requêtes par jeton et journal d'audit
+### T-09 · Limite de requêtes par jeton et écriture dans le journal d'audit (43)
 
 - **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-05 · **Commits** : —
 - **Fichiers** : `apps/core-backend/middleware/`, `services/`

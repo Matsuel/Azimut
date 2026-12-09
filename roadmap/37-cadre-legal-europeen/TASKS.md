@@ -18,13 +18,15 @@
 | T-10 | Informations précontractuelles et consentement à l'exécution immédiate à l'achat | US-03 | core-backend, web | MUST | 3 | T-03 | — |
 | T-11 | Textes FR/EN des documents (après validation) | US-01 | web | MUST | 2 | T-04 | — |
 | T-12 | E2E : documents sans compte, acceptation, ré-acceptation | US-03 | web | MUST | 3 | T-06 | — |
+| T-13 | Mise à jour des textes : crédits, parrainage, cadeaux d'administration, logs | US-01 | web, doc | MUST | 2 | T-11 | — |
+| T-14 | Export et suppression de compte : parrainage, cadeaux, crédits, journal d'audit | US-04 | core-backend | MUST | 3 | T-09 | — |
 
-**Total** : 43 points — MUST 36, SHOULD 7.
+**Total** : 48 points — MUST 41, SHOULD 7.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Documents | T-01, T-04, T-05, T-07, T-09, T-11 | 21 |
-| 2. Consentements | T-02, T-03, T-06, T-10, T-12 | 17 |
+| 2. Consentements | T-02, T-03, T-06, T-10, T-12, T-13, T-14 | 22 |
 | 3. Accessibilité | T-08 | 5 |
 
 **Chemin critique** (17 points) : T-01 → T-04 → T-06 → T-12. La tâche la plus risquée est T-01 : sans les informations de l'éditeur et la validation d'un juriste, aucune page ne peut ouvrir au public.
@@ -35,6 +37,8 @@
 
 ```mermaid
 flowchart LR
+    T11[T-11] --> T13[T-13]
+    T09[T-09] --> T14[T-14]
     T02[T-02] --> T03[T-03]
     T01[T-01] --> T04[T-04]
     T04[T-04] --> T05[T-05]
@@ -158,3 +162,19 @@ Critères d'acceptation :
 Critères d'acceptation :
 - [ ] Audit automatisé (clavier, contrastes, libellés) sur connexion, dashboard, risque, backtest ; blocages corrigés.
 - [ ] Déclaration d'accessibilité avec les écarts restants.
+
+### T-13 · Mise à jour des textes : crédits, parrainage, cadeaux d'administration, logs
+
+- **US** : US-01 · **Priorité** : MUST · **Points** : 2 · **Dépend de** : T-11 · **Commits** : —
+- **Fichiers** : `apps/web/messages/`, documents légaux
+
+Critères d'acceptation :
+- [ ] CGU et politique de confidentialité couvrent : crédits prépayés (36), parrainage et affichage de l'e-mail du filleul à son parrain (40), cadeaux d'administration (41), logs d'exploitation sans donnée personnelle (42) ; nouvelle version = ré-acceptation (T-03).
+
+### T-14 · Export et suppression de compte : parrainage, cadeaux, crédits, journal d'audit
+
+- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-09 · **Commits** : —
+- **Fichiers** : `apps/core-backend/services/account.service.ts`, `test/`
+
+Critères d'acceptation :
+- [ ] L'export JSON contient le code de parrainage, les parrainages (e-mail du filleul visible par lui seul), les cadeaux reçus et le registre de crédits ; la suppression efface ou anonymise ces données, et le journal d'audit conserve l'identifiant sans e-mail.
