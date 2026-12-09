@@ -68,7 +68,7 @@ Une ligne par entrée : le détail (import, props, exemple) est dans l'entrée l
   - [EmptyCard](#emptycard) : carte d'état vide (`Card` + `Empty`) 
   - [StateCard](#statecard) : carte d'état d'une page (message centré, action facultative, ton erreur)
   - [DetailRow](#detailrow) : ligne d'une liste `<dl>` 
-  - [LoadingState](#loadingstate) : spinner `Loader2` centré, pendant le chargement d'une requête (`isPending`)
+  - [LoadingState](#loadingstate) : bloc `Skeleton` pendant le chargement d'une requête (`isPending`)
   - [ErrorState](#errorstate) : message d'erreur d'une requête et bouton « Réessayer », centrés (`isError`)
 - [Graphiques](#graphiques)
   - [AreaSeriesChart](#areaserieschart) : courbes datées sur un axe commun, une `Area` par série
@@ -496,7 +496,7 @@ Primitives shadcn (base-ui), voir la doc shadcn. Seule base des briques d'interf
 ### DataTable
 
 - **Import** : `import { DataTable, type Column } from "@/components/data-table/data-table"`.
-- **Rôle** : tableau branché sur une requête TanStack Query (`query`) ou sur des lignes déjà chargées (`rows`) : gère chargement, erreur (`ErrorState`), vide, clic de ligne et pagination optionnelle. Colonnes déclarées dans `features/<domaine>/column.tsx`. Sans cadre : l'entourer de `TableCard` pour la bordure et le titre.
+- **Rôle** : tableau branché sur une requête TanStack Query (`query`) ou sur des lignes déjà chargées (`rows`) : gère chargement (5 lignes `Skeleton`), erreur (`ErrorState`), vide, clic de ligne et pagination optionnelle. Colonnes déclarées dans `features/<domaine>/column.tsx`. Sans cadre : l'entourer de `TableCard` pour la bordure et le titre.
 - **Props** :
   - `query` (optionnel) : Résultat de hook ; pour filtrer, passer `{ ...query, data }`.
   - `rows` (optionnel) : Lignes déjà en mémoire (ex. `result.trades` d'un détail déjà chargé) : pas d'état chargement / erreur.
@@ -657,9 +657,9 @@ Primitives shadcn (base-ui), voir la doc shadcn. Seule base des briques d'interf
 ### LoadingState
 
 - **Import** : `import { LoadingState } from "@/components/query-status"`.
-- **Rôle** : spinner `Loader2` centré, pendant le chargement d'une requête (`isPending`). La hauteur de la zone se passe par `className`.
+- **Rôle** : bloc `Skeleton` pendant le chargement d'une requête (`isPending`). La hauteur de la zone se passe par `className`.
 - **Props** :
-  - `className` (optionnel) : Sur le conteneur (ex. `h-64`).
+  - `className` (optionnel) : Sur le bloc, surtout la hauteur (ex. `h-64`).
 - **Exemple** (tiré de `src/features/backtest/backtest-detail.tsx`) :
   ```tsx
   if (isPending) return <LoadingState className="h-64" />

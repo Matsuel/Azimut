@@ -1,15 +1,16 @@
 "use client"
 
-import { Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
+/** Bloc `Skeleton` de la place du contenu en chargement ; `className` règle sa hauteur (`h-64` par défaut). */
 export function LoadingState({ className }: { className?: string }) {
+    const t = useTranslations("common")
+
     return (
-        <div className={cn("flex items-center justify-center", className)}>
-            <Loader2 className="size-6 animate-spin text-muted-foreground" />
-        </div>
+        <Skeleton role="status" aria-busy="true" aria-label={t("loading")} className={cn("h-64 w-full", className)} />
     )
 }
 

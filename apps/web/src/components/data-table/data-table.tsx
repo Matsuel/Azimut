@@ -3,7 +3,8 @@
 import type { UseQueryResult } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
-import { ErrorState, LoadingState } from "@/components/query-status"
+import { ErrorState } from "@/components/query-status"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { TablePagination, type TablePaginationProps } from "./table-pagination"
@@ -38,6 +39,21 @@ function StatusRow({ colSpan, children }: { colSpan: number; children: ReactNode
             </TableCell>
         </TableRow>
     )
+}
+
+const SKELETON_ROWS = 5
+
+// Lignes factices à la place des données : la hauteur du tableau change peu à l'arrivée des lignes
+function SkeletonRows({ columns }: { columns: number }) {
+    return Array.from({ length: SKELETON_ROWS }, (_, row) => (
+        <TableRow key={row} variant="plain" role="status" aria-busy="true">
+            {Array.from({ length: columns }, (_, col) => (
+                <TableCell key={col}>
+                    <Skeleton className="h-4 w-full max-w-32" />
+                </TableCell>
+            ))}
+        </TableRow>
+    ))
 }
 
 function DataRows<T>({
@@ -85,12 +101,7 @@ export function DataTable<T>({
     const span = columns.length
 
     let body: ReactNode
-    if (isPending)
-        body = (
-            <StatusRow colSpan={span}>
-                <LoadingState />
-            </StatusRow>
-        )
+    if (isPending) body = <SkeletonRows columns={span} />
     else if (isError)
         body = (
             <StatusRow colSpan={span}>

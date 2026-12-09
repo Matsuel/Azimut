@@ -3,6 +3,7 @@
         "description": "Laboratoire de portefeuille simulé : backtests, risque et optimisation, sans argent réel."
     },
     "common": {
+        "loading": "Chargement…",
         "retry": "Réessayer",
         "error": "Une erreur est survenue."
     },

@@ -3,6 +3,7 @@
         "description": "Simulated portfolio lab: backtests, risk and optimisation, with no real money."
     },
     "common": {
+        "loading": "Loading…",
         "retry": "Retry",
         "error": "Something went wrong."
     },

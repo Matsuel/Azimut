@@ -28,6 +28,16 @@ Un écran, ou une section d'écran, se code uniquement depuis un cadre Figma **v
 
 Restent hors règle, sans nouveau cadre : composant non visuel, correctif de bug ou de responsive qui respecte la maquette, retouche demandée explicitement par l'utilisateur (libellé, champ retiré) ; l'écart à la maquette est alors noté dans le résumé.
 
+## Chargement : skeleton, pas de spinner (règle stricte)
+
+Pendant `isPending`, une zone affiche un `Skeleton` de la place qu'elle occupera, jamais un vide ni un spinner : la page ne saute pas à l'arrivée des données.
+
+- **Zone de contenu** (détail, carte, graphique, liste) : `LoadingState` (`components/query-status.tsx`), bloc `Skeleton` dont la hauteur se passe par `className` (celle du contenu attendu, `h-64` par défaut).
+- **Tableau** : `DataTable` affiche seul ses lignes skeleton ; ne mets pas de `LoadingState` autour.
+- **Forme précise** (préférences, résultats de recherche, tuiles de monitoring) : un `<Composant>Skeleton` à côté du composant qu'il imite, même gabarit, entrée dans `COMPONENTS.md`.
+- **Pas de skeleton** pour une action (bouton, dialogue, envoi) : `pending` du bouton. Pas de `Loader2` en tant qu'état de page.
+- Un skeleton reprend le gabarit du cadre validé : il ne demande pas de maquette de plus.
+
 ## shadcn d'abord (règle stricte)
 
 Toute brique d'interface vient de `components/ui/` (shadcn, style `base-nova` de `components.json`) :
