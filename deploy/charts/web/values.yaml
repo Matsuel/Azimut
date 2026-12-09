@@ -26,3 +26,12 @@ secretEnv: []
 resources:
   requests: { cpu: 50m, memory: 192Mi }
   limits: { memory: 512Mi }
+
+# Entrée HTTP du cluster : `/api` vers core-backend, le reste vers le web, sous un même domaine (host défini par environnement)
+ingress:
+  enabled: false
+  className: nginx
+  host: ""
+  api:
+    service: core-backend
+    port: 8000
