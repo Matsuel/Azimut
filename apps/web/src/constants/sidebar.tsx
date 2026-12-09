@@ -3,10 +3,8 @@ import {
     ArrowUpDown,
     BadgeCheck,
     Bell,
-    BrainCircuit,
     ChartCandlestick,
     Database,
-    FileText,
     FlaskConical,
     GitCompareArrows,
     Layers,
@@ -14,7 +12,6 @@ import {
     Percent,
     ShieldAlert,
     Sparkles,
-    TrendingUp,
     Users,
 } from "lucide-react"
 import type { Messages } from "next-intl"
@@ -32,8 +29,9 @@ export type SidebarSection = {
     tabs: SidebarTab[]
 }
 
-// Sections du menu (maquette Figma) : laboratoire, analyse, dérivés, trading virtuel, suivi, administration.
-// L'onglet « Alertes » arrive avec sa feature.
+// Sections du menu (maquette Figma) : laboratoire, analyse, dérivés, suivi, administration.
+// Les pages Optimisation, Paper trading et Rapports existent (routes) mais restent hors menu tant qu'elles n'ont pas de contenu (fix-11) ;
+// l'onglet « Alertes » arrive avec sa feature.
 export const sidebarSections: SidebarSection[] = [
     {
         key: "laboratory",
@@ -51,7 +49,6 @@ export const sidebarSections: SidebarSection[] = [
             { key: "compare", url: routes.compare, icon: <GitCompareArrows /> },
             { key: "risk", url: routes.risk, icon: <ShieldAlert /> },
             { key: "projection", url: routes.projection, icon: <Sparkles /> },
-            { key: "optimization", url: routes.optimization, icon: <BrainCircuit /> },
         ],
     },
     {
@@ -64,17 +61,9 @@ export const sidebarSections: SidebarSection[] = [
         ],
     },
     {
-        key: "virtualTrading",
-        adminOnly: false,
-        tabs: [{ key: "paperTrading", url: routes.paperTrading, icon: <TrendingUp /> }],
-    },
-    {
         key: "followUp",
         adminOnly: false,
-        tabs: [
-            { key: "reports", url: routes.reports, icon: <FileText /> },
-            { key: "notifications", url: routes.notifications, icon: <Bell />, badge: <UnreadBadge /> },
-        ],
+        tabs: [{ key: "notifications", url: routes.notifications, icon: <Bell />, badge: <UnreadBadge /> }],
     },
     {
         key: "administration",

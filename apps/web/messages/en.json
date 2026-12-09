@@ -57,7 +57,6 @@
             "laboratory": "Laboratory",
             "analysis": "Analysis",
             "derivatives": "Derivatives",
-            "virtualTrading": "Virtual trading",
             "followUp": "Follow-up",
             "administration": "Administration"
         },
@@ -103,10 +102,10 @@
             "laboratory": "Your simulated portfolios and the market that feeds them.",
             "analysis": "Compare, measure risk and project your results.",
             "derivatives": "Rates, bonds, options and structured products.",
-            "virtualTrading": "Place orders on a virtual portfolio.",
-            "followUp": "Reports and notifications from your calculations.",
+            "followUp": "Notifications from your calculations and runs.",
             "administration": "Service supervision, users and reference data."
         },
+        "tagline": "Portfolio laboratory",
         "logout": "Log out"
     },
     "theme": {

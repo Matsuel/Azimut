@@ -35,14 +35,23 @@ export const marketAssetSchema = z.object({
     symbol: z.string().min(1),
     name: z.string().min(1),
     logoUrl: z.string().optional(),
-    // Dernier cours, devise de cotation ; null si le fournisseur n'en donne pas
+    // Code ISO 4217 de la devise de cotation (`GBp` → "GBP", prix convertis en conséquence)
+    currency: z.string().min(1),
+    // Dernier cours, devise `currency` ; null si le fournisseur n'en donne pas
     price: z.number().nullable(),
     // Variation sur 24 h en pourcentage (1.5 = +1,5 %), pas en ratio ; null si inconnue
     change24h: z.number().nullable(),
     // Titres échangés sur 24 h ; null si inconnu
     volume24h: z.number().nullable(),
-    // Cours des dernières 24 h, un point par heure
+    // Cours des dernières 24 h, un point par heure, devise `currency`
     history: z.array(marketDetailsSchema),
+});
+
+// Réponse de GET /api/market/details/:id : série d'un symbole et sa devise de cotation
+export const marketHistorySchema = z.object({
+    // Code ISO 4217 de la devise de cotation (`GBp` → "GBP", prix convertis en conséquence)
+    currency: z.string().min(1),
+    points: z.array(marketDetailsSchema),
 });
 
 // Nombre maximal de symboles d'une requête de cours journaliers (GET /api/market/closes)
@@ -133,6 +142,7 @@ export type Period = z.infer<typeof periodSchema>;
 export type MarketData = z.infer<typeof marketDataSchema>;
 export type MarketProfile = z.infer<typeof marketProfileSchema>;
 export type MarketDetails = z.infer<typeof marketDetailsSchema>;
+export type MarketHistory = z.infer<typeof marketHistorySchema>;
 export type DailyClose = z.infer<typeof dailyCloseSchema>;
 export type DailyCloses = z.infer<typeof dailyClosesSchema>;
 export type MarketAsset = z.infer<typeof marketAssetSchema>;

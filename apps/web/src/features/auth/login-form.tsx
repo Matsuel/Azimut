@@ -25,7 +25,11 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
     })
 
     const onSubmit = async (values: LoginValues) => {
-        await mutateAsync(values)
+        try {
+            await mutateAsync(values)
+        } catch {
+            return // le refus s'affiche par `error` de la mutation
+        }
         router.push(redirectTo)
         router.refresh() // relit la session côté serveur
     }

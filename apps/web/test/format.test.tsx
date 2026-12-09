@@ -39,3 +39,16 @@ test("formatPercent2, formatFactor et formatYears2 : décimales fixes, même pou
     expect(normalize(result.current.formatYears2(5))).toBe("5,00 ans")
     expect(normalize(result.current.formatYears2(4.8544))).toBe("4,85 ans")
 })
+
+// Prix de Marché : la devise de cotation de l'actif, pas un dollar en dur
+test("formatPrice : symbole de la devise demandée, décimales propres à la devise", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+        <NextIntlClientProvider locale="fr" messages={fr}>
+            {children}
+        </NextIntlClientProvider>
+    )
+    const { formatPrice } = renderHook(() => useFormatters(), { wrapper }).result.current
+
+    expect(normalize(formatPrice(1234.5, "EUR"))).toBe("1 234,50 €")
+    expect(normalize(formatPrice(15000, "JPY"))).toBe("15 000 JPY")
+})

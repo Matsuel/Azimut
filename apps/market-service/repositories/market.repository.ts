@@ -1,6 +1,6 @@
 import YahooFinance from "yahoo-finance2";
 import type { ChartOptions } from "yahoo-finance2/modules/chart";
-import { API_ERROR_CODES, type DailyCloses, type Dividends, type MarketAsset, type MarketData, type MarketDetails, type MarketProfile, type OptionChain, type OptionInputs, type OptionQuote, type Period, type RateCurve } from "@azimut/contracts";
+import { API_ERROR_CODES, type DailyCloses, type Dividends, type MarketAsset, type MarketData, type MarketDetails, type MarketHistory, type MarketProfile, type OptionChain, type OptionInputs, type OptionQuote, type Period, type RateCurve } from "@azimut/contracts";
 import { BadGatewayError, NotFoundError } from "@azimut/http";
 import { env } from "../env";
 import { addYears, DAY_MS, historicalVolatility, Logger, round } from "@azimut/utils";
@@ -12,7 +12,7 @@ const logger = Logger.here();
 
 export interface IMarketRepository {
     search(query: string): Promise<MarketData[]>
-    getDetails(id: string, period: Period): Promise<MarketDetails[]>
+    getDetails(id: string, period: Period): Promise<MarketHistory>
 getProfile(id: string): Promise<MarketProfile>
     getAssets(symbols: string[]): Promise<MarketAsset[]>;
     getDailyCloses(symbols: string[], start: Date, end: Date): Promise<DailyCloses>;
@@ -44,7 +44,8 @@ class MarketRepository implements IMarketRepository {
         return formattedResults.filter((item) => item.name && item.exchange && item.assetType)
     }
 
-    async getDetails(id: string, period: Period): Promise<MarketDetails[]> {
+    /** Série du symbole dans sa devise principale : une sous-unité (`GBp`) est convertie (pence → livres). */
+    async getDetails(id: string, period: Period): Promise<MarketHistory> {
         const now = new Date()
 
         const config: Record<Period, { period1: Date, interval: ChartOptions["interval"] }> = {
@@ -66,7 +67,8 @@ class MarketRepository implements IMarketRepository {
             throw new BadGatewayError()
         }
 
-        return MarketRepository.toHistory(details.quotes)
+        const { currency, divisor } = toMajorCurrency(details.meta.currency)
+        return { currency, points: MarketRepository.toHistory(details.quotes, divisor) }
     }
 
     /**
@@ -107,7 +109,8 @@ class MarketRepository implements IMarketRepository {
                     }),
                 ]);
 
-                const history = MarketRepository.toHistory(chart.quotes);
+                const { currency, divisor } = toMajorCurrency(quote.currency ?? chart.meta.currency);
+                const history = MarketRepository.toHistory(chart.quotes, divisor);
 
                 return {
                     symbol: quote.symbol,
@@ -115,7 +118,8 @@ class MarketRepository implements IMarketRepository {
                         quote.shortName ??
                         quote.longName ??
                         quote.symbol,
-                    price: quote.regularMarketPrice ?? null,
+                    currency,
+                    price: quote.regularMarketPrice == null ? null : quote.regularMarketPrice / divisor,
                     change24h:
                         quote.regularMarketChangePercent ?? null,
                     volume24h: quote.regularMarketVolume ?? null,
@@ -306,11 +310,11 @@ class MarketRepository implements IMarketRepository {
         return { chart, toDay, ...toMajorCurrency(chart.meta.currency) }
     }
 
-    // Un intervalle sans clôture (marché fermé, donnée manquante) est omis
-    private static toHistory(quotes: { date: Date; close?: number | null }[]): MarketDetails[] {
+    // Un intervalle sans clôture (marché fermé, donnée manquante) est omis ; `divisor` convertit une sous-unité en devise principale
+    private static toHistory(quotes: { date: Date; close?: number | null }[], divisor: number): MarketDetails[] {
         return quotes
             .filter((quote) => quote.close != null)
-            .map((quote) => ({ date: quote.date.toISOString(), price: quote.close! }))
+            .map((quote) => ({ date: quote.date.toISOString(), price: quote.close! / divisor }))
     }
 
     private static logoUrl(symbol: string): string | undefined {

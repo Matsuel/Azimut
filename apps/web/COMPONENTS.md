@@ -167,7 +167,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [`features/market/hook.ts`](src/features/market/COMPONENTS.md#featuresmarkethookts) : exports `useDefaultAssets`, `useMarketDetails`, `useMarketSearch`
   - [`features/market/constants.ts`](src/features/market/COMPONENTS.md#featuresmarketconstantsts) : exports `MARKET_CURRENCY`, `MIN_SEARCH_LENGTH`, `periods`
   - [`features/market/column.tsx`](src/features/market/COMPONENTS.md#featuresmarketcolumntsx) : exports `useMarketColumns()`
-  - [`features/market/types.ts`](src/features/market/COMPONENTS.md#featuresmarkettypests) : exports `Period`, `MarketAsset`, `MarketDetails`, `MarketData`
+  - [`features/market/types.ts`](src/features/market/COMPONENTS.md#featuresmarkettypests) : exports `Period`, `MarketAsset`, `MarketHistory`, `MarketData`
 - [`features/monitoring`](src/features/monitoring/COMPONENTS.md)
   - [MonitoringOverview](src/features/monitoring/COMPONENTS.md#monitoringoverview) : écran Monitoring (maquette 09 F16, route `routes.monitoring`) et ses états
   - [MonitoringStats](src/features/monitoring/COMPONENTS.md#monitoringstats) : quatre cartes disponibles, dégradés, hors ligne, intervalle
@@ -358,7 +358,7 @@ Primitives shadcn (base-ui), voir la doc shadcn. Seule base des briques d'interf
 ### AppSidebar
 
 - **Import** : `import { AppSidebar } from "@/components/app-sidebar"`.
-- **Rôle** : sidebar repliable de l'espace `/app` : marque (lien vers le dashboard), sections de `constants/sidebar.tsx` (les sections `adminOnly` seulement si `isAdmin`), menu utilisateur et choix du thème en pied.
+- **Rôle** : sidebar repliable de l'espace `/app` : marque et sous-titre `navigation.tagline` (lien vers le dashboard), sections de `constants/sidebar.tsx` (les sections `adminOnly` seulement si `isAdmin`), menu utilisateur et choix du thème en pied.
 - **Props** :
 
   | Nom | Type | Requis | Défaut | Description |
@@ -698,10 +698,10 @@ Primitives shadcn (base-ui), voir la doc shadcn. Seule base des briques d'interf
 - **Exemple** (tiré de `src/features/market/price-chart.tsx`) :
   ```tsx
   <AreaSeriesChart
-      data={data}
-      series={[{ key: "price", label: "Prix", color: trendStyles[trendOfPeriod(data)].color, fill: true }]}
+      data={data.points}
+      series={[{ key: "price", label: "Prix", color: trendStyles[trendOfPeriod(data.points)].color, fill: true }]}
       dateFormat={{ tick: (d) => formatTick(d, period), tooltip: (d) => formatTooltipDate(d, period) }}
-      valueFormat={{ tooltip: (v) => formatPrice(v, MARKET_CURRENCY) }}
+      valueFormat={{ tooltip: (v) => formatPrice(v, data.currency) }}
   />
   ```
 - **Source** : `src/components/area-series-chart.tsx` (types `ChartPoint`, `ChartSeries`, `ChartMarker`, formats et `referenceSeries` dans `area-series-types.ts`, réexportés).

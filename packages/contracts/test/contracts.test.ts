@@ -3,6 +3,8 @@ import {
     API_ERROR_CODES,
     API_ERROR_MESSAGES,
     allocationsSchema,
+    marketAssetSchema,
+    marketHistorySchema,
     monitoringServicesResponseSchema,
     readinessResponseSchema,
     backtestCompletedEventSchema,
@@ -106,4 +108,12 @@ test("user.data.reset : userId obligatoire", () => {
     expect(userDataResetPayloadSchema.safeParse({ userId: "u1" }).success).toBe(true)
     expect(userDataResetPayloadSchema.safeParse({ userId: "" }).success).toBe(false)
     expect(userDataResetPayloadSchema.safeParse({}).success).toBe(false)
+})
+
+test("marché : la devise de cotation est obligatoire pour un actif et pour une série", () => {
+    const asset = { symbol: "VOD.L", name: "Vodafone", currency: "GBP", price: 0.7, change24h: null, volume24h: null, history: [] }
+    expect(marketAssetSchema.safeParse(asset).success).toBe(true)
+    expect(marketAssetSchema.safeParse({ ...asset, currency: undefined }).success).toBe(false)
+    expect(marketHistorySchema.safeParse({ currency: "EUR", points: [{ date: "2026-12-09T10:00:00.000Z", price: 12.5 }] }).success).toBe(true)
+    expect(marketHistorySchema.safeParse({ points: [] }).success).toBe(false)
 })

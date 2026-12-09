@@ -6,7 +6,6 @@ import { InfoHint } from "@/components/info-hint"
 import { Sparkline } from "@/components/sparkline"
 import { useFormatters } from "@/lib/format"
 import { trendOf } from "@/lib/trend"
-import { MARKET_CURRENCY } from "./constants"
 import type { MarketAsset } from "./types"
 
 export function useMarketColumns(): Column<MarketAsset>[] {
@@ -17,7 +16,7 @@ export function useMarketColumns(): Column<MarketAsset>[] {
         { header: t("symbol"), cell: (a) => <SymbolCell symbol={a.symbol} name={a.name} logoUrl={a.logoUrl} /> },
         {
             header: <InfoHint entry="price">{t("price")}</InfoHint>,
-            cell: (a) => (a.price == null ? <Dash /> : formatPrice(a.price, MARKET_CURRENCY)),
+            cell: (a) => (a.price == null ? <Dash /> : formatPrice(a.price, a.currency)),
         },
         {
             header: <InfoHint entry="change24h">{t("change24h")}</InfoHint>,

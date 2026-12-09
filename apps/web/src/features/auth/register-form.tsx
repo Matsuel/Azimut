@@ -24,7 +24,11 @@ export function RegisterForm() {
     })
 
     const onSubmit = async (values: RegisterValues) => {
-        await mutateAsync(values)
+        try {
+            await mutateAsync(values)
+        } catch {
+            return // le refus s'affiche par `error` de la mutation
+        }
         router.push(routes.dashboard)
         router.refresh() // relit la session côté serveur
     }

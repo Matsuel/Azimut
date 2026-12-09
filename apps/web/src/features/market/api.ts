@@ -1,16 +1,16 @@
 import type { Paginated } from "@azimut/contracts"
 import { apiFetch } from "@/lib/api"
 import type { PaginationParams } from "@/lib/pagination"
-import type { MarketAsset, MarketData, MarketDetails, MarketProfile, Period } from "./types"
+import type { MarketAsset, MarketData, MarketHistory, MarketProfile, Period } from "./types"
 
 export async function getDefaultAssets({ page, pageSize }: PaginationParams): Promise<Paginated<MarketAsset>> {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
     return apiFetch<Paginated<MarketAsset>>(`/market/defaults?${params.toString()}`)
 }
 
-export async function getAssetsDetails(symbol: string, period: Period): Promise<MarketDetails[]> {
+export async function getAssetsDetails(symbol: string, period: Period): Promise<MarketHistory> {
     const params = new URLSearchParams({ period })
-    return apiFetch<MarketDetails[]>(`/market/details/${encodeURIComponent(symbol)}?${params.toString()}`)
+    return apiFetch<MarketHistory>(`/market/details/${encodeURIComponent(symbol)}?${params.toString()}`)
 }
 
 export async function getSearchAssets(query: string): Promise<MarketData[]> {

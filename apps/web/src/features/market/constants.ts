@@ -1,8 +1,5 @@
 import type { Period } from "./types"
 
-// Devise d'affichage des cours : Yahoo ne les convertit pas
-export const MARKET_CURRENCY = "USD"
-
 // Longueur minimale d'une recherche de symbole
 export const MIN_SEARCH_LENGTH = 3
 
