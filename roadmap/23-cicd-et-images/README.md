@@ -1,10 +1,10 @@
 # 23 · Pipeline CI/CD et images
 
-- **Statut** : En cours
+- **Statut** : Livrée
 - **Roadmap** : Mois 11 — Mois 11 — Plateforme de déploiement (images, CI/CD)
-- **Période** : 2026-12-09 →
-- **Branche / PR** : `feat/23-cicd-et-images` — PR à ouvrir
-- **Points** : 26 (MUST 22, SHOULD 4) — prévus
+- **Période** : 2026-12-09
+- **Branche / PR** : `feat/23-cicd-et-images`, PR #29 (mergée le 2026-12-09)
+- **Points** : 26 (MUST 22, SHOULD 4) — prévus ; non repris en réalisé : le correctif des tests web (hors plan) s'est ajouté
 - **Maquettes** : aucune (infrastructure)
 - **Écrans modifiés** : aucun (infrastructure)
 - **Dépend de** : aucune dépendance fonctionnelle : peut être avancée (voir note de `roadmap/README.md`).
@@ -45,7 +45,22 @@ Un check n'apparaît dans la liste qu'après avoir tourné une fois sur une PR.
 
 ## Bilan
 
-À écrire à la clôture de la feature.
+Livré :
+- **Six images Docker** (D6, D7) construites à chaque PR et publiées sur GHCR à chaque push sur `develop` et `main`, taguées par SHA. La première publication réelle (push du merge sur `develop`, run 48311334127) a réussi pour les six : le journal montre la connexion à GHCR et le push de `ghcr.io/matsuel/azimut-core-backend:<SHA>` avec son digest ; le registre lui-même n'a pas pu être listé (le jeton `gh` n'a pas `read:packages`).
+- **Test d'image en CI** : aucun `.env` dans l'image, utilisateur non-root.
+- **Job `migrations`** : les migrations Prisma de core-backend et notification-service sont rejouées sur des bases vides à chaque PR.
+- **Actions passées sur Node 24** (demande du 2026-12-09) : plus d'avertissement « Node.js 20 is deprecated ».
+- **Tailles** : core-backend 494 Mo (1,5 Go sans `--production --omit=peer`), notification-service 472 Mo, web 448 Mo.
+
+Écarts et ajouts hors plan :
+- **Tests web rendus indépendants de l'ordre d'exécution** (TD-82, fermée) : le job `test (web)` échouait par intermittence sur la PR. Quatre causes, chacune reproduite : `toast` de `sonner` partagé et modifié par plusieurs fichiers, `contentHeight` jamais remis à 0, `mock.module` du hook de notifications qui cassait `stream.tsx`, appels de `toast` non vidés. Vérifié sur 34 graines `--randomize`.
+- Le test d'image a d'abord échoué sur les six jobs : `find /` rend un code non nul et le shell de GitHub tourne avec `-e`.
+
+Reste à faire (hors de la feature) :
+- **T-08, réglage GitHub** : activer la protection de branche avec les checks listés plus haut (action de l'utilisateur).
+- **Variable de dépôt `NEXT_PUBLIC_API_URL`** : tant qu'elle n'existe pas, l'image web publiée garde `http://localhost:8000/api` (TD-80).
+- **TD-80** (image web liée à une URL d'API) et **TD-81** (pas de migration depuis une image) : à traiter en feature 24.
+- Non retenu : lancer les tests dans les images de production (elles n'ont pas les dépendances de dev) ; les E2E contre les images relèvent de 24 ou 26.
 
 ## Fichiers
 

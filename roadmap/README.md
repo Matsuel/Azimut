@@ -65,6 +65,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | fix-08 | [Correctifs après les taux et obligations](fix-08-taux-pricing-et-ci/) | — | 2026-11-21 | — | Livrée | 8 ᵃ |
 | fix-10 | [Paramètres : profil, notifications et réinitialisation des données](fix-10-parametres-profil/) | — | 2026-11-24 | — | Livrée | 46 |
 | 22 | [Stress de produit et term sheet](22-stress-produit-term-sheet/) | 10 | 2026-12-04 | — | Livrée | 33 |
+| 23 | [Pipeline CI/CD et images](23-cicd-et-images/) | 11 | 2026-12-09 | #29 | Livrée | 26 |
 | 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
 | 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 58 |
 | fix-11 | [Honnêteté de l'interface : menu, connexion et devise des prix](fix-11-honnetete-interface/) | — | 2026-12-09 | — | Livrée | 9 |
@@ -95,7 +96,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 
 ## Features à venir (ordre d’exécution)
 
-**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **23** CI/CD et images → **24** Kubernetes → **25** Observabilité → **26** Résilience → **27** Portefeuille réel → **28** Offres et abonnement → **29** fx-service → **30** Monnaie de base, puis la V2 : **31** Dashboard réel → **43** Journal d'audit → **32** Connexion sociale → **33** Powens → **34** Assistant IA → **35** Serveur MCP → **36** Crédits → **37** Cadre légal → **38** Lancement → **39** Frais et fiscalité → **40** Parrainage → **41** Admin en lot → **42** Logs (lot 1 dès la 16, lot 2 après la 24) → **45** Dashboard admin (après 31 et 16). Livrées : 01 à 22, fix-01 à fix-11 (sauf fix-09, hors table). **Prochaine : 23.** Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
+**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **23** CI/CD et images → **24** Kubernetes → **25** Observabilité → **26** Résilience → **27** Portefeuille réel → **28** Offres et abonnement → **29** fx-service → **30** Monnaie de base, puis la V2 : **31** Dashboard réel → **43** Journal d'audit → **32** Connexion sociale → **33** Powens → **34** Assistant IA → **35** Serveur MCP → **36** Crédits → **37** Cadre légal → **38** Lancement → **39** Frais et fiscalité → **40** Parrainage → **41** Admin en lot → **42** Logs (lot 1 dès la 16, lot 2 après la 24) → **45** Dashboard admin (après 31 et 16). Livrées : 01 à 23, fix-01 à fix-11 (sauf fix-09, hors table). **Prochaine : 24.** Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
 
 Ordre fixé le 2026-11-03 d’après les dépendances, pas d’après les mois seuls. L’internationalisation (10) est **urgente** : elle passe avant toute nouvelle page, pour que les écrans suivants naissent traduits. Chaque feature est planifiée avec le skill `feature-roadmap` (dossier `roadmap/<NN>-<slug>/`). « Dépend de » liste les features qui doivent être **livrées** avant.
 

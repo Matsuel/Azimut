@@ -38,8 +38,8 @@
 **En tant que** développeur, **je veux** que chaque PR lance types, tests et format automatiquement **afin de** ne pas découvrir une erreur après la fusion..
 
 Critères d’acceptation :
-- [ ] Une PR cassée est signalée avant fusion.
-- [ ] Le résultat est visible dans la PR.
+- [x] Une PR cassée est signalée avant fusion.
+- [x] Le résultat est visible dans la PR.
 
 Tâches : T-01, T-07 (détail dans `TASKS.md`).
 
@@ -50,7 +50,7 @@ Tâches : T-01, T-07 (détail dans `TASKS.md`).
 **En tant que** développeur, **je veux** que la fusion soit bloquée tant que les checks échouent **afin de** éviter de fusionner du code non vérifié..
 
 Critères d’acceptation :
-- [ ] Les checks requis sont documentés.
+- [x] Les checks requis sont documentés.
 
 Tâches : T-08 (détail dans `TASKS.md`).
 
@@ -63,8 +63,8 @@ Tâches : T-08 (détail dans `TASKS.md`).
 **En tant que** développeur, **je veux** des images Docker construites à chaque commit, taggées par SHA **afin de** déployer exactement le code testé..
 
 Critères d’acceptation :
-- [ ] Six images publiées par commit sur `develop` et `main`.
-- [ ] Aucun secret dans une image.
+- [x] Six images publiées par commit sur `develop` et `main`.
+- [x] Aucun secret dans une image.
 
 Tâches : T-02, T-03, T-04, T-05, T-06 (détail dans `TASKS.md`).
 
