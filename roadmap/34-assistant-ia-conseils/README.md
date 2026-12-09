@@ -6,7 +6,7 @@
 - **Branche / PR** : `feat/34-assistant-ia-conseils`
 - **Points** : 57 (MUST 51, SHOULD 6) — prévus
 - **Maquettes** : section Figma `773:28635` : `49 · Conseils IA · carte sur Risque` (`773:28637`), `49.1 · chargement, erreur, données insuffisantes` (`773:29179`), `49.2 · réservé à l'offre Pro` (`773:29710`) — proposées, à valider
-- **Écrans modifiés** : `33 · Risque` (`454:12126`) et `13 · Résultat d'un backtest` : carte « Conseils IA » ; `12 · Nouveau backtest` : formulaire pré-rempli depuis une suggestion ; `06 · Paramètres > Abonnement` (feature 28) : ligne de quota IA — à dessiner
+- **Écrans modifiés** : `33 · Risque` (`454:12126`) et `13 · Résultat d'un backtest` : carte « Conseils IA » ; `12 · Nouveau backtest` : formulaire pré-rempli depuis une suggestion ; `06 · Paramètres > Abonnement` (feature 28) : ligne de quota IA — dessinés le 2026-12-09 : `49.3 · Nouveau backtest prérempli` (`803:33948`), `49.4 · Résultat avec carte Conseils IA` (`803:34255`)
 - **Dépend de** : 13 (risque), 14 (projection), 28 (offre Pro), 15 (notifications). 27 (portefeuille réel) pour les conseils sur un vrai portefeuille (SHOULD).
 
 ## Objectif

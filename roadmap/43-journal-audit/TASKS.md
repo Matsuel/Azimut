@@ -57,7 +57,7 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/src/features/audit/`, `messages/`, `COMPONENTS.md`, `test/`
 
 Critères d'acceptation :
-- [ ] Maquette `58` (à dessiner) : tableau, filtres, détail d'une ligne ; entrée dans le groupe Administration de la sidebar.
+- [ ] Maquettes `58` et `58.1` : tableau, filtres, détail d'une ligne ; entrée dans le groupe Administration de la sidebar.
 
 ### T-04 · E2E : une action sensible apparaît dans le journal
 

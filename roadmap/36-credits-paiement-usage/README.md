@@ -5,7 +5,7 @@
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/36-credits-paiement-usage`
 - **Points** : 64 (MUST 61, SHOULD 3) — prévus
-- **Maquettes** : section Figma `793:30290` (proposées, à valider, dessinées le 2026-12-09) : `51 · Paramètres · Abonnement · crédits` (`793:30291`), `51.1 · Acheter des crédits` (`793:30591`), `51.2 · Crédits insuffisants` (`793:30793`), `51.3 · Bandeau « Pro est plus avantageux »` (`793:30988`)
+- **Maquettes** : section Figma `793:30290` (proposées, à valider, dessinées le 2026-12-09) : `51 · Paramètres · Abonnement · crédits` (`793:30291`), `51.1 · Acheter des crédits` (`793:30591`), `51.2 · Crédits insuffisants` (`793:30793`), `51.3 · Bandeau « Pro est plus avantageux »` (`793:30988`), `51.4 · Conseil IA, Pro ou crédits` (`803:33219`), `51.5 · Limite de backtests atteinte, Pro ou crédits` (`803:33608`)
 - **Écrans modifiés** : `48 · Paramètres · Abonnement` (`763:27779`, feature 28) : bloc de solde et d'historique ; dialogs de limite atteinte (`48.1`, `763:28523`) et du conseil IA (`49.2`, `773:29710`) : choix « acheter des crédits » en plus de « passer à Pro » — à dessiner
 - **Dépend de** : 28 (Stripe, plans, `PLAN_LIMIT`), 34 (conseils IA, première action payante). Le débit des autres actions est ajouté quand leur feature existe.
 

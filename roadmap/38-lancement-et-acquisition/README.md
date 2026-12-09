@@ -6,7 +6,7 @@
 - **Branche / PR** : `feat/38-lancement-et-acquisition`
 - **Points** : 58 (MUST 45, SHOULD 13) — prévus
 - **Maquettes** : section Figma `784:29800` (proposées, à valider) : `53 · Landing publique` bureau (`784:29801`) et mobile (`784:30061`), `53.1 · Démo sans compte` (`785:29837`), `53.2 · Résultat partagé · page publique` (`785:30032`), `53.3 · Partager un résultat` (`785:30326`), `53.5 · Nouveautés · journal public` (`785:30228`)
-- **Écrans modifiés** : `01 · Connexion` et `02 · Inscription` : lien de retour vers la landing ; page Risque et Résultat d'un backtest : bouton « Partager » — à dessiner
+- **Écrans modifiés** : `01 · Connexion` et `02 · Inscription` : lien de retour vers la landing ; page Risque et Résultat d'un backtest : bouton « Partager » — dessinés (`53.7` `803:32413`, `53.6` `803:31929`) ; `01` et `02` : lien « Retour au site » ajouté aux copies (`764:28138`, `763:28837`)
 - **Dépend de** : la landing et la liste d'attente (T-01, T-02) n'ont aucune dépendance. Le partage et la démo dépendent de la lecture publique des résultats ; le parrainage de 36 (crédits) ; l'ouverture publique de 37 (cadre légal) et de 32 (connexion facile).
 
 ## Objectif

@@ -6,7 +6,7 @@
 - **Branche / PR** : `feat/35-serveur-mcp`
 - **Points** : 50 (MUST 47, SHOULD 3) — prévus
 - **Maquettes** : section Figma `773:28636` : `50 · Paramètres · Accès API` (`773:30211`), `50.1 · Créer un jeton` (`773:30580`), `50.2 · Jeton créé, à copier` (`773:30713`) — proposées, à valider
-- **Écrans modifiés** : `06 · Paramètres` : onglet « Accès API » — à dessiner
+- **Écrans modifiés** : `06 · Paramètres` : onglet « Accès API » — dessiné (`50`, `773:30211`)
 - **Dépend de** : 28 (offre Pro, limites par plan), 13, 14 et 21 (données lues). Indépendante de la 34. ; 43 (journal d'audit partagé : la feature écrit dans le journal, elle ne crée pas sa propre table)
 
 ## Objectif

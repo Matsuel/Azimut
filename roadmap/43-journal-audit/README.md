@@ -5,7 +5,7 @@
 - **Période** : avant 35, 41 et 42 (lot 2)
 - **Branche / PR** : `feat/43-journal-audit`
 - **Points** : 13 (MUST 13, SHOULD 0) — prévus
-- **Maquettes** : à dessiner avant le code (numéro proposé : `58 · Administration · Journal d'audit`)
+- **Maquettes** : section Figma `804:33325` (proposées, à valider, dessinées le 2026-12-09) : `58 · Administration · Journal d'audit` (`804:33326`), `58.1 · Détail d'une ligne` (`804:33867`)
 - **Écrans modifiés** : sidebar, groupe Administration : entrée « Journal d'audit » — à dessiner
 - **Dépend de** : 04 (rôle administrateur). Utilisé par 35 (jetons API), 41 (cadeaux, suppressions, réinitialisations) et 42 (redémarrage).
 
