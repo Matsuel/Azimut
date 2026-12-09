@@ -4,9 +4,9 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (« un produit complet sans jamais de pub peut ne servir à rien »)
 - **Période** : la landing et la liste d'attente démarrent tout de suite ; le reste suit la V2
 - **Branche / PR** : `feat/38-lancement-et-acquisition`
-- **Points** : 71 (MUST 45, SHOULD 26) — prévus
-- **Maquettes** : section Figma `784:29800` (proposées, à valider) : `53 · Landing publique` bureau (`784:29801`) et mobile (`784:30061`), `53.1 · Démo sans compte` (`785:29837`), `53.2 · Résultat partagé · page publique` (`785:30032`), `53.3 · Partager un résultat` (`785:30326`), `53.4 · Paramètres · Parrainage` (`785:30960`), `53.5 · Nouveautés · journal public` (`785:30228`), `53.6 · Dashboard · checklist du filleul` (`789:30500`), `53.7 · Checklist filleul · états et mobile` (`789:30892`)
-- **Écrans modifiés** : `01 · Connexion` et `02 · Inscription` : lien de retour vers la landing ; page Risque et Résultat d'un backtest : bouton « Partager » — à dessiner ; `05 · Dashboard` : carte checklist du filleul (`53.6`)
+- **Points** : 58 (MUST 45, SHOULD 13) — prévus
+- **Maquettes** : section Figma `784:29800` (proposées, à valider) : `53 · Landing publique` bureau (`784:29801`) et mobile (`784:30061`), `53.1 · Démo sans compte` (`785:29837`), `53.2 · Résultat partagé · page publique` (`785:30032`), `53.3 · Partager un résultat` (`785:30326`), `53.5 · Nouveautés · journal public` (`785:30228`)
+- **Écrans modifiés** : `01 · Connexion` et `02 · Inscription` : lien de retour vers la landing ; page Risque et Résultat d'un backtest : bouton « Partager » — à dessiner
 - **Dépend de** : la landing et la liste d'attente (T-01, T-02) n'ont aucune dépendance. Le partage et la démo dépendent de la lecture publique des résultats ; le parrainage de 36 (crédits) ; l'ouverture publique de 37 (cadre légal) et de 32 (connexion facile).
 
 ## Objectif
@@ -41,7 +41,7 @@ L'activation est la mesure reine : sans elle, plus de trafic ne sert à rien. Le
 3. **Communautés francophones** : forums et groupes d'épargnants, réseaux professionnels, Discord ; contribuer avant de promouvoir, montrer un résultat, jamais du spam.
 4. **Lancement public** : une présentation sur les plateformes de lancement de produits et un récit de construction publique, quand 31, 27, 32 et 37 sont livrées.
 5. **Résultats partageables** (US-04) : chaque backtest partagé est une publicité gratuite portant le nom du produit.
-6. **Parrainage par crédits** (US-05) : un crédit offert au parrain et au filleul après le premier backtest ; le crédit coûte presque rien (36).
+6. **Parrainage par crédits** (feature 40) : un crédit offert au parrain et au filleul ; le crédit coûte presque rien (36).
 7. **Écoles et associations étudiantes** : le profil « mastère finance » est le terrain naturel de départ.
 8. **Publicité payante** : seulement après avoir prouvé qu'un inscrit rapporte plus qu'il ne coûte (coût d'acquisition inférieur à la valeur d'un abonné sur la durée), avec un petit budget de test.
 
@@ -96,10 +96,8 @@ Landing publique et pages de contenu côté web ; une route publique en lecture 
 | D2 | L'activation (premier backtest en 10 minutes) est la mesure principale | Elle dit si le produit tient sa promesse. | `README.md` |
 | D3 | Démo et lien partagé en lecture seule, données anonymisées, révocables | Aucune donnée personnelle ne sort ; le propriétaire garde la main. | `US.md` |
 | D4 | Mesure d'audience sans cookie ni identifiant personnel | Cohérent avec la 37 ; pas de bandeau. | `US.md` |
-| D5 | Parrainage payé en crédits, déclenché quand le filleul a terminé ses étapes (D8) | Coût marginal faible, évite les faux comptes. | `US.md` |
 | D6 | La bêta fermée précède le lancement public | Mieux vaut corriger avec 40 personnes qu'avec 4 000. | `README.md` |
 | D7 | Promotion continue : une annonce par feature livrée, journal public tenu à jour | Une audience et une liste d'attente se construisent sur des mois ; attendre la fin du produit les laisse à zéro au lancement. | `README.md` |
-| D8 | Récompense en une fois à la dernière des 3 étapes du filleul (e-mail vérifié, premier backtest terminé, portefeuille ou alerte créé) ; checklist visible des deux côtés | Trois actions réelles écartent les faux comptes mieux qu'une seule ; le filleul sait quoi faire, le parrain suit sans voir l'identité. À mesurer : taux d'achèvement par étape. | `US.md` |
 
 ## Écarts au plan
 

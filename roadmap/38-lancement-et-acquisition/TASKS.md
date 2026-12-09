@@ -13,23 +13,20 @@
 | T-05 | Web : bouton « Partager » et page publique du résultat | US-04 | web | MUST | 5 | T-04 | — |
 | T-06 | Mesure d'audience sans cookie et événements d'entonnoir | US-07 | core-backend, web | MUST | 5 | T-02 | — |
 | T-07 | Calculateur DCA public et articles pédagogiques | US-03 | web | SHOULD | 8 | T-02, T-10 | — |
-| T-08 | Parrainage par crédits : étapes du filleul et récompense unique | US-05 | core-backend | SHOULD | 8 | T-06 | — |
 | T-09 | E-mails de bienvenue et de relance, opt-in | US-06 | core-backend | SHOULD | 5 | T-06 | — |
 | T-10 | Référencement technique : balises, plan du site, vitesse | US-01, US-03 | web | MUST | 3 | T-02 | — |
 | T-11 | Textes FR/EN conformes à la feature 37 | US-01 | web | MUST | 2 | T-02 | — |
 | T-12 | E2E : landing, démo, partage, événements | US-02, US-04, US-07 | web | MUST | 3 | T-02, T-03, T-05 | — |
 | T-13 | Journal public « Nouveautés » et modèle d'annonce par feature | US-08 | web | MUST | 3 | T-02 | — |
-| T-14 | Web : checklist du filleul (Dashboard) et progression par filleul (Parrainage) | US-05 | web | SHOULD | 5 | T-08 | — |
-
-**Total** : 71 points — MUST 45, SHOULD 26.
+**Total** : 58 points — MUST 45, SHOULD 13.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Se faire connaître | T-01, T-02, T-03, T-07, T-10, T-11 | 32 |
-| 2. Se propager | T-04, T-05, T-08, T-09, T-14 | 28 |
+| 2. Se propager | T-04, T-05, T-09 | 15 |
 | 3. Mesurer | T-06, T-12 | 8 |
 
-**Chemin critique** (29 points) : T-01 → T-02 → T-06 → T-08 → T-14. La tâche la plus risquée est T-03 (la démo publique ne doit jamais exposer une donnée d'utilisateur) ; la landing et la liste d'attente (T-01, T-02) peuvent démarrer tout de suite, sans attendre la V2.
+**Chemin critique** (16 points) : T-01 → T-02 → T-06. La tâche la plus risquée est T-03 (la démo publique ne doit jamais exposer une donnée d'utilisateur) ; la landing et la liste d'attente (T-01, T-02) peuvent démarrer tout de suite, sans attendre la V2.
 
 **Parallélisable** : T-04 sans dépendance ; T-03 et T-02 après T-01 ; T-10 et T-11 après T-02.
 
@@ -44,8 +41,6 @@ flowchart LR
     T02[T-02] --> T06[T-06]
     T02[T-02] --> T07[T-07]
     T10[T-10] --> T07[T-07]
-    T06[T-06] --> T08[T-08]
-    T08[T-08] --> T14[T-14]
     T06[T-06] --> T09[T-09]
     T02[T-02] --> T10[T-10]
     T02[T-02] --> T11[T-11]
@@ -128,16 +123,6 @@ Critères d'acceptation :
 Critères d'acceptation :
 - [ ] Dialog `53.3` ; page publique `53.2` avec mention de simulation et appel à l'inscription.
 
-### T-08 · Parrainage par crédits : étapes du filleul et récompense unique
-
-- **US** : US-05 · **Priorité** : SHOULD · **Points** : 8 · **Dépend de** : T-06 · **Commits** : —
-- **Fichiers** : `apps/core-backend/services/referral.service.ts`, `features/credits/`, `test/`
-
-Critères d'acceptation :
-- [ ] Trois étapes suivies côté serveur pour chaque filleul : e-mail vérifié, premier backtest terminé, portefeuille ou alerte créé (D8). Chaque étape est enregistrée une fois, avec sa date, depuis l'événement qui la produit (idempotent).
-- [ ] Un crédit pour chacun, versé une seule fois, quand la troisième étape est atteinte (`dedupKey` par filleul) ; auto-parrainage refusé ; écriture idempotente dans le registre (36).
-- [ ] Une route lit l'avancement du filleul (étapes, dates, récompense) et une autre la progression anonymisée de chaque filleul pour le parrain ; décalage d'ordre des étapes sans effet.
-
 ### T-09 · E-mails de bienvenue et de relance, opt-in
 
 - **US** : US-06 · **Priorité** : SHOULD · **Points** : 5 · **Dépend de** : T-06 · **Commits** : —
@@ -156,15 +141,6 @@ Critères d'acceptation :
 - [ ] Un modèle d'entrée (`ANNONCE.md`) : titre, une phrase de bénéfice, une capture, où publier ; relu à la clôture de chaque feature visible.
 - [ ] Première entrée publiée avec la landing.
 
-### T-14 · Web : checklist du filleul (Dashboard) et progression par filleul (Parrainage)
-
-- **US** : US-05 · **Priorité** : SHOULD · **Points** : 5 · **Dépend de** : T-08 · **Commits** : —
-- **Fichiers** : `features/credits/`, `features/dashboard/`, `messages/`, `COMPONENTS.md`, `test/`
-
-Critères d'acceptation :
-- [ ] Carte « Débloquez votre crédit offert » sur le Dashboard (maquette `53.6`, états `53.7`) : barre d'avancement et trois étapes avec leur état, leur date et leur action (renvoyer l'e-mail, lancer un backtest, créer un portefeuille ou une alerte) ; le web affiche l'avancement reçu, il ne le calcule pas.
-- [ ] La carte disparaît une fois la récompense versée et n'existe pas pour un compte sans parrain ; version mobile.
-- [ ] Paramètres > Parrainage (`53.4`) : par filleul anonymisé, ses trois étapes et son compteur « n / 3 ».
 
 ## Lot 3. Mesurer
 

@@ -1,6 +1,6 @@
 # 38 · Lancement et acquisition — User stories
 
-> Sources : demande du 2026-12-08, le plan du `README.md` de cette feature, `roadmap/36-credits-paiement-usage/` (crédits de parrainage), `roadmap/37-cadre-legal-europeen/` (mesure sans cookie). Maquettes dessinées le 2026-12-09 (proposées), section `784:29800` : landing `784:29801` (mobile `784:30061`), démo `785:29837`, résultat partagé `785:30032`, partage `785:30326`, parrainage `785:30960`, nouveautés `785:30228`.
+> Sources : demande du 2026-12-08, le plan du `README.md` de cette feature, `roadmap/36-credits-paiement-usage/` `roadmap/37-cadre-legal-europeen/` (mesure sans cookie). Maquettes dessinées le 2026-12-09 (proposées), section `784:29800` : landing `784:29801` (mobile `784:30061`), démo `785:29837`, résultat partagé `785:30032`, partage `785:30326`, parrainage `785:30960`, nouveautés `785:30228`.
 
 ## Point de départ
 
@@ -13,6 +13,8 @@
 | E-mails | Aucun | Fournisseur d'envoi (opt-in, désinscription) |
 
 ## Hors périmètre
+
+- Le parrainage (lien, code, checklist du filleul, récompense en crédits) est la feature 40 : il a ses propres maquettes, décisions et tâches.
 
 - Publicité payante : phase 4 du plan, après preuve économique ; pas de développement dédié.
 - Boutique d'applications, application mobile.
@@ -73,17 +75,6 @@ Critères d'acceptation :
 
 Tâches : T-04, T-05, T-12.
 
-#### US-05 · Parrainer un proche — SHOULD
-
-**En tant qu'** utilisateur, **je veux** inviter un proche et être récompensé **afin de** l'aider et de gagner des crédits.
-
-Critères d'acceptation :
-- [ ] Un lien personnel de parrainage ; le parrain et le filleul reçoivent un crédit quand le filleul a terminé 3 étapes : e-mail vérifié, premier backtest terminé, portefeuille ou alerte créé (D5, D8).
-- [ ] Le filleul voit sa checklist sur le Dashboard (`53.6`, `53.7`) ; le parrain voit l'avancement de chaque filleul, anonymisé (`53.4`).
-- [ ] Une récompense n'est versée qu'une fois par filleul ; un auto-parrainage est refusé.
-
-Tâches : T-08, T-14.
-
 #### US-06 · Des e-mails qui aident à démarrer — SHOULD
 
 **En tant que** nouvel utilisateur, **je veux** quelques e-mails utiles **afin de** réussir mon premier backtest.
@@ -126,7 +117,6 @@ Tâches : T-06, T-12.
 | US-02 | Essayer sans compte | MUST | 1 | core-backend, web |
 | US-03 | Des pages utiles qui se trouvent | SHOULD | 1 | web |
 | US-04 | Partager un résultat | MUST | 2 | core-backend, web |
-| US-05 | Parrainer un proche | SHOULD | 2 | core-backend, web |
 | US-06 | Des e-mails qui aident à démarrer | SHOULD | 2 | core-backend |
 | US-07 | Voir l'entonnoir | MUST | 3 | core-backend, web |
 | US-08 | Suivre l'avancement du produit | MUST | 2 | web |
