@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { env } from "./env"
+import { apiUrl } from "./env"
 
 const codeBodySchema = z.object({ code: z.string() })
 
@@ -45,11 +45,11 @@ export function apiIssues(error: unknown): { path: string; code: string | null }
 }
 
 /**
- * Appel JSON à core-backend avec les cookies de session ; `path` relatif à `NEXT_PUBLIC_API_URL` (`"/backtest"`).
+ * Appel JSON à core-backend avec les cookies de session ; `path` relatif à `apiUrl` (`NEXT_PUBLIC_API_URL`, ou `API_INTERNAL_URL` sur le serveur Next) (`"/backtest"`).
  * Lève `ApiError` sur une réponse non 2xx ; une réponse 204 renvoie `undefined`.
  */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-    const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
+    const response = await fetch(`${apiUrl}${path}`, {
         ...init,
         headers: {
             Accept: "application/json",
