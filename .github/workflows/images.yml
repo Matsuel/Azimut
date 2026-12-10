@@ -158,6 +158,37 @@ jobs:
           uid="$(docker run --rm --entrypoint id "$image" -u)"
           if [ "$uid" = "0" ]; then echo "L'image tourne en root"; exit 1; fi
 
+      # Failles des dépendances de l'application (node_modules) : bloquantes si HIGH ou CRITICAL avec correctif publié.
+      # Une seule architecture : les mêmes dépendances sont installées sur les deux.
+      - name: Trivy, dépendances
+        if: matrix.arch == 'amd64'
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          vuln-type: library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+
+      # Failles du système de l'image de base (Debian de `oven/bun`) : rapportées sans bloquer. Elles se corrigent en changeant de
+      # base, pas dans notre code, et une nouvelle faille apparaît sans qu'aucun commit ne l'ait causée.
+      - name: Trivy, système
+        if: matrix.arch == 'amd64'
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          vuln-type: os
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          output: trivy-os.txt
+          exit-code: 0
+
+      - name: Rapport Trivy dans le résumé
+        if: matrix.arch == 'amd64'
+        run: |
+          { echo "### Failles système de ${{ matrix.image.app }}${{ matrix.image.suffix }} (informatif)"; echo '```'; cat trivy-os.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Connexion au registre
         if: github.event_name == 'push'
         uses: docker/login-action@v4

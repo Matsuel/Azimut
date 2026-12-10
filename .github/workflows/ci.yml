@@ -142,6 +142,37 @@ jobs:
       - run: bun test
         working-directory: apps/${{ matrix.app }}
 
+  # Dépendances et secrets : Trivy lit le `bun.lock` racine (celui des images) et cherche des secrets committés. Échoue sur une faille HIGH ou
+  # CRITICAL qui a un correctif publié.
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+
+  # Charts Helm : une erreur de valeur n'apparaît sinon qu'au premier déploiement. Chaque chart est rendu avec les valeurs de chaque environnement.
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: helm lint et template
+        working-directory: deploy
+        run: |
+          for chart in charts/*; do
+            name="$(basename "$chart")"
+            for env in dev demo; do
+              values=(); [ -f "envs/$env/$name.yaml" ] && values=(-f "envs/$env/$name.yaml")
+              helm lint "$chart" "${values[@]}" --set-string image.tag=ci --quiet
+              helm template "$name" "$chart" "${values[@]}" --set-string image.tag=ci > /dev/null
+            done
+          done
+
   # Règles mécaniques des AGENTS.md + tsc + lint sur le diff de la PR (tests et format sont dans les jobs ci-dessus)
   verify:
     runs-on: ubuntu-latest
