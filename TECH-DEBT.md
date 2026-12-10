@@ -103,3 +103,4 @@ Registre de la dette connue, à corriger avant qu'elle ne grossisse. La règle q
 | TD-35 | 2026-11-15 | `c4aa35e` |
 | TD-65 | 2026-11-24 | `c3ed054` |
 | TD-66 | 2026-11-24 | `dcdb1ad` |
+| TD-87 | 2026-12-10 | `c52521d` |
