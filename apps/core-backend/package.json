@@ -31,7 +31,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.4",
     "helmet": "^8.3.0",
-    "http-proxy-middleware": "^4.2.1",
+    "http-proxy-middleware": "^4.2.2",
     "pg": "^8.23.1",
     "z": "^1.0.9",
     "zod": "^4.6.7"
