@@ -160,6 +160,8 @@ jobs:
 
       # Failles des dépendances de l'application (node_modules) : bloquantes si HIGH ou CRITICAL avec correctif publié.
       # Une seule architecture : les mêmes dépendances sont installées sur les deux.
+      # Image de migration : rapportée sans bloquer. Elle part de l'étape `build` (outils de dev, dont le compilateur TypeScript en Go et ses
+      # failles de bibliothèque standard) et ne sert qu'à un Job éphémère.
       - name: Trivy, dépendances
         if: matrix.arch == 'amd64'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -168,7 +170,7 @@ jobs:
           vuln-type: library
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: 1
+          exit-code: ${{ matrix.image.suffix == '' && '1' || '0' }}
 
       # Failles du système de l'image de base (Debian de `oven/bun`) : rapportées sans bloquer. Elles se corrigent en changeant de
       # base, pas dans notre code, et une nouvelle faille apparaît sans qu'aucun commit ne l'ait causée.
