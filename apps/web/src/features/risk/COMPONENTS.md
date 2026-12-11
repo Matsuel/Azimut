@@ -1,6 +1,6 @@
 # Catalogue web : `features/risk`
 
-Page Risque d'un backtest (feature 13, maquette `33 · Risque`, états du cadre `33 · Risque · états (F13)`). Toutes les valeurs viennent de `GET /api/risk/:backtestId` (calculées par risk-engine, stockées par core-backend) : le web convertit les ratios en pourcentages et ne calcule rien. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Page Risque d'un backtest (V1-13, maquette `33 · Risque`, états du cadre `33 · Risque · états (F13)`). Toutes les valeurs viennent de `GET /api/risk/:backtestId` (calculées par risk-engine, stockées par core-backend) : le web convertit les ratios en pourcentages et ne calcule rien. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### BacktestRisk
 

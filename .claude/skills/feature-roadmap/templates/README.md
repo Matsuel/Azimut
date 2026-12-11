@@ -1,4 +1,4 @@
-# <NN> · <Titre de la feature>
+# V<v>-<NN> · <Titre de la feature>
 
 - **Statut** : Planifiée | En cours | Livrée
 - **Roadmap** : Mois <n> — <objectif de la ligne « Roadmap annuelle »>

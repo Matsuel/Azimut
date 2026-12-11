@@ -30,7 +30,7 @@ export type SidebarSection = {
 }
 
 // Sections du menu (maquette Figma) : laboratoire, analyse, dérivés, suivi, administration.
-// Les pages Optimisation, Paper trading et Rapports existent (routes) mais restent hors menu tant qu'elles n'ont pas de contenu (fix-11) ;
+// Les pages Optimisation, Paper trading et Rapports existent (routes) mais restent hors menu tant qu'elles n'ont pas de contenu (V2-fix-01) ;
 // l'onglet « Alertes » arrive avec sa feature.
 export const sidebarSections: SidebarSection[] = [
     {

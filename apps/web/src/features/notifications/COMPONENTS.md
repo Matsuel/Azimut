@@ -1,6 +1,6 @@
 # Catalogue web : `features/notifications`
 
-Page Notifications (feature 15, maquette `22 · Notifications`) et toaster (`22.1`). Toutes les valeurs viennent de `GET /api/notifications` (liste, `counts` des onglets, `retentionDays`) et de `GET /api/notifications/unread-count` : le web ne compte rien, il formate les ratios, traduit titre et détail de chaque type depuis ses paramètres, et regroupe la page reçue par jour (affichage). Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Page Notifications (V1-15, maquette `22 · Notifications`) et toaster (`22.1`). Toutes les valeurs viennent de `GET /api/notifications` (liste, `counts` des onglets, `retentionDays`) et de `GET /api/notifications/unread-count` : le web ne compte rien, il formate les ratios, traduit titre et détail de chaque type depuis ses paramètres, et regroupe la page reçue par jour (affichage). Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### NotificationCenter
 

@@ -15,7 +15,7 @@ test("le menu a cinq sections, l'administration étant la seule réservée aux a
     expect(sidebarSections.filter((s) => s.adminOnly).map((s) => s.key)).toEqual(["administration"])
 })
 
-// Pages qui n'affichent qu'un titre (COULD) : routes conservées, jamais dans le menu tant qu'elles n'ont pas de contenu (fix-11)
+// Pages qui n'affichent qu'un titre (COULD) : routes conservées, jamais dans le menu tant qu'elles n'ont pas de contenu (V2-fix-01)
 const pagesWithoutContent: string[] = [routes.optimization, routes.paperTrading, routes.reports]
 
 test("aucune entrée du menu ne mène à une page sans contenu", () => {
