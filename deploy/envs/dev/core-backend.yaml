@@ -1,6 +1,6 @@
 # Tag = SHA du commit publié par images.yml ; à mettre à jour à la main pour déployer une nouvelle version
 image:
-  tag: 8c8c047f3d24e4eceab0429287677664612deb6f
+  tag: 090a2cfbd8b2d35e9e39205c656bcc32e214ad5d
 # Adresse publique de l'API : better-auth s'en sert pour ses cookies et ses redirections (même origine que le web, voir ingress)
 env:
   BETTER_AUTH_URL: http://dev.azimut.localtest.me
