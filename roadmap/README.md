@@ -69,6 +69,7 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 | 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
 | 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 58 |
 | fix-11 | [Honnêteté de l'interface : menu, connexion et devise des prix](fix-11-honnetete-interface/) | — | 2026-12-09 | — | Livrée | 9 |
+| fix-12 | [Écran de maintenance automatique](fix-12-ecran-maintenance/) | — | 2026-12-11 | — | Livrée | 8 ᵃ |
 | 31 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](31-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
 | 32 | [Connexion Google, Apple et clé d'accès (passkey)](32-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
 | 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
