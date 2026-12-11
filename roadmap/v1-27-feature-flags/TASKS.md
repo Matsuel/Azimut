@@ -14,12 +14,13 @@
 | T-06 | Web : api, hook `useFlag`, `FlagGate` | US-03 | web | MUST | 3 | T-05 | — |
 | T-07 | Page d'administration, confirmation, sidebar, textes | US-02 | web | MUST | 5 | T-01, T-06 | — |
 | T-08 | E2E, ADR et règle de retrait des flags | US-04 | web, docs | SHOULD | 3 | T-07 | — |
+| T-09 | Topic compacté `feature-flag.changed` (publication seule) | US-01 | contracts, core-backend, infra | SHOULD | 5 | T-05 | — |
 
-**Total** : 25 points — MUST 22, SHOULD 3.
+**Total** : 30 points — MUST 22, SHOULD 8.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
-| 1. Socle | T-02, T-03, T-04, T-05, T-06 | 14 |
+| 1. Socle | T-02, T-03, T-04, T-05, T-06, T-09 | 19 |
 | 2. Administration | T-01, T-07 | 8 |
 | 3. Exploitation | T-08 | 3 |
 
@@ -38,6 +39,7 @@ flowchart LR
     T06 --> T07[T-07 Page admin]
     T01[T-01 Maquettes] --> T07
     T07 --> T08[T-08 E2E et ADR]
+    T05 --> T09[T-09 Topic compacté]
 ```
 
 ---
@@ -127,3 +129,16 @@ Critères d'acceptation :
 - [ ] Spec E2E : un administrateur ouvre la page (état « Aucun flag déclaré » tant que le registre est vide), un non-administrateur est écarté.
 - [ ] ADR « Feature flags en base dans core-backend » (accepté) : alternatives écartées (variables d'environnement, Unleash, GrowthBook), cycle de vie d'un flag.
 - [ ] Règle dans `AGENTS.md` : un flag ajouté crée sa ligne `TECH-DEBT.md` avec la condition de retrait.
+
+### T-09 · Topic compacté `feature-flag.changed` (publication seule)
+
+- **US** : US-01 · **Priorité** : SHOULD · **Points** : 5 (estimé le 2026-12-11) · **Dépend de** : T-05 · **Commits** : —
+- **Fichiers** : `packages/contracts/src/feature-flags.ts`, `deploy/charts/kafka/` (`values.yaml`, `templates/topics.yaml`), `packages/contracts/test/deploy-topics.test.ts`, `packages/kafka/src/kafka.client.ts`, `apps/core-backend/services/feature-flag.service.ts`, `docs/adr/` (révision de D4)
+
+Découpage : contrat `feature-flag.changed` (clé du flag, état, `occurredAt`) et mise à jour de D4 dans l'ADR (1) ; topic compacté dans le chart Kafka (`cleanup.policy: compact`, liste de topics qui passe de chaînes à objets) et test `deploy-topics` adapté (2) ; `KafkaClient.ensureTopics` accepte des `configEntries` pour que le topic soit compacté aussi en dev (1) ; publication à chaque bascule et republication de l'état complet au démarrage, avec test (1).
+
+Critères d'acceptation :
+- [ ] Une bascule publie `feature-flag.changed` avec la clé du flag ; un test du service le vérifie (faux producteur).
+- [ ] Au démarrage, core-backend republie l'état de tous les flags du registre.
+- [ ] Le topic est déclaré compacté dans `deploy/` et créé compacté par `ensureTopics` en dev.
+- [ ] `deploy-topics.test.ts` passe ; aucun consommateur n'est ajouté (D8).

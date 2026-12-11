@@ -68,8 +68,9 @@ Tâches : T-03 (détail dans `TASKS.md`).
 
 Critères d’acceptation :
 - [ ] Le résultat de l'audit est écrit, avec les points restants.
+- [ ] Un pod sans identifiant ne peut ni publier ni consommer sur Kafka (T-08).
 
-Tâches : T-05 (détail dans `TASKS.md`).
+Tâches : T-05, T-08 (détail dans `TASKS.md`).
 
 ---
 

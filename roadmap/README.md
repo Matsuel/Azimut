@@ -104,7 +104,7 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 | V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 58 |
 | V2-fix-01 | [Honnêteté de l'interface : menu, connexion et devise des prix](v2-fix-01-honnetete-interface/) | — | 2026-12-09 | — | Livrée | 9 |
 | V1-fix-11 | [Écran de maintenance automatique](v1-fix-11-ecran-maintenance/) | — | 2026-12-11 | — | Livrée | 8 ᵃ |
-| V1-27 | [Feature flags : activer une fonctionnalité après le déploiement](v1-27-feature-flags/) | — | — | — | Planifiée | 25 |
+| V1-27 | [Feature flags : activer une fonctionnalité après le déploiement](v1-27-feature-flags/) | — | — | — | Planifiée | 30 |
 | V2-05 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](v2-05-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
 | V2-06 | [Connexion Google, Apple et clé d'accès (passkey)](v2-06-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
 | V2-07 | [Synchronisation des comptes de bourse par Powens](v2-07-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
@@ -159,7 +159,7 @@ Planification : **toutes les features V1-10 à V2-02 (anciennes 10 à 28) sont p
 | V1-24 | Kubernetes, Helm et Argo CD | 11 | V1-23, V1-16 | Environnements `dev` / `demo`. |
 | V1-25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | V1-24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
 | V1-26 | Résilience et soutenance | 12 | V1-25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
-| V1-27 | [Feature flags](v1-27-feature-flags/) | avant la V2 | V1-04, V1-16 | Déployer éteint, allumer après : flags globaux on/off déclarés dans le code, stockés dans core-backend, bloquant l'interface et les routes, page d'administration. Demande du 2026-12-11 ; 25 points. |
+| V1-27 | [Feature flags](v1-27-feature-flags/) | avant la V2 | V1-04, V1-16 | Déployer éteint, allumer après : flags globaux on/off déclarés dans le code, stockés dans core-backend, bloquant l'interface et les routes, page d'administration. Demande du 2026-12-11 ; 30 points (dont topic compacté `feature-flag.changed`, D8). |
 | V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | V1-13, V1-14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 50 points. |
 | V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | V2-01, V1-fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 89 points, dont résiliation et moyens de paiement. |
 | V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | V1-16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
@@ -247,6 +247,7 @@ Jalon **V2** = V2-fix-01, V2-05, V2-01, V2-06, V2-02, V2-07 (anciens fix-11, 31,
 | 2026-12-09 | Maquettes de la feature 28 (offres, légal, résiliation, moyens de paiement) **validées** ; elle peut être codée. Feature 45 ajoutée : tableau de bord administrateur (récap de l'application). |
 | 2026-12-11 | Numérotation par version : les features ne vont plus de 01 à 45 mais ont une suite par version (`V1-01` à `V1-26`, `V2-01` à `V2-10`, `V3-01` à `V3-09`), les correctifs aussi (`V1-fix-01` à `V1-fix-11`, `V2-fix-01`) ; dossiers `roadmap/v<V>-<NN>-<slug>/`. Feature flags (`V1-27`) ajoutée comme dernière feature de la V1, avant la V2 : flags globaux on/off déclarés dans le code, stockés dans core-backend, page d'administration. Écran de maintenance automatique livré (`V1-fix-11`, PR #38). | [V1-27](v1-27-feature-flags/), [V1-fix-11](v1-fix-11-ecran-maintenance/) |
 | 2026-12-11 | Maquettes de V1-27 (feature flags) **validées** : liste, chargement, erreur, aucun flag, confirmation, sidebar. La feature n'est pas la prochaine à développer : l'ordre d'exécution reste V1-24 (Kubernetes) d'abord. Cas ambigus de la renumérotation tranchés (V1-20, V1-21, V1-12, V2-04). | [V1-27](v1-27-feature-flags/) |
+| 2026-12-11 | Préparation de la V2 dans la V1 : V1-27 gagne un topic compacté `feature-flag.changed` (T-09, 5 points, publication seule, D8 ; D4 révisé) et V1-26 une authentification et des ACL Kafka (T-08, 10 points, SHOULD). L'environnement `azimut-demo` est supprimé (V1-24, D7). | — |
 
 ## Conventions communes
 

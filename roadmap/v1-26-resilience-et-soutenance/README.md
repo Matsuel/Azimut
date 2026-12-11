@@ -4,7 +4,7 @@
 - **Roadmap** : Mois 12 — Mois 12 — Résilience et soutenance (reprise des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit, démo)
 - **Période** : à fixer au démarrage de la feature
 - **Branche / PR** : `feat/resilience-et-soutenance` — PR à ouvrir
-- **Points** : 27 (MUST 24, SHOULD 3) — prévus
+- **Points** : 37 (MUST 24, SHOULD 13) — prévus
 - **Maquettes** : aucune
 - **Écrans modifiés** : aucun
 - **Dépend de** : V1-25 (observabilité pour mesurer les pannes) ; V1-24 (cluster pour les pannes et la sauvegarde).

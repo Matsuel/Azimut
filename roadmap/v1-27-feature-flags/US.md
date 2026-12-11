@@ -19,7 +19,8 @@
 - Ciblage par utilisateur, par rôle ou par pourcentage (D1) : à reprendre avec OpenFeature, GrowthBook ou Unleash si le besoin apparaît.
 - Création ou suppression d'un flag depuis l'interface (D2).
 - Journal d'audit des bascules : V3-07.
-- Flags dans les engines ou les contrats Kafka (D4).
+- Consommateur du topic `feature-flag.changed` dans un engine ou notification-service : écrit par la première feature qui en a besoin (D8).
+- Flag dans le payload d'un contrat Kafka métier (D4).
 - Premier flag réel : il est ajouté par la première feature qui en a besoin, pas par celle-ci.
 
 ## Décisions à valider
@@ -41,8 +42,9 @@ Critères d'acceptation :
 - [ ] Une ligne en base absente du registre est ignorée et loguée en `warn`, jamais supprimée.
 - [ ] `GET /api/flags` renvoie l'état de tous les flags du registre pour un utilisateur connecté, refuse un visiteur (`401`).
 - [ ] Une bascule est visible en moins de 5 s côté API (cache) ; un test le vérifie.
+- [ ] Chaque bascule publie un événement sur le topic compacté `feature-flag.changed` ; au démarrage, core-backend republie l'état de tous les flags (T-09).
 
-Tâches : T-02, T-03, T-04, T-05.
+Tâches : T-02, T-03, T-04, T-05, T-09.
 
 #### US-03 · Une fonctionnalité éteinte est inaccessible — MUST
 
