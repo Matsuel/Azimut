@@ -11,7 +11,7 @@ export function useServerDown(): boolean {
         queryKey: ["health"],
         queryFn: checkHealth,
         retry: 1,
-        retryDelay: 2_000,
+        retryDelay: 3_000,
         refetchInterval: (query) => (query.state.status === "error" ? HEALTH_DOWN_REFRESH_MS : HEALTH_REFRESH_MS),
         refetchOnWindowFocus: true,
     })

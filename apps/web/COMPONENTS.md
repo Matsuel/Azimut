@@ -172,7 +172,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [MaintenanceGuard](src/features/maintenance/COMPONENTS.md#maintenanceguard) : écran de maintenance automatique quand le serveur ne répond plus
   - [`features/maintenance/api.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenanceapits) : exports `checkHealth`
   - [`features/maintenance/hook.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenancehookts) : exports `useServerDown`
-  - [`features/maintenance/backend-health.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenancebackend-healthts) : exports `isBackendReady`, `HEALTH_CACHE_MS`, `resetBackendHealth`
+  - [`features/maintenance/backend-health.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenancebackend-healthts) : exports `isBackendReady`, `HEALTH_CACHE_MS`, `HEALTH_DOWN_CACHE_MS`, `resetBackendHealth`
   - [`features/maintenance/constants.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenanceconstantsts) : exports `HEALTH_REFRESH_MS`, `HEALTH_DOWN_REFRESH_MS`
 - [`features/monitoring`](src/features/monitoring/COMPONENTS.md)
   - [MonitoringOverview](src/features/monitoring/COMPONENTS.md#monitoringoverview) : écran Monitoring (maquette 09 F16, route `routes.monitoring`) et ses états

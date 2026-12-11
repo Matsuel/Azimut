@@ -24,7 +24,7 @@
 
 | Export | Rôle (et unité) |
 | --- | --- |
-| `useServerDown` | `true` après deux échecs de sonde de suite (une relance à 2 s) ; sonde relue toutes les `HEALTH_REFRESH_MS`, ou `HEALTH_DOWN_REFRESH_MS` en panne. |
+| `useServerDown` | `true` après deux échecs de sonde de suite (une relance à 3 s) ; sonde relue toutes les `HEALTH_REFRESH_MS`, ou `HEALTH_DOWN_REFRESH_MS` en panne. |
 
 ### `features/maintenance/constants.ts`
 
@@ -41,6 +41,7 @@
 
 | Export | Rôle (et unité) |
 | --- | --- |
-| `isBackendReady` | `true` si `GET /readiness` de core-backend répond `200` ; verdict mémorisé `HEALTH_CACHE_MS`, sondes simultanées fusionnées. Appelé par la route `/health`. |
-| `HEALTH_CACHE_MS` | Validité du verdict, ms (10 000). |
+| `isBackendReady` | `true` si `GET /readiness` de core-backend répond `200` ; verdict mémorisé `HEALTH_CACHE_MS` (prêt) ou `HEALTH_DOWN_CACHE_MS` (indisponible), sondes simultanées fusionnées. Appelé par la route `/health`. |
+| `HEALTH_CACHE_MS` | Validité d'un verdict « prêt », ms (10 000). |
+| `HEALTH_DOWN_CACHE_MS` | Validité d'un verdict « indisponible », ms (2 000) : un démarrage ne garde pas la maintenance. |
 | `resetBackendHealth` | Vide le verdict (tests). |

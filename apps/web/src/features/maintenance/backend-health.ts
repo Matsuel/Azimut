@@ -10,6 +10,12 @@ const READINESS_TIMEOUT_MS = 3_000
  */
 export const HEALTH_CACHE_MS = 10_000
 
+/**
+ * Validité d'un verdict « indisponible », en ms : court, car un démarrage (web prêt avant core-backend) ne doit pas
+ * garder l'écran de maintenance pendant `HEALTH_CACHE_MS` alors que le backend est déjà revenu.
+ */
+export const HEALTH_DOWN_CACHE_MS = 2_000
+
 let verdict: { ready: boolean; at: number } | null = null
 // Sonde en cours : des requêtes simultanées à cache périmé partagent le même appel
 let inflight: Promise<boolean> | null = null
@@ -25,10 +31,10 @@ function probeBackend(): Promise<boolean> {
 
 /**
  * `true` si `GET /readiness` de core-backend (hors `/api`, sans auth) répond `200` ; `false` sur `503`, injoignable ou
- * trop lent. Verdict mémorisé `HEALTH_CACHE_MS` côté serveur Next.
+ * trop lent. Verdict mémorisé côté serveur Next : `HEALTH_CACHE_MS` si prêt, `HEALTH_DOWN_CACHE_MS` sinon.
  */
 export async function isBackendReady(): Promise<boolean> {
-    if (!verdict || Date.now() - verdict.at >= HEALTH_CACHE_MS) {
+    if (!verdict || Date.now() - verdict.at >= (verdict.ready ? HEALTH_CACHE_MS : HEALTH_DOWN_CACHE_MS)) {
         inflight ??= probeBackend().finally(() => {
             inflight = null
         })

@@ -45,8 +45,8 @@ test("serveur up : la page s'affiche, sans écran de maintenance", async () => {
 test("serveur down : l'écran de maintenance recouvre la page, enfants toujours montés", async () => {
     serverAnswers(503)
     renderGuard()
-    // Une relance (2 s) avant de conclure
-    expect(await screen.findByRole("alert", {}, { timeout: 5_000 })).toBeTruthy()
+    // Une relance (3 s) avant de conclure
+    expect(await screen.findByRole("alert", {}, { timeout: 6_000 })).toBeTruthy()
     expect(screen.getByText("Maintenance en cours")).toBeTruthy()
     expect(screen.getByText("contenu")).toBeTruthy()
 })
@@ -73,4 +73,25 @@ test("GET /health : un seul appel à core-backend pour des clients simultanés o
     await Promise.all([GET(), GET(), GET()])
     await GET()
     expect(fetchSpy).toHaveBeenCalledTimes(1)
+})
+
+test("GET /health : un verdict indisponible est relu après 2 s, un verdict prêt reste mémorisé 10 s", async () => {
+    const now = spyOn(Date, "now").mockReturnValue(1_000_000)
+    try {
+        serverAnswers(503)
+        expect((await GET()).status).toBe(503)
+        fetchSpy?.mockRestore()
+
+        // Le backend est revenu : 3 s plus tard le verdict négatif est périmé
+        now.mockReturnValue(1_003_000)
+        serverAnswers(200)
+        expect((await GET()).status).toBe(200)
+
+        // Verdict prêt : toujours mémorisé 9 s plus tard
+        now.mockReturnValue(1_012_000)
+        await GET()
+        expect(fetchSpy).toHaveBeenCalledTimes(1)
+    } finally {
+        now.mockRestore()
+    }
 })
