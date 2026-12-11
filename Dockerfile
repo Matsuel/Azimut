@@ -32,6 +32,8 @@ RUN rm -rf node_modules && bun install --frozen-lockfile --production --omit=pee
 # docker build --build-arg APP=core-backend --target migrate -t azimut-core-backend-migrate . ; lancée par le Job de deploy/charts/<service>/templates/migrate-job.yaml
 FROM build AS migrate
 ARG APP
+# Sans les dépendances « peer » : TypeScript 7 (compilateur en Go) n'est pas utile à `prisma migrate deploy` et apportait les failles de la bibliothèque standard Go
+RUN rm -rf node_modules && bun install --frozen-lockfile --omit=peer --filter "./apps/${APP}"
 WORKDIR /repo/apps/${APP}
 USER bun
 CMD ["bun", "--bun", "run", "db:deploy"]
