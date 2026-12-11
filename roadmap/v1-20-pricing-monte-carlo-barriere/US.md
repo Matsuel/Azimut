@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `apps/backtest-engine/engine/` | Projection (V1-14, dans risk-engine) : PRNG seedé, bootstrap, percentiles. | Trajectoires GBM, prix, barrière. |
 | `packages/contracts/src/pricing.ts` | Créé en V1-17 ; union `BOND` / `OPTION` / `OPTION_CHAIN`. | Kind `OPTION_MC` (D5). |
-| `apps/web/src/features/pricing/` | Calculateur (16, 17). | Méthode et erreur standard. |
+| `apps/web/src/features/pricing/` | Calculateur (V1-17, V1-18). | Méthode et erreur standard. |
 
 ## Hors périmètre
 

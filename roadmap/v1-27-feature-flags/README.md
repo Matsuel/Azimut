@@ -5,7 +5,7 @@
 - **Période** : —
 - **Branche / PR** : — (`feature/v1-27-feature-flags` à la création)
 - **Points** : 25 (MUST 22, SHOULD 3)
-- **Maquettes** : section Figma `V1-27 · Feature flags (62 à 62.4)` (`883:29107`) — **proposées**, pas encore validées : liste `883:29108`, chargement `883:29679`, erreur `883:30244`, aucun flag `883:30739`, confirmation avant d'allumer `883:31253`, copie `Sidebar · à modifier (V1-27)` `883:31839`
+- **Maquettes** : section Figma `V1-27 · Feature flags (62 à 62.4)` (`883:29107`) — **validées le 11/12/2026** : liste `883:29108`, chargement `883:29679`, erreur `883:30244`, aucun flag `883:30739`, confirmation avant d'allumer `883:31253`, copie `Sidebar · à modifier (V1-27)` `883:31839`
 - **Écrans modifiés** : sidebar (entrée « Feature flags » dans le groupe administrateur, copie `Sidebar · à modifier (V1-27)`) — `à dessiner` puis `mise à jour faite` au codage
 - **Dépend de** : V1-04 (rôles et administration), V1-16 (page Monitoring et groupe `(admin)`)
 

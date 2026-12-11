@@ -103,7 +103,7 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 - [ ] Cinq écrans et la copie de sidebar, variables et styles du fichier.
-- [ ] Validés par l'utilisateur (« on part sur… ») et notés dans `US.md` avec leur node-id.
+- [x] Validés par l'utilisateur le 11/12/2026 et notés dans `US.md` avec leur node-id.
 
 ### T-07 · Page d'administration, confirmation, sidebar, textes
 

@@ -2,7 +2,7 @@
 
 > Sources : demande de l'utilisateur du 2026-12-11 ; maquettes Figma `V1-27 · Feature flags (62 à 62.4)`, section `883:29107`.
 
-**Maquettes** (**proposées**, à marquer `validée le JJ/MM/AAAA` après accord explicite) : `62` liste `883:29108`, `62.1` chargement `883:29679`, `62.2` erreur `883:30244`, `62.3` aucun flag `883:30739`, `62.4` confirmation `883:31253`, `Sidebar · à modifier (V1-27)` `883:31839`.
+**Maquettes** (**validées le 11/12/2026**, « on part sur ça » ; le code peut commencer quand la feature devient la prochaine) : `62` liste `883:29108`, `62.1` chargement `883:29679`, `62.2` erreur `883:30244`, `62.3` aucun flag `883:30739`, `62.4` confirmation `883:31253`, `Sidebar · à modifier (V1-27)` `883:31839`.
 
 ## Point de départ
 
