@@ -8,7 +8,6 @@ revisionOverride: ""
 # Un environnement = un namespace `azimut-<name>` ; `revision` est la branche que son Argo CD suit (D7)
 environments:
   - { name: dev, revision: develop }
-  # demo retiré pour l'instant : pour le remettre, ajouter `- { name: demo, revision: main }` (ses valeurs restent dans deploy/envs/demo/)
 
 # Applications d'un environnement. `wave` = ordre de synchronisation : les données (1) avant les services (2).
 # Les valeurs de chacune sont dans deploy/envs/<env>/<name>.yaml (facultatif).
@@ -30,7 +29,7 @@ platform:
     version: 1.3.1
     namespace: strimzi-system
     values:
-      # Sans cela l'opérateur ne surveille que son propre namespace, et ne verrait pas les Kafka de azimut-dev et azimut-demo
+      # Sans cela l'opérateur ne surveille que son propre namespace, et ne verrait pas les Kafka des namespaces `azimut-<env>`
       watchAnyNamespace: true
   cloudnative-pg:
     repoURL: https://cloudnative-pg.github.io/charts

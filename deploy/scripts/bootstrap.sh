@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installe Argo CD puis l'application racine : à partir de là, tout le reste vient de Git.
-# Usage : bootstrap.sh            suit les branches de deploy/argocd/root/values.yaml (dev : develop, demo : main)
-#         bootstrap.sh <branche>  tous les environnements suivent <branche> (tester avant fusion)
+# Usage : bootstrap.sh            suit les branches de deploy/argocd/root/values.yaml (dev : develop)
+#         bootstrap.sh <branche>  l'environnement suit <branche> (tester avant fusion)
 set -euo pipefail
 
 ARGOCD_CHART_VERSION=10.20.6

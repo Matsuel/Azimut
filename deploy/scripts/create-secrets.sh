@@ -5,7 +5,7 @@
 # LOGO_DEV_TOKEN (facultatif) : exporte-le avant de lancer le script pour afficher les logos.
 set -euo pipefail
 
-env_name="${1:?Usage : create-secrets.sh <dev|demo>}"
+env_name="${1:?Usage : create-secrets.sh <dev>}"
 namespace="azimut-${env_name}"
 
 kubectl create namespace "$namespace" --dry-run=client -o yaml | kubectl apply -f -

@@ -7,7 +7,7 @@ Ce dossier déploie toute la stack Azimut (six services, Kafka, deux bases Postg
 | Brique | Rôle |
 | --- | --- |
 | **Kubernetes** (kind en local) | Fait tourner les conteneurs, les relance s'ils plantent, leur donne un nom réseau. |
-| **Helm** | Un *chart* est un modèle de fichiers Kubernetes ; un fichier de *valeurs* remplit les trous (image, adresse…). Mêmes charts pour `dev` et `demo`. |
+| **Helm** | Un *chart* est un modèle de fichiers Kubernetes ; un fichier de *valeurs* remplit les trous (image, adresse…). |
 | **Opérateurs** (Strimzi, CloudNativePG) | Programmes qui installent et gèrent Kafka et PostgreSQL à partir d'un petit manifeste. |
 | **Argo CD** | Surveille ce dépôt Git et applique `deploy/` sur le cluster : pas de `kubectl apply` à la main. |
 
@@ -20,9 +20,9 @@ Ce dossier déploie toute la stack Azimut (six services, Kafka, deux bases Postg
 | `charts/<service>/` | Un chart par service : `core-backend`, `notification-service`, `market-service`, `backtest-engine`, `risk-engine`, `web`. |
 | `charts/kafka/`, `charts/postgres/` | Le broker Kafka et ses dix topics ; les deux bases (`trading`, `notifications`). |
 | `argocd/root/` | L'application racine : génère les opérateurs, l'ingress et les applications de chaque environnement. |
-| `envs/dev/`, `envs/demo/` | Les valeurs de chaque environnement : tag d'image, adresse. |
+| `envs/dev/` | Les valeurs de l'environnement : tag d'image, adresse. |
 
-**Environnements** : `dev` (namespace `azimut-dev`, suit la branche `develop`, `http://dev.azimut.localtest.me`) et `demo` (namespace `azimut-demo`, suit `main`, `http://demo.azimut.localtest.me`).
+**Environnement** : `dev` (namespace `azimut-dev`, suit la branche `develop`, `http://dev.azimut.localtest.me`). Un seul : le cluster local ne porte pas deux stacks complètes. Pour en ajouter un, déclare-le dans `argocd/root/values.yaml` et crée `envs/<nom>/`.
 
 ## Prérequis
 
@@ -50,9 +50,9 @@ deploy/scripts/cluster-down.sh    # le supprime, avec tout ce qu'il contient (ba
 Dans l'ordre, depuis la racine du dépôt. Chaque étape est sans risque à relancer.
 
 1. **Créer le cluster** : `deploy/scripts/cluster-up.sh`.
-2. **Créer les secrets** (un par environnement) : `deploy/scripts/create-secrets.sh dev` et `deploy/scripts/create-secrets.sh demo`. Les mots de passe internes (`INTERNAL_API_KEY`, `BETTER_AUTH_SECRET`) sont tirés au hasard et rangés dans le Secret `azimut-secrets`, jamais dans Git. Relancer le script ne change rien si le Secret existe (changer les valeurs déconnecterait tout le monde). `LOGO_DEV_TOKEN=... deploy/scripts/create-secrets.sh dev` ajoute le jeton des logos, facultatif.
-3. **Construire l'image web** de chaque environnement : `deploy/scripts/build-web.sh dev` puis `deploy/scripts/build-web.sh demo`. L'adresse de l'API est figée dans l'image web à la construction : il en faut une par environnement. Les cinq autres images viennent de GHCR (publiques, construites par `.github/workflows/images.yml` pour amd64 et arm64 : un Mac Apple Silicon les tire sans réglage).
-4. **Installer Argo CD et l'application racine** : `deploy/scripts/bootstrap.sh`. Pour tester une branche avant de la fusionner : `deploy/scripts/bootstrap.sh feat/ma-branche` (les deux environnements la suivent). C'est la seule commande de déploiement : Argo CD installe ensuite les opérateurs, l'ingress, Kafka, les bases et les services.
+2. **Créer les secrets** : `deploy/scripts/create-secrets.sh dev`. Les mots de passe internes (`INTERNAL_API_KEY`, `BETTER_AUTH_SECRET`) sont tirés au hasard et rangés dans le Secret `azimut-secrets`, jamais dans Git. Relancer le script ne change rien si le Secret existe (changer les valeurs déconnecterait tout le monde). `LOGO_DEV_TOKEN=... deploy/scripts/create-secrets.sh dev` ajoute le jeton des logos, facultatif.
+3. **Construire l'image web** : `deploy/scripts/build-web.sh dev`. L'adresse de l'API est figée dans l'image web à la construction : une image par environnement. Les cinq autres images viennent de GHCR (publiques, construites par `.github/workflows/images.yml` pour amd64 et arm64 : un Mac Apple Silicon les tire sans réglage).
+4. **Installer Argo CD et l'application racine** : `deploy/scripts/bootstrap.sh`. Pour tester une branche avant de la fusionner : `deploy/scripts/bootstrap.sh feat/ma-branche` (l'environnement la suit). C'est la seule commande de déploiement : Argo CD installe ensuite les opérateurs, l'ingress, Kafka, les bases et les services.
 5. **Suivre** : `kubectl -n argocd get applications` (tout doit passer en `Synced` / `Healthy`, quelques minutes), puis `kubectl -n azimut-dev get pods`.
 6. **Ouvrir** `http://dev.azimut.localtest.me` : le web, et `/api` vers core-backend.
 
@@ -65,7 +65,6 @@ Argo CD a aussi une interface : `kubectl -n argocd port-forward svc/argocd-serve
 Tout passe par Git ; on ne modifie jamais le cluster à la main (Argo CD annulerait le changement).
 
 - **Environnement `dev` : automatique.** Une fusion dans `develop` construit les images (environ 4 minutes), puis la CI écrit le nouveau SHA dans `deploy/envs/dev/` par un commit « chore(deploy): tags d'image dev ». Argo CD relit Git toutes les 3 minutes environ et remplace les pods un par un : compte **de 5 à 8 minutes** entre la fusion et la nouvelle version. Une fusion qui ne change que la documentation, les tests, `roadmap/` ou `deploy/` ne construit aucune image et ne redéploie rien ; une fusion qui touche une seule app ne reconstruit que son image (les autres sont retaguées). Pour aller plus vite : bouton *Refresh* de l'application dans l'interface Argo CD.
-- **Environnement `demo` : à la main**, pour qu'elle reste stable. Avant une release, prends le SHA des images publiées (onglet Actions → *Images*, ou `git rev-parse origin/develop`), lance `deploy/scripts/bump-tags.sh demo <sha>`, commit et push sur `main` (par une PR). Argo CD détecte le changement en quelques minutes.
 - **Le web n'est pas concerné** (son image est construite en local) : `deploy/scripts/build-web.sh <env>` puis `kubectl -n azimut-<env> rollout restart deploy/web`.
 - **Les migrations** s'exécutent seules : avant chaque déploiement de `core-backend` et de `notification-service`, un Job lance `prisma migrate deploy`. S'il échoue, la synchronisation s'arrête et l'ancienne version continue de tourner : `kubectl -n azimut-dev logs job/core-backend-migrate`.
 - **Changer un réglage** (adresse, ressources, nombre de réplicas) : modifie le fichier de valeurs de l'environnement, même chemin.

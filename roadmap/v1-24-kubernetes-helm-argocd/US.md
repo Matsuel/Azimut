@@ -27,7 +27,7 @@
 | D4 | Packaging | Un chart par service, valeurs par environnement | Un chart unique pour tout serait plus difficile à lire pour un débutant. |
 | D5 | GitOps | Argo CD en app-of-apps | Une application racine qui déclare les autres ; un seul point d'entrée. |
 | D6 | Périmètre | Six services, deux bases, dix topics | `notification-service` et `risk-engine` font partie de la stack. |
-| D7 | Environnements | Un namespace par environnement ; `dev` suit `develop`, `demo` suit `main` | La démo reste stable. |
+| D7 | Environnement | Un seul namespace, `dev`, qui suit `develop` (`demo` supprimé le 2026-12-11) | Deux stacks complètes ne tiennent pas sur le cluster local. |
 | D8 | Migrations | Image `migrate` + Job `PreSync` avec `prisma migrate deploy` | L'image d'exécution n'a pas la CLI Prisma. |
 | D9 | Secrets | Secret créé par script hors Git ; `DATABASE_URL` lue chez CloudNativePG | Aucun secret dans le dépôt. |
 | D10 | Adresses | `*.azimut.localtest.me` | Résolution locale sans `/etc/hosts`. |
@@ -68,21 +68,9 @@ Tâches : T-07 (détail dans `TASKS.md`).
 
 ---
 
-#### US-03 · Séparer dev et demo — MUST
-
-**En tant que** développeur, **je veux** deux environnements avec des valeurs distinctes **afin de** présenter une version stable sans casser la version de travail.
-
-Critères d’acceptation :
-- [ ] Les deux environnements se déploient avec les mêmes charts et des valeurs différentes.
-
-Tâches : T-07 (détail dans `TASKS.md`).
-
----
-
 ## Récapitulatif
 
 | US | Titre | Priorité | Lot | Couches |
 | --- | --- | --- | --- | --- |
 | US-01 | Démarrer toute la stack sur un cluster | MUST | 1 | infra, docs |
 | US-02 | Déployer depuis Git | MUST | 4 | infra |
-| US-03 | Séparer dev et demo | MUST | 4 | infra |
