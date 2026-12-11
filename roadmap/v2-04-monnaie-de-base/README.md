@@ -34,7 +34,7 @@ L'utilisateur choisit sa monnaie de base dans Paramètres. Tous ses calculs (bac
 | D6 | Une monnaie dont la `startDate` suit le début de la période fait échouer le calcul (`CURRENCY_NOT_COVERED`) ; les écrans reçoivent `null` + raison et affichent `<Dash />` + `InfoHint`. | Aucun taux inventé ; le web n'a rien à vérifier lui-même (propriété des valeurs). | feature V2-03 D6 |
 | D7 | Un produit structuré **émis** garde son nominal contractuel dans sa monnaie d'émission ; la fiche l'affiche converti en monnaie de base en plus. | Un contrat signé ne change pas de monnaie parce que l'utilisateur change son réglage. | `US.md` |
 | D8 | Les cours de la page Marché sont convertis par market-service (`?currency=`), pas par le web ni par core-backend. | market-service est le propriétaire des cours ; « le web affiche ». | `US.md` |
-| D9 | F31 (vue deux monnaies) et F32 (backtest multi-monnaies) sont dessinées (`· à modifier (F31)`, `(F32)`) mais hors de cette feature. | Découpage décidé avec le PO le 2026-11-29 ; elles réutilisent cette feature sans la modifier. | « Suites » ci-dessous |
+| D9 | Les suites F31 (vue deux monnaies) et F32 (backtest multi-monnaies) de cette feature, étiquettes des copies Figma sans lien avec V2-05 ni V2-06, sont dessinées (`· à modifier (F31)`, `(F32)`) mais hors de cette feature. | Découpage décidé avec le PO le 2026-11-29 ; elles réutilisent cette feature sans la modifier. | « Suites » ci-dessous |
 
 ## Suites prévues
 

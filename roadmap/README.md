@@ -246,6 +246,7 @@ Jalon **V2** = V2-fix-01, V2-05, V2-01, V2-06, V2-02, V2-07 (anciens fix-11, 31,
 | 2026-12-09 | Résiliation et moyens de paiement : intégrés à la feature 28 (lot 6, T-13 à T-23, 89 points au total) au lieu d'une feature séparée ; écrans `59` à `59.5` dans la section Figma de la 28. Une offre payante ne s'ouvre pas sans résiliation simple. |
 | 2026-12-09 | Maquettes de la feature 28 (offres, légal, résiliation, moyens de paiement) **validées** ; elle peut être codée. Feature 45 ajoutée : tableau de bord administrateur (récap de l'application). |
 | 2026-12-11 | Numérotation par version : les features ne vont plus de 01 à 45 mais ont une suite par version (`V1-01` à `V1-26`, `V2-01` à `V2-10`, `V3-01` à `V3-09`), les correctifs aussi (`V1-fix-01` à `V1-fix-11`, `V2-fix-01`) ; dossiers `roadmap/v<V>-<NN>-<slug>/`. Feature flags (`V1-27`) ajoutée comme dernière feature de la V1, avant la V2 : flags globaux on/off déclarés dans le code, stockés dans core-backend, page d'administration. Écran de maintenance automatique livré (`V1-fix-11`, PR #38). | [V1-27](v1-27-feature-flags/), [V1-fix-11](v1-fix-11-ecran-maintenance/) |
+| 2026-12-11 | Maquettes de V1-27 (feature flags) **validées** : liste, chargement, erreur, aucun flag, confirmation, sidebar. La feature n'est pas la prochaine à développer : l'ordre d'exécution reste V1-24 (Kubernetes) d'abord. Cas ambigus de la renumérotation tranchés (V1-20, V1-21, V1-12, V2-04). | [V1-27](v1-27-feature-flags/) |
 
 ## Conventions communes
 

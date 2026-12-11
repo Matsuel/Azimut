@@ -76,7 +76,7 @@ Section Figma `Features 29–30 · fx-service et monnaie de base (F29–F32)` (n
 
 ## Hors périmètre
 
-- Vue deux monnaies (F31) et backtest multi-monnaies (F32), dessinées mais non codées ici.
+- Vue deux monnaies (suite F31 de cette feature) et backtest multi-monnaies (suite F32), étiquettes des copies Figma sans lien avec V2-05 ni V2-06, dessinées mais non codées ici.
 - Cryptos.
 - Conversion à un taux autre que celui du jour (taux d'achat, couverture de change).
 - Comptes en plusieurs monnaies, paper trading.
