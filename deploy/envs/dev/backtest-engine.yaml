@@ -1,3 +1,3 @@
 # Tag = SHA du commit publié par images.yml ; à mettre à jour à la main (commit sur la branche suivie) pour déployer une nouvelle version
 image:
-  tag: 090a2cfbd8b2d35e9e39205c656bcc32e214ad5d
+  tag: 38f4772070ab848894f5ec34ae45a062f407e120
