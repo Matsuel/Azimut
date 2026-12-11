@@ -156,7 +156,7 @@ Planification : **toutes les features V1-10 à V2-02 (anciennes 10 à 28) sont p
 | V1-21 | Produits structurés : décomposition, juste valeur, marge | 10 | V1-17, V1-19, V1-20 | Capital garanti, reverse convertible, autocallable. |
 | V1-22 | [Stress de produit et term sheet](v1-22-stress-produit-term-sheet/) | 10 | V1-13, V1-21 | Quatre chocs (marché, volatilité, taux, temps), scénarios de performance et fiche d'un produit enregistré. Replanifiée le 2026-11-30 ; 33 points. |
 | V1-23 | Pipeline CI/CD et images | 11 | — | Voir la note ci-dessous. |
-| V1-24 | Kubernetes, Helm et Argo CD | 11 | V1-23, V1-16 | Environnements `dev` / `demo`. |
+| V1-24 | Kubernetes, Helm et Argo CD | 11 | V1-23, V1-16 | Environnement `dev` (`demo` supprimé le 2026-12-11). |
 | V1-25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | V1-24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
 | V1-26 | Résilience et soutenance | 12 | V1-25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
 | V1-27 | [Feature flags](v1-27-feature-flags/) | avant la V2 | V1-04, V1-16 | Déployer éteint, allumer après : flags globaux on/off déclarés dans le code, stockés dans core-backend, bloquant l'interface et les routes, page d'administration. Demande du 2026-12-11 ; 30 points (dont topic compacté `feature-flag.changed`, D8). |

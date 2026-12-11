@@ -12,7 +12,7 @@
 | T-04 | Kafka via l'opérateur Strimzi | US-01 | infra | MUST | 5 | T-01 | `a09be5f` |
 | T-05 | PostgreSQL via l'opérateur CloudNativePG (deux bases) | US-01 | infra | MUST | 4 | T-01 | `d6e7878` |
 | T-06 | Migrations Prisma : image `migrate` et Job pré-déploiement | US-01 | infra | MUST | 5 | T-02, T-05 | `8c1e4ee` |
-| T-07 | Argo CD en app-of-apps, opérateurs, environnements dev et demo | US-02, US-03 | infra | MUST | 8 | T-02, T-03, T-04, T-05, T-06 | `8684bf8` |
+| T-07 | Argo CD en app-of-apps, opérateurs, environnement dev | US-02 | infra | MUST | 8 | T-02, T-03, T-04, T-05, T-06 | `8684bf8` |
 | T-08 | Routage web et API sous un même domaine | US-01 | infra | SHOULD | 3 | T-02, T-03 | `d03a1f2` |
 | T-09 | Documentation d'exploitation du déploiement | US-01 | docs | SHOULD | 3 | T-07 | `51cc84b` |
 
@@ -39,7 +39,7 @@ flowchart LR
     T04[T-04 Kafka via l'opérateur Strimzi]
     T05[T-05 PostgreSQL via CloudNativePG]
     T06[T-06 Image migrate et Job pré-déploiement]
-    T07[T-07 Argo CD en app-of-apps, dev et demo]
+    T07[T-07 Argo CD en app-of-apps, dev]
     T08[T-08 Routage web et API sous un même domaine]
     T09[T-09 Documentation d'exploitation]
     T01 --> T02
@@ -140,12 +140,11 @@ Critères d’acceptation :
 
 ## Lot 4 — GitOps
 
-### T-07 · Argo CD en app-of-apps, opérateurs, environnements dev et demo
+### T-07 · Argo CD en app-of-apps, opérateurs, environnement dev
 
-- **US** : US-02, US-03 · **Priorité** : MUST · **Points** : 8 · **Dépend de** : T-02, T-03, T-04, T-05, T-06 · **Commits** : `8684bf8`
-- **Fichiers** : `deploy/argocd/`, `deploy/envs/dev/`, `deploy/envs/demo/`, `deploy/scripts/bootstrap.sh`
+- **US** : US-02 · **Priorité** : MUST · **Points** : 8 · **Dépend de** : T-02, T-03, T-04, T-05, T-06 · **Commits** : `8684bf8`
+- **Fichiers** : `deploy/argocd/`, `deploy/envs/dev/`, `deploy/scripts/bootstrap.sh`
 
 Critères d’acceptation :
 - [x] Une modification de `deploy/` sur la branche suivie se déploie sans commande manuelle.
-- [x] Les environnements `dev` et `demo` ont des valeurs séparées (D7).
 - [x] Les opérateurs (Strimzi, CloudNativePG) et l'ingress sont installés par Argo CD, versions épinglées.

@@ -166,7 +166,7 @@ jobs:
         run: |
           for chart in charts/*; do
             name="$(basename "$chart")"
-            for env in dev demo; do
+            for env in dev; do
               values=(); [ -f "envs/$env/$name.yaml" ] && values=(-f "envs/$env/$name.yaml")
               helm lint "$chart" "${values[@]}" --set-string image.tag=ci --quiet
               helm template "$name" "$chart" "${values[@]}" --set-string image.tag=ci > /dev/null
