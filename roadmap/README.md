@@ -4,12 +4,46 @@ Trace de ce qui a été fait, comment, et de ce qui est prévu. Un dossier par f
 
 La vision et la roadmap annuelle restent dans le [`README.md`](../README.md) racine. Ce dossier en est le suivi d’exécution. Il est maintenu avec le skill `feature-roadmap` (`.claude/skills/feature-roadmap/`) : planification d’une nouvelle feature, rétro d’une feature livrée, clôture.
 
-- **Maquettes** : Figma `Trading`, clé `DmpvF0SdUJGCBfA6GsdErm`, page `0:1`. Une section par feature ou par mois, écrans numérotés dans l’ordre des features.
+- **Maquettes** : Figma `Trading`, clé `DmpvF0SdUJGCBfA6GsdErm`, page `0:1`. Les écrans remplacés, les variantes écartées et les écrans COULD sont rangés sur la page `Archives` (`882:35102`, 2026-12-11) : sections « Archives · écrans remplacés », « Archive · Bonus » et les quatre « COULD · … ». Les `node-id` n'ont pas changé. Sur la page 1, les sections sont rangées par version (2026-12-11) : un titre `V1`, `V2`, `V3` ouvre chaque pile, dans l'ordre des features. Une section par feature ou par mois, écrans numérotés dans l’ordre des features.
 - **Écrans modifiés** : la ligne du même nom du `README.md` de chaque feature liste les cadres Figma existants qu'elle change (bouton, bloc, lien), avec leur état : `à dessiner`, `à mettre à jour` ou `mise à jour faite`. Dans Figma, la section de la feature contient une copie de chacun de ces écrans, nommée `<écran> · à modifier (F<NN>)`, à côté de ses nouveaux écrans : tout ce qui se travaille pour la feature se voit au même endroit (l'original reste dans sa section). **Étape par étape** : la copie ne montre que les changements de sa feature et des précédentes, jamais ceux des suivantes ; l'original ne reçoit le changement qu'au codage de la feature (états : `à dessiner`, `dessiné dans la copie`, `mise à jour faite` une fois codé).
+
+## Numérotation par version (2026-12-11)
+
+Les features ne portent plus un numéro unique de 01 à 45 : chaque version a sa propre suite, et les correctifs aussi.
+
+- **V1** = le laboratoire et son déploiement : anciennes features 01 à 26 (roadmap annuelle), plus `V1-27` (feature flags, ajoutée avant la V2) et les correctifs `V1-fix-01` à `V1-fix-11`.
+- **V2** = du produit utilisable par un client : anciennes features 27 à 36 (portefeuille réel, offres, change, Dashboard, connexion sociale, Powens, IA, MCP, crédits) et l'ancien `fix-11` (`V2-fix-01`).
+- **V3** = le reste : anciennes features 37 à 45 (cadre légal, lancement, fiscalité, parrainage, administration, logs, audit, favoris, tableau de bord administrateur).
+- Dossier `roadmap/v<V>-<NN>-<slug>/` (`v2-fix-<NN>-<slug>` pour un correctif), écrit `V1-16`, `V2-05`, `V1-fix-04` dans les textes. Nouvelle feature : numéro suivant de la version courante ; une feature qui change de version prend un nouveau numéro et l'ancien est noté dans le journal.
+- Les noms de cadres Figma (`F31`, `F37`…), les `node-id` et les numéros d'écran (05.4, 47.3…) **ne changent pas** : la table ci-dessous fait le lien. Les passages datés de ce fichier (journal, notes) gardent les numéros de leur époque.
+
+| Ancien | Nouveau | Ancien | Nouveau | Ancien | Nouveau |
+| --- | --- | --- | --- | --- | --- |
+| 01 | V1-01 | 20 | V1-20 | 39 | V3-03 |
+| 02 | V1-02 | 21 | V1-21 | 40 | V3-04 |
+| 03 | V1-03 | 22 | V1-22 | 41 | V3-05 |
+| 04 | V1-04 | 23 | V1-23 | 42 | V3-06 |
+| 05 | V1-05 | 24 | V1-24 | 43 | V3-07 |
+| 06 | V1-06 | 25 | V1-25 | 44 | V3-08 |
+| 07 | V1-07 | 26 | V1-26 | 45 | V3-09 |
+| 08 | V1-08 | 27 | V2-01 | fix-01 | V1-fix-01 |
+| 09 | V1-09 | 28 | V2-02 | fix-02 | V1-fix-02 |
+| 10 | V1-10 | 29 | V2-03 | fix-03 | V1-fix-03 |
+| 11 | V1-11 | 30 | V2-04 | fix-04 | V1-fix-04 |
+| 12 | V1-12 | 31 | V2-05 | fix-05 | V1-fix-05 |
+| 13 | V1-13 | 32 | V2-06 | fix-06 | V1-fix-06 |
+| 14 | V1-14 | 33 | V2-07 | fix-07 | V1-fix-07 |
+| 15 | V1-15 | 34 | V2-08 | fix-08 | V1-fix-08 |
+| 16 | V1-16 | 35 | V2-09 | fix-09 | V1-fix-09 |
+| 17 | V1-17 | 36 | V2-10 | fix-10 | V1-fix-10 |
+| 18 | V1-18 | 37 | V3-01 | fix-11 | V2-fix-01 |
+| 19 | V1-19 | 38 | V3-02 | fix-12 | V1-fix-11 |
+
+L'ancien `fix-12` (écran de maintenance) devient `V1-fix-11`.
 
 ### Renumérotation des maquettes (2026-11-01)
 
-Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les traduit. Les `node-id` n’ont pas changé.
+Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette table les traduit. Les `node-id` n’ont pas changé.
 
 | Ancien | Nouveau | Ancien | Nouveau |
 | --- | --- | --- | --- |
@@ -34,59 +68,61 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 
 | # | Feature | Mois | Période | PR | Statut | Points |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | [Socle technique](01-socle-technique/) | 1 | 2026-09-30 → 2026-10-19 | — | Livrée | 18 ᵃ |
-| 02 | [Authentification et layout](02-authentification-et-layout/) | 1 | 2026-10-06 → 2026-10-28 | — | Livrée | 28 ᵃ |
-| 03 | [Marché](03-marche/) | 1 | 2026-10-16 → 2026-10-28 | #1 | Livrée | 23 ᵃ |
-| 04 | [Rôles et administration](04-roles-administration/) | 1 | 2026-10-26 | #2 | Livrée | 6 ᵃ |
-| 05 | [Strategy Lab MVP](05-strategy-lab-mvp/) | 2 | 2026-10-24 → 2026-10-28 | #3 | Livrée | 50 ᵃ |
-| 06 | [Extraction de market-service](06-market-service/) | 2 | 2026-10-28 | #3 | Livrée | 8 ᵃ |
-| 07 | [Clôture du Strategy Lab](07-strategy-lab-cloture/) | 3 | 2026-10-29 → 2026-10-30 | #3 | Livrée | 24 ᵃ |
-| 08 | [Portfolio Management V1](08-portfolio-v1/) | 4 | 2026-10-30 → 2026-10-31 | — | Livrée | 104 |
-| fix-01 | [Revue de la PR Portfolio Management V1](fix-01-revue-portfolio-v1/) | — | 2026-10-31 | — | Livrée | 3 ᵃ |
-| 09 | [Aide contextuelle sur les données](09-aide-contextuelle/) | 4–5 ᵇ | 2026-11-01 | — | Livrée | 28 |
-| fix-02 | [Navigation, proxy et primitives shadcn du web](fix-02-navigation-et-shadcn-web/) | — | 2026-11-01 → 2026-11-02 | — | Livrée | 7 ᵃ |
-| 10 | [Internationalisation et apparence du web](10-internationalisation/) | 5 | — | — | Livrée | 55 |
-| 11 | [Dividendes, splits et effet devise](11-dividendes-splits-devise/) | 5 | 2026-11-12 | — | Livrée | 36 |
-| fix-03 | [Passe de dette : proxy, limites de débit et démarrage](fix-03-passe-de-dette-lot-1/) | — | 2026-11-12 | — | Livrée | 11 ᵃ |
-| fix-04 | [Revue de la feature 11 : dividendes, splits et devise](fix-04-revue-dividendes/) | — | 2026-11-12 | — | Livrée | 14 ᵃ |
-| 12 | [Robustesse : dates de départ et métriques glissantes](12-robustesse-dates-de-depart/) | 5 | 2026-11-13 | #10 | Livrée | 36 |
-| fix-05 | [CI sur les PR et passe de dette du 13 novembre](fix-05-ci-et-dette-lot-2/) | — | 2026-11-12 → 2026-11-13 | — | Livrée | 7 ᵃ |
-| 13 | [Risk Engine](13-risk-engine/) | 6 | 2026-11-14 → 2026-11-15 | — | Livrée | 50 |
-| 14 | [Projection Monte Carlo](14-projection-monte-carlo/) | 7 | 2026-11-16 → 2026-11-16 | — | Livrée | 37 |
-| fix-06 | [Robustesse de la projection Monte Carlo](fix-06-projection-robustesse/) | — | 2026-11-16 | — | Livrée | 6 ᵃ |
-| 15 | [Notifications : service dédié, page et toaster](15-notification-service/) | 7 ᶜ | 2026-11-17 → 2026-11-18 | — | Livrée | 46 |
-| fix-07 | [Ajustements web après les notifications](fix-07-web-notifications-et-historique/) | — | 2026-11-18 | — | Livrée | 4 ᵃ |
-| 16 | [Monitoring : sondes de santé et page d'état des services](16-monitoring/) | 8 ᵈ | 2026-11-19 → 2026-11-20 | — | Livrée | 35 |
-| 17 | [Taux et obligations](17-taux-et-obligations/) | 8 | 2026-11-20 | — | Livrée | 27 |
-| 18 | [Options vanilles : payoffs et Black-Scholes](18-options-vanilles/) | 9 | 2026-11-23 | #21 | Livrée | 21 |
-| 19 | [Grecques, volatilité implicite et smile](19-grecques-volatilite-implicite/) | 9 | 2026-11-23 → 2026-11-24 | #22 | Livrée | 27 |
-| 20 | [Pricing Monte Carlo et option à barrière](20-pricing-monte-carlo-barriere/) | 10 | 2026-11-24 | — | Livrée | 22 |
-| 21 | [Produits structurés : décomposition, juste valeur, marge](21-produits-structures/) | 10 | 2026-11-25 | — | Livrée | 128 |
-| fix-08 | [Correctifs après les taux et obligations](fix-08-taux-pricing-et-ci/) | — | 2026-11-21 | — | Livrée | 8 ᵃ |
-| fix-10 | [Paramètres : profil, notifications et réinitialisation des données](fix-10-parametres-profil/) | — | 2026-11-24 | — | Livrée | 46 |
-| 22 | [Stress de produit et term sheet](22-stress-produit-term-sheet/) | 10 | 2026-12-04 | — | Livrée | 33 |
-| 23 | [Pipeline CI/CD et images](23-cicd-et-images/) | 11 | 2026-12-09 | #29 | Livrée | 26 |
-| 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
-| 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 58 |
-| fix-11 | [Honnêteté de l'interface : menu, connexion et devise des prix](fix-11-honnetete-interface/) | — | 2026-12-09 | — | Livrée | 9 |
-| fix-12 | [Écran de maintenance automatique](fix-12-ecran-maintenance/) | — | 2026-12-11 | — | Livrée | 8 ᵃ |
-| 31 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](31-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
-| 32 | [Connexion Google, Apple et clé d'accès (passkey)](32-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
-| 33 | [Synchronisation des comptes de bourse par Powens](33-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
-| 34 | [Assistant IA : pistes d'optimisation (offre Pro)](34-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
-| 35 | [Serveur MCP : connecter un assistant IA à Azimut (offre Pro)](35-serveur-mcp/) | — ᶠ | — | — | Planifiée | 55 |
-| 36 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](36-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
-| 37 | [Cadre légal européen : pages, consentements et transparence](37-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 48 |
-| 38 | [Lancement et acquisition : faire connaître Azimut](38-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 58 |
-| 39 | [Frais et fiscalité (France) : résultats après impôt](39-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 61 |
-| 40 | [Parrainage : inviter un proche, avec une checklist des deux côtés](40-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
-| 41 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](41-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 63 |
-| 43 | [Journal d'audit des actions sensibles](43-journal-audit/) | — ᶠ | — | — | Planifiée | 13 |
-| 45 | [Tableau de bord administrateur](45-dashboard-admin/) | — ᶠ | — | — | Planifiée | 43 |
-| 42 | [Logs et exploitation depuis la page Monitoring](42-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 61 |
+| V1-01 | [Socle technique](v1-01-socle-technique/) | 1 | 2026-09-30 → 2026-10-19 | — | Livrée | 18 ᵃ |
+| V1-02 | [Authentification et layout](v1-02-authentification-et-layout/) | 1 | 2026-10-06 → 2026-10-28 | — | Livrée | 28 ᵃ |
+| V1-03 | [Marché](v1-03-marche/) | 1 | 2026-10-16 → 2026-10-28 | #1 | Livrée | 23 ᵃ |
+| V1-04 | [Rôles et administration](v1-04-roles-administration/) | 1 | 2026-10-26 | #2 | Livrée | 6 ᵃ |
+| V1-05 | [Strategy Lab MVP](v1-05-strategy-lab-mvp/) | 2 | 2026-10-24 → 2026-10-28 | #3 | Livrée | 50 ᵃ |
+| V1-06 | [Extraction de market-service](v1-06-market-service/) | 2 | 2026-10-28 | #3 | Livrée | 8 ᵃ |
+| V1-07 | [Clôture du Strategy Lab](v1-07-strategy-lab-cloture/) | 3 | 2026-10-29 → 2026-10-30 | #3 | Livrée | 24 ᵃ |
+| V1-08 | [Portfolio Management V1](v1-08-portfolio-v1/) | 4 | 2026-10-30 → 2026-10-31 | — | Livrée | 104 |
+| V1-fix-01 | [Revue de la PR Portfolio Management V1](v1-fix-01-revue-portfolio-v1/) | — | 2026-10-31 | — | Livrée | 3 ᵃ |
+| V1-09 | [Aide contextuelle sur les données](v1-09-aide-contextuelle/) | 4–5 ᵇ | 2026-11-01 | — | Livrée | 28 |
+| V1-fix-02 | [Navigation, proxy et primitives shadcn du web](v1-fix-02-navigation-et-shadcn-web/) | — | 2026-11-01 → 2026-11-02 | — | Livrée | 7 ᵃ |
+| V1-10 | [Internationalisation et apparence du web](v1-10-internationalisation/) | 5 | — | — | Livrée | 55 |
+| V1-11 | [Dividendes, splits et effet devise](v1-11-dividendes-splits-devise/) | 5 | 2026-11-12 | — | Livrée | 36 |
+| V1-fix-03 | [Passe de dette : proxy, limites de débit et démarrage](v1-fix-03-passe-de-dette-lot-1/) | — | 2026-11-12 | — | Livrée | 11 ᵃ |
+| V1-fix-04 | [Revue de la feature 11 : dividendes, splits et devise](v1-fix-04-revue-dividendes/) | — | 2026-11-12 | — | Livrée | 14 ᵃ |
+| V1-12 | [Robustesse : dates de départ et métriques glissantes](v1-12-robustesse-dates-de-depart/) | 5 | 2026-11-13 | #10 | Livrée | 36 |
+| V1-fix-05 | [CI sur les PR et passe de dette du 13 novembre](v1-fix-05-ci-et-dette-lot-2/) | — | 2026-11-12 → 2026-11-13 | — | Livrée | 7 ᵃ |
+| V1-13 | [Risk Engine](v1-13-risk-engine/) | 6 | 2026-11-14 → 2026-11-15 | — | Livrée | 50 |
+| V1-14 | [Projection Monte Carlo](v1-14-projection-monte-carlo/) | 7 | 2026-11-16 → 2026-11-16 | — | Livrée | 37 |
+| V1-fix-06 | [Robustesse de la projection Monte Carlo](v1-fix-06-projection-robustesse/) | — | 2026-11-16 | — | Livrée | 6 ᵃ |
+| V1-15 | [Notifications : service dédié, page et toaster](v1-15-notification-service/) | 7 ᶜ | 2026-11-17 → 2026-11-18 | — | Livrée | 46 |
+| V1-fix-07 | [Ajustements web après les notifications](v1-fix-07-web-notifications-et-historique/) | — | 2026-11-18 | — | Livrée | 4 ᵃ |
+| V1-16 | [Monitoring : sondes de santé et page d'état des services](v1-16-monitoring/) | 8 ᵈ | 2026-11-19 → 2026-11-20 | — | Livrée | 35 |
+| V1-17 | [Taux et obligations](v1-17-taux-et-obligations/) | 8 | 2026-11-20 | — | Livrée | 27 |
+| V1-18 | [Options vanilles : payoffs et Black-Scholes](v1-18-options-vanilles/) | 9 | 2026-11-23 | #21 | Livrée | 21 |
+| V1-19 | [Grecques, volatilité implicite et smile](v1-19-grecques-volatilite-implicite/) | 9 | 2026-11-23 → 2026-11-24 | #22 | Livrée | 27 |
+| V1-20 | [Pricing Monte Carlo et option à barrière](v1-20-pricing-monte-carlo-barriere/) | 10 | 2026-11-24 | — | Livrée | 22 |
+| V1-21 | [Produits structurés : décomposition, juste valeur, marge](v1-21-produits-structures/) | 10 | 2026-11-25 | — | Livrée | 128 |
+| V1-fix-08 | [Correctifs après les taux et obligations](v1-fix-08-taux-pricing-et-ci/) | — | 2026-11-21 | — | Livrée | 8 ᵃ |
+| V1-fix-10 | [Paramètres : profil, notifications et réinitialisation des données](v1-fix-10-parametres-profil/) | — | 2026-11-24 | — | Livrée | 46 |
+| V1-22 | [Stress de produit et term sheet](v1-22-stress-produit-term-sheet/) | 10 | 2026-12-04 | — | Livrée | 33 |
+| V1-23 | [Pipeline CI/CD et images](v1-23-cicd-et-images/) | 11 | 2026-12-09 | #29 | Livrée | 26 |
+| V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
+| V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 58 |
+| V2-fix-01 | [Honnêteté de l'interface : menu, connexion et devise des prix](v2-fix-01-honnetete-interface/) | — | 2026-12-09 | — | Livrée | 9 |
+| V1-fix-11 | [Écran de maintenance automatique](v1-fix-11-ecran-maintenance/) | — | 2026-12-11 | — | Livrée | 8 ᵃ |
+| V1-27 | [Feature flags : activer une fonctionnalité après le déploiement](v1-27-feature-flags/) | — | — | — | Planifiée | 25 |
+| V2-05 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](v2-05-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
+| V2-06 | [Connexion Google, Apple et clé d'accès (passkey)](v2-06-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
+| V2-07 | [Synchronisation des comptes de bourse par Powens](v2-07-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
+| V2-08 | [Assistant IA : pistes d'optimisation (offre Pro)](v2-08-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
+| V2-09 | [Serveur MCP : connecter un assistant IA à Azimut (offre Pro)](v2-09-serveur-mcp/) | — ᶠ | — | — | Planifiée | 55 |
+| V2-10 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](v2-10-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
+| V3-01 | [Cadre légal européen : pages, consentements et transparence](v3-01-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 48 |
+| V3-02 | [Lancement et acquisition : faire connaître Azimut](v3-02-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 58 |
+| V3-03 | [Frais et fiscalité (France) : résultats après impôt](v3-03-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 61 |
+| V3-04 | [Parrainage : inviter un proche, avec une checklist des deux côtés](v3-04-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
+| V3-05 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](v3-05-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 63 |
+| V3-07 | [Journal d'audit des actions sensibles](v3-07-journal-audit/) | — ᶠ | — | — | Planifiée | 13 |
+| V3-09 | [Tableau de bord administrateur](v3-09-dashboard-admin/) | — ᶠ | — | — | Planifiée | 43 |
+| V3-06 | [Logs et exploitation depuis la page Monitoring](v3-06-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 61 |
+| V3-08 | [Favoris de symboles](v3-08-favoris-symboles/) | — | — | — | Planifiée | 27 |
 
 ᵃ estimés a posteriori d’après les diffs.
-ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature 08.
+ᵇ hors « Roadmap annuelle » : demande du 2026-10-30, après le lot 3 de la feature V1-08.
 
 | Mois | Features | Points |
 | --- | --- | --- |
@@ -97,116 +133,119 @@ Les dossiers des features 02 à 08 citent les anciens numéros ; cette table les
 
 ## Features à venir (ordre d’exécution)
 
-**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **23** CI/CD et images → **24** Kubernetes → **25** Observabilité → **26** Résilience → **27** Portefeuille réel → **28** Offres et abonnement → **29** fx-service → **30** Monnaie de base, puis la V2 : **31** Dashboard réel → **43** Journal d'audit → **32** Connexion sociale → **33** Powens → **34** Assistant IA → **35** Serveur MCP → **36** Crédits → **37** Cadre légal → **38** Lancement → **39** Frais et fiscalité → **40** Parrainage → **41** Admin en lot → **42** Logs (lot 1 dès la 16, lot 2 après la 24) → **45** Dashboard admin (après 31 et 16). Livrées : 01 à 23, fix-01 à fix-11 (sauf fix-09, hors table). **Prochaine : 24.** Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
+**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **V1-23** CI/CD et images → **V1-24** Kubernetes → **V1-25** Observabilité → **V1-26** Résilience → **V2-01** Portefeuille réel → **V2-02** Offres et abonnement → **V2-03** fx-service → **V2-04** Monnaie de base, puis la V2 : **V2-05** Dashboard réel → **V3-07** Journal d'audit → **V2-06** Connexion sociale → **V2-07** Powens → **V2-08** Assistant IA → **V2-09** Serveur MCP → **V2-10** Crédits → **V3-01** Cadre légal → **V3-02** Lancement → **V3-03** Frais et fiscalité → **V3-04** Parrainage → **V3-05** Admin en lot → **V3-06** Logs (lot 1 dès V1-16, lot 2 après V1-24) → **V3-09** Dashboard admin (après V2-05 et V1-16). Livrées : V1-01 à V1-23, V1-fix-01 à V1-fix-11 (sauf V1-fix-09, hors table), V2-fix-01. **Prochaine : V1-24.** Numéros d'avant le 2026-12-11 : voir « Numérotation par version ». Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
 
-Ordre fixé le 2026-11-03 d’après les dépendances, pas d’après les mois seuls. L’internationalisation (10) est **urgente** : elle passe avant toute nouvelle page, pour que les écrans suivants naissent traduits. Chaque feature est planifiée avec le skill `feature-roadmap` (dossier `roadmap/<NN>-<slug>/`). « Dépend de » liste les features qui doivent être **livrées** avant.
+Ordre fixé le 2026-11-03 d’après les dépendances, pas d’après les mois seuls. L’internationalisation (V1-10) est **urgente** : elle passe avant toute nouvelle page, pour que les écrans suivants naissent traduits. Chaque feature est planifiée avec le skill `feature-roadmap` (dossier `roadmap/v<V>-<NN>-<slug>/`). « Dépend de » liste les features qui doivent être **livrées** avant.
 
-Planification : **toutes les features 10 à 28 sont planifiées** (dossiers `roadmap/<NN>-<slug>/`, statut `Planifiée`). Maquettes Figma 31 à 40 : **dessinées** (aucune pour 23 à 26, infrastructure ; la 16 réutilise la maquette 09).
+Planification : **toutes les features V1-10 à V2-02 (anciennes 10 à 28) sont planifiées** (dossiers `roadmap/v<V>-<NN>-<slug>/`, statut `Planifiée`). Maquettes Figma des anciennes 31 à 40 : **dessinées** (aucune pour V1-23 à V1-26, infrastructure ; V1-16 réutilise la maquette 09).
 
 | # | Feature | Mois | Dépend de | Pourquoi à cette place |
 | --- | --- | --- | --- | --- |
-| 10 | Internationalisation et apparence du web (FR / EN, thème) | 5 · urgente | 09 | Toute nouvelle page doit naître traduite ; retrofit coûteux sinon. Inclut l’onglet Paramètres > Apparence (thème, langue). |
-| 11 | Dividendes, splits et effet devise | 5 | 08 | Change tous les rendements (rendement total). Le forward des options en a besoin. |
-| 12 | Robustesse : dates de départ et métriques glissantes | 5 | 11 | Sensibilité à la date d’entrée, sur des rendements corrects. |
-| 13 | Risk Engine | 6 | 11 | Corrélations, expositions, concentration, VaR/CVaR, contraintes. Gel fonctionnel du moteur de simulation à la fin. |
-| 14 | Projection Monte Carlo | 7 | 12 | Moteur seedé réutilisé par le pricing (20). |
-| 15 | [Notifications : service dédié, page et toaster](15-notification-service/) | 7 ᶜ | 13, 14 | Remontée du COULD le 2026-11-17 (46 points). Les calculs de risque et de projection sont asynchrones : l'utilisateur doit être prévenu. |
-| 16 | [Monitoring : sondes de santé et page d'état des services](16-monitoring/) | 8 ᵈ | 04, 15 | Page Monitoring (statuts des services) et routes `/liveness` et `/readiness` sur les cinq services, lues par la page puis par les probes Kubernetes (24). Demande du 2026-11-18. |
-| 17 | Taux et obligations | 8 | 08 | Source de taux (Yahoo, gratuit ; FRED reporté), courbe, actualisation, prix, duration. Indépendant du risque. |
-| 18 | Options vanilles : payoffs et Black-Scholes | 9 | 11, 17 | Besoin du taux (17) et des dividendes (11). |
-| fix-09 | [Navigation automatique et pages d'index de section](fix-09-navigation-automatique/) | — | 18 | Hors feature : le menu du profil et le fil d'Ariane viennent de la source unique `constants/sidebar.tsx`, et chaque titre de section ouvre une page d'index. Livrée le 2026-11-21 (24 points). |
-| 19 | Grecques, volatilité implicite et surface | 9 | 18 | Route `options/:symbol` dans `market-service` ; volatilité implicite recalculée par le moteur. |
-| 20 | Pricing Monte Carlo et option à barrière | 10 | 14, 18 | Moteur de 14, validé contre Black-Scholes (18). |
-| 21 | Produits structurés : décomposition, juste valeur, marge | 10 | 17, 19, 20 | Capital garanti, reverse convertible, autocallable. |
-| 22 | [Stress de produit et term sheet](22-stress-produit-term-sheet/) | 10 | 13, 21 | Quatre chocs (marché, volatilité, taux, temps), scénarios de performance et fiche d'un produit enregistré. Replanifiée le 2026-11-30 ; 33 points. |
-| 23 | Pipeline CI/CD et images | 11 | — | Voir la note ci-dessous. |
-| 24 | Kubernetes, Helm et Argo CD | 11 | 23, 16 | Environnements `dev` / `demo`. |
-| 25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | 24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
-| 26 | Résilience et soutenance | 12 | 25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
-| 27 | [Portefeuille réel : positions, import et analyse](27-portefeuille-reel/) | — ᵉ | 13, 14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 50 points. |
-| 28 | [Offres et abonnement : plans, facturation et cadre légal](28-offres-et-abonnement/) | — ᵉ | 27, fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 89 points, dont résiliation et moyens de paiement. |
-| 29 | [fx-service : catalogue des monnaies et taux de change](29-fx-service/) | — ᵉ | 16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
-| 30 | [Monnaie de base de l'utilisateur](30-monnaie-de-base/) | — ᵉ | 29, fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 71 points. |
-| fix-11 | [Honnêteté de l'interface](fix-11-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 9 points. |
-| 31 | [Dashboard réel](31-dashboard-reel/) | V2 · 2 | 13, 15, 21, fix-11 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
-| 32 | [Connexion Google, Apple et clé d'accès](32-connexion-sociale-passkey/) | V2 · 5 | 02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
-| 33 | [Synchronisation Powens](33-synchronisation-powens/) | V2 · 8 | 27, 28, 15 (+ 24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 75 points. |
-| 34 | [Assistant IA](34-assistant-ia-conseils/) | V2+ · 10 | 13, 14, 28, 15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 57 points. |
-| 35 | [Serveur MCP](35-serveur-mcp/) | V2+ · 11 | 28, 13, 14, 21 | Connexion d'un assistant par consentement (aucune clé API), outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 55 points. |
-| 36 | [Crédits à l'usage](36-credits-paiement-usage/) | V2+ · 6b | 28, 34 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 64 points. |
-| 37 | [Cadre légal européen](37-cadre-legal-europeen/) | V2 · 6c | 28, 36, 34, 33 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 43 points. |
-| 38 | [Lancement et acquisition](38-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (feature 40). 58 points. |
-| 39 | [Frais et fiscalité (France)](39-frais-et-fiscalite/) | V3 · 1 | 08, 11, fix-10 (27 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 61 points. |
-| 40 | [Parrainage](40-parrainage/) | après 36 et 37 | 36, 37 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
-| 41 | [Administration des utilisateurs en lot](41-admin-utilisateurs-lot/) | après 28 et 36 | 04, 28, 36 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 63 points. |
-| 43 | [Journal d'audit](43-journal-audit/) | avant 35, 41 et 42 (lot 2) | 04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 13 points. |
-| 45 | [Tableau de bord administrateur](45-dashboard-admin/) | après 31 et 16 | 04, 16 (blocs : 28, 36, 38, 40, 42, 43) | Récap pour les administrateurs : chiffres clés, courbes, abonnés, entonnoir, services, points à surveiller. 43 points. |
-| 42 | [Logs et exploitation](42-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | 16 (lot 1), 24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 61 points. |
+| V1-10 | Internationalisation et apparence du web (FR / EN, thème) | 5 · urgente | V1-09 | Toute nouvelle page doit naître traduite ; retrofit coûteux sinon. Inclut l’onglet Paramètres > Apparence (thème, langue). |
+| V1-11 | Dividendes, splits et effet devise | 5 | V1-08 | Change tous les rendements (rendement total). Le forward des options en a besoin. |
+| V1-12 | Robustesse : dates de départ et métriques glissantes | 5 | V1-11 | Sensibilité à la date d’entrée, sur des rendements corrects. |
+| V1-13 | Risk Engine | 6 | V1-11 | Corrélations, expositions, concentration, VaR/CVaR, contraintes. Gel fonctionnel du moteur de simulation à la fin. |
+| V1-14 | Projection Monte Carlo | 7 | V1-12 | Moteur seedé réutilisé par le pricing (20). |
+| V1-15 | [Notifications : service dédié, page et toaster](v1-15-notification-service/) | 7 ᶜ | V1-13, V1-14 | Remontée du COULD le 2026-11-17 (46 points). Les calculs de risque et de projection sont asynchrones : l'utilisateur doit être prévenu. |
+| V1-16 | [Monitoring : sondes de santé et page d'état des services](v1-16-monitoring/) | 8 ᵈ | V1-04, V1-15 | Page Monitoring (statuts des services) et routes `/liveness` et `/readiness` sur les cinq services, lues par la page puis par les probes Kubernetes (24). Demande du 2026-11-18. |
+| V1-17 | Taux et obligations | 8 | V1-08 | Source de taux (Yahoo, gratuit ; FRED reporté), courbe, actualisation, prix, duration. Indépendant du risque. |
+| V1-18 | Options vanilles : payoffs et Black-Scholes | 9 | V1-11, V1-17 | Besoin du taux (17) et des dividendes (11). |
+| V1-fix-09 | [Navigation automatique et pages d'index de section](v1-fix-09-navigation-automatique/) | — | V1-18 | Hors feature : le menu du profil et le fil d'Ariane viennent de la source unique `constants/sidebar.tsx`, et chaque titre de section ouvre une page d'index. Livrée le 2026-11-21 (24 points). |
+| V1-19 | Grecques, volatilité implicite et surface | 9 | V1-18 | Route `options/:symbol` dans `market-service` ; volatilité implicite recalculée par le moteur. |
+| V1-20 | Pricing Monte Carlo et option à barrière | 10 | V1-14, V1-18 | Moteur de 14, validé contre Black-Scholes (18). |
+| V1-21 | Produits structurés : décomposition, juste valeur, marge | 10 | V1-17, V1-19, V1-20 | Capital garanti, reverse convertible, autocallable. |
+| V1-22 | [Stress de produit et term sheet](v1-22-stress-produit-term-sheet/) | 10 | V1-13, V1-21 | Quatre chocs (marché, volatilité, taux, temps), scénarios de performance et fiche d'un produit enregistré. Replanifiée le 2026-11-30 ; 33 points. |
+| V1-23 | Pipeline CI/CD et images | 11 | — | Voir la note ci-dessous. |
+| V1-24 | Kubernetes, Helm et Argo CD | 11 | V1-23, V1-16 | Environnements `dev` / `demo`. |
+| V1-25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | V1-24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
+| V1-26 | Résilience et soutenance | 12 | V1-25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
+| V1-27 | [Feature flags](v1-27-feature-flags/) | avant la V2 | V1-04, V1-16 | Déployer éteint, allumer après : flags globaux on/off déclarés dans le code, stockés dans core-backend, bloquant l'interface et les routes, page d'administration. Demande du 2026-12-11 ; 25 points. |
+| V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | V1-13, V1-14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 50 points. |
+| V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | V2-01, V1-fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 89 points, dont résiliation et moyens de paiement. |
+| V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | V1-16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
+| V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | V2-03, V1-fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 71 points. |
+| V2-fix-01 | [Honnêteté de l'interface](v2-fix-01-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 9 points. |
+| V2-05 | [Dashboard réel](v2-05-dashboard-reel/) | V2 · 2 | V1-13, V1-15, V1-21, V2-fix-01 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
+| V2-06 | [Connexion Google, Apple et clé d'accès](v2-06-connexion-sociale-passkey/) | V2 · 5 | V1-02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
+| V2-07 | [Synchronisation Powens](v2-07-synchronisation-powens/) | V2 · 8 | V2-01, V2-02, V1-15 (+ V1-24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 75 points. |
+| V2-08 | [Assistant IA](v2-08-assistant-ia-conseils/) | V2+ · 10 | V1-13, V1-14, V2-02, V1-15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 57 points. |
+| V2-09 | [Serveur MCP](v2-09-serveur-mcp/) | V2+ · 11 | V2-02, V1-13, V1-14, V1-21 | Connexion d'un assistant par consentement (aucune clé API), outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 55 points. |
+| V2-10 | [Crédits à l'usage](v2-10-credits-paiement-usage/) | V2+ · 6b | V2-02, V2-08 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 64 points. |
+| V3-01 | [Cadre légal européen](v3-01-cadre-legal-europeen/) | V2 · 6c | V2-02, V2-10, V2-08, V2-07 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 43 points. |
+| V3-02 | [Lancement et acquisition](v3-02-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (feature 40). 58 points. |
+| V3-03 | [Frais et fiscalité (France)](v3-03-frais-et-fiscalite/) | V3 · 1 | V1-08, V1-11, V1-fix-10 (V2-01 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 61 points. |
+| V3-04 | [Parrainage](v3-04-parrainage/) | après 36 et 37 | V2-10, V3-01 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
+| V3-05 | [Administration des utilisateurs en lot](v3-05-admin-utilisateurs-lot/) | après 28 et 36 | V1-04, V2-02, V2-10 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 63 points. |
+| V3-07 | [Journal d'audit](v3-07-journal-audit/) | avant 35, 41 et 42 (lot 2) | V1-04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 13 points. |
+| V3-09 | [Tableau de bord administrateur](v3-09-dashboard-admin/) | après 31 et 16 | V1-04, V1-16 (blocs : V2-02, V2-10, V3-02, V3-04, V3-06, V3-07) | Récap pour les administrateurs : chiffres clés, courbes, abonnés, entonnoir, services, points à surveiller. 43 points. |
+| V3-06 | [Logs et exploitation](v3-06-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | V1-16 (lot 1), V1-24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 61 points. |
+| V3-08 | [Favoris de symboles](v3-08-favoris-symboles/) | indépendante | — | Étoile sur la liste du Marché et la fiche d'un symbole, onglet Favoris ; table `FavoriteSymbol` dans core-backend, route `assets?symbols=` dans market-service. Demande du 2026-12-11 ; 27 points. |
 
-ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature 16.
+ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature V1-16.
 ᵈ hors « Roadmap annuelle » : demande du 2026-11-18 ; la page Monitoring (squelette vide depuis la 04) et les sondes `/liveness` / `/readiness` passent avant les taux et obligations.
 
-ᶠ hors « Roadmap annuelle » : revue « client » du 2026-12-08 et demandes du même jour (connexion sociale et passkey, synchronisation Powens). Maquettes dessinées dans les sections Figma `756:26914` (31), `764:28137` (32 et 33).
+ᶠ hors « Roadmap annuelle » : revue « client » du 2026-12-08 et demandes du même jour (connexion sociale et passkey, synchronisation Powens). Maquettes dessinées dans les sections Figma `756:26914` (V2-05), `764:28137` (V2-06 et V2-07).
 
-ᵉ hors « Roadmap annuelle » : idées du 2026-11-25 (portefeuille réel, offre payante pour un lancement public) et du 2026-11-29 (monnaie de base). Maquettes dessinées pour 29 et 30 (section Figma `741:26537`) ; 27 et 28 sans maquette (écrans à dessiner avant le code).
+ᵉ hors « Roadmap annuelle » : idées du 2026-11-25 (portefeuille réel, offre payante pour un lancement public) et du 2026-11-29 (monnaie de base). Maquettes dessinées pour V2-03 et V2-04 (section Figma `741:26537`) ; V2-01 et V2-02 sans maquette (écrans à dessiner avant le code).
 
-**Extensions (COULD, hors chemin critique)** : delta-hedging (après 21), optimisation minimale Max Sharpe / min variance (après 13), objectifs financiers et taux de retrait (après 14), paper trading, notifications (types Paper trading, Rapports et Optimisation, préférences, e-mail), profils de clients fictifs, marché simulé (bonus).
+**Extensions (COULD, hors chemin critique)** : delta-hedging (après V1-21), optimisation minimale Max Sharpe / min variance (après V1-13), objectifs financiers et taux de retrait (après V1-14), paper trading, notifications (types Paper trading, Rapports et Optimisation, préférences, e-mail), profils de clients fictifs, marché simulé (bonus).
 
-**CI/CD (23)** : aucune dépendance fonctionnelle, donc libre d’être avancée. Les moteurs de pricing (18 à 22) sont les plus lourds en tests ; un pipeline qui exécute `bun test` et `tsc` à chaque PR avant la 18 les protégerait. Décision à prendre par l’utilisateur ; l’ordre ci-dessus garde le mois 11 d’origine.
+**CI/CD (V1-23)** : aucune dépendance fonctionnelle, donc libre d’être avancée. Les moteurs de pricing (V1-18 à V1-22) sont les plus lourds en tests ; un pipeline qui exécute `bun test` et `tsc` à chaque PR avant V1-18 les protégerait. Décision à prendre par l’utilisateur ; l’ordre ci-dessus garde le mois 11 d’origine.
 
-## V2 : ordre de priorité (décidé le 2026-12-08)
+## V2 et V3 : ordre de priorité (décidé le 2026-12-08)
 
 La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à un produit utilisable par un client : il s'y connecte facilement, y retrouve son vrai portefeuille, le voit synchronisé, et peut payer. Priorité = ce qui retire d'abord les défauts visibles, ensuite ce qui débloque le lancement, enfin ce qui est le plus coûteux.
 
 | Rang | Feature | Pourquoi ce rang | Points |
 | --- | --- | --- | --- |
-| 0 | 38 Landing et liste d'attente (T-01, T-02) | Sans dépendance : démarre tout de suite et alimente la bêta ; le reste de la 38 suit la V2. | 11 |
-| 1 | fix-11 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 9 |
-| 2 | 31 Dashboard réel | Première page vue ; tout son contenu existe déjà. | 34 |
-| 2c | 45 Tableau de bord administrateur | Utile dès la bêta pour piloter ; ses blocs s'allument à mesure que les features livrent leurs données. | 43 |
-| 2b | 42 Logs et exploitation (lot 1 : logs) | Aucun prérequis lourd (seulement la page Monitoring existante) : chaque bug suivant se diagnostique plus vite ; le lot 2 (redémarrage) suit la 24. | 37 puis 24 |
-| 3 | 23 Pipeline CI/CD et images | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
-| 4 | 27 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 50 |
-| 5 | 32 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
-| 6 | 29 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
-| 7 | 28 Offres et abonnement | Rend l'application payable ; exige 27. | 89 |
-| 7a | 37 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 48 |
-| 7b | 36 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
-| 7c | 40 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 33 |
-| 7d | 43 Journal d'audit | Partagé par 35, 41 et 42 (lot 2) : à faire avant eux, évite trois tables différentes. | 13 |
-| 7e | 41 Administration des utilisateurs en lot | Utile dès la bêta (testeurs, comptes à nettoyer) ; les cadeaux exigent 28 et 36, les actions en lot sont libres. | 63 |
-| 8 | 24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
-| 9 | 33 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
-| 10 | 34 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |
-| 11 | 35 Serveur MCP | Argument Pro pour utilisateurs avancés ; dépend de l'offre (28) et de l'autorisation par consentement. | 55 |
+| 0 | V3-02 Landing et liste d'attente (T-01, T-02) | Sans dépendance : démarre tout de suite et alimente la bêta ; le reste de la 38 suit la V2. | 11 |
+| 1 | V2-fix-01 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 9 |
+| 2 | V2-05 Dashboard réel | Première page vue ; tout son contenu existe déjà. | 34 |
+| 2c | V3-09 Tableau de bord administrateur | Utile dès la bêta pour piloter ; ses blocs s'allument à mesure que les features livrent leurs données. | 43 |
+| 2b | V3-06 Logs et exploitation (lot 1 : logs) | Aucun prérequis lourd (seulement la page Monitoring existante) : chaque bug suivant se diagnostique plus vite ; le lot 2 (redémarrage) suit la 24. | 37 puis 24 |
+| 3 | V1-23 Pipeline CI/CD et images | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
+| 4 | V2-01 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 50 |
+| 5 | V2-06 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
+| 6 | V2-03 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
+| 7 | V2-02 Offres et abonnement | Rend l'application payable ; exige 27. | 89 |
+| 7a | V3-01 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 48 |
+| 7b | V2-10 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
+| 7c | V3-04 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 33 |
+| 7d | V3-07 Journal d'audit | Partagé par 35, 41 et 42 (lot 2) : à faire avant eux, évite trois tables différentes. | 13 |
+| 7e | V3-05 Administration des utilisateurs en lot | Utile dès la bêta (testeurs, comptes à nettoyer) ; les cadeaux exigent 28 et 36, les actions en lot sont libres. | 63 |
+| 8 | V1-24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
+| 9 | V2-07 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
+| 10 | V2-08 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |
+| 11 | V2-09 Serveur MCP | Argument Pro pour utilisateurs avancés ; dépend de l'offre (28) et de l'autorisation par consentement. | 55 |
 
-Jalon **V2** = fix-11, 31, 27, 32, 28, 33 ; les features 34 et 35 (IA et MCP, offre Pro) suivent la V2 (et le déploiement 23 à 24 qui les porte). Le moteur de calcul est gelé : aucune de ces features n'ajoute de calcul financier.
+Jalon **V2** = V2-fix-01, V2-05, V2-01, V2-06, V2-02, V2-07 (anciens fix-11, 31, 27, 32, 28, 33) ; V2-08 et V2-09 (IA et MCP, offre Pro) suivent le jalon (et le déploiement V1-23 à V1-24 qui les porte). Le moteur de calcul est gelé : aucune de ces features n'ajoute de calcul financier.
 
 ## Journal des décisions structurantes
 
 | Date | Décision | Trace |
 | --- | --- | --- |
-| 2026-10-26 | Le calcul de backtest quitte `core-backend` pour un worker Kafka dédié (`backtest-engine`, issu du renommage de `matching-engine`) ; le plan initial le gardait synchrone dans l’API. | `abcbb28`, [05](05-strategy-lab-mvp/) |
+| 2026-10-26 | Le calcul de backtest quitte `core-backend` pour un worker Kafka dédié (`backtest-engine`, issu du renommage de `matching-engine`) ; le plan initial le gardait synchrone dans l’API. | `abcbb28`, [05](v1-05-strategy-lab-mvp/) |
 | 2026-10-27 | Conventions d’architecture écrites dans des `AGENTS.md` par dossier ; `core-backend` devient la référence. | `a0e982d` |
-| 2026-10-28 | Les données de marché sortent dans `market-service`, appelé uniquement via le proxy de `core-backend`. | `5a3632d`, [06](06-market-service/) |
-| 2026-10-29 | Pivot : de la bourse simulée au laboratoire de portefeuille ; carnet d’ordres et matching engine deviennent un bonus. | `5f0890c`, [07](07-strategy-lab-cloture/) |
+| 2026-10-28 | Les données de marché sortent dans `market-service`, appelé uniquement via le proxy de `core-backend`. | `5a3632d`, [06](v1-06-market-service/) |
+| 2026-10-29 | Pivot : de la bourse simulée au laboratoire de portefeuille ; carnet d’ordres et matching engine deviennent un bonus. | `5f0890c`, [07](v1-07-strategy-lab-cloture/) |
 | 2026-10-30 | Messages Kafka compressés en GZIP (limite de 1 Mo du broker). | `e87fdcc` |
-| 2026-10-30 | Aide contextuelle ajoutée hors roadmap annuelle : chaque donnée calculée affichée porte une explication (à quoi elle sert, comment elle est calculée). | [09](09-aide-contextuelle/) |
+| 2026-10-30 | Aide contextuelle ajoutée hors roadmap annuelle : chaque donnée calculée affichée porte une explication (à quoi elle sert, comment elle est calculée). | [09](v1-09-aide-contextuelle/) |
 | 2026-11-03 | Cap « structureur » : la roadmap des mois 5 à 10 passe de l’optimisation et du reporting à la structuration (taux, obligations, options, produits structurés, term sheet). Optimisation, paper trading, notifications et profils de clients passent en COULD ; CI/CD, Kubernetes, Helm et GitOps (mois 11-12) sont conservés. | [README racine](../README.md#structuration--taux-options-et-produits-structurés) |
-| 2026-11-17 | Les notifications quittent le COULD : service dédié `notification-service` avec sa propre base (exception à « core-backend seul écrivain en base »), alimenté par `notification.requested` publié par core-backend, flux SSE ; les features 15 à 24 deviennent 16 à 25. | [15](15-notification-service/), `4373b83` |
-| 2026-11-18 | Une feature Monitoring prend le numéro 16 (page admin d'état des services, limitée aux statuts) ; les features 16 à 25 deviennent 17 à 26. Routes `/liveness` et `/readiness` sur les cinq services, qui remplacent `/health` ; Kubernetes (24) les consomme au lieu de les écrire. | [16](16-monitoring/) |
-| 2026-11-21 | Les correctifs hors feature ont leur dossier `roadmap/fix-NN-<slug>/`, numéroté à part ; `fix-01` à `fix-08` rétro-documentés, `fix-09` (navigation automatique) planifié après la feature 18. | [fix-09](fix-09-navigation-automatique/) |
-| 2026-11-25 | Deux features hors roadmap annuelle : 27 (portefeuille réel, saisie et import, analyse par les moteurs existants) et 28 (offres et abonnement, pour un lancement public). L'agrégateur de comptes (DSP2) est repoussé après elles ; la projection Monte Carlo n'est pas refaite (feature 14), elle s'appuie sur un backtest créé depuis le portefeuille. | [27](27-portefeuille-reel/), [28](28-offres-et-abonnement/) |
-| 2026-11-29 | Monnaie de base de l'utilisateur : nouveau service `fx-service` avec sa base `fx` (catalogue des monnaies seulement, taux lus en direct), Frankfurter seule source de change (Yahoo ne couvre pas toutes les monnaies) ; les calculs tournent dans la monnaie de base et un changement de monnaie recalcule les anciens résultats. Vue deux monnaies (F31) et backtest multi-monnaies (F32) dessinées, planifiées plus tard. | [29](29-fx-service/), [30](30-monnaie-de-base/) |
-| 2026-12-08 | Revue « client » : fix-11 et le Dashboard réel (31) passent en premier ; la connexion Google, Apple et passkey (32) et la synchronisation Powens (33, offre Pro) sont ajoutées ; la V2 est un jalon (fix-11, 31, 27, 32, 28, 33) avec l'ordre ci-dessus. Les pages Optimisation, Paper trading et Rapports quittent le menu tant qu'elles sont vides. | [fix-11](fix-11-honnetete-interface/), [31](31-dashboard-reel/), [32](32-connexion-sociale-passkey/), [33](33-synchronisation-powens/) |
-| 2026-12-08 | Deux features Pro ajoutées après la V2 : 34 (assistant IA qui propose des pistes d'optimisation à tester ; worker Kafka `ai-advisor`, jamais de recommandation d'achat ou de vente nominative, point juridique à valider) et 35 (serveur MCP sur core-backend, jeton personnel haché, lecture par défaut, un seul outil d'écriture). | [34](34-assistant-ia-conseils/), [35](35-serveur-mcp/) |
-| 2026-12-08 | Feature 36 : paiement à l'usage par crédits prépayés, prix unitaire unique (aucune remise de volume), débit atomique et idempotent, l'abonné Pro ne dépense rien ; la grille est conçue pour que Pro soit plus avantageux dès environ 9 € de crédits par mois. Prix et marges à mesurer en T-01. | [36](36-credits-paiement-usage/) |
-| 2026-12-08 | Crédits (36) : pas de remboursement des crédits non utilisés, expiration à 12 mois, sauf rétractation légale de 14 jours sans crédit consommé. Feature 37 : cadre légal européen, textes validés par un juriste, aucun traceur non essentiel. Feature 38 : plan de lancement, acquisition organique d'abord, publicité seulement après preuve économique, landing et liste d'attente immédiates. | [36](36-credits-paiement-usage/), [37](37-cadre-legal-europeen/), [38](38-lancement-et-acquisition/) |
-| 2026-12-09 | Promotion continue : on annonce chaque feature livrée (journal public, une publication par semaine) au lieu d'attendre un produit fini ; la liste d'attente et la landing démarrent avant la V2 ; ajout à la définition de terminé. | [38](38-lancement-et-acquisition/) |
-| 2026-12-09 | Feature 39 : fiscalité française (impôt simulé, jamais conseil fiscal) ; l'utilisateur déclare ses réglages dans Paramètres > Fiscalité ; engine pur, barème versionné et validé par un spécialiste, résultats nouveaux nullables. | [39](39-frais-et-fiscalite/) |
+| 2026-11-17 | Les notifications quittent le COULD : service dédié `notification-service` avec sa propre base (exception à « core-backend seul écrivain en base »), alimenté par `notification.requested` publié par core-backend, flux SSE ; les features 15 à 24 deviennent 16 à 25. | [15](v1-15-notification-service/), `4373b83` |
+| 2026-11-18 | Une feature Monitoring prend le numéro 16 (page admin d'état des services, limitée aux statuts) ; les features 16 à 25 deviennent 17 à 26. Routes `/liveness` et `/readiness` sur les cinq services, qui remplacent `/health` ; Kubernetes (24) les consomme au lieu de les écrire. | [16](v1-16-monitoring/) |
+| 2026-11-21 | Les correctifs hors feature ont leur dossier `roadmap/fix-NN-<slug>/`, numéroté à part ; `fix-01` à `fix-08` rétro-documentés, `fix-09` (navigation automatique) planifié après la feature 18. | [fix-09](v1-fix-09-navigation-automatique/) |
+| 2026-11-25 | Deux features hors roadmap annuelle : 27 (portefeuille réel, saisie et import, analyse par les moteurs existants) et 28 (offres et abonnement, pour un lancement public). L'agrégateur de comptes (DSP2) est repoussé après elles ; la projection Monte Carlo n'est pas refaite (feature 14), elle s'appuie sur un backtest créé depuis le portefeuille. | [27](v2-01-portefeuille-reel/), [28](v2-02-offres-et-abonnement/) |
+| 2026-11-29 | Monnaie de base de l'utilisateur : nouveau service `fx-service` avec sa base `fx` (catalogue des monnaies seulement, taux lus en direct), Frankfurter seule source de change (Yahoo ne couvre pas toutes les monnaies) ; les calculs tournent dans la monnaie de base et un changement de monnaie recalcule les anciens résultats. Vue deux monnaies (F31) et backtest multi-monnaies (F32) dessinées, planifiées plus tard. | [29](v2-03-fx-service/), [30](v2-04-monnaie-de-base/) |
+| 2026-12-08 | Revue « client » : fix-11 et le Dashboard réel (31) passent en premier ; la connexion Google, Apple et passkey (32) et la synchronisation Powens (33, offre Pro) sont ajoutées ; la V2 est un jalon (fix-11, 31, 27, 32, 28, 33) avec l'ordre ci-dessus. Les pages Optimisation, Paper trading et Rapports quittent le menu tant qu'elles sont vides. | [fix-11](v2-fix-01-honnetete-interface/), [31](v2-05-dashboard-reel/), [32](v2-06-connexion-sociale-passkey/), [33](v2-07-synchronisation-powens/) |
+| 2026-12-08 | Deux features Pro ajoutées après la V2 : 34 (assistant IA qui propose des pistes d'optimisation à tester ; worker Kafka `ai-advisor`, jamais de recommandation d'achat ou de vente nominative, point juridique à valider) et 35 (serveur MCP sur core-backend, jeton personnel haché, lecture par défaut, un seul outil d'écriture). | [34](v2-08-assistant-ia-conseils/), [35](v2-09-serveur-mcp/) |
+| 2026-12-08 | Feature 36 : paiement à l'usage par crédits prépayés, prix unitaire unique (aucune remise de volume), débit atomique et idempotent, l'abonné Pro ne dépense rien ; la grille est conçue pour que Pro soit plus avantageux dès environ 9 € de crédits par mois. Prix et marges à mesurer en T-01. | [36](v2-10-credits-paiement-usage/) |
+| 2026-12-08 | Crédits (36) : pas de remboursement des crédits non utilisés, expiration à 12 mois, sauf rétractation légale de 14 jours sans crédit consommé. Feature 37 : cadre légal européen, textes validés par un juriste, aucun traceur non essentiel. Feature 38 : plan de lancement, acquisition organique d'abord, publicité seulement après preuve économique, landing et liste d'attente immédiates. | [36](v2-10-credits-paiement-usage/), [37](v3-01-cadre-legal-europeen/), [38](v3-02-lancement-et-acquisition/) |
+| 2026-12-09 | Promotion continue : on annonce chaque feature livrée (journal public, une publication par semaine) au lieu d'attendre un produit fini ; la liste d'attente et la landing démarrent avant la V2 ; ajout à la définition de terminé. | [38](v3-02-lancement-et-acquisition/) |
+| 2026-12-09 | Feature 39 : fiscalité française (impôt simulé, jamais conseil fiscal) ; l'utilisateur déclare ses réglages dans Paramètres > Fiscalité ; engine pur, barème versionné et validé par un spécialiste, résultats nouveaux nullables. | [39](v3-03-frais-et-fiscalite/) |
 | 2026-12-09 | Nom de marque : **Azimut** (remplace « MarketFlow » dans toutes les maquettes). Maquettes du Dashboard (31) et de la sidebar (fix-11) **validées** : ces deux features peuvent être codées ; les autres maquettes restent proposées. |
 | 2026-12-09 | Résiliation et moyens de paiement : intégrés à la feature 28 (lot 6, T-13 à T-23, 89 points au total) au lieu d'une feature séparée ; écrans `59` à `59.5` dans la section Figma de la 28. Une offre payante ne s'ouvre pas sans résiliation simple. |
 | 2026-12-09 | Maquettes de la feature 28 (offres, légal, résiliation, moyens de paiement) **validées** ; elle peut être codée. Feature 45 ajoutée : tableau de bord administrateur (récap de l'application). |
+| 2026-12-11 | Numérotation par version : les features ne vont plus de 01 à 45 mais ont une suite par version (`V1-01` à `V1-26`, `V2-01` à `V2-10`, `V3-01` à `V3-09`), les correctifs aussi (`V1-fix-01` à `V1-fix-11`, `V2-fix-01`) ; dossiers `roadmap/v<V>-<NN>-<slug>/`. Feature flags (`V1-27`) ajoutée comme dernière feature de la V1, avant la V2 : flags globaux on/off déclarés dans le code, stockés dans core-backend, page d'administration. Écran de maintenance automatique livré (`V1-fix-11`, PR #38). | [V1-27](v1-27-feature-flags/), [V1-fix-11](v1-fix-11-ecran-maintenance/) |
 
 ## Conventions communes
 
@@ -214,7 +253,7 @@ S’appliquent à tous les dossiers ; les `TASKS.md` y renvoient au lieu de les 
 
 ### Correctifs `fix-NN`
 
-Un correctif ou un ajustement hors feature a son dossier `roadmap/fix-NN-<slug>/` (`README.md`, `US.md`, `TASKS.md`), numéroté **indépendamment** des features, dans l'ordre chronologique (`fix-01`, `fix-02`…). Dans l'index, il se place **juste après la feature livrée avant lui** (ligne `fix-NN`, colonnes Mois et PR à `—`). Les `fix-01` à `fix-08` ont été reconstitués a posteriori (2026-11-21) d'après `git log` : seuls les commits `fix(...)`, `ci:` correctifs sont classés ; le suivi `docs(roadmap)` et `docs(tech-debt)` n'y figure pas.
+Un correctif ou un ajustement hors feature a son dossier `roadmap/v<V>-fix-<NN>-<slug>/` (`README.md`, `US.md`, `TASKS.md`), numéroté **indépendamment** des features et par version, dans l'ordre chronologique (`v1-fix-01`, `v1-fix-02`…, `v2-fix-01`…). Dans l'index, il se place **juste après la feature livrée avant lui** (ligne `V<n>-fix-<NN>`, colonnes Mois et PR à `—`). Les `V1-fix-01` à `V1-fix-08` ont été reconstitués a posteriori (2026-11-21) d'après `git log` : seuls les commits `fix(...)`, `ci:` correctifs sont classés ; le suivi `docs(roadmap)` et `docs(tech-debt)` n'y figure pas.
 
 ### Statuts
 
@@ -253,4 +292,4 @@ Chaque tâche, en plus de ses propres critères :
 - `API.md` / `COMPONENTS.md` à jour pour toute route ou tout composant catalogué créé ou modifié.
 - Changement de contrat : producteur et consommateur mis à jour dans le même diff, services concernés redémarrés.
 - Champ numérique ajouté au contrat : unité documentée en commentaire.
-- **À la clôture d'une feature visible par l'utilisateur** : une entrée du journal public « Nouveautés » (feature 38, T-13) avec date, bénéfice en une phrase et capture, et l'annonce correspondante dans les canaux ouverts.
+- **À la clôture d'une feature visible par l'utilisateur** : une entrée du journal public « Nouveautés » (V3-02, T-13) avec date, bénéfice en une phrase et capture, et l'annonce correspondante dans les canaux ouverts.
