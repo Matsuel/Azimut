@@ -7,6 +7,10 @@
         "retry": "Retry",
         "error": "Something went wrong."
     },
+    "maintenance": {
+        "title": "Under maintenance",
+        "description": "Azimut is temporarily unavailable. This page recovers on its own as soon as the service is back."
+    },
     "errors": {
         "generic": "Something went wrong. Try again in a moment.",
         "UNAUTHORIZED": "Your session has expired. Sign in again.",

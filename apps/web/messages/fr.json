@@ -7,6 +7,10 @@
         "retry": "Réessayer",
         "error": "Une erreur est survenue."
     },
+    "maintenance": {
+        "title": "Maintenance en cours",
+        "description": "Azimut est momentanément indisponible. La page se rétablit toute seule dès que le service revient."
+    },
     "errors": {
         "generic": "Une erreur est survenue. Réessayez dans un instant.",
         "UNAUTHORIZED": "Votre session a expiré. Reconnectez-vous.",

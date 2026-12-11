@@ -168,6 +168,12 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
   - [`features/market/constants.ts`](src/features/market/COMPONENTS.md#featuresmarketconstantsts) : exports `MARKET_CURRENCY`, `MIN_SEARCH_LENGTH`, `periods`
   - [`features/market/column.tsx`](src/features/market/COMPONENTS.md#featuresmarketcolumntsx) : exports `useMarketColumns()`
   - [`features/market/types.ts`](src/features/market/COMPONENTS.md#featuresmarkettypests) : exports `Period`, `MarketAsset`, `MarketHistory`, `MarketData`
+- [`features/maintenance`](src/features/maintenance/COMPONENTS.md)
+  - [MaintenanceGuard](src/features/maintenance/COMPONENTS.md#maintenanceguard) : écran de maintenance automatique quand le serveur ne répond plus
+  - [`features/maintenance/api.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenanceapits) : exports `checkHealth`
+  - [`features/maintenance/hook.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenancehookts) : exports `useServerDown`
+  - [`features/maintenance/backend-health.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenancebackend-healthts) : exports `isBackendReady`, `HEALTH_CACHE_MS`, `HEALTH_DOWN_CACHE_MS`, `resetBackendHealth`
+  - [`features/maintenance/constants.ts`](src/features/maintenance/COMPONENTS.md#featuresmaintenanceconstantsts) : exports `HEALTH_REFRESH_MS`, `HEALTH_DOWN_REFRESH_MS`
 - [`features/monitoring`](src/features/monitoring/COMPONENTS.md)
   - [MonitoringOverview](src/features/monitoring/COMPONENTS.md#monitoringoverview) : écran Monitoring (maquette 09 F16, route `routes.monitoring`) et ses états
   - [MonitoringStats](src/features/monitoring/COMPONENTS.md#monitoringstats) : quatre cartes disponibles, dégradés, hors ligne, intervalle

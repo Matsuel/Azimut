@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
 import { ThemeProvider } from "next-themes"
+import { MaintenanceGuard } from "@/features/maintenance/maintenance-guard"
 import { cn } from "@/lib/utils"
 import { QueryProvider } from "@/provider/query"
 import "./globals.css"
@@ -29,7 +30,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <body className="flex min-h-full flex-col">
                 <NextIntlClientProvider>
                     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-                        <QueryProvider>{children}</QueryProvider>
+                        <QueryProvider>
+                            <MaintenanceGuard>{children}</MaintenanceGuard>
+                        </QueryProvider>
                     </ThemeProvider>
                 </NextIntlClientProvider>
             </body>
