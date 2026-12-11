@@ -5,7 +5,10 @@
 # Contexte = racine du dépôt : les services importent `packages/*`, du TypeScript source que Bun exécute tel quel (pas de build).
 ARG BUN_VERSION=1.4.2
 
-FROM oven/bun:${BUN_VERSION} AS build
+# `--platform=$BUILDPLATFORM` : les étapes qui exécutent quelque chose (`bun install`, `prisma generate`) tournent sur la plateforme du runner, jamais
+# émulées (Bun plante sous QEMU). Les dépendances sont du JavaScript : le résultat vaut pour amd64 comme pour arm64, et les étapes finales
+# (`migrate`, `runtime`), qui ne font que copier, sont les seules à dépendre de la plateforme visée.
+FROM --platform=$BUILDPLATFORM oven/bun:${BUN_VERSION} AS build
 ARG APP
 WORKDIR /repo
 
@@ -30,10 +33,14 @@ RUN rm -rf node_modules && bun install --frozen-lockfile --production --omit=pee
 
 # Image de migration (core-backend et notification-service) : garde la CLI Prisma et les migrations, que `runtime` n'a pas.
 # docker build --build-arg APP=core-backend --target migrate -t azimut-core-backend-migrate . ; lancée par le Job de deploy/charts/<service>/templates/migrate-job.yaml
-FROM build AS migrate
+FROM build AS migrate-deps
 ARG APP
 # Sans les dépendances « peer » : TypeScript 7 (compilateur en Go) n'est pas utile à `prisma migrate deploy` et apportait les failles de la bibliothèque standard Go
 RUN rm -rf node_modules && bun install --frozen-lockfile --omit=peer --filter "./apps/${APP}"
+
+FROM oven/bun:${BUN_VERSION} AS migrate
+ARG APP
+COPY --from=migrate-deps --chown=bun:bun /repo /repo
 WORKDIR /repo/apps/${APP}
 USER bun
 CMD ["bun", "--bun", "run", "db:deploy"]

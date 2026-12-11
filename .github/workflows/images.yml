@@ -3,10 +3,10 @@ name: Images
 # PR vers develop : build et test des images, sans publication (un Dockerfile cassé échoue avant le merge).
 # Push sur develop ou main : mêmes étapes, puis publication sur GHCR, taguée par le SHA du commit.
 #
-# Une seule architecture : arm64. La seule cible est le cluster kind local d'un Mac Apple Silicon (aucun cloud, V1-24 D1) ; construire
-# aussi l'amd64 doublait le temps de CI pour une plateforme que rien ne tire. Le runner est natif (`ubuntu-24.04-arm`, gratuit pour un
-# dépôt public) : pas d'émulation QEMU, sur laquelle Bun plante. Pour viser une autre plateforme (serveur amd64), changer `runs-on` et
-# `platforms` ci-dessous ; pour les deux, voir l'historique de ce fichier (matrice par architecture et job `manifest`).
+# Une seule construction par image, pour linux/amd64 et linux/arm64 (Mac, serveur Linux, Docker Desktop sous Windows). Le Dockerfile exécute
+# ses RUN sur la plateforme du runner (`--platform=$BUILDPLATFORM`) : pas d'émulation QEMU (Bun y plante), pas de matrice par architecture
+# ni de job `manifest`. Le test et Trivy portent sur l'amd64 chargé dans le démon ; l'arm64 est construit ensuite (couches en cache) et
+# publié dans le même manifest.
 #
 # Rien à construire sans changement qui entre dans une image : un commit qui ne touche que la documentation, les tests, la roadmap ou
 # deploy/ ne lance pas ce workflow (donc ni publication, ni nouveau tag dev, ni redéploiement). Les tags du déploiement restent alors
@@ -117,7 +117,7 @@ jobs:
     name: build (${{ matrix.image.app }}${{ matrix.image.suffix }})
     needs: plan
     if: needs.plan.outputs.build != '[]'
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -141,7 +141,7 @@ jobs:
           context: .
           file: ${{ matrix.image.file }}
           target: ${{ matrix.image.target }}
-          platforms: linux/arm64
+          platforms: linux/amd64
           build-args: |
             APP=${{ matrix.image.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
@@ -195,20 +195,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Publication : le tag SHA est posé directement. Couches déjà en cache : la publication reconstruit la même image sans la recalculer.
-      - name: Publication
-        if: github.event_name == 'push'
+      # Les deux plateformes, un seul manifest. Sur PR, la même construction a lieu sans publier : elle prouve que le Dockerfile tient en arm64.
+      # Couches déjà en cache (étapes `BUILDPLATFORM` communes aux deux cibles) : seule l'étape finale (COPY) est refaite.
+      - name: Construction multi-plateforme
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ matrix.image.file }}
           target: ${{ matrix.image.target }}
-          platforms: linux/arm64
+          platforms: linux/amd64,linux/arm64
           build-args: |
             APP=${{ matrix.image.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
-          push: true
+          push: ${{ github.event_name == 'push' }}
           cache-from: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}
 
   # Image inchangée : le nouveau tag SHA désigne l'image déjà publiée pour le commit précédent (copie du manifest, quelques secondes)

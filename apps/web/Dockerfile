@@ -7,7 +7,8 @@
 # une image web correspond à une URL d'API. Un environnement avec une autre URL a sa propre image.
 ARG BUN_VERSION=1.4.2
 
-FROM oven/bun:${BUN_VERSION} AS build
+# Exécuté sur la plateforme du runner (pas d'émulation QEMU : Bun y plante) ; `runtime`, qui ne fait que copier, est construit pour chaque cible
+FROM --platform=$BUILDPLATFORM oven/bun:${BUN_VERSION} AS build
 WORKDIR /repo
 
 COPY package.json bun.lock ./
