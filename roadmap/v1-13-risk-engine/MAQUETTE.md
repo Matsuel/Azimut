@@ -1,6 +1,6 @@
 # V1-13 · Risk Engine — description de la maquette
 
-> Source : Figma `Trading` (clé `DmpvF0SdUJGCBfA6GsdErm`), section `Feature 13 · Risk Engine (33)` (node `454:12125`). Cadre `33 · Risque` (node `454:12126`, 1440 × 1141) et copie `13 · Résultat d’un backtest · à modifier (F13)` (node `497:16476`, 1440 × 1855). Lue le 2026-11-13 d'après la capture et le contexte de design du cadre ; les libellés sont recopiés tels quels (espaces et signe moins `−` U+2212 compris). Les nombres sont ceux de la maquette : un exemple, pas une règle.
+> Source : Figma `Trading` (clé `DmpvF0SdUJGCBfA6GsdErm`), section `V1-13 · Risk Engine (33)` (node `454:12125`). Cadre `33 · Risque` (node `454:12126`, 1440 × 1141) et copie `13 · Résultat d’un backtest · à modifier (F13)` (node `497:16476`, 1440 × 1855). Lue le 2026-11-13 d'après la capture et le contexte de design du cadre ; les libellés sont recopiés tels quels (espaces et signe moins `−` U+2212 compris). Les nombres sont ceux de la maquette : un exemple, pas une règle.
 
 ## Mises à jour du 2026-11-15 (codage)
 

@@ -5,7 +5,7 @@
 - **Période** : 2026-11-24 → 2026-11-24
 - **Branche / PR** : `feat/parametres-profil`
 - **Points** : 46 (MUST 29, SHOULD 17) — réalisés 46
-- **Maquettes** (section Figma « Fix 10 · Paramètres : profil, notifications, réinitialisation (43–46) », `681:15865`) : `06 · Profil · à modifier (fix-10)` (`681:15866`), `06.1 · Notifications · à modifier (fix-10)` (`681:15933`), `06.2 · Apparence · à modifier (fix-10)` (`681:16004`), `06.3 · Réinitialiser mes données (dialog)` (`681:16073`) — dessinées et validées le 2026-11-24
+- **Maquettes** (section Figma « V1-fix-10 · Paramètres : profil, notifications, réinitialisation (43–46) », `681:15865`) : `06 · Profil · à modifier (fix-10)` (`681:15866`), `06.1 · Notifications · à modifier (fix-10)` (`681:15933`), `06.2 · Apparence · à modifier (fix-10)` (`681:16004`), `06.3 · Réinitialiser mes données (dialog)` (`681:16073`) — dessinées et validées le 2026-11-24
 - **Écrans modifiés** : `06 · Paramètres · Profil` (`18:2065`, copie V1-fix-09 `655:15884`) : sans « Changer la photo », e-mail en lecture seule, onglet Portefeuille grisé, sans cartes « Portefeuille virtuel » et « Apparence » (elles ont leur onglet), carte « Données » avec « Réinitialiser mes données » — dessiné dans la copie `681:15866` ; `06.1 · Paramètres · Notifications` (`129:2775`) : deux catégories (Backtests, Risque) au lieu de quatre types, sans carte « Canaux de réception » — dessiné dans la copie `681:15933` ; `06.2 · Paramètres · Apparence` (`550:13954`) : barre d'onglets avec Portefeuille grisé — dessiné dans la copie `681:16004` ; `29.1 · Réinitialiser le portefeuille (dialog)` (`130:2907`) : remplacé par `06.3` (`681:16073`)
 
 ## Objectif

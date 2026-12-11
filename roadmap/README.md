@@ -15,7 +15,7 @@ Les features ne portent plus un numéro unique de 01 à 45 : chaque version a sa
 - **V2** = du produit utilisable par un client : anciennes features 27 à 36 (portefeuille réel, offres, change, Dashboard, connexion sociale, Powens, IA, MCP, crédits) et l'ancien `fix-11` (`V2-fix-01`).
 - **V3** = le reste : anciennes features 37 à 45 (cadre légal, lancement, fiscalité, parrainage, administration, logs, audit, favoris, tableau de bord administrateur).
 - Dossier `roadmap/v<V>-<NN>-<slug>/` (`v2-fix-<NN>-<slug>` pour un correctif), écrit `V1-16`, `V2-05`, `V1-fix-04` dans les textes. Nouvelle feature : numéro suivant de la version courante ; une feature qui change de version prend un nouveau numéro et l'ancien est noté dans le journal.
-- Les noms de cadres Figma (`F31`, `F37`…), les `node-id` et les numéros d'écran (05.4, 47.3…) **ne changent pas** : la table ci-dessous fait le lien. Les passages datés de ce fichier (journal, notes) gardent les numéros de leur époque.
+- Les **sections** Figma de la page 1 portent leur nouvel identifiant (`V1-16 · Monitoring (09)`, `V2-05 + V2-fix-01 · Dashboard réel et menu`…, 2026-12-11). Les noms de **cadres** Figma (`F31`, `F37`…), les `node-id` et les numéros d'écran (05.4, 47.3…) **ne changent pas** : la table ci-dessous fait le lien. Les passages datés de ce fichier (journal, notes) gardent les numéros de leur époque.
 
 | Ancien | Nouveau | Ancien | Nouveau | Ancien | Nouveau |
 | --- | --- | --- | --- | --- | --- |

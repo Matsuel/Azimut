@@ -5,7 +5,7 @@
 - **Période** : 2026-12-11
 - **Branche / PR** : `fix/12-ecran-maintenance` · PR #38
 - **Points** : 8 (MUST 8) — estimés a posteriori
-- **Maquettes** : `21 · fix-12 · Écran de maintenance (61)` (section Figma `870:35102`) : cadre clair `870:35103`, cadre sombre `870:35111` — **proposées**, pas encore validées (retouche demandée explicitement, écart noté : le code est livré avant la validation)
+- **Maquettes** : `V1-fix-11 · Écran de maintenance (61)` (section Figma `870:35102`) : cadre clair `870:35103`, cadre sombre `870:35111` — **proposées**, pas encore validées (retouche demandée explicitement, écart noté : le code est livré avant la validation)
 - **Écrans modifiés** : aucun écran existant ; l'écran de maintenance recouvre n'importe quelle page quand le serveur ne répond plus
 - **Dépend de** : V1-16 (sondes `/readiness` de core-backend)
 

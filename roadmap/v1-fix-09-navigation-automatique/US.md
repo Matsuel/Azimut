@@ -1,6 +1,6 @@
 # V1-fix-09 · Navigation automatique et pages d'index de section — User stories
 
-> Sources : demande du 2026-11-21, maquettes `41`, `41.1`, `42` (Figma `Trading`, section « Fix 09 · Navigation automatique (41–42) »), validées le 21/11/2026.
+> Sources : demande du 2026-11-21, maquettes `41`, `41.1`, `42` (Figma `Trading`, section « V1-fix-09 · Navigation automatique (41–42) »), validées le 21/11/2026.
 
 ## Point de départ
 

@@ -1,7 +1,7 @@
 # V1-09 · Aide contextuelle sur les données — User stories
 
 > Source : demande utilisateur du 2026-10-30 (« je me perds » dans les données du résultat d’un backtest), hors « Roadmap annuelle ». Objectif pédagogique n° 1 du `README.md` : « implémenter **et expliquer** les concepts de gestion de portefeuille ».
-> Maquettes Figma (fichier `Trading`, section « Feature 09 · Aide contextuelle (15) ») : `15 · Aide sur une donnée (sheet)` (`341:6986`), validée le 01/11/2026 ; `15.1 · Déclencheur de l’aide · libellés soulignés` (`391:9918`), validée le 01/11/2026.
+> Maquettes Figma (fichier `Trading`, section « V1-09 · Aide contextuelle (15) ») : `15 · Aide sur une donnée (sheet)` (`341:6986`), validée le 01/11/2026 ; `15.1 · Déclencheur de l’aide · libellés soulignés` (`391:9918`), validée le 01/11/2026.
 
 ## Point de départ
 

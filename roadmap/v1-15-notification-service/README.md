@@ -5,7 +5,7 @@
 - **Période** : 2026-11-17 → 2026-11-18
 - **Branche / PR** : `feat/notification-service` — PR à ouvrir (branche poussée)
 - **Points** : 46 (MUST 46, SHOULD 0) — prévus, réalisés identiques
-- **Maquettes** : `22 · Notifications` (node `303:6483`) et `22.1 · Toaster (notification reçue sur une autre page)` (node `303:7236`), section Figma `Feature 15 · Notifications (22)` (node `578:14658`). Réduites le 2026-11-17 au périmètre de la feature (voir « Écrans modifiés »)
+- **Maquettes** : `22 · Notifications` (node `303:6483`) et `22.1 · Toaster (notification reçue sur une autre page)` (node `303:7236`), section Figma `V1-15 · Notifications (22)` (node `578:14658`). Réduites le 2026-11-17 au périmètre de la feature (voir « Écrans modifiés »)
 - **Écrans modifiés** : aucun. Le compteur de la sidebar est déjà dessiné sur les écrans (`Notifications` + badge) ; il n'est branché qu'au codage (T-12). Les cadres 22 et 22.1 sont des écrans neufs, retouchés en place : sans « Optimisation terminée », « Versement exécuté », « Rapport T3 disponible », sans onglets « Paper trading » et « Rapports », sans bouton « Préférences » ; 4 notifications, 2 non lues
 - **Dépend de** : V1-13 (contrainte de risque), V1-14 (projection). Les 4 types de notification viennent des backtests, du risque et de la projection : aucun autre prérequis.
 

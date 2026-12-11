@@ -1,6 +1,6 @@
 # V1-fix-11 · Écran de maintenance automatique — User stories
 
-> Sources : demande de l'utilisateur du 2026-12-11, maquette `21 · fix-12 · Écran de maintenance (61)` (`870:35103` clair, `870:35111` sombre, proposées).
+> Sources : demande de l'utilisateur du 2026-12-11, maquette `V1-fix-11 · Écran de maintenance (61)` (`870:35103` clair, `870:35111` sombre, proposées).
 
 ## Point de départ
 
