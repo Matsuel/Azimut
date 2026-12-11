@@ -1,6 +1,6 @@
 # Catalogue web : `features/monitoring`
 
-Page Monitoring (feature 16, maquettes `09 · Monitoring · à modifier (F16)`, chargement et erreur), réservée aux administrateurs (groupe `(admin)`). Toutes les valeurs viennent de `GET /api/admin/monitoring/services` : état, dépendances, latence et date de chaque contrôle, synthèse. Le web ne compte rien et n'interprète aucune sonde ; il formate la latence, l'ancienneté du contrôle et l'intervalle. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Page Monitoring (V1-16, maquettes `09 · Monitoring · à modifier (F16)`, chargement et erreur), réservée aux administrateurs (groupe `(admin)`). Toutes les valeurs viennent de `GET /api/admin/monitoring/services` : état, dépendances, latence et date de chaque contrôle, synthèse. Le web ne compte rien et n'interprète aucune sonde ; il formate la latence, l'ancienneté du contrôle et l'intervalle. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### MonitoringOverview
 

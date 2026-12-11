@@ -154,7 +154,7 @@ const guaranteedResult = {
     participation: 0.67,
 }
 
-test("stress et performance (F22) : optionnels, un résultat antérieur reste valide", () => {
+test("stress et performance (V1-22) : optionnels, un résultat antérieur reste valide", () => {
     expect(structuredResultSchema.safeParse(guaranteedResult).success).toBe(true)
     expect(structuredResultSchema.safeParse({ ...guaranteedResult, stress, performance }).success).toBe(true)
 })

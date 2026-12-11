@@ -58,7 +58,7 @@ Dans l'ordre, depuis la racine du dépôt. Chaque étape est sans risque à rela
 
 Argo CD a aussi une interface : `kubectl -n argocd port-forward svc/argocd-server 8080:443`, puis `https://localhost:8080` (utilisateur `admin`, mot de passe : `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`).
 
-> **Première installation** : les images `*-migrate` (migrations) n'existent qu'après la fusion de la feature 24 dans `develop` et le passage de la CI. Avant, `core-backend` et `notification-service` restent bloqués sur leur Job de migration (`ImagePullBackOff`) : c'est normal, mets à jour les tags (section suivante) avec le SHA publié après la fusion.
+> **Première installation** : les images `*-migrate` (migrations) n'existent qu'après la fusion de V1-24 dans `develop` et le passage de la CI. Avant, `core-backend` et `notification-service` restent bloqués sur leur Job de migration (`ImagePullBackOff`) : c'est normal, mets à jour les tags (section suivante) avec le SHA publié après la fusion.
 
 ## Mettre à jour
 

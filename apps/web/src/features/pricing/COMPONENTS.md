@@ -1,6 +1,6 @@
 # Catalogue web : `features/pricing`
 
-Pages Taux et obligations (feature 17, maquette `35 · Taux et obligations`) et Options (feature 18, maquette `36 · Calculateur d'option`). La courbe vient de `GET /api/market/rates` (lue chez Yahoo par market-service), le prix et les durations de `POST` puis `GET /api/pricing/:id` (calculés par backtest-engine, stockés par core-backend) : le web convertit les ratios en pourcentages, regroupe les échéances sans flux pour l'affichage et ne calcule rien d'autre. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Pages Taux et obligations (V1-17, maquette `35 · Taux et obligations`) et Options (V1-18, maquette `36 · Calculateur d'option`). La courbe vient de `GET /api/market/rates` (lue chez Yahoo par market-service), le prix et les durations de `POST` puis `GET /api/pricing/:id` (calculés par backtest-engine, stockés par core-backend) : le web convertit les ratios en pourcentages, regroupe les échéances sans flux pour l'affichage et ne calcule rien d'autre. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### RatesPage
 

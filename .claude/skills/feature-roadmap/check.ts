@@ -1,9 +1,9 @@
-// Contrôle d'un dossier roadmap/<NN>-<slug> : bun .claude/skills/feature-roadmap/check.ts roadmap/<NN>-<slug>
+// Contrôle d'un dossier roadmap/v<V>-<NN>-<slug> : bun .claude/skills/feature-roadmap/check.ts roadmap/v<V>-<NN>-<slug>
 import { join } from "node:path";
 
 const dir = Bun.argv[2];
 if (!dir) {
-    console.error("Usage : bun .claude/skills/feature-roadmap/check.ts roadmap/<NN>-<slug>");
+    console.error("Usage : bun .claude/skills/feature-roadmap/check.ts roadmap/v<V>-<NN>-<slug>");
     process.exit(2);
 }
 

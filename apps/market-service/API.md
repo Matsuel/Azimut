@@ -186,7 +186,7 @@ Catalogue des routes internes de market-service (port 8001, données yahoo-finan
   ```
 - **Erreurs** : `400 { "code": "INVALID_QUERY", "issues": [ZodIssue] }` → `symbols` absent, moins de 2 ou plus de 5 symboles, doublon ; `404 { "code": "SYMBOL_NOT_FOUND" }` → symbole inconnu ou sans cours ; `502 { "code": "INSUFFICIENT_HISTORY", "symbols": [...], "minReturns": 60 }` → moins de `BASKET_CORRELATION_MIN_RETURNS` (60) rendements communs ou série plate : aucune corrélation n'est inventée ; `500` → erreur yahoo-finance2.
 - **Effets** : aucun (lecture yahoo-finance2 : `quote` et `chart` 1 an par symbole).
-- **Appelant** : aucun pour l'instant (lot 5a de la feature 21 : le web le lira pour préremplir un produit structuré sur panier).
+- **Appelant** : aucun pour l'instant (lot 5a de V1-21 : le web le lira pour préremplir un produit structuré sur panier).
 - **Source** : `routes/market/market.routes.ts`, `controller/market.controller.ts` (`getBasketInputs`), `services/market.service.ts` (`getBasketInputs`), `repositories/market.repository.ts` (`getOptionInputs`, `getDailyCloses`), `returnsCorrelation` de `@azimut/utils`.
 
 ### GET /api/market/options

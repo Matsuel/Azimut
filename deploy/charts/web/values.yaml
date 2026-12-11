@@ -12,7 +12,7 @@ replicas: 1
 port: 3000
 portEnvName: PORT
 
-# Routes de sondes (feature 16) ; le web, qui n'en expose pas, utilise `/`
+# Routes de sondes (V1-16) ; le web, qui n'en expose pas, utilise `/`
 probes:
   liveness: /
   readiness: /

@@ -12,7 +12,7 @@ replicas: 1
 port: 8004
 portEnvName: HEALTH_PORT
 
-# Routes de sondes (feature 16)
+# Routes de sondes (V1-16)
 probes:
   liveness: /liveness
   readiness: /readiness

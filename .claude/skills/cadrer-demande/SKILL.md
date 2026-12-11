@@ -32,7 +32,7 @@ Terminé quand la ligne de cadrage est écrite, ou que les questions bloquantes 
 | Bug / comportement faux | attendu vs observé, où (écran, route, taille d'écran), message d'erreur ou log | `diagnosing-bugs`, puis `verifier-rendu` quand l'écart est visuel (couleur, espacement, débordement) |
 | Erreur collée (stack, log, `Error Type`, sortie de commande en échec), même sans phrase autour | — (l'erreur suffit ; demande l'action qui l'a produite seulement si elle ne se déduit pas du fil) | `diagnosing-bugs` |
 | Responsive | écran, largeur où ça casse, attendu (maquette ou description) | `figma-ecran` si maquette, sinon `diagnosing-bugs` |
-| Feature planifiée (« commence / continue / termine la feature N », « lance T-xx ») dans un projet dont le dossier `roadmap/<NN>-*/` existe | numéro de la feature | skill projet `implementer-feature` s'il existe |
+| Feature planifiée (« commence / continue / termine la feature V2-05 », « lance T-xx ») dans un projet dont le dossier `roadmap/v<V>-<NN>-*/` existe | identifiant de la feature (`V2-05`) | skill projet `implementer-feature` s'il existe |
 | Nouvelle feature | ce que l'utilisateur obtient, périmètre (front/back/service), critère de fin | `grilling` si flou, puis `tdd` ou `superpowers:writing-plans` |
 | Ticket Jira | clé du ticket | `ticket-jira` |
 | Retours de PR | numéro ou branche de la PR | `retours-pr` |

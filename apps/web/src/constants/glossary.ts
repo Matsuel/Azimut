@@ -1,7 +1,7 @@
 /**
- * Source d'une donnée expliquée par `InfoHint` (feature 09, D3). Les textes (titre, à quoi ça sert, calcul, formule,
+ * Source d'une donnée expliquée par `InfoHint` (V1-09, D3). Les textes (titre, à quoi ça sert, calcul, formule,
  * unité, lecture) ne sont pas ici : ils vivent dans `messages/fr.json` et `messages/en.json`, namespace
- * `glossary.<clé>.<champ>` (feature 10, T-09).
+ * `glossary.<clé>.<champ>` (V1-10, T-09).
  * `source` cite le fichier et le symbole qui calculent la donnée : relire les textes contre ce code quand le calcul change.
  */
 export type GlossaryEntry = {
@@ -30,33 +30,33 @@ const MONITORING_SERVICE = "apps/core-backend/services/monitoring.service.ts"
  * langue dans `glossary.shared` et insérés par `InfoHint` (`{moneyUnit}`, `{marketMoneyUnit}`, `{twr}`).
  */
 export const GLOSSARY = {
-    // Risque d'un backtest (feature 13)
+    // Risque d'un backtest (V1-13)
     riskVolatility: { source: `${RISK_ENGINE} · computeRisk (volatility, assets.volatility)` },
     valueAtRisk: { source: `${RISK_UTILS} · historicalVar (var95)` },
     expectedShortfall: { source: `${RISK_UTILS} · historicalVar (cvar95)` },
     concentration: { source: `${RISK_ENGINE} · computeRisk (hhi, effectiveAssets, maxWeight)` },
     correlation: { source: `${RISK_UTILS} · correlationMatrix` },
     riskContribution: { source: `${RISK_UTILS} · riskContributions` },
-    // Projection Monte Carlo (feature 14)
+    // Projection Monte Carlo (V1-14)
     projectionPercentile: { source: `${PROJECTION_ENGINE} · computeProjection (points, years)` },
     projectionLossProbability: { source: `${PROJECTION_ENGINE} · computeProjection (years.lossProbability)` },
-    // Taux et obligations (feature 17)
+    // Taux et obligations (V1-17)
     bondPrice: { source: `${BONDS} · priceBond (price)` },
     macaulayDuration: { source: `${BONDS} · priceBond (macaulayDuration)` },
     modifiedDuration: { source: `${BONDS} · priceBond (modifiedDuration, priceChangeOnRatePlusOnePoint)` },
     discountFactor: { source: `${BONDS} · priceBond (flows.discountFactor)` },
     interpolatedRate: { source: `${BONDS} · interpolateRate (rate)` },
-    // Options vanilles (feature 18)
+    // Options vanilles (V1-18)
     optionPrice: { source: `${OPTIONS} · priceOption (call.price, put.price, timeValue)` },
     optionBreakEven: { source: `${OPTIONS} · priceOption (breakEven)` },
     callPutParity: { source: `${OPTIONS} · priceOption (callMinusPut, parityRight, parityGap)` },
     optionVolatility: { source: `${OPTION_INPUTS} · historicalVolatility` },
-    // Grecques, volatilité implicite et smile (feature 19)
+    // Grecques, volatilité implicite et smile (V1-19)
     impliedVolatility: { source: `${OPTIONS} · impliedVolatility` },
     historicalVolatility30: { source: `${OPTION_CHAIN} · analyseChain (historicalVolatility, volatilityPremium)` },
     volatilitySmile: { source: `${OPTION_CHAIN} · analyseChain (smile)` },
     quoteFilter: { source: `${OPTION_CHAIN} · analyseChain (contractsKept, discarded)` },
-    // Pricing Monte Carlo (feature 20)
+    // Pricing Monte Carlo (V1-20)
     monteCarloPrice: { source: `${OPTIONS_MC} · priceOptionMonteCarlo (vanilla.price)` },
     standardError: { source: `${OPTIONS_MC} · PayoffStats.estimate (standardError)` },
     barrierOption: { source: `${OPTIONS_MC} · priceOptionMonteCarlo (knockOut, knockIn)` },
@@ -190,7 +190,7 @@ export const GLOSSARY = {
     trend: { source: `${MARKET_REPOSITORY} · getAssets (history)` },
     priceChart: { source: `${MARKET_REPOSITORY} · getDetails` },
 
-    // Monitoring (feature 16)
+    // Monitoring (V1-16)
     serviceState: { source: `${MONITORING_SERVICE} · MonitoringService.toStatus, down (state), getServices (summary)` },
     probeLatency: { source: `${MONITORING_SERVICE} · MonitoringService.probe (latencyMs)` },
 } satisfies Record<string, GlossaryEntry>

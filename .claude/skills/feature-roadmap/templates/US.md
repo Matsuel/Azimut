@@ -1,4 +1,4 @@
-# <NN> · <Titre> — User stories
+# V<v>-<NN> · <Titre> — User stories
 
 > Sources : <ligne de roadmap>, maquettes `<…>`, <plan d’époque ou commits pour une rétro>.
 

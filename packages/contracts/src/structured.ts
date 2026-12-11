@@ -206,7 +206,7 @@ export const structuredRiskSchema = z.object({
     netMarginRatio: z.number(),
 });
 
-// Scénarios de stress (F22 D1) : un choc à la fois, conditions offertes fixes ; l'ordre est celui de l'écran
+// Scénarios de stress (V1-22 D1) : un choc à la fois, conditions offertes fixes ; l'ordre est celui de l'écran
 export const STRUCTURED_STRESS_IDS = ["MARKET", "VOLATILITY", "RATE", "TIME"] as const;
 // OK : le choc est repricé ; UNAVAILABLE : il n'a pas de sens pour ce produit (+1 an écoulé avec une échéance d'un an ou moins), jamais une erreur
 export const STRUCTURED_STRESS_STATUSES = ["OK", "UNAVAILABLE"] as const;
@@ -233,7 +233,7 @@ export const structuredStressSchema = z.object({
     scenarios: z.array(structuredStressRowSchema).length(STRUCTURED_STRESS_IDS.length),
 });
 
-// Scénarios de performance à l'échéance (F22 D4) : niveau final du sous-jacent, fixe
+// Scénarios de performance à l'échéance (V1-22 D4) : niveau final du sous-jacent, fixe
 export const STRUCTURED_PERFORMANCE_IDS = ["UNFAVORABLE", "NEUTRAL", "FAVORABLE"] as const;
 
 export const structuredPerformanceRowSchema = z.object({
@@ -302,9 +302,9 @@ const commonResult = {
     // Ratio annuel composé : taux d'actualisation du zéro-coupon, taux + spread de financement (D17, D34) ; absent d'un résultat antérieur
     discountRate: z.number().optional(),
     // Compromis marge · coupon (D33), trié par marge croissante ; présent seulement avec une marge cible
-    tradeOff: z.array(structuredTradeOffRowSchema).optional(),    // Stress de produit (F22 D3) ; absent d'un résultat antérieur : l'écran affiche un tiret
+    tradeOff: z.array(structuredTradeOffRowSchema).optional(),    // Stress de produit (V1-22 D3) ; absent d'un résultat antérieur : l'écran affiche un tiret
     stress: structuredStressSchema.optional(),
-    // Scénarios de performance à l'échéance (F22 D4), du plus défavorable au plus favorable ; absent d'un résultat antérieur
+    // Scénarios de performance à l'échéance (V1-22 D4), du plus défavorable au plus favorable ; absent d'un résultat antérieur
     performance: z.array(structuredPerformanceRowSchema).length(STRUCTURED_PERFORMANCE_IDS.length).optional(),
 };
 
@@ -525,7 +525,7 @@ export type StructuredRevaluation = z.infer<typeof structuredRevaluationSchema>;
 export type StructuredSnapshot = z.infer<typeof structuredSnapshotSchema>;
 export type StructuredProductDto = z.infer<typeof structuredProductSchema>;
 
-// Risques à connaître d'une term sheet (F22 D7) : des codes, le web écrit les phrases ; les valeurs chiffrées sont dans `params`
+// Risques à connaître d'une term sheet (V1-22 D7) : des codes, le web écrit les phrases ; les valeurs chiffrées sont dans `params`
 export const STRUCTURED_TERM_SHEET_RISK_CODES = [
     // Sortie avant l'échéance : le prix suit le marché ; params.change = variation du pire stress (ratio)
     "EARLY_EXIT",
@@ -550,7 +550,7 @@ export const termSheetRiskSchema = z.object({
     params: z.record(z.string(), z.number()),
 });
 
-// Term sheet d'un produit enregistré (F22 D5) : vue assemblée par core-backend, rien n'est recalculé
+// Term sheet d'un produit enregistré (V1-22 D5) : vue assemblée par core-backend, rien n'est recalculé
 export const termSheetSchema = structuredProductSchema.pick({ id: true, name: true, status: true, issueDate: true, input: true }).extend({
     // Dernier résultat du produit ; sa `stress` et sa `performance` sont absentes d'un résultat antérieur (D6)
     result: structuredResultSchema,

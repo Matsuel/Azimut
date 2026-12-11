@@ -1,6 +1,6 @@
 # Catalogue web : `features/projection`
 
-Page Projection d'un backtest (feature 14, maquette `34 · Projection Monte Carlo`, états `34.1` indisponible et données insuffisantes). Toutes les valeurs viennent de `GET /api/projection/:backtestId` (calculées par risk-engine, stockées par core-backend) : le web sélectionne l'année de l'horizon dans `years`, filtre `points`, convertit les ratios en pourcentages et `day` en années (jours par année lus des données), sans rien calculer d'autre. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
+Page Projection d'un backtest (V1-14, maquette `34 · Projection Monte Carlo`, états `34.1` indisponible et données insuffisantes). Toutes les valeurs viennent de `GET /api/projection/:backtestId` (calculées par risk-engine, stockées par core-backend) : le web sélectionne l'année de l'horizon dans `years`, filtre `points`, convertit les ratios en pourcentages et `day` en années (jours par année lus des données), sans rien calculer d'autre. Gabarits d'entrée : [`COMPONENTS.md`](../../../COMPONENTS.md#gabarits).
 
 ### BacktestProjection
 

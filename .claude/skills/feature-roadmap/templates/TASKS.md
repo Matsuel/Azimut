@@ -1,4 +1,4 @@
-# <NN> · <Titre> — Tâches
+# V<v>-<NN> · <Titre> — Tâches
 
 > Échelle de points, statuts et définition de terminé commune : `roadmap/README.md`. Points <prévus | estimés a posteriori>.
 
