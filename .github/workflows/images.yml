@@ -3,9 +3,10 @@ name: Images
 # PR vers develop : build et test des images, sans publication (un Dockerfile cassé échoue avant le merge).
 # Push sur develop ou main : mêmes étapes, puis publication sur GHCR, taguée par le SHA du commit.
 #
-# Chaque image existe pour amd64 (serveurs, CI) et arm64 (Mac Apple Silicon, kind en local) : sans l'une des deux,
-# `kubectl` échoue avec « no match for platform in manifest ». Chaque architecture se construit sur un runner natif
-# (l'émulation QEMU est lente et Bun y plante) ; le job `manifest` réunit ensuite les deux en une image multi-architecture.
+# Une seule architecture : arm64. La seule cible est le cluster kind local d'un Mac Apple Silicon (aucun cloud, V1-24 D1) ; construire
+# aussi l'amd64 doublait le temps de CI pour une plateforme que rien ne tire. Le runner est natif (`ubuntu-24.04-arm`, gratuit pour un
+# dépôt public) : pas d'émulation QEMU, sur laquelle Bun plante. Pour viser une autre plateforme (serveur amd64), changer `runs-on` et
+# `platforms` ci-dessous ; pour les deux, voir l'historique de ce fichier (matrice par architecture et job `manifest`).
 #
 # Rien à construire sans changement qui entre dans une image : un commit qui ne touche que la documentation, les tests, la roadmap ou
 # deploy/ ne lance pas ce workflow (donc ni publication, ni nouveau tag dev, ni redéploiement). Les tags du déploiement restent alors
@@ -38,7 +39,7 @@ env:
 jobs:
   # Quelles images reconstruire ? Une image est reconstruite si son app, ou un fichier partagé (packages/, Dockerfile, dépendances), a
   # changé depuis le commit qui a publié les images précédentes : le SHA lu dans deploy/envs/dev (develop) ou la base de la PR.
-  # Les autres ne sont pas reconstruites : le job `manifest` copie l'image du commit précédent sous le nouveau SHA (quelques secondes),
+  # Les autres ne sont pas reconstruites : le job `retag` copie l'image du commit précédent sous le nouveau SHA (quelques secondes),
   # et le tag SHA reste commun aux cinq services. Si l'image précédente n'existe pas dans le registre, on la reconstruit.
   plan:
     name: plan
@@ -49,6 +50,7 @@ jobs:
     outputs:
       images: ${{ steps.plan.outputs.images }}
       build: ${{ steps.plan.outputs.build }}
+      unchanged: ${{ steps.plan.outputs.unchanged }}
       source: ${{ steps.plan.outputs.source }}
     steps:
       - uses: actions/checkout@v7
@@ -108,20 +110,20 @@ jobs:
             echo "source=$src"
             echo "images=$images"
             echo "build=$(jq -c '[.[] | select(.changed)]' <<<"$images")"
+            echo "unchanged=$(jq -c '[.[] | select(.changed | not)]' <<<"$images")"
           } | tee -a "$GITHUB_OUTPUT"
 
   build:
-    name: build (${{ matrix.image.app }}${{ matrix.image.suffix }}, ${{ matrix.arch }})
+    name: build (${{ matrix.image.app }}${{ matrix.image.suffix }})
     needs: plan
     if: needs.plan.outputs.build != '[]'
-    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm64]
         image: ${{ fromJSON(needs.plan.outputs.build) }}
     steps:
       - uses: actions/checkout@v7
@@ -139,14 +141,14 @@ jobs:
           context: .
           file: ${{ matrix.image.file }}
           target: ${{ matrix.image.target }}
-          platforms: linux/${{ matrix.arch }}
+          platforms: linux/arm64
           build-args: |
             APP=${{ matrix.image.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           load: true
-          cache-from: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}-${{ matrix.arch }}
-          cache-to: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}-${{ matrix.arch }},mode=max
+          cache-from: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}
+          cache-to: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }},mode=max
 
       # Une image ne doit contenir aucun secret et ne pas tourner en root.
       # `|| true` : `find /` rend un code non nul dès qu'un dossier est illisible ; seul son contenu compte (le shell de GitHub tourne avec -e)
@@ -159,9 +161,7 @@ jobs:
           if [ "$uid" = "0" ]; then echo "L'image tourne en root"; exit 1; fi
 
       # Failles des dépendances de l'application (node_modules) : bloquantes si HIGH ou CRITICAL avec correctif publié.
-      # Une seule architecture : les mêmes dépendances sont installées sur les deux.
       - name: Trivy, dépendances
-        if: matrix.arch == 'amd64'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
@@ -173,7 +173,6 @@ jobs:
       # Failles du système de l'image de base (Debian de `oven/bun`) : rapportées sans bloquer. Elles se corrigent en changeant de
       # base, pas dans notre code, et une nouvelle faille apparaît sans qu'aucun commit ne l'ait causée.
       - name: Trivy, système
-        if: matrix.arch == 'amd64'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
@@ -185,7 +184,6 @@ jobs:
           exit-code: 0
 
       - name: Rapport Trivy dans le résumé
-        if: matrix.arch == 'amd64'
         run: |
           { echo "### Failles système de ${{ matrix.image.app }}${{ matrix.image.suffix }} (informatif)"; echo '```'; cat trivy-os.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
@@ -197,45 +195,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Publication « par empreinte » (sans tag) : le tag SHA n'est posé que par le job `manifest`, une fois les deux architectures prêtes.
-      # Couches déjà en cache : la publication reconstruit la même image sans la recalculer.
+      # Publication : le tag SHA est posé directement. Couches déjà en cache : la publication reconstruit la même image sans la recalculer.
       - name: Publication
-        id: push
         if: github.event_name == 'push'
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ matrix.image.file }}
           target: ${{ matrix.image.target }}
-          platforms: linux/${{ matrix.arch }}
+          platforms: linux/arm64
           build-args: |
             APP=${{ matrix.image.app }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api' }}
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}-${{ matrix.arch }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          push: true
+          cache-from: type=gha,scope=${{ matrix.image.app }}${{ matrix.image.suffix }}
 
-      - name: Empreinte
-        if: github.event_name == 'push'
-        run: |
-          mkdir -p /tmp/digests
-          digest="${{ steps.push.outputs.digest }}"
-          touch "/tmp/digests/${digest#sha256:}"
-
-      - uses: actions/upload-artifact@v7
-        if: github.event_name == 'push'
-        with:
-          # Architecture d'abord : le motif `digests-*-<image>` du job `manifest` ne confond pas `core-backend` et `core-backend-migrate`
-          name: digests-${{ matrix.arch }}-${{ matrix.image.app }}${{ matrix.image.suffix }}
-          path: /tmp/digests/*
-          if-no-files-found: error
-          retention-days: 1
-
-  # Une image par entrée : les deux empreintes (amd64, arm64) deviennent un seul tag multi-architecture
-  manifest:
-    name: manifest (${{ matrix.image.app }}${{ matrix.image.suffix }})
-    # `build` est sauté quand aucune image ne change : le manifest ne fait alors que recopier les tags
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.build.result != 'failure' }}
-    needs: [plan, build]
+  # Image inchangée : le nouveau tag SHA désigne l'image déjà publiée pour le commit précédent (copie du manifest, quelques secondes)
+  retag:
+    name: retag (${{ matrix.image.app }}${{ matrix.image.suffix }})
+    needs: plan
+    if: ${{ github.event_name == 'push' && needs.plan.outputs.unchanged != '[]' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -243,15 +223,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ${{ fromJSON(needs.plan.outputs.images) }}
+        image: ${{ fromJSON(needs.plan.outputs.unchanged) }}
     steps:
-      - uses: actions/download-artifact@v8
-        if: matrix.image.changed
-        with:
-          path: /tmp/digests
-          pattern: digests-*-${{ matrix.image.app }}${{ matrix.image.suffix }}
-          merge-multiple: true
-
       - uses: docker/setup-buildx-action@v4
 
       - name: Connexion au registre
@@ -261,17 +234,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Tag multi-architecture
-        if: matrix.image.changed
-        run: |
-          image="${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.image.app }}${{ matrix.image.suffix }}"
-          cd /tmp/digests
-          docker buildx imagetools create -t "${image}:${GITHUB_SHA}" $(printf "${image}@sha256:%s " *)
-          docker buildx imagetools inspect "${image}:${GITHUB_SHA}"
-
-      # Image inchangée : le nouveau tag SHA désigne l'image déjà publiée pour le commit précédent
       - name: Tag de l'image inchangée
-        if: ${{ !matrix.image.changed }}
         run: |
           image="${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/azimut-${{ matrix.image.app }}${{ matrix.image.suffix }}"
           docker buildx imagetools create -t "${image}:${GITHUB_SHA}" "${image}:${{ needs.plan.outputs.source }}"
@@ -281,8 +244,9 @@ jobs:
   # (le tag désigne les images du commit qui a déclenché la publication, qui existent déjà).
   bump-dev:
     name: tags dev
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    needs: manifest
+    # `build` est sauté quand aucune image ne change, `retag` quand tout change : l'un ou l'autre peut être absent, aucun ne doit échouer
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' && needs.build.result != 'failure' && needs.retag.result != 'failure' }}
+    needs: [build, retag]
     runs-on: ubuntu-latest
     permissions:
       contents: write
