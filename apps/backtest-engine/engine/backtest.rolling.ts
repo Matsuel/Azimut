@@ -4,9 +4,10 @@ import type { TwrPoint } from "../interfaces/backtest.interface";
 import { round } from "@azimut/utils";
 
 /**
- * Rendement annualisé de l'indice TWR (hors versements, ratio annuel : `0.08` = +8 %/an) sur chaque fenêtre glissante de
+ * Rendement annualisé de l'indice TWR (net de frais, hors versements, ratio annuel : `0.08` = +8 %/an) sur chaque fenêtre glissante de
  * `years` années, une fenêtre par jour de cotation de départ (D2), du plus ancien départ au plus récent. La fenêtre qui part de
  * `d` se termine au premier jour de cotation ≥ `d` + `years` ans, et son rendement `r` est annualisé : `(1 + r) ^ (1 / years) − 1`.
+ * L'indice de `d` est celui de la clôture, après les ordres du jour : les frais payés à `d` (dont l'entrée) ne comptent pas.
  * Un départ trop proche de la fin de l'historique n'a pas de fenêtre complète et est ignoré. `points` triés par date.
  */
 function windowReturns(points: TwrPoint[], years: number): RollingWindow["points"] {

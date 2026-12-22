@@ -27,11 +27,11 @@ export interface MarketExtras {
     fxRates?: PriceSeries;
 }
 
-// Point de l'indice de performance pondérée dans le temps (TWR, hors versements), chaîné jour après jour
+// Point de l'indice de performance pondérée dans le temps (TWR, net de frais et hors versements), chaîné jour après jour
 export interface TwrPoint {
     // YYYY-MM-DD
     date: string;
-    // Base arbitraire (1 au premier jour) : seuls les rapports entre points comptent
+    // Indice à la clôture, après les ordres du jour ; base 1 (`TWR_BASE`) avant le premier achat
     index: number;
 }
 

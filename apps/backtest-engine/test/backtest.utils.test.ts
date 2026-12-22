@@ -8,6 +8,7 @@ import {
     fingerprintMarket,
     fingerprintPrices,
     sharpeRatio,
+    TWR_BASE,
 } from "../engine/backtest.utils";
 
 describe("periodKey", () => {
@@ -145,6 +146,19 @@ describe("annualizedReturn, annualizedVolatility, sharpeRatio", () => {
         expect(annualizedReturn(points)).toBeCloseTo(-0.840457, 6);
         expect(annualizedVolatility(points)).toBeCloseTo(1.587451, 6);
         expect(sharpeRatio(points)).toBeCloseTo(-0.529438, 6);
+    });
+
+    test("indice de départ explicite : les frais d'entrée du premier point entrent dans le CAGR, pas dans la volatilité", () => {
+        // 1 % de frais d'entrée puis cours plats, 1 461 jours : 0,99^(1/4) − 1 depuis TWR_BASE, 0 depuis le premier point
+        const points = [
+            { date: "2020-01-01", index: 0.99 },
+            { date: "2024-01-01", index: 0.99 },
+        ];
+
+        expect(annualizedReturn(points, TWR_BASE)).toBeCloseTo(-0.002509, 6);
+        expect(annualizedReturn(points)).toBe(0);
+        expect(annualizedVolatility(points)).toBe(0);
+        expect(annualizedReturn([], TWR_BASE)).toBeNull();
     });
 
     test("un seul point ou aucun : métriques null", () => {

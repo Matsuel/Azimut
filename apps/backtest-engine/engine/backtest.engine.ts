@@ -5,7 +5,7 @@ import { createPortfolio } from "./backtest.portfolio";
 import { rollingSummary } from "./backtest.rolling";
 import BacktestError from "../errors/backtest.error";
 import type { BacktestOutcome, BacktestParams, MarketExtras, MarketInput, PriceSeries, TwrPoint } from "../interfaces/backtest.interface";
-import { annualizedReturn, annualizedVolatility, createDrawdownTracker, RISK_FREE_RATE, sharpeRatio } from "./backtest.utils";
+import { annualizedReturn, annualizedVolatility, createDrawdownTracker, RISK_FREE_RATE, sharpeRatio, TWR_BASE } from "./backtest.utils";
 
 // Une simulation, avec l'indice TWR dont `fullOutcome` tire les fenêtres glissantes (publiées pour la seule stratégie)
 type Simulation = Omit<
@@ -56,8 +56,10 @@ function buildCalendar(prices: PriceSeries, strategySymbols: string[], alignedSy
  * - Dividendes (D1) : crédités à l'ex-date sur les titres détenus, réinvestis au cours de l'ex-date sans frais (ex-date hors calendrier :
  *   créditée au premier jour de cotation suivant, à son cours) ;
  *   le total perçu est publié (`dividendTotal`), la valeur du portefeuille et `totalReturn` les incluent.
- * - Métriques de risque (D3 à D6) et `drawdown` de chaque point : sur l'indice TWR chaîné jour après jour,
- *   rendement du jour mesuré avant le versement, donc hors apports.
+ * - Métriques de risque (D3 à D6) et `drawdown` de chaque point : sur l'indice TWR chaîné jour après jour, net de frais et
+ *   hors apports. Facteur du jour = (valeur avant ordres / valeur de la veille) × (valeur après ordres / (valeur avant ordres
+ *   + versement)). L'indice vaut `TWR_BASE` avant le premier achat : son premier point porte déjà les frais d'entrée, et sans
+ *   versement ultérieur (indice final − 1) = `totalReturn`.
  *
  * Lève `BacktestError` si rien n'a été investi (calendrier vide).
  */
@@ -76,11 +78,8 @@ function simulate(params: BacktestParams, { prices, dividends }: MarketInput, da
 
     for (const date of dates) {
         portfolio.advance(date);
-
-        // Rendement du jour mesuré avant le versement : un apport n'est pas une performance
-        const dailyReturn = previousValue > 0 ? portfolio.value() / previousValue : 1;
-        const currentDrawdown = previousValue > 0 ? drawdown.record(dailyReturn, date) : 0;
-        twr.push({ date, index: (twr.at(-1)?.index ?? 1) * dailyReturn });
+        const valueBeforeOrders = portfolio.value();
+        const feesBeforeOrders = portfolio.fees;
 
         const period = periodKey(date, investmentFrequency);
         const isFirstDay = previousPeriod === null;
@@ -99,6 +98,15 @@ function simulate(params: BacktestParams, { prices, dividends }: MarketInput, da
         previousRebalancePeriod = rebalancePeriod;
 
         if (isRebalanceDay && portfolio.rebalance(date)) rebalances++;
+
+        const marketReturn = previousValue > 0 ? valueBeforeOrders / previousValue : 1;
+        // Les ordres ne coûtent que leurs frais. Lus au lieu d'être déduits de deux valeurs : sans frais, le rapport vaut exactement 1
+        // et l'indice ne porte pas de bruit d'arrondi (faux drawdown)
+        const fundedValue = valueBeforeOrders + contribution;
+        const feeReturn = fundedValue > 0 ? 1 - (portfolio.fees - feesBeforeOrders) / fundedValue : 1;
+        const dailyReturn = marketReturn * feeReturn;
+        const currentDrawdown = drawdown.record(dailyReturn, date);
+        twr.push({ date, index: (twr.at(-1)?.index ?? TWR_BASE) * dailyReturn });
 
         previousValue = portfolio.value();
         equityCurve.push({ date, value: round(previousValue, 2), invested: round(invested, 2), drawdown: round(currentDrawdown, 6) });
@@ -126,7 +134,10 @@ function simulate(params: BacktestParams, { prices, dividends }: MarketInput, da
     };
 }
 
-/** Métriques de risque et de rendement annualisé, calculées sur l'indice TWR (D3 à D6) et le suivi de drawdown. */
+/**
+ * Métriques de risque et de rendement annualisé, calculées sur l'indice TWR (D3 à D6) et le suivi de drawdown.
+ * CAGR et Sharpe partent de `TWR_BASE`, pas du premier point : les frais d'entrée en font partie.
+ */
 function riskMetrics(drawdown: ReturnType<typeof createDrawdownTracker>, twr: TwrPoint[]) {
     return {
         maxDrawdown: round(drawdown.maxDrawdown, 6),
@@ -134,9 +145,9 @@ function riskMetrics(drawdown: ReturnType<typeof createDrawdownTracker>, twr: Tw
         maxDrawdownPeakDate: drawdown.maxDrawdownPeakDate,
         maxDrawdownRecoveryDate: drawdown.maxDrawdownRecoveryDate,
         recoveryDays: drawdown.recoveryDays,
-        cagr: roundOrNull(annualizedReturn(twr)),
+        cagr: roundOrNull(annualizedReturn(twr, TWR_BASE)),
         volatility: roundOrNull(annualizedVolatility(twr)),
-        sharpeRatio: roundOrNull(sharpeRatio(twr)),
+        sharpeRatio: roundOrNull(sharpeRatio(twr, TWR_BASE)),
     };
 }
 
@@ -222,14 +233,16 @@ function fullOutcome(params: BacktestParams, market: MarketInput, calendar: stri
  * seulement si un dividende a été perçu) et, hors euro, en devise locale (cours non convertis) : `returnBreakdown` passe du
  * rendement du cours seul au rendement en euros, avec `fx` = rendement en euros − rendement local (null si aucun symbole de
  * l'allocation ne cote hors euro). Un rejeu sans dividendes n'a lieu que si l'allocation en a : sinon il vaut la simulation d'origine.
- * Lève `BacktestError` « No market data for EURxxx=X » si le taux d'une devise étrangère manque.
+ * Un cours antérieur au premier taux de change connu ne compte pas : le calendrier commence plus tard, comme pour un actif récent.
+ * Lève `BacktestError` « No market data for EURxxx=X » si le taux d'une devise étrangère manque, « No market data for <symbol> »
+ * si aucun cours d'un symbole n'a de taux.
  */
 export default function runBacktest(params: BacktestParams, prices: PriceSeries, { dividends = {}, currencies = {}, fxRates = {} }: MarketExtras = {}): BacktestOutcome {
     const symbols = params.allocations.map((allocation) => allocation.symbol);
     const local: MarketInput = { prices, dividends };
     const foreign = foreignCurrencies(symbols, currencies).length > 0;
     const converted = toReferenceCurrency(local, currencies, fxRates);
-    // Convertis ou non, les cours gardent les mêmes dates : un seul calendrier pour toutes les simulations
+    // Calendrier des cours convertis, écartés avant le premier taux connu : les rejeux en devise locale partent du même jour
     const calendar = buildCalendar(converted.prices, symbols, params.benchmarkSymbol ? [params.benchmarkSymbol] : []);
     const hasDividends = symbols.some((symbol) => dividends[symbol]?.length);
     const withoutDividends = (market: MarketInput): MarketInput => ({ ...market, dividends: {} });
