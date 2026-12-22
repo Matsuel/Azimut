@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { useApiErrorMessages } from "@/lib/api-error"
 import { useResetAccountData } from "./hook"
 
-const DELETED_FAMILIES = ["backtests", "portfolios", "pricing", "notifications"] as const
+const DELETED_FAMILIES = ["backtests", "portfolios", "pricing", "structuredProducts", "notifications"] as const
 
 // Titre du dialog avec la pastille d'avertissement (maquette 06.3)
 function ResetTitle() {

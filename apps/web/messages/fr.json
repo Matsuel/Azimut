@@ -204,7 +204,7 @@
             "title": "Données",
             "description": "Gérez les données de votre compte.",
             "action": "Réinitialiser mes données",
-            "warning": "Supprime tous vos backtests, portefeuilles, calculs de pricing et notifications. Action irréversible.",
+            "warning": "Supprime tous vos backtests, portefeuilles, calculs de pricing, produits structurés et notifications. Action irréversible.",
             "button": "Réinitialiser",
             "dialog": {
                 "title": "Réinitialiser mes données ?",
@@ -213,6 +213,7 @@
                     "backtests": "Backtests et leurs exécutions",
                     "portfolios": "Portefeuilles",
                     "pricing": "Calculs de pricing",
+                    "structuredProducts": "Produits structurés et leur suivi",
                     "notifications": "Notifications et préférences"
                 },
                 "deleted": "Supprimés",

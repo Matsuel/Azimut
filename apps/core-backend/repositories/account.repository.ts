@@ -6,7 +6,7 @@ export interface IAccountRepository {
 
 class AccountRepository implements IAccountRepository {
     /**
-     * Supprime en une transaction les backtests, portefeuilles et demandes de pricing de l'utilisateur. Allocations,
+     * Supprime en une transaction les backtests, portefeuilles, demandes de pricing et produits structurés de l'utilisateur. Allocations,
      * exécutions, résultats et comptes de trading partent en cascade (`onDelete: Cascade`) ; `User`, `Account` et `Session` restent.
      */
     async deleteUserData(userId: string): Promise<void> {
@@ -14,6 +14,7 @@ class AccountRepository implements IAccountRepository {
             prisma.backtest.deleteMany({ where: { userId } }),
             prisma.portfolio.deleteMany({ where: { userId } }),
             prisma.pricingRequest.deleteMany({ where: { userId } }),
+            prisma.structuredProduct.deleteMany({ where: { userId } }),
         ])
     }
 }

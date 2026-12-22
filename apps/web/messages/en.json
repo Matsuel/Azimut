@@ -204,7 +204,7 @@
             "title": "Data",
             "description": "Manage your account data.",
             "action": "Reset my data",
-            "warning": "Deletes all your backtests, portfolios, pricing calculations and notifications. This cannot be undone.",
+            "warning": "Deletes all your backtests, portfolios, pricing calculations, structured products and notifications. This cannot be undone.",
             "button": "Reset",
             "dialog": {
                 "title": "Reset my data?",
@@ -213,6 +213,7 @@
                     "backtests": "Backtests and their executions",
                     "portfolios": "Portfolios",
                     "pricing": "Pricing calculations",
+                    "structuredProducts": "Structured products and their tracking",
                     "notifications": "Notifications and preferences"
                 },
                 "deleted": "Deleted",
