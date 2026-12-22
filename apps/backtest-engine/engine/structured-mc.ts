@@ -27,10 +27,12 @@ function observationDate(valueDate: string, index: number, perYear: number): str
  *
  * Le flux d'une trajectoire est linéaire en le coupon : `a + coupon × b`. La simulation cumule les sommes de `a` et `b` une fois ; avec une
  * marge cible (D12) le coupon est résolu exactement sur ces mêmes tirages (graine fixe : reproductible), sans itération.
- * `underlyings` remplace ceux de l'entrée (risque, D20). `elapsed` : observations déjà passées d'un produit en vie (D24), que le coupon mémoire compte encore ; `maturityYears` et `nonCallObservations` sont alors ceux du reste de vie. Fonction pure : mêmes paramètres et même `seed`, mêmes sorties. Lève si la volatilité sort de la plage numérique ou si la marge cible
+ * `underlyings` remplace ceux de l'entrée (risque, D20). `elapsed` : observations déjà passées d'un produit en vie (D24), que le coupon mémoire compte encore ; `maturityYears` et `nonCallObservations` sont alors ceux du reste de vie. `periodElapsed` : années déjà
+ * écoulées dans la période en cours (0 à l'émission, moins d'une période) ; toutes les dates restantes se rapprochent d'autant, donc le premier
+ * pas est plus court : dérive, diffusion et escompte suivent ces durées, le coupon reste compté en périodes entières. Fonction pure : mêmes paramètres et même `seed`, mêmes sorties. Lève si la volatilité sort de la plage numérique ou si la marge cible
  * est inatteignable (coupon négatif).
  */
-export function priceAutocallable(input: AutocallableInput, seed: number, paths = AUTOCALL_PATHS, underlyings: Underlyings = resolveUnderlyings(input), elapsed = 0): AutocallableResult {
+export function priceAutocallable(input: AutocallableInput, seed: number, paths = AUTOCALL_PATHS, underlyings: Underlyings = resolveUnderlyings(input), elapsed = 0, periodElapsed = 0): AutocallableResult {
     const { nominal, maturityYears, rate, valueDate } = input;
     const recallLevel = levelOf(input.recallLevel, input.recallPrice, input.spot);
     const protectionBarrier = levelOf(input.protectionBarrier, input.protectionBarrierPrice, input.spot);
@@ -43,11 +45,16 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
     // Années de coupon versées à la période `index` : toutes les périodes écoulées avec mémoire, la seule période courante sans
     const couponYears = (index: number) => (memory ? (elapsed + index) * step : step);
 
+    // Années jusqu'à chaque observation restante, et durée du pas qui y mène
+    const times = Array.from({ length: total }, (_, offset) => (offset + 1) * step - periodElapsed);
+    const durations = times.map((time, offset) => time - (times[offset - 1] ?? 0));
+    const discounts = times.map((time) => discountFactor(funding, time));
+
     const { assets, correlations, mode, weights } = underlyings;
     const starts = assets.map(({ start }) => start ?? 1);
     const draw = correlatedDraws(standardNormal(mulberry32(seed)), cholesky(correlations));
-    const drifts = assets.map(({ volatility, dividendYield }) => (continuousRate(rate) - dividendYield - (volatility * volatility) / 2) * step);
-    const diffusions = assets.map(({ volatility }) => volatility * Math.sqrt(step));
+    const drifts = durations.map((duration) => assets.map(({ volatility, dividendYield }) => (continuousRate(rate) - dividendYield - (volatility * volatility) / 2) * duration));
+    const diffusions = durations.map((duration) => assets.map(({ volatility }) => volatility * Math.sqrt(duration)));
 
     // Flux d'une trajectoire = a + coupon × b ; sommes pour la moyenne et la variance à n'importe quel coupon
     let sumA = 0;
@@ -62,12 +69,14 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
         logs.fill(0);
         for (let index = 1; index <= total; index++) {
             const z = draw();
+            const drift = drifts[index - 1]!;
+            const diffusion = diffusions[index - 1]!;
             for (let i = 0; i < assets.length; i++) {
-                logs[i]! += drifts[i]! + diffusions[i]! * z[i]!;
+                logs[i]! += drift[i]! + diffusion[i]! * z[i]!;
                 levels[i] = starts[i]! * Math.exp(logs[i]!);
             }
             const level = aggregate(mode, levels, weights);
-            const discount = discountFactor(funding, index * step);
+            const discount = discounts[index - 1]!;
             let a: number;
             let b = 0;
             if (index > nonCall && level >= recallLevel) {
@@ -100,7 +109,7 @@ export function priceAutocallable(input: AutocallableInput, seed: number, paths 
     const { price, standardError } = stats.estimate(paths, 1);
     if (!Number.isFinite(price)) throw new Error("Autocallable parameters out of numeric range");
 
-    const zeroCoupon = nominal * discountFactor(funding, maturityYears);
+    const zeroCoupon = nominal * discounts[total - 1]!;
     const reachedMaturity = alive[total - 1]! / paths;
     const observations: AutocallObservation[] = alive.slice(0, -1).map((count, offset) => {
         const index = offset + 1;
