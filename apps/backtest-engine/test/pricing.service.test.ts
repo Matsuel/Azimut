@@ -217,7 +217,7 @@ test("revalorisation : l'instantané porte la valeur à date aux cours lus, le r
     const input = { product: "AUTOCALLABLE", underlying: "AIR.PA", nominal: 1000, maturityYears: 3, rate: 0.03, volatility: 0.2, dividendYield: 0.02, valueDate: "2026-01-15", couponRate: 0.06, recallLevel: 1, protectionBarrier: 0.6, spot: 100 } as const
     const result = priceAutocallable(input, MONTE_CARLO_SEED, 2000)
     service.now = () => new Date("2027-06-01T10:00:00Z")
-    service.repo = { getDailyCloses: async () => ({ "AIR.PA": [{ date: "2026-06-10", close: 55 }, { date: "2027-01-15", close: 104 }] }) } as unknown as PricingService["repo"]
+    service.repo = { getDailyCloses: async () => ({ "AIR.PA": [{ date: "2026-01-15", close: 100 }, { date: "2026-06-10", close: 55 }, { date: "2027-01-15", close: 104 }] }) } as unknown as PricingService["repo"]
 
     await service.run({ requestId: "r1", kind: "STRUCTURED", structured: input, revaluation: { productId: "s1", result } })
     await service.run({ requestId: "r2", kind: "STRUCTURED", structured: { ...input, product: "REVERSE_CONVERTIBLE", putStrike: 1 } as never, revaluation: { productId: "s1", result } })
@@ -230,4 +230,23 @@ test("revalorisation : l'instantané porte la valeur à date aux cours lus, le r
         barrierTouchedOn: "2026-06-10",
     })
     expect(failed[0]!.reason).toContain("Only an autocallable")
+})
+
+test("revalorisation : les cours sont lus avant la date de valeur, un dimanche part de la clôture du vendredi", async () => {
+    const { service, completed, failed } = setup()
+    const input = { product: "AUTOCALLABLE", underlying: "AIR.PA", nominal: 1000, maturityYears: 3, rate: 0.03, volatility: 0.2, dividendYield: 0.02, valueDate: "2026-01-18", couponRate: 0.06, recallLevel: 1, protectionBarrier: 0.6, spot: 100 } as const
+    const result = priceAutocallable(input, MONTE_CARLO_SEED, 2000)
+    // Split 10:1 depuis l'émission : tout l'historique est réajusté, le cours saisi ne l'est pas
+    const history = [{ date: "2026-01-16", close: 10 }, { date: "2026-01-19", close: 10 }, { date: "2026-02-02", close: 5.5 }]
+    service.now = () => new Date("2026-02-02T18:00:00Z")
+    service.repo = {
+        getDailyCloses: async (_symbols: string[], start: Date) => ({ "AIR.PA": history.filter(({ date }) => new Date(date) >= start) }),
+    } as unknown as PricingService["repo"]
+
+    await service.run({ requestId: "r3", kind: "STRUCTURED", structured: input, revaluation: { productId: "s1", result } })
+
+    expect(failed).toEqual([])
+    const done = completed[0]!.result
+    const revaluation = done.kind === "STRUCTURED" ? done.revaluation! : null
+    expect(revaluation).toMatchObject({ redeemedOn: null, barrierTouchedOn: "2026-02-02", snapshot: { date: "2026-02-02", barrierTouched: true } })
 })

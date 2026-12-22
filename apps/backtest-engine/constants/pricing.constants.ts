@@ -27,6 +27,9 @@ export const STRUCTURED_TRADE_OFF_MARGINS = [0.01, 0.02, 0.03, 0.04, 0.09] as co
 // Produits structurés simulés (autocallable, option sur panier) : trajectoires simulées ; 100 000 trajectoires × 10 ans d'observations annuelles reste sous la seconde
 export const AUTOCALL_PATHS = 100_000;
 
+// Revalorisation (D24) : jours calendaires lus avant la date de valeur, pour trouver la clôture de départ quand elle tombe un jour sans cotation (week-end, longs congés boursiers d'Asie)
+export const VALUE_DATE_LOOKBACK_DAYS = 15;
+
 // Grille du payoff à l'échéance : variation du sous-jacent de −50 % à +60 %, par pas de 5 points
 export const STRUCTURED_PAYOFF_GRID = { from: -0.5, to: 0.6, step: 0.05 } as const;
 

@@ -11,7 +11,7 @@ import { structuredRisk } from "../engine/structured-risk";
 import { structuredStress } from "../engine/structured-stress";
 import { replayProduct, valueProduct, type LifeSeries } from "../engine/structured-life";
 import { analyseChain } from "../engine/options.chain";
-import { HISTORICAL_VOLATILITY_DAYS, HISTORICAL_VOLATILITY_LOOKBACK_DAYS, MONTE_CARLO_SEED, SMILE_MIN_DAYS } from "../constants/pricing.constants";
+import { HISTORICAL_VOLATILITY_DAYS, HISTORICAL_VOLATILITY_LOOKBACK_DAYS, MONTE_CARLO_SEED, SMILE_MIN_DAYS, VALUE_DATE_LOOKBACK_DAYS } from "../constants/pricing.constants";
 import type { IPricingPublisher } from "../publishers/pricing.publisher";
 import { env } from "../env";
 
@@ -75,17 +75,19 @@ class PricingService {
     }
 
     /**
-     * Revalorisation d'un autocallable émis (D24) aux cours du jour : lit les clôtures de chaque sous-jacent depuis l'émission (`valueDate`), rejoue
-     * le produit (`replayProduct`) et le valorise (`valueProduct`, graine fixe). L'instantané porte la valeur à date, sa part du nominal, la marge
-     * (prix client − valeur, comme `assemble`) et la barrière ; il n'a pas de risque (le risque se calcule à l'émission). Lève si market-service
-     * répond en erreur, si le produit n'est pas un autocallable ou si un sous-jacent n'a aucun cours à l'émission.
+     * Revalorisation d'un autocallable émis (D24) aux cours du jour : lit les clôtures de chaque sous-jacent depuis l'émission (`valueDate`, et
+     * `VALUE_DATE_LOOKBACK_DAYS` jours avant pour la clôture de départ), rejoue le produit (`replayProduct`) et le valorise (`valueProduct`,
+     * graine fixe). L'instantané porte la valeur à date, sa part du nominal, la marge (prix client − valeur, comme `assemble`) et la
+     * barrière ; il n'a pas de risque (le risque se calcule à l'émission). Lève si market-service répond en erreur, si le produit n'est pas un
+     * autocallable ou si un sous-jacent n'a aucun cours à la date de valeur ou avant.
      */
     private async computeRevaluation(input: StructuredInput, { productId, result }: StructuredRevaluationRequest): Promise<StructuredRevaluation> {
         if (input.product !== "AUTOCALLABLE") throw new Error("Only an autocallable can be revalued");
         const now = this.now();
         const asOf = now.toISOString().slice(0, 10);
         const symbols = input.basket ? input.basket.underlyings.map(({ symbol }) => symbol) : [input.underlying];
-        const closes = await this.repo.getDailyCloses(symbols, new Date(input.valueDate), now);
+        const start = new Date(Date.parse(input.valueDate) - VALUE_DATE_LOOKBACK_DAYS * DAY_MS);
+        const closes = await this.repo.getDailyCloses(symbols, start, now);
         const series: LifeSeries[] = symbols.map((symbol) => ({ symbol, closes: closes[symbol] ?? [] }));
 
         const life = replayProduct(input, result, series, asOf);

@@ -67,23 +67,26 @@ function closeOn(closes: LifeSeries["closes"], date: string): number | null {
     return found;
 }
 
-/** Cours initial de chaque sous-jacent : `spot` s'il est donné, sinon le dernier cours à l'émission ou avant. Lève si l'un manque. */
-function startLevels(input: AutocallableInput, series: LifeSeries[]): number[] {
-    const spots = input.basket ? input.basket.underlyings.map(({ spot }) => spot) : [input.spot];
-    return series.map(({ symbol, closes }, i) => {
-        const start = spots[i] ?? closeOn(closes, input.valueDate);
-        if (start == null) throw new Error(`No close for ${symbol} on or before the issue date`);
+/**
+ * Clôture de départ de chaque sous-jacent : la dernière à la date de valeur ou avant, lue dans la même série que les cours suivants. Le `spot` saisi
+ * ne sert pas ici : le fournisseur réajuste tout l'historique après un split, pas lui. Lève si l'une manque.
+ */
+function startCloses({ valueDate }: AutocallableInput, series: LifeSeries[]): number[] {
+    return series.map(({ symbol, closes }) => {
+        const start = closeOn(closes, valueDate);
+        if (start === null) throw new Error(`No close for ${symbol} on or before the value date`);
         return start;
     });
 }
 
 /**
  * Rejoue un autocallable depuis son émission (`input.valueDate`) jusqu'à `asOf` (YYYY-MM-DD, fourni par l'appelant : pas d'horloge ici) avec les
- * cours reçus (D24). Le niveau d'un jour est l'agrégat du panier (`aggregate`) des cours rapportés au niveau initial (`spot` s'il est donné, sinon le
- * dernier cours à l'émission ou avant) ; un jour sans cours reprend le dernier connu. Les dates d'observation, le coupon cumulé et la date
- * d'échéance sont ceux de `result` : le rejeu ne recalcule ni prix ni coupon. La vie s'arrête au premier rappel (après la période de non-rappel) ;
- * la barrière se surveille chaque jour de cotation jusqu'à cette fin, pas seulement à l'échéance.
- * Lève si un sous-jacent n'a aucun cours à l'émission ou avant et sans `spot`.
+ * cours reçus (D24). Le niveau d'un jour est l'agrégat du panier (`aggregate`) des clôtures rapportées à celle de la date de valeur (`startCloses`),
+ * dans la même série : un split ne le change pas. Un jour sans cours reprend le dernier connu. Un seuil saisi en prix reste rapporté au `spot` de
+ * l'émission. Les dates d'observation, le coupon cumulé et la date d'échéance sont ceux de `result` : le rejeu ne recalcule ni prix ni coupon.
+ * La vie s'arrête au premier rappel (après la période de non-rappel) ; la barrière se surveille chaque jour de cotation jusqu'à cette fin, pas
+ * seulement à l'échéance.
+ * Lève si un sous-jacent n'a aucun cours à la date de valeur ou avant.
  */
 export function replayProduct(input: AutocallableInput, result: AutocallableResult, series: LifeSeries[], asOf: string): ProductLife {
     const { nominal, valueDate } = input;
@@ -91,7 +94,7 @@ export function replayProduct(input: AutocallableInput, result: AutocallableResu
     const recallLevel = levelOf(input.recallLevel, input.recallPrice, input.spot);
     const protectionBarrier = levelOf(input.protectionBarrier, input.protectionBarrierPrice, input.spot);
     const nonCall = input.nonCallObservations ?? 0;
-    const starts = startLevels(input, series);
+    const starts = startCloses(input, series);
 
     // Agrégat à une date : tous les sous-jacents ont un cours à la date ou avant, sinon `null`
     const levelAt = (date: string): number | null => {
@@ -183,7 +186,7 @@ export function valueProduct(input: AutocallableInput, result: AutocallableResul
     const elapsed = life.observations.length - remaining;
     let remainingFairValue = result.fairValue;
     if (elapsed > 0) {
-        const starts = startLevels(input, series);
+        const starts = startCloses(input, series);
         const underlyings = resolveUnderlyings(input);
         underlyings.assets = underlyings.assets.map((asset, i) => ({ ...asset, start: (closeOn(series[i]!.closes, asOf) ?? starts[i]!) / starts[i]! }));
         const perYear = STRUCTURED_OBSERVATIONS_PER_YEAR[input.observationFrequency ?? "ANNUAL"];
