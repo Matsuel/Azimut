@@ -6,6 +6,8 @@ import type { BacktestParams, DividendSeries, PriceSeries, TwrPoint } from "../i
 const DAYS_PER_YEAR = 365.25;
 // Taux sans risque du Sharpe : ratio annuel, hypothèse fixe publiée avec le résultat (riskFreeRate)
 export const RISK_FREE_RATE = 0;
+// Indice TWR avant le premier achat ; le premier point de la série vaut TWR_BASE moins les frais d'entrée
+export const TWR_BASE = 1;
 
 const calendarDaysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 
@@ -13,18 +15,18 @@ const calendarDaysBetween = (from: string, to: string) => Math.round((Date.parse
  * Suit la perte maximale depuis un plus haut (max drawdown) sur un indice de performance
  * chaîné jour après jour : les versements du DCA ne masquent donc pas les baisses.
  *
- * `startDate` (`YYYY-MM-DD`) : premier jour de la série, date du plus haut initial (indice 1).
+ * `startDate` (`YYYY-MM-DD`) : premier jour de la série, date du plus haut initial (`TWR_BASE`, avant le premier achat).
  * Sans elle, une pire baisse partie du premier jour a un `maxDrawdownPeakDate` null.
  *
- * Usage : `record(rendementDuJour, date)` chaque jour après le premier, puis lire :
+ * Usage : `record(rendementDuJour, date)` chaque jour, premier compris (frais d'entrée), puis lire :
  * - `maxDrawdown` : ratio ≤ 0 (`-0.2` = -20 %), `maxDrawdownDate` : creux (`YYYY-MM-DD`, null sans baisse) ;
  * - `maxDrawdownPeakDate` : plus haut précédant ce creux (null sans baisse) ;
  * - `maxDrawdownRecoveryDate` : premier jour où l'indice retrouve ce plus haut (null si non récupéré ou sans baisse) ;
  * - `recoveryDays` : jours calendaires du plus haut à la récupération (null si non récupéré ou sans baisse).
  */
 export function createDrawdownTracker(startDate: string | null = null) {
-    let index = 1;
-    let peak = 1;
+    let index = TWR_BASE;
+    let peak = TWR_BASE;
     let peakDate = startDate;
     let maxDrawdown = 0;
     let maxDrawdownDate: string | null = null;
@@ -35,7 +37,7 @@ export function createDrawdownTracker(startDate: string | null = null) {
 
     return {
         /**
-         * `dailyReturn` : valeur du jour / valeur de la veille après versement (1.02 = +2 %).
+         * `dailyReturn` : facteur du jour de l'indice TWR, net de frais et hors apports (1.02 = +2 %).
          * Renvoie le drawdown du jour (ratio ≤ 0, 0 sur un plus haut), pour la courbe.
          */
         record(dailyReturn: number, date: string) {
@@ -84,24 +86,28 @@ export function createDrawdownTracker(startDate: string | null = null) {
 const dailyReturns = (points: TwrPoint[]) => points.slice(1).map((point, i) => point.index / points[i]!.index - 1);
 
 /**
- * Rendement annualisé (CAGR, ratio annuel : `0.07` = +7 %/an) de l'indice TWR, hors versements :
- * `(indexFinal / indexInitial) ^ (365,25 / joursCalendaires) − 1`.
+ * Rendement annualisé (CAGR, ratio annuel : `0.07` = +7 %/an) de l'indice TWR, net de frais et hors versements :
+ * `(indexFinal / baseIndex) ^ (365,25 / joursCalendaires) − 1`.
+ * `baseIndex` : indice de départ, celui du premier point par défaut. Passer `TWR_BASE` sur la série complète d'une simulation,
+ * dont le premier point porte déjà les frais d'entrée.
  * Annualisé sur la durée calendaire réelle, y compris sous un an (extrapolation).
  * `points` triés par date. `null` sous deux points ou si les dates extrêmes coïncident.
  */
-export function annualizedReturn(points: TwrPoint[]): number | null {
-    if (points.length < 2) return null;
+export function annualizedReturn(points: TwrPoint[], baseIndex = points[0]?.index): number | null {
+    if (points.length < 2 || baseIndex === undefined) return null;
     const first = points[0]!;
     const last = points.at(-1)!;
     const days = calendarDaysBetween(first.date, last.date);
     if (days <= 0) return null;
-    return (last.index / first.index) ** (DAYS_PER_YEAR / days) - 1;
+    return (last.index / baseIndex) ** (DAYS_PER_YEAR / days) - 1;
 }
 
 /**
  * Volatilité annualisée (ratio annuel : `0.15` = 15 %/an) : écart-type des rendements journaliers TWR × √252.
  * Écart-type de population (division par n, pas n − 1) : la série est tout l'historique simulé, pas un
  * échantillon, et un seul rendement (deux points) donne 0 au lieu d'une valeur indéfinie.
+ * D'un jour de cotation à l'autre : les frais d'entrée, portés par le premier point, n'en font pas partie ; ceux des versements
+ * et rebalancements suivants, si.
  * `points` triés par date. `null` sous deux points.
  */
 export function annualizedVolatility(points: TwrPoint[]): number | null {
@@ -113,11 +119,11 @@ export function annualizedVolatility(points: TwrPoint[]): number | null {
 }
 
 /**
- * Ratio de Sharpe (sans unité) : `(annualizedReturn − RISK_FREE_RATE) / annualizedVolatility`.
+ * Ratio de Sharpe (sans unité) : `(annualizedReturn − RISK_FREE_RATE) / annualizedVolatility`, `baseIndex` comme `annualizedReturn`.
  * `null` sous deux points ou si la volatilité est nulle (série sans variation).
  */
-export function sharpeRatio(points: TwrPoint[]): number | null {
-    const annualReturn = annualizedReturn(points);
+export function sharpeRatio(points: TwrPoint[], baseIndex?: number): number | null {
+    const annualReturn = annualizedReturn(points, baseIndex);
     const volatility = annualizedVolatility(points);
     if (annualReturn === null || volatility === null || volatility === 0) return null;
     return (annualReturn - RISK_FREE_RATE) / volatility;

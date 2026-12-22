@@ -754,7 +754,7 @@
         "shared": {
             "moneyUnit": "Montant affiché en euros. Les cours ne sont pas convertis : pour un actif coté en dollars, le montant est en réalité en dollars.",
             "marketMoneyUnit": "Montant affiché en dollars. Les cours ne sont pas convertis : pour un actif coté dans une autre devise (ex. en euros sur Euronext), la valeur est en réalité dans sa devise de cotation.",
-            "twr": "Le moteur chaîne jour après jour la performance du portefeuille, mesurée avant le versement du jour : un versement mensuel n’est pas compté comme une performance (rendement pondéré dans le temps, TWR)."
+            "twr": "Le moteur chaîne jour après jour la performance du portefeuille dans un indice, net de frais et hors versements : un versement mensuel n’est pas compté comme une performance, mais les frais des ordres du jour la réduisent (rendement pondéré dans le temps, TWR)."
         },
         "finalValue": {
             "title": "Valeur finale",
@@ -859,7 +859,7 @@
         "cagr": {
             "title": "CAGR (rendement annualisé)",
             "purpose": "Le rendement moyen par an, pour comparer des stratégies sur des durées différentes.",
-            "computation": "{twr} La performance cumulée est ensuite ramenée à une année de 365,25 jours calendaires, y compris pour une période de moins d’un an (extrapolation).",
+            "computation": "{twr} L’indice part de 1 avant le premier achat, donc les frais d’entrée comptent. La performance cumulée est ensuite ramenée à une année de 365,25 jours calendaires, y compris pour une période de moins d’un an (extrapolation).",
             "formula": "CAGR = (indice final / indice initial)^(365,25 / jours) − 1",
             "unit": "Ratio annuel affiché en pourcentage.",
             "readingTip": "+7 % : le portefeuille a progressé en moyenne de 7 % par an. Sur moins d’un an, le chiffre extrapole et peut paraître extrême."
@@ -867,7 +867,7 @@
         "volatility": {
             "title": "Volatilité",
             "purpose": "L’amplitude des variations du portefeuille : plus elle est haute, plus le parcours est agité.",
-            "computation": "{twr} Le moteur prend l’écart-type de ces rendements journaliers (sur tout l’historique simulé), puis l’annualise en le multipliant par √252, le nombre de jours de cotation d’une année.",
+            "computation": "{twr} Le moteur prend l’écart-type de ces rendements journaliers (sur tout l’historique simulé, sans les frais d’entrée du premier jour), puis l’annualise en le multipliant par √252, le nombre de jours de cotation d’une année.",
             "formula": "volatilité = écart-type(rendements journaliers) × √252",
             "unit": "Ratio annuel affiché en pourcentage.",
             "readingTip": "15 % : sur une année, le rendement s’écarte typiquement de ±15 % de sa moyenne."
@@ -889,7 +889,7 @@
         "maxDrawdown": {
             "title": "Max drawdown",
             "purpose": "La pire perte subie en cours de route : la plus forte baisse du portefeuille depuis son plus-haut précédent. C’est le « pire moment » qu’il aurait fallu encaisser sans vendre.",
-            "computation": "{twr} Chaque jour, le moteur compare cet indice à son plus-haut atteint jusque-là ; le max drawdown est la baisse la plus profonde. Sur le résultat, la note du bloc Risque donne la date de ce plus-haut et le panneau celle du creux.",
+            "computation": "{twr} Chaque jour, le moteur compare cet indice à son plus-haut atteint jusque-là ; le max drawdown est la baisse la plus profonde. L’indice part de 1 avant le premier achat : les frais d’entrée comptent comme une première baisse. Sur le résultat, la note du bloc Risque donne la date de ce plus-haut et le panneau celle du creux.",
             "formula": "drawdown(t) = indice(t) / max indice(s ≤ t) − 1\nmax drawdown = min drawdown(t)",
             "unit": "Ratio affiché en pourcentage, toujours ≤ 0 %. 0 % signifie aucune baisse.",
             "readingTip": "−12,99 % : à son pire moment, le portefeuille valait 12,99 % de moins que son meilleur niveau précédent. Plus le chiffre est proche de 0, plus le parcours a été régulier."
@@ -911,7 +911,7 @@
         "drawdownCurve": {
             "title": "Courbe de drawdown",
             "purpose": "Voir, pour chaque jour, de combien le portefeuille est sous son plus-haut précédent.",
-            "computation": "{twr} Chaque point vaut l’indice du jour divisé par son plus-haut atteint jusque-là, moins 1.",
+            "computation": "{twr} Chaque point vaut l’indice du jour divisé par son plus-haut atteint jusque-là, moins 1. L’indice part de 1 avant le premier achat : avec des frais, la courbe commence sous 0 %.",
             "formula": "drawdown(t) = indice(t) / max indice(s ≤ t) − 1",
             "unit": "Ratio affiché en pourcentage, toujours ≤ 0 %.",
             "readingTip": "La courbe touche 0 % à chaque nouveau plus-haut ; son point le plus bas est le max drawdown."
@@ -1113,7 +1113,7 @@
         "rollingWindow": {
             "title": "Fenêtres glissantes",
             "purpose": "Répond à « combien aurais-je perdu en entrant au mauvais moment ? » : le rendement obtenu en entrant chaque jour de bourse et en sortant 1, 3 ou 5 ans plus tard.",
-            "computation": "{twr} Pour chaque jour de départ, le rendement est celui de l’indice entre ce jour et le premier jour de cotation une, trois ou cinq années plus tard, ramené à une année ; les départs sans fenêtre complète sont ignorés.",
+            "computation": "{twr} Pour chaque jour de départ, le rendement est celui de l’indice entre ce jour et le premier jour de cotation une, trois ou cinq années plus tard, ramené à une année ; les départs sans fenêtre complète sont ignorés. Les frais payés le jour du départ ne comptent pas.",
             "formula": "Rendement annualisé = (indice fin de fenêtre / indice début)^(1 / années) − 1",
             "unit": "Ratio annuel affiché en pourcentage ; part négative = part des fenêtres au rendement négatif.",
             "readingTip": "Pire −4,1 %/an sur 3 ans : entrer au pire moment aurait rapporté −4,1 % par an pendant 3 ans."
