@@ -147,7 +147,8 @@ test("sans backtest choisi, le tableau des backtests s'affiche et un clic ouvre 
         </QueryClientProvider>,
     )
 
-    fireEvent.click(await screen.findByText("Portefeuille A"))
+    // La ligne, hors du lien du nom : le clic de souris passe par le routeur
+    fireEvent.click((await screen.findByText("Portefeuille A")).closest("tr") as Element)
     expect(push).toHaveBeenCalledWith("/app/risk?backtest=b7")
     fetchMock.mockRestore()
 })

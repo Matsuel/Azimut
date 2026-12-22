@@ -25,10 +25,24 @@ test("toReferenceCurrency divise cours et dividendes par le dernier taux connu d
     expect(converted.prices.BBB).toEqual(market.prices.BBB);
 });
 
-test("une date antérieure au premier taux prend le premier taux de la série", () => {
+test("une date antérieure de quelques jours au premier taux prend le premier taux de la série", () => {
     const market = { prices: { AAA: [{ date: "2024-01-02", close: 110 }] }, dividends: {} };
 
     expect(toReferenceCurrency(market, usd, rates).prices.AAA![0]!.close).toBeCloseTo(100, 10);
+});
+
+test("cours et dividendes à plus de 7 jours du premier taux sont écartés, ceux en euros gardés", () => {
+    const early = { date: "2023-12-01", close: 110 };
+    const market = {
+        prices: { AAA: [early, { date: "2024-01-03", close: 110 }], BBB: [early] },
+        dividends: { AAA: [{ date: "2023-12-01", amount: 1.1 }, { date: "2024-01-03", amount: 2.2 }] },
+    };
+
+    const converted = toReferenceCurrency(market, usd, rates);
+
+    expect(converted.prices.AAA!.map((point) => point.date)).toEqual(["2024-01-03"]);
+    expect(converted.dividends.AAA!.map((dividend) => dividend.date)).toEqual(["2024-01-03"]);
+    expect(converted.prices.BBB).toEqual([early]);
 });
 
 test("le taux d'une devise étrangère manquant lève NO_MARKET_DATA", () => {

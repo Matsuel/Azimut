@@ -1,13 +1,16 @@
 import { z } from "zod"
 
-import { FULL_PERCENT, MAX_ALLOCATIONS, MAX_START_DATES, MIN_START_DATES } from "./constants"
+import { FULL_PERCENT, MAX_ALLOCATIONS, MAX_AMOUNT, MAX_START_DATES, MIN_START_DATES } from "./constants"
 import type { InvestmentMode, RebalanceFrequency } from "./types"
-import { allocationTotal, type BacktestTranslator } from "./utils"
+import { allocationTotal, type BacktestTranslator, isTooEarly, isTooLate } from "./utils"
 
 type Amounts = { investmentMode: InvestmentMode; initialAmount: number; recurringAmount?: number }
 
 const endAfterStart = (v: { start: Date; end: Date }) => v.start < v.end
 const recurringAmountRequired = (v: Amounts) => v.investmentMode !== "RECURRING" || v.recurringAmount !== undefined
+// Règle croisée plutôt que `.max` : hors RECURRING le champ est masqué, son erreur bloquerait l'envoi sans s'afficher
+const recurringAmountInBounds = (v: Amounts) =>
+    v.investmentMode !== "RECURRING" || v.recurringAmount === undefined || v.recurringAmount <= MAX_AMOUNT
 const initialAmountPositive = (v: Amounts) => v.investmentMode !== "LUMP_SUM" || v.initialAmount > 0
 // Versement mensuel masqué hors RECURRING : une valeur saisie avant le changement de mode n'est pas envoyée
 const dropHiddenRecurringAmount = <T extends Amounts>(v: T): T =>
@@ -57,6 +60,11 @@ function refinements(t: BacktestTranslator) {
     return {
         endAfterStart: rule(endAfterStart, ["end"], t("validation.endAfterStart")),
         recurringAmountRequired: rule(recurringAmountRequired, ["recurringAmount"], required),
+        recurringAmountInBounds: rule(
+            recurringAmountInBounds,
+            ["recurringAmount"],
+            t("validation.maxAmount", { max: MAX_AMOUNT }),
+        ),
         initialAmountPositive: rule(initialAmountPositive, ["initialAmount"], t("validation.greaterThanZero")),
         startCountInRange: rule(
             startCountInRange,
@@ -71,6 +79,7 @@ function refinements(t: BacktestTranslator) {
 // Champs communs aux deux schémas ; les messages d'erreur sont dans la langue de `t` (`backtest.validation`)
 function fields(t: BacktestTranslator) {
     const required = t("validation.required")
+    const date = z.date({ error: required }).refine((day) => !isTooEarly(day), t("validation.tooEarly"))
 
     return {
         general: {
@@ -81,10 +90,13 @@ function fields(t: BacktestTranslator) {
         },
         market: {
             allocations: allocationsField(t),
-            start: z.date({ error: required }),
-            end: z.date({ error: required }),
+            start: date,
+            end: date.refine((day) => !isTooLate(day), t("validation.tooLate")),
             // Devise de saisie, versé le premier jour
-            initialAmount: z.number({ error: required }).min(0),
+            initialAmount: z
+                .number({ error: required })
+                .min(0)
+                .max(MAX_AMOUNT, t("validation.maxAmount", { max: MAX_AMOUNT })),
             rebalanceFrequency: z.enum(["NONE", "MONTHLY", "QUARTERLY", "YEARLY"] satisfies RebalanceFrequency[], {
                 error: required,
             }),
@@ -96,7 +108,7 @@ function fields(t: BacktestTranslator) {
         // Lot de départs (formulaire complet seulement) : `start` est le premier départ, `extraStartDates` les suivants
         batch: {
             multipleStarts: z.boolean(),
-            extraStartDates: z.array(z.object({ date: z.date({ error: required }) })),
+            extraStartDates: z.array(z.object({ date })),
         },
         refinements: refinements(t),
     }
@@ -109,6 +121,7 @@ export function createBacktestFormSchema(t: BacktestTranslator) {
         .object({ ...general, ...market, ...batch })
         .refine(...refinements.endAfterStart)
         .refine(...refinements.recurringAmountRequired)
+        .refine(...refinements.recurringAmountInBounds)
         .refine(...refinements.initialAmountPositive)
         .refine(...refinements.startCountInRange)
         .refine(...refinements.startsDistinct)
@@ -133,6 +146,7 @@ export function createQuickBacktestFormSchema(t: BacktestTranslator) {
         })
         .refine(...refinements.endAfterStart)
         .refine(...refinements.recurringAmountRequired)
+        .refine(...refinements.recurringAmountInBounds)
         .refine(...refinements.initialAmountPositive)
         .transform(dropHiddenRecurringAmount)
 }

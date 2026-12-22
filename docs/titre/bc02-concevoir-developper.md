@@ -127,7 +127,7 @@
 **Faits**
 
 - Une anomalie suit un circuit unique, de la détection à la vérification ([`anomalies.md`](anomalies.md)).
-- Les corrections groupées ont leur dossier `v1-fix-*` dans la [roadmap](../../roadmap/README.md), et 47 dettes sont fermées avec leur commit ([`TECH-DEBT.md`](../../TECH-DEBT.md#fermée)).
+- Les corrections groupées ont leur dossier `v1-fix-*` dans la [roadmap](../../roadmap/README.md), et 57 dettes sont fermées avec leur commit ([`TECH-DEBT.md`](../../TECH-DEBT.md#fermée)).
 
 **À COMPLÉTER :**
 

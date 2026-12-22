@@ -11,7 +11,7 @@ La vision et la roadmap annuelle restent dans le [`README.md`](../README.md) rac
 
 Les features ne portent plus un numéro unique de 01 à 45 : chaque version a sa propre suite, et les correctifs aussi.
 
-- **V1** = le laboratoire et son déploiement : anciennes features 01 à 26 (roadmap annuelle), plus `V1-27` (feature flags, ajoutée avant la V2), `V1-28` (accessibilité), `V1-29` (dossier du titre) et les correctifs `V1-fix-01` à `V1-fix-11`.
+- **V1** = le laboratoire et son déploiement : anciennes features 01 à 26 (roadmap annuelle), plus `V1-27` (feature flags, ajoutée avant la V2), `V1-28` (accessibilité), `V1-29` (dossier du titre) et les correctifs `V1-fix-01` à `V1-fix-12`.
 - **V2** = du produit utilisable par un client : anciennes features 27 à 36 (portefeuille réel, offres, change, Dashboard, connexion sociale, Powens, IA, MCP, crédits) et l'ancien `fix-11` (`V2-fix-01`).
 - **V3** = le reste : anciennes features 37 à 45 (cadre légal, lancement, fiscalité, parrainage, administration, logs, audit, favoris, tableau de bord administrateur).
 - Dossier `roadmap/v<V>-<NN>-<slug>/` (`v2-fix-<NN>-<slug>` pour un correctif), écrit `V1-16`, `V2-05`, `V1-fix-04` dans les textes. Nouvelle feature : numéro suivant de la version courante ; une feature qui change de version prend un nouveau numéro et l'ancien est noté dans le journal.
@@ -110,6 +110,7 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 | V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 77 |
 | V2-fix-01 | [Honnêteté de l'interface : menu, connexion et devise des prix](v2-fix-01-honnetete-interface/) | — | 2026-12-09 | #28 | Livrée | 9 |
 | V1-fix-11 | [Écran de maintenance automatique](v1-fix-11-ecran-maintenance/) | — | 2026-12-11 | #38 | Livrée | 8 ᵃ |
+| V1-fix-12 | [Dettes hautes de l'audit du 2026-12-22](v1-fix-12-dettes-hautes/) | — | 2026-12-22 | — | En cours | 28 ᵃ |
 | V1-27 | [Feature flags : activer une fonctionnalité après le déploiement](v1-27-feature-flags/) | — | — | — | Planifiée | 30 |
 | V1-28 | [Accessibilité : audit OPQUAST et corrections](v1-28-accessibilite-opquast/) | — | — | — | Planifiée | 21 |
 | V1-29 | [Dossier du titre RNCP39583](v1-29-dossier-du-titre/) | — | 2027-01-04 → 2027-09-27 | — | Planifiée | 53 |

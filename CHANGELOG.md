@@ -12,17 +12,26 @@ Ce que chaque version d'Azimut ajoute, change et corrige. Format inspiré de [Ke
 
 ### Modifié
 
+- La CI teste aussi les packages partagés, couvre les PR vers `main` et publie un contrôle unique `ci-ok` (`aae617a`).
 - La CI ne relance que les contrôles et les images concernés par le changement (`8e54bf4`).
 - Image Docker du web entièrement sous Bun (`da9970d`).
 
 ### Corrigé
 
+- Juste valeur d'un autocallable émis : elle suit le marché et résiste aux splits ([AN-03](docs/titre/anomalies.md#an-03--juste-valeur-dun-autocallable-figée-ou-fausse)).
+- CAGR, Sharpe et drawdown nets de frais ; les anciens résultats ne sont pas recalculés ([AN-04](docs/titre/anomalies.md#an-04--frais-absents-du-cagr-du-sharpe-et-du-drawdown)).
+- Backtest hors euro : départ repoussé tant que le taux de change est inconnu ([AN-05](docs/titre/anomalies.md#an-05--taux-de-change-inventé-avant-le-premier-taux-connu)).
+- « Réinitialiser mes données » supprime aussi les produits structurés ([AN-08](docs/titre/anomalies.md#an-08--produits-structurés-gardés-après-une-réinitialisation)).
+- Risque ou projection reçu avant le résultat du backtest : plus jamais perdu ([AN-09](docs/titre/anomalies.md#an-09--risque-ou-projection-perdu-sil-arrive-avant-le-résultat)).
+- Tableaux utilisables au clavier ([AN-10](docs/titre/anomalies.md#an-10--lignes-de-tableau-inaccessibles-au-clavier)).
 - Connexion impossible sur le cluster : le serveur web appelle l'API par son adresse interne (PR #34, [AN-02](docs/titre/anomalies.md#an-02--connexion-impossible-sur-le-cluster)).
 - Écran de maintenance qui restait affiché après un démarrage (`6d08bfc`, PR #38).
 - Migration de base sans limite de durée lors d'un déploiement (`5fec8de`).
 
 ### Sécurité
 
+- Données du compte précédent effacées à la déconnexion ([AN-06](docs/titre/anomalies.md#an-06--données-du-compte-précédent-visibles-après-une-déconnexion)).
+- Dates et montants d'un backtest bornés ([AN-07](docs/titre/anomalies.md#an-07--dates-et-montants-de-backtest-sans-bornes)).
 - Analyse des dépendances, des secrets et des images dans la CI (`9ca9101`).
 - Dépendances vulnérables mises à jour : `cross-spawn`, `effect`, `http-proxy-middleware` (`f238383`).
 - Images de migration débarrassées de 15 failles HIGH (PR #43, [AN-01](docs/titre/anomalies.md#an-01--failles-dans-les-images-de-migration)).

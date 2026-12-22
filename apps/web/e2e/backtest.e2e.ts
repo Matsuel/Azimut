@@ -64,4 +64,16 @@ test("la liste des backtests montre un backtest créé avec son statut", async (
     await expect(row.getByText("Terminé")).toBeVisible()
     await row.getByText(name).click()
     await expect(page).toHaveURL(new RegExp(`/app/backtest/${id}$`))
+
+    // Au clavier : Tab depuis le dernier filtre atteint le lien de la ligne, Entrée l'ouvre
+    await page.goto("/app/backtest")
+    const link = row.getByRole("link", { name })
+    await expect(link).toBeVisible()
+    await page.getByRole("main").getByRole("tab").last().focus()
+    for (let i = 0; i < 40 && !(await link.evaluate((el) => el === document.activeElement)); i++) {
+        await page.keyboard.press("Tab")
+    }
+    await expect(link).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL(new RegExp(`/app/backtest/${id}$`))
 })

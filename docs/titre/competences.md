@@ -35,7 +35,7 @@
 | C2.2.3 Sécurité et accessibilité | **ÉLIM.** | partiel | Contrôle d'accès, limites de débit, validation, Trivy ([détail](bc02-concevoir-developper.md#c223--sécurité-et-accessibilité)) | Revue des dix catégories OWASP ; choix d'OPQUAST justifié, audit des écrans clés et écarts restants | V1-26 (T-05), V1-28 |
 | C2.2.4 Versions et livraison progressive | | partiel | Git, 42 PR fusionnées, tag `v0.1.0`, tags d'image par SHA | Versions régulières, version stable utilisable en autonomie par un tiers, retour d'utilisateurs | V1-29 (T-04, T-09) |
 | C2.3.1 Cahier de recettes | **ÉLIM.** | partiel | [`recettes.md`](recettes.md), critères des US, 38 E2E verts | Fonctions sans scénario, recette manuelle jouée et datée sur la version présentée | V1-29 (T-11) |
-| C2.3.2 Correction des bogues | | partiel | [`anomalies.md`](anomalies.md), dossiers `v1-fix-*`, 47 dettes fermées | Plan issu de la recette : analyse de chaque test en échec, points d'amélioration | V1-29 (T-11) |
+| C2.3.2 Correction des bogues | | partiel | [`anomalies.md`](anomalies.md) : dix fiches, dossiers `v1-fix-*`, 57 dettes fermées | Plan issu de la recette : analyse de chaque test en échec, points d'amélioration | V1-29 (T-11) |
 | C2.4.1 Documentation | | partiel | Installation, mise à jour et retour arrière ([`deploy/README.md`](../../deploy/README.md)), API et composants, ADR | Manuel d'utilisation, installation du poste de développement | V1-29 (T-10) |
 
 ## BC03 · Coordonner et piloter ([matière](bc03-piloter.md))
@@ -56,7 +56,7 @@
 | --- | --- | --- | --- | --- | --- |
 | C4.1.1 Mettre à jour les dépendances | | partiel | Trivy dans la CI ([`ci.yml`](../../.github/workflows/ci.yml)), mises à jour `31986ff`, `f238383` | Processus écrit : fréquence, périmètre, automatique ou manuel ; détection des nouvelles versions | V1-29 (T-10) |
 | C4.1.2 Superviser et alerter | **ÉLIM.** | partiel | Sondes et page Monitoring ([V1-16](../../roadmap/v1-16-monitoring/README.md)), écran de maintenance ([V1-fix-11](../../roadmap/v1-fix-11-ecran-maintenance/README.md)) | Alertes et modalité de signalement, critères de qualité et de performance | V1-25 (T-08, T-10) |
-| C4.2.1 Consigner les anomalies | **ÉLIM.** | partiel | [`anomalies.md`](anomalies.md) : processus et deux fiches reconstituées | Processus suivi au fil de l'eau sur de nouvelles anomalies | V1-29 (T-04), et la règle active dès maintenant |
+| C4.2.1 Consigner les anomalies | **ÉLIM.** | partiel | [`anomalies.md`](anomalies.md) : processus et dix fiches, dont huit issues de l'audit du 2026-12-22 | Huit fiches à clore après la fusion ; une anomalie détectée en service, par une sonde ou un utilisateur | V1-29 (T-04), et la règle active dès maintenant |
 | C4.2.2 Déployer un correctif | | prouvé | [AN-01](anomalies.md#an-01--failles-dans-les-images-de-migration) : détectée, corrigée et vérifiée par la CI (PR #43) | — | — |
 | C4.3.1 Proposer des améliorations | | partiel | Corrections et efforts de [`TECH-DEBT.md`](../../TECH-DEBT.md) | Recommandations chiffrées (gain, coût, délai), fondées sur des indicateurs et des retours d'utilisateurs | V1-25 (indicateurs), V1-29 (T-04) |
 | C4.3.2 Journal des versions | **ÉLIM.** | partiel | [`CHANGELOG.md`](../../CHANGELOG.md), tag et release `v0.1.0` | Au moins une version publiée après `v0.1.0`, avec ses correctifs documentés | V1-29 (T-09) |

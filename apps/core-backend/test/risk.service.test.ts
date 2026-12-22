@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import type { Risk } from "@azimut/contracts"
+import type { BacktestStatus } from "../generated/prisma/client"
 import type { IRiskRepository } from "../repositories/risk.repository"
 import type { RiskRecord } from "../interfaces/risk.interface"
 import RiskService from "../services/risk.service"
@@ -40,10 +41,12 @@ function record(overrides: Partial<Omit<RiskRecord, "result">> & { result?: Part
     }
 }
 
-function setup(initial: RiskRecord | null) {
+// `attached` : issues successives de `setRisk` (la dernière se répète) ; `held` : issue de `holdRisk`
+function setup(initial: RiskRecord | null, attached = [true], held = false) {
     let current = initial
     const writes: { limit: number; previous: number | null }[] = []
     const stored: { executionId: string; risk: Risk | null }[] = []
+    const holding: { executionId: string; from: BacktestStatus[]; risk: Risk | null }[] = []
     const service = new RiskService()
     const notified: Parameters<RiskService["notify"]>[0][] = []
     service.notify = async (payload) => void notified.push(payload)
@@ -55,10 +58,14 @@ function setup(initial: RiskRecord | null) {
         },
         setRisk: async (executionId: string, value: Risk | null) => {
             stored.push({ executionId, risk: value })
-            return true
+            return attached[stored.length - 1] ?? attached.at(-1)!
+        },
+        holdRisk: async (executionId: string, from: BacktestStatus[], value: Risk | null) => {
+            holding.push({ executionId, from, risk: value })
+            return held
         },
     } as IRiskRepository
-    return { service, writes, stored, notified }
+    return { service, writes, stored, holding, notified }
 }
 
 test("risque calculé : état COMPUTED avec les phrases de lecture", async () => {
@@ -167,4 +174,22 @@ test("store enregistre le risque de l'exécution, y compris null", async () => {
     await service.store({ executionId: "e2", finishedAt: "2024-01-01T00:00:00.000Z", risk: null })
 
     expect(stored).toEqual([{ executionId: "e1", risk }, { executionId: "e2", risk: null }])
+})
+
+test("risk.completed : gardé sur l'exécution active sans résultat, retenté si le résultat vient d'être écrit, ignoré sinon", async () => {
+    const event = { executionId: "e1", finishedAt: "2024-01-01T00:00:00.000Z", risk }
+    const early = setup(record({ result: null }), [false], true)
+    await early.service.store(event)
+    expect(early.holding).toEqual([{ executionId: "e1", from: ["PENDING", "RUNNING"], risk }])
+    expect(early.stored).toHaveLength(1)
+
+    const raced = setup(record(), [false, true])
+    await raced.service.store(event)
+    expect([raced.stored.length, raced.holding.length]).toEqual([2, 1])
+
+    // Rejeu, exécution en échec ou absente : aucune écriture n'aboutit, rien ne lève
+    const ignored = setup(record(), [false])
+    await ignored.service.store(event)
+    expect([ignored.stored.length, ignored.holding.length]).toEqual([2, 1])
+    expect(ignored.notified).toEqual([])
 })

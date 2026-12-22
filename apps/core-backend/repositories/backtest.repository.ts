@@ -1,8 +1,8 @@
-import type { PaginationQuery, RollingWindow } from "@azimut/contracts"
+import type { PaginationQuery, Projection, RollingWindow } from "@azimut/contracts"
 import { prisma } from "../prisma"
-import { Prisma, type BacktestExecution, type BacktestStatus } from "../generated/prisma/client"
+import { Prisma, type BacktestStatus } from "../generated/prisma/client"
 import { notifiedBacktestSelect, type NotifiedBacktest } from "../interfaces/notification.interface"
-import type { BacktestDetailsRecord, BacktestExecutionCount, BacktestListFilters, BacktestStatusCounts, BacktestWithExecutions, BatchRecords, ComparedBacktestRecord, CompleteExecutionDTO, CreateBacktestDTO } from "../interfaces/backtest.interface"
+import type { BacktestDetailsRecord, BacktestExecutionCount, BacktestExecutionRecord, BacktestListFilters, BacktestStatusCounts, BacktestWithExecutions, BatchRecords, ComparedBacktestRecord, CompletedExecution, CompleteExecutionDTO, CreateBacktestDTO } from "../interfaces/backtest.interface"
 
 export interface IBacktestRepository {
     create(data: CreateBacktestDTO): Promise<BacktestWithExecutions>
@@ -14,9 +14,9 @@ export interface IBacktestRepository {
     countExecutionsByIds(ids: string[], userId: string, statuses: BacktestStatus[]): Promise<BacktestExecutionCount[]>
     getComparedByIds(ids: string[], statuses: BacktestStatus[]): Promise<ComparedBacktestRecord[]>
     getBatch(batchId: string, statuses: BacktestStatus[]): Promise<BatchRecords>
-    createExecution(backtestId: string, attempt: number): Promise<BacktestExecution>
+    createExecution(backtestId: string, attempt: number): Promise<BacktestExecutionRecord>
     updateExecution(id: string, from: BacktestStatus[], data: Prisma.BacktestExecutionUpdateManyMutationInput): Promise<boolean>
-    completeExecution(id: string, from: BacktestStatus[], data: CompleteExecutionDTO): Promise<boolean>
+    completeExecution(id: string, from: BacktestStatus[], data: CompleteExecutionDTO): Promise<CompletedExecution | null>
     failStaleExecutions(from: BacktestStatus[], createdBefore: Date, data: Prisma.BacktestExecutionUpdateManyMutationInput): Promise<StaleExecution[]>
     getExecutionBacktest(executionId: string): Promise<NotifiedBacktest | null>
 }
@@ -24,7 +24,17 @@ export interface IBacktestRepository {
 // Exécution passée en échec par le balayage, avec le backtest à notifier
 export type StaleExecution = { executionId: string; backtest: NotifiedBacktest }
 
+// Risque et projection reçus avant le résultat : colonnes internes et lourdes, omises de toute exécution renvoyée
+export const pendingAnalysis = {
+    pendingRisk: true,
+    pendingRiskAt: true,
+    pendingProjection: true,
+    pendingProjectionAt: true,
+    pendingProjectionDurationMs: true,
+} as const satisfies Prisma.BacktestExecutionOmit
+
 const executionSummary = {
+    omit: pendingAnalysis,
     // Dernière exécution en premier ; attempt départage deux createdAt identiques
     orderBy: [{ createdAt: "desc" }, { attempt: "desc" }],
     include: { result: { omit: { equityCurve: true, trades: true, holdings: true, dividendEvents: true, lumpSumComparison: true, benchmark: true, rollingSummary: true, risk: true, projection: true, projectionComputedAt: true, projectionExpected: true, projectionDurationMs: true } } },
@@ -213,9 +223,9 @@ class BacktestRepository implements IBacktestRepository {
         return { backtests, rollingSummary: (earliest?.rollingSummary ?? null) as RollingWindow[] | null }
     }
 
-    async createExecution(backtestId: string, attempt: number): Promise<BacktestExecution> {
+    async createExecution(backtestId: string, attempt: number): Promise<BacktestExecutionRecord> {
         return prisma.$transaction(async (tx) => {
-            const execution = await tx.backtestExecution.create({ data: { backtestId, attempt } })
+            const execution = await tx.backtestExecution.create({ data: { backtestId, attempt }, omit: pendingAnalysis })
             await tx.backtest.update({ where: { id: backtestId }, data: { latestExecutionId: execution.id } })
             return execution
         })
@@ -243,13 +253,21 @@ class BacktestRepository implements IBacktestRepository {
         return execution?.backtest ?? null
     }
 
-    async completeExecution(id: string, from: BacktestStatus[], { finishedAt, ...result }: CompleteExecutionDTO): Promise<boolean> {
+    /**
+     * Passe l'exécution à `COMPLETED` et écrit son résultat, avec le risque et la projection qui l'attendaient (effacés de l'exécution).
+     * `null` si l'exécution n'existe pas ou n'est plus dans `from` : rien n'est écrit.
+     */
+    async completeExecution(id: string, from: BacktestStatus[], { finishedAt, ...result }: CompleteExecutionDTO): Promise<CompletedExecution | null> {
         return prisma.$transaction(async (tx) => {
-            const { count } = await tx.backtestExecution.updateMany({
+            // L'écriture du statut verrouille la ligne et rend son attente à jour : une mise en attente simultanée est soit lue ici, soit refusée
+            // par le nouveau statut une fois la transaction commitée (`attachOrHold` écrit alors sur le résultat)
+            const [pending] = await tx.backtestExecution.updateManyAndReturn({
                 where: { id, status: { in: from } },
                 data: { status: "COMPLETED", finishedAt },
+                select: pendingAnalysis,
             })
-            if (count === 0) return false
+            if (!pending) return null
+            const { pendingRiskAt, pendingProjectionAt } = pending
             await tx.backtestResult.create({
                 // Une colonne Json n'accepte pas null : DbNull écrit NULL en base
                 data: {
@@ -258,9 +276,21 @@ class BacktestRepository implements IBacktestRepository {
                     projectionExpected: true,
                     lumpSumComparison: result.lumpSumComparison ?? Prisma.DbNull,
                     benchmark: result.benchmark ?? Prisma.DbNull,
+                    risk: pending.pendingRisk ?? Prisma.DbNull,
+                    riskComputedAt: pendingRiskAt,
+                    projection: pending.pendingProjection ?? Prisma.DbNull,
+                    projectionComputedAt: pendingProjectionAt,
+                    projectionDurationMs: pending.pendingProjectionDurationMs,
                 },
             })
-            return true
+            if (pendingRiskAt || pendingProjectionAt) {
+                await tx.backtestExecution.update({
+                    where: { id },
+                    data: { pendingRisk: Prisma.DbNull, pendingRiskAt: null, pendingProjection: Prisma.DbNull, pendingProjectionAt: null, pendingProjectionDurationMs: null },
+                })
+            }
+            // Colonne Json : écrite par `projection.completed` sous la forme `Projection`
+            return { projection: pendingProjectionAt && { value: pending.pendingProjection as Projection | null, receivedAt: pendingProjectionAt } }
         })
     }
 }

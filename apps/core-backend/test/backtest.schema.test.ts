@@ -1,7 +1,11 @@
-import { expect, test } from "bun:test"
+import { afterEach, expect, setSystemTime, test } from "bun:test"
 import type { ZodSafeParseResult } from "zod"
-import { MAX_CLOSES_SYMBOLS } from "@azimut/contracts"
-import { backtestCompareQuerySchema, createBacktestSchema, createBatchSchema } from "../interfaces/backtest.interface"
+import { BACKTEST_MAX_AMOUNT, MAX_CLOSES_SYMBOLS } from "@azimut/contracts"
+import { backtestCompareQuerySchema, batchStartDatesSchema, createBacktestSchema, createBatchSchema } from "../interfaces/backtest.interface"
+
+afterEach(() => {
+    setSystemTime()
+})
 
 const valid = {
     name: "Test",
@@ -89,4 +93,49 @@ test("lot : les règles du mode d'investissement s'appliquent", () => {
     const result = createBatchSchema.safeParse({ ...validBatch, investmentMode: "RECURRING" })
 
     expect(issueCodes(result)).toContain("RECURRING_AMOUNT_REQUIRED")
+})
+
+test("date avant le 1900-01-01 → DATE_TOO_EARLY : backtest, lot et nouvelles dates d'un lot", () => {
+    expect(issueCodes(createBacktestSchema.safeParse({ ...valid, start: "1899-12-31" }))).toContain("DATE_TOO_EARLY")
+    expect(issueCodes(createBacktestSchema.safeParse({ ...valid, start: "0001-01-01" }))).toContain("DATE_TOO_EARLY")
+    expect(createBacktestSchema.safeParse({ ...valid, start: "1900-01-01" }).success).toBe(true)
+    // Minuit local du 1er janvier 1900 à Paris (UTC+0:09:21 à l'époque), tel que le web l'envoie
+    expect(createBacktestSchema.safeParse({ ...valid, start: "1899-12-31T23:50:39.000Z" }).success).toBe(true)
+
+    const startDates = ["1850-01-01", "2020-01-01"]
+    expect(issueCodes(createBatchSchema.safeParse({ ...validBatch, startDates }))).toContain("DATE_TOO_EARLY")
+    expect(issueCodes(batchStartDatesSchema.safeParse({ startDates }))).toContain("DATE_TOO_EARLY")
+})
+
+test("fin après demain (UTC) → END_TOO_LATE, sur le chemin end ; aujourd'hui et demain admis", () => {
+    setSystemTime(new Date("2026-12-22T21:30:00.000Z"))
+
+    // Minuit local de demain vu de New York (UTC−5), de Paris (UTC+1) et d'Auckland (UTC+13), puis maintenant (test rapide)
+    for (const end of ["2026-12-23", "2026-12-23T05:00:00.000Z", "2026-12-22T23:00:00.000Z", "2026-12-22T11:00:00.000Z", "2026-12-22T21:30:00.000Z"]) {
+        expect(createBacktestSchema.safeParse({ ...valid, end }).success).toBe(true)
+        expect(createBatchSchema.safeParse({ ...validBatch, end }).success).toBe(true)
+    }
+
+    for (const end of ["2026-12-24", "2026-12-23T23:00:00.000Z", "9999-12-31"]) {
+        const result = createBacktestSchema.safeParse({ ...valid, end })
+        expect(result.error?.issues.find((issue) => codeOf(issue) === "END_TOO_LATE")?.path).toEqual(["end"])
+        expect(issueCodes(createBatchSchema.safeParse({ ...validBatch, end }))).toContain("END_TOO_LATE")
+    }
+})
+
+test("montant au-delà du maximum → AMOUNT_TOO_HIGH : capital initial et versement mensuel", () => {
+    const recurring = { ...valid, investmentMode: "RECURRING" }
+
+    expect(createBacktestSchema.safeParse({ ...recurring, initialAmount: BACKTEST_MAX_AMOUNT, recurringAmount: BACKTEST_MAX_AMOUNT }).success).toBe(true)
+    const result = createBacktestSchema.safeParse({ ...recurring, initialAmount: BACKTEST_MAX_AMOUNT + 0.01, recurringAmount: 1e17 })
+    expect(result.error?.issues.map((issue) => [issue.path[0], codeOf(issue)])).toEqual([["initialAmount", "AMOUNT_TOO_HIGH"], ["recurringAmount", "AMOUNT_TOO_HIGH"]])
+    expect(issueCodes(createBatchSchema.safeParse({ ...validBatch, initialAmount: 1e17 }))).toContain("AMOUNT_TOO_HIGH")
+})
+
+test("date invalide refusée : absente, null, nombre, jour inexistant ou texte libre", () => {
+    for (const date of [undefined, null, 0, "", "abc", "2024", "2024-02-31", "+012026-01-01T00:00:00.000Z"]) {
+        expect(createBacktestSchema.safeParse({ ...valid, start: date }).success).toBe(false)
+        expect(createBacktestSchema.safeParse({ ...valid, end: date }).success).toBe(false)
+        expect(batchStartDatesSchema.safeParse({ startDates: ["2020-01-01", date] }).success).toBe(false)
+    }
 })

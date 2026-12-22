@@ -230,6 +230,19 @@ model BacktestExecution {
   errorCode  String?
   createdAt  DateTime       @default(now())
 
+  // Calculs de risk-engine reçus avant `backtest.completed` (autres topics, ordre non garanti) : gardés sur l'exécution active, puis
+  // rattachés au résultat et effacés dans la transaction qui l'écrit. Internes, jamais renvoyés par l'API
+  // `Risk` (contrat) ; null = rien reçu, ou « données insuffisantes » si pendingRiskAt est renseigné
+  pendingRisk                 Json?
+  // Instant de réception de `risk.completed` ; null = pas de risque en attente
+  pendingRiskAt               DateTime?
+  // `Projection` (contrat) ; null = rien reçu, ou historique insuffisant si pendingProjectionAt est renseigné
+  pendingProjection           Json?
+  // Instant de réception de `projection.completed` ; null = pas de projection en attente
+  pendingProjectionAt         DateTime?
+  // Millisecondes : durée du calcul de la projection en attente ; null si non reçue
+  pendingProjectionDurationMs Int?
+
   backtest Backtest        @relation("BacktestExecutions", fields: [backtestId], references: [id], onDelete: Cascade)
   latestOf Backtest?       @relation("LatestExecution")
   result   BacktestResult?

@@ -48,9 +48,12 @@ core-backend est **le seul service qui écrit dans la base `trading`** (la base 
 | Événement | Transition `BacktestExecution` |
 | --- | --- |
 | `backtest.started` | `PENDING` → `RUNNING` |
-| `backtest.completed` | `PENDING`/`RUNNING` → `COMPLETED` + `BacktestResult`, dans une transaction |
+| `backtest.completed` | `PENDING`/`RUNNING` → `COMPLETED` + `BacktestResult`, dans une transaction qui rattache le risque et la projection en attente |
 | `backtest.failed` | `PENDING`/`RUNNING` → `FAILED` (+ `errorCode`) |
+| `risk.completed`, `projection.completed` | aucune : écrits sur `BacktestResult`, première réception gagne ; sans résultat, gardés sur l'exécution `PENDING`/`RUNNING` (colonnes `pending*`) |
 | balayage périodique | `PENDING`/`RUNNING` créée depuis plus de `EXECUTION_TIMEOUT_MS` → `FAILED` (`EXECUTION_TIMEOUT`) |
+
+Les topics n'ont pas d'ordre entre eux : un événement qui complète un autre peut arriver avant lui. Il se garde en base (`attachOrHold`, `services/pending-analysis.service.ts`), jamais en levant : un seul consommateur lit tous les topics en séquence, un rejeu bloquerait l'événement attendu. Les colonnes `pending*` sont internes (`pendingAnalysis` les omet des lectures d'exécution).
 
 Invariant : une seule exécution active (`ACTIVE_STATUSES`) par backtest ; une relance pendant une exécution active lève `ConflictError`.
 

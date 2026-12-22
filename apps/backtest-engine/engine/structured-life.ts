@@ -1,10 +1,9 @@
 import type { AutocallableInput, AutocallableResult } from "@azimut/contracts";
-import { round } from "@azimut/utils";
+import { DAY_MS, round } from "@azimut/utils";
 import { aggregate, resolveUnderlyings } from "./basket";
 import { levelOf } from "./structured";
 import { priceAutocallable } from "./structured-mc";
 import { STRUCTURED_OBSERVATIONS_PER_YEAR } from "@azimut/contracts";
-import { AUTOCALL_PATHS, MONTE_CARLO_SEED } from "../constants/pricing.constants";
 
 // Types locaux : le contrat du produit enregistré (T-20) les remplacera, sans changer la forme des fonctions.
 
@@ -67,23 +66,26 @@ function closeOn(closes: LifeSeries["closes"], date: string): number | null {
     return found;
 }
 
-/** Cours initial de chaque sous-jacent : `spot` s'il est donné, sinon le dernier cours à l'émission ou avant. Lève si l'un manque. */
-function startLevels(input: AutocallableInput, series: LifeSeries[]): number[] {
-    const spots = input.basket ? input.basket.underlyings.map(({ spot }) => spot) : [input.spot];
-    return series.map(({ symbol, closes }, i) => {
-        const start = spots[i] ?? closeOn(closes, input.valueDate);
-        if (start == null) throw new Error(`No close for ${symbol} on or before the issue date`);
+/**
+ * Clôture de départ de chaque sous-jacent : la dernière à la date de valeur ou avant, lue dans la même série que les cours suivants. Le `spot` saisi
+ * ne sert pas ici : le fournisseur réajuste tout l'historique après un split, pas lui. Lève si l'une manque.
+ */
+function startCloses({ valueDate }: AutocallableInput, series: LifeSeries[]): number[] {
+    return series.map(({ symbol, closes }) => {
+        const start = closeOn(closes, valueDate);
+        if (start === null) throw new Error(`No close for ${symbol} on or before the value date`);
         return start;
     });
 }
 
 /**
  * Rejoue un autocallable depuis son émission (`input.valueDate`) jusqu'à `asOf` (YYYY-MM-DD, fourni par l'appelant : pas d'horloge ici) avec les
- * cours reçus (D24). Le niveau d'un jour est l'agrégat du panier (`aggregate`) des cours rapportés au niveau initial (`spot` s'il est donné, sinon le
- * dernier cours à l'émission ou avant) ; un jour sans cours reprend le dernier connu. Les dates d'observation, le coupon cumulé et la date
- * d'échéance sont ceux de `result` : le rejeu ne recalcule ni prix ni coupon. La vie s'arrête au premier rappel (après la période de non-rappel) ;
- * la barrière se surveille chaque jour de cotation jusqu'à cette fin, pas seulement à l'échéance.
- * Lève si un sous-jacent n'a aucun cours à l'émission ou avant et sans `spot`.
+ * cours reçus (D24). Le niveau d'un jour est l'agrégat du panier (`aggregate`) des clôtures rapportées à celle de la date de valeur (`startCloses`),
+ * dans la même série : un split ne le change pas. Un jour sans cours reprend le dernier connu. Un seuil saisi en prix reste rapporté au `spot` de
+ * l'émission. Les dates d'observation, le coupon cumulé et la date d'échéance sont ceux de `result` : le rejeu ne recalcule ni prix ni coupon.
+ * La vie s'arrête au premier rappel (après la période de non-rappel) ; la barrière se surveille chaque jour de cotation jusqu'à cette fin, pas
+ * seulement à l'échéance.
+ * Lève si un sous-jacent n'a aucun cours à la date de valeur ou avant.
  */
 export function replayProduct(input: AutocallableInput, result: AutocallableResult, series: LifeSeries[], asOf: string): ProductLife {
     const { nominal, valueDate } = input;
@@ -91,7 +93,7 @@ export function replayProduct(input: AutocallableInput, result: AutocallableResu
     const recallLevel = levelOf(input.recallLevel, input.recallPrice, input.spot);
     const protectionBarrier = levelOf(input.protectionBarrier, input.protectionBarrierPrice, input.spot);
     const nonCall = input.nonCallObservations ?? 0;
-    const starts = startLevels(input, series);
+    const starts = startCloses(input, series);
 
     // Agrégat à une date : tous les sous-jacents ont un cours à la date ou avant, sinon `null`
     const levelAt = (date: string): number | null => {
@@ -166,35 +168,44 @@ export interface ProductValue {
     gain: number;
 }
 
+/** Jours calendaires de `from` à `to` (YYYY-MM-DD). */
+const daysBetween = (from: string, to: string): number => (Date.parse(to) - Date.parse(from)) / DAY_MS;
+
 /**
  * Valeur d'un autocallable à `asOf` (D24) = flux acquis + juste valeur restante, et gain à date (valeur − nominal). Un produit rappelé ou échu
- * vaut son remboursement, figé : aucune juste valeur restante. Un produit en vie sans observation passée vaut son pricing actuel (`result.fairValue`).
- * Après des observations, le reste de vie est repricé aux conditions offertes de `result` (coupon fixe, marge cible non résolue) depuis les cours
- * à `asOf` (niveau de départ de chaque sous-jacent = cours / cours initial), avec les observations restantes, la période de non-rappel restante
- * et le coupon mémoire qui compte les périodes déjà écoulées. Graine fixe : même entrée, même valeur. Lève comme `replayProduct`.
+ * vaut son remboursement, figé : aucune juste valeur restante. Un produit en vie est toujours repricé, même avant sa première observation, aux
+ * conditions offertes de `result` (coupon fixe, marge cible non résolue) et aux cours à `asOf` (départ de chaque sous-jacent = clôture / clôture de
+ * la date de valeur), avec les observations restantes, la période de non-rappel restante et le coupon mémoire qui compte les périodes écoulées.
+ * Le temps restant vient des dates du contrat : la part écoulée de la période en cours est comptée en jours, sur sa durée réelle. À la date de valeur
+ * elle est nulle et, avec la graine et les trajectoires de `result` (défaut), la valeur est le prix d'émission (à l'arrondi près du coupon publié
+ * quand il vient d'une marge cible).
+ * Limite : taux, spread, volatilités, dividendes et corrélations restent ceux de l'émission ; seuls les cours et le temps bougent.
+ * Même entrée, même valeur. Lève comme `replayProduct`.
  */
-export function valueProduct(input: AutocallableInput, result: AutocallableResult, series: LifeSeries[], asOf: string, seed = MONTE_CARLO_SEED, paths = AUTOCALL_PATHS): ProductValue {
-    const { nominal } = input;
+export function valueProduct(input: AutocallableInput, result: AutocallableResult, series: LifeSeries[], asOf: string, seed = result.seed, paths = result.paths): ProductValue {
+    const { nominal, valueDate } = input;
     const life = replayProduct(input, result, series, asOf);
     const paid = round(life.paidFlows.reduce((sum, { amount }) => sum + amount, 0), 2);
     if (life.status !== "ONGOING") return { paid, remainingFairValue: 0, value: paid, gain: round(paid - nominal, 2) };
 
     const remaining = life.observations.filter(({ status }) => status === "PENDING").length;
     const elapsed = life.observations.length - remaining;
-    let remainingFairValue = result.fairValue;
-    if (elapsed > 0) {
-        const starts = startLevels(input, series);
-        const underlyings = resolveUnderlyings(input);
-        underlyings.assets = underlyings.assets.map((asset, i) => ({ ...asset, start: (closeOn(series[i]!.closes, asOf) ?? starts[i]!) / starts[i]! }));
-        const perYear = STRUCTURED_OBSERVATIONS_PER_YEAR[input.observationFrequency ?? "ANNUAL"];
-        const rest: AutocallableInput = {
-            ...input,
-            targetMargin: undefined,
-            couponRate: result.couponRate ?? input.couponRate,
-            maturityYears: remaining / perYear,
-            nonCallObservations: Math.max(0, (input.nonCallObservations ?? 0) - elapsed),
-        };
-        remainingFairValue = priceAutocallable(rest, seed, paths, underlyings, elapsed).fairValue;
-    }
+    const perYear = STRUCTURED_OBSERVATIONS_PER_YEAR[input.observationFrequency ?? "ANNUAL"];
+    const periodStart = life.observations[elapsed - 1]?.date ?? valueDate;
+    const periodEnd = life.observations[elapsed]!.date;
+    // Date de valeur au lendemain du jour UTC (saisie depuis un fuseau en avance) : rien n'est encore écoulé
+    const periodElapsed = Math.max(0, daysBetween(periodStart, asOf) / daysBetween(periodStart, periodEnd)) / perYear;
+
+    const starts = startCloses(input, series);
+    const underlyings = resolveUnderlyings(input);
+    underlyings.assets = underlyings.assets.map((asset, i) => ({ ...asset, start: (closeOn(series[i]!.closes, asOf) ?? starts[i]!) / starts[i]! }));
+    const rest: AutocallableInput = {
+        ...input,
+        targetMargin: undefined,
+        couponRate: result.couponRate ?? input.couponRate,
+        maturityYears: remaining / perYear,
+        nonCallObservations: Math.max(0, (input.nonCallObservations ?? 0) - elapsed),
+    };
+    const remainingFairValue = priceAutocallable(rest, seed, paths, underlyings, elapsed, periodElapsed).fairValue;
     return { paid, remainingFairValue, value: round(paid + remainingFairValue, 2), gain: round(paid + remainingFairValue - nominal, 2) };
 }

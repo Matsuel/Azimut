@@ -138,8 +138,8 @@ describeWithDb("BacktestRepository (base de test)", () => {
             dataSource: { provider: "yahoo-finance2" as const, priceType: "TOTAL_RETURN" as const, fetchedAt: new Date().toISOString(), fingerprint: "a".repeat(64) },
         }
 
-        expect(await repo.completeExecution(executionId, ["RUNNING"], result)).toBe(true)
-        expect(await repo.completeExecution(executionId, ["RUNNING"], result)).toBe(false)
+        expect(await repo.completeExecution(executionId, ["RUNNING"], result)).toEqual({ projection: null })
+        expect(await repo.completeExecution(executionId, ["RUNNING"], result)).toBeNull()
 
         const stored = await prisma.backtestResult.findUniqueOrThrow({ where: { executionId } })
         expect(Number(stored.dividendTotal)).toBe(1.5)

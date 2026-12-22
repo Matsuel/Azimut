@@ -19,6 +19,7 @@ Un scénario en échec ouvre une fiche dans [`anomalies.md`](anomalies.md), et l
 | --- | --- | --- | --- |
 | 2026-12-11 | PR #38 (CI 48794356496) | Parcours E2E | 38 réussis, 0 échec |
 | 2026-12-22 | `8d162b2`, en local | Tests unitaires des onze espaces de travail | 906 réussis, 0 échec, 49 ignorés (base éteinte) |
+| 2026-12-22 | `907ea8c`, en local | Parcours E2E, puis tests sur une vraie base (core-backend, notification-service) | E2E : 38 réussis, 0 échec ; base : 328 réussis, 0 ignoré |
 
 À COMPLÉTER : première recette manuelle complète, jouée sur une version taguée.
 

@@ -61,12 +61,13 @@ test("sans synthèse (aucun départ terminé), les cartes affichent des tirets",
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(4)
 })
 
-test("startDateIssue : manquante, doublon, moins d'un an avant la fin", () => {
+test("startDateIssue : manquante, doublon, avant 1900, moins d'un an avant la fin", () => {
     const dates = [new Date(2016, 0, 1), new Date(2016, 0, 1), new Date(2025, 11, 31), undefined, new Date(2025, 5, 30)]
 
     expect(startDateIssue(dates, 0, end)).toBe("duplicate")
     expect(startDateIssue(dates, 2, end)).toBe("tooClose")
     expect(startDateIssue(dates, 3, end)).toBe("required")
+    expect(startDateIssue([new Date(1850, 0, 1)], 0, end)).toBe("tooEarly")
     // Exactement un an avant la fin : admis
     expect(startDateIssue(dates, 4, end)).toBeNull()
 })

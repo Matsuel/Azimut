@@ -379,7 +379,7 @@ test("backtest.completed : la recopie `request` destinée à risk-engine n'est p
     const { repo } = fakeRepo({
         completeExecution: async (_id: string, _from: BacktestStatus[], data: Record<string, unknown>) => {
             completed.push(data)
-            return true
+            return { projection: null }
         },
     })
     const service = new BacktestService()
@@ -411,7 +411,7 @@ test("backtest.completed publie BACKTEST_COMPLETED (drawdown en valeur absolue),
         sharpeRatio: null,
         maxDrawdown: -0.2,
     } as never
-    const { repo } = fakeRepo({ completeExecution: async () => true })
+    const { repo } = fakeRepo({ completeExecution: async () => ({ projection: null }) })
     const { service, notified } = serviceWith(repo)
 
     await service.complete(event)
@@ -425,10 +425,31 @@ test("backtest.completed publie BACKTEST_COMPLETED (drawdown en valeur absolue),
         },
     ])
 
-    const { repo: replayRepo } = fakeRepo({ completeExecution: async () => false })
+    const { repo: replayRepo } = fakeRepo({ completeExecution: async () => null })
     const replay = serviceWith(replayRepo)
     await replay.service.complete(event)
     expect(replay.notified).toHaveLength(0)
+})
+
+test("backtest.completed avec une projection arrivée avant lui : notifiée après le backtest, sauf historique insuffisant", async () => {
+    const event = { executionId: "e1", finishedAt: "2024-01-01T00:00:00.000Z", cagr: 0.12, sharpeRatio: null, maxDrawdown: -0.2 } as never
+    const receivedAt = new Date("2024-01-01T00:00:05.000Z")
+    const value = { paths: 10000, years: [{ years: 1, lossProbability: 0.3 }, { years: 30, lossProbability: 0.05 }] } as never
+    const { service, notified } = serviceWith(fakeRepo({ completeExecution: async () => ({ projection: { value, receivedAt } }) }).repo)
+
+    await service.complete(event)
+    expect(notified.map(({ type }) => type)).toEqual(["BACKTEST_COMPLETED", "PROJECTION_COMPLETED"])
+    expect(notified[1]).toEqual({
+        userId: "u1",
+        type: "PROJECTION_COMPLETED",
+        dedupKey: "PROJECTION_COMPLETED:e1",
+        occurredAt: "2024-01-01T00:00:05.000Z",
+        params: { backtestId: "b1", name: "Un", scenarios: 10000, lossProbability: 0.05 },
+    })
+
+    const insufficient = serviceWith(fakeRepo({ completeExecution: async () => ({ projection: { value: null, receivedAt } }) }).repo)
+    await insufficient.service.complete(event)
+    expect(insufficient.notified.map(({ type }) => type)).toEqual(["BACKTEST_COMPLETED"])
 })
 
 test("hasDividendDetails : dividendes ou change à détailler, jamais sans résultat ni pour un résultat antérieur", async () => {
