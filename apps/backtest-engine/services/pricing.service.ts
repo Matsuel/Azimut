@@ -77,7 +77,7 @@ class PricingService {
     /**
      * Revalorisation d'un autocallable émis (D24) aux cours du jour : lit les clôtures de chaque sous-jacent depuis l'émission (`valueDate`, et
      * `VALUE_DATE_LOOKBACK_DAYS` jours avant pour la clôture de départ), rejoue le produit (`replayProduct`) et le valorise (`valueProduct`,
-     * graine fixe). L'instantané porte la valeur à date, sa part du nominal, la marge (prix client − valeur, comme `assemble`) et la
+     * graine de l'émission). L'instantané porte la valeur à date, sa part du nominal, la marge (prix client − valeur, comme `assemble`) et la
      * barrière ; il n'a pas de risque (le risque se calcule à l'émission). Lève si market-service répond en erreur, si le produit n'est pas un
      * autocallable ou si un sous-jacent n'a aucun cours à la date de valeur ou avant.
      */

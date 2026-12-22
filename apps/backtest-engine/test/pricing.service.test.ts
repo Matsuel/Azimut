@@ -249,4 +249,6 @@ test("revalorisation : les cours sont lus avant la date de valeur, un dimanche p
     const done = completed[0]!.result
     const revaluation = done.kind === "STRUCTURED" ? done.revaluation! : null
     expect(revaluation).toMatchObject({ redeemedOn: null, barrierTouchedOn: "2026-02-02", snapshot: { date: "2026-02-02", barrierTouched: true } })
+    // −45 % deux semaines après l'émission : l'instantané suit le cours, il ne reprend pas le prix d'émission
+    expect(revaluation!.snapshot.fairValue).toBeLessThan(result.fairValue - 200)
 })
