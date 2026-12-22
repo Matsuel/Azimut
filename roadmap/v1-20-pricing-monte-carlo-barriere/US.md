@@ -37,8 +37,8 @@
 **En tant que** utilisateur, **je veux** pricer une option par simulation **afin de** comprendre ce que fait une méthode numérique et où elle est fiable..
 
 Critères d’acceptation :
-- [ ] Le prix Monte Carlo est affiché avec son erreur standard.
-- [ ] Il est comparé au prix de Black-Scholes pour une option européenne.
+- [x] Le prix Monte Carlo est affiché avec son erreur standard.
+- [x] Il est comparé au prix de Black-Scholes pour une option européenne.
 
 Tâches : T-01, T-02, T-04, T-05, T-06, T-07 (détail dans `TASKS.md`).
 
@@ -49,7 +49,7 @@ Tâches : T-01, T-02, T-04, T-05, T-06, T-07 (détail dans `TASKS.md`).
 **En tant que** utilisateur, **je veux** pricer une option qui disparaît (ou apparaît) si le cours touche un seuil **afin de** comprendre pourquoi un produit structuré a souvent une barrière..
 
 Critères d’acceptation :
-- [ ] Knock-out et knock-in sont pricés ; la somme knock-out + knock-in égale l'option vanille (test).
+- [x] Knock-out et knock-in sont pricés ; la somme knock-out + knock-in égale l'option vanille (test).
 
 Tâches : T-03, T-05, T-06 (détail dans `TASKS.md`).
 

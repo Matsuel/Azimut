@@ -25,7 +25,7 @@
 | 3. Données | T-04, T-05 | 9 |
 | 4. GitOps | T-07 | 8 |
 
-**Chemin critique** (20 points) : T-01 → T-04 → T-07 → T-09. T-04 et T-05 : les opérateurs ont leurs propres versions de CRD ; épingler les versions dans le dépôt.
+**Chemin critique** (28 points) : T-01 → T-02 → T-03 → T-07 → T-09. T-04 et T-05 : les opérateurs ont leurs propres versions de CRD ; épingler les versions dans le dépôt.
 
 **Parallélisable** : T-01 d'abord ; T-02, T-04 et T-05 ensuite en parallèle ; T-03 après T-02 (même structure) ; T-07 après les charts.
 
@@ -127,7 +127,7 @@ Critères d’acceptation :
 - **Fichiers** : `deploy/charts/kafka/`
 
 Critères d’acceptation :
-- [x] Un broker KRaft, les dix topics des contrats créés par manifeste `KafkaTopic`.
+- [x] Un broker KRaft, dix topics des contrats créés par manifeste `KafkaTopic` (le onzième, `user.data.reset`, manque : voir le bilan du README).
 - [x] Les services joignent le broker par `KAFKA_BROKERS`.
 
 ### T-05 · PostgreSQL via l'opérateur CloudNativePG (deux bases)
@@ -146,5 +146,5 @@ Critères d’acceptation :
 - **Fichiers** : `deploy/argocd/`, `deploy/envs/dev/`, `deploy/scripts/bootstrap.sh`
 
 Critères d’acceptation :
-- [x] Une modification de `deploy/` sur la branche suivie se déploie sans commande manuelle.
+- [ ] Une modification de `deploy/` sur la branche suivie se déploie sans commande manuelle. — *Configuré (`deploy/argocd/`, tags écrits par la CI) ; à constater sur un cluster allumé.*
 - [x] Les opérateurs (Strimzi, CloudNativePG) et l'ingress sont installés par Argo CD, versions épinglées.

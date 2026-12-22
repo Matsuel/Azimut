@@ -3,10 +3,10 @@
 - **Statut** : Planifiée
 - **Roadmap** : hors « Roadmap annuelle » — demande de l'utilisateur du 2026-12-11, dernière feature de la V1 (avant la V2)
 - **Période** : —
-- **Branche / PR** : — (`feature/v1-27-feature-flags` à la création)
+- **Branche / PR** : — (`feat/v1-27-feature-flags` à la création)
 - **Points** : 30 (MUST 22, SHOULD 8)
 - **Maquettes** : section Figma `V1-27 · Feature flags (62 à 62.4)` (`883:29107`) — **validées le 11/12/2026** : liste `883:29108`, chargement `883:29679`, erreur `883:30244`, aucun flag `883:30739`, confirmation avant d'allumer `883:31253`, copie `Sidebar · à modifier (V1-27)` `883:31839`
-- **Écrans modifiés** : sidebar (entrée « Feature flags » dans le groupe administrateur, copie `Sidebar · à modifier (V1-27)`) — `à dessiner` puis `mise à jour faite` au codage
+- **Écrans modifiés** : sidebar (entrée « Feature flags » dans le groupe administrateur, copie `Sidebar · à modifier (V1-27)`) — `dessiné dans la copie` ; `mise à jour faite` au codage
 - **Dépend de** : V1-04 (rôles et administration), V1-16 (page Monitoring et groupe `(admin)`)
 
 ## Objectif
@@ -40,7 +40,7 @@ Sans objet : fonction d'exploitation, aucun calcul financier ni donnée de march
 
 ## Écarts au plan
 
-(à remplir à la clôture)
+Révision du 2026-12-22 : points inchangés (30). Chemins alignés sur le code (`middleware/`, `controller/`, `routes/feature-flag/`, `packages/contracts/src/error.ts`), gardes d'administration nommées, suppression d'un administrateur prévue (`onDelete: SetNull`), maquettes de T-01 cochées (validées le 2026-12-11), chemin critique recalculé (22 points, pas 19).
 
 ## Bilan
 

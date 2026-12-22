@@ -1,6 +1,6 @@
 # V2-05 · Dashboard réel — Tâches
 
-> Décisions : `README.md`. Échelle de points, statuts et définition de terminé commune : [`roadmap/README.md`](../README.md). Points prévus.
+> Plan révisé le 2026-12-22 (voir « Écarts au plan » du README). Décisions : `README.md`. Échelle de points, statuts et définition de terminé commune : [`roadmap/README.md`](../README.md). Points prévus.
 
 ## Synthèse
 
@@ -15,16 +15,16 @@
 | T-07 | États : premiers pas, chargement, erreur par carte | US-03, US-04 | web | MUST | 3 | T-05 | — |
 | T-08 | Textes FR/EN et glossaire (`InfoHint`) | US-01, US-02 | web | MUST | 2 | T-06 | — |
 | T-09 | E2E : compte vide, premier backtest, carte remplie | US-03 | web | MUST | 3 | T-06, T-07 | — |
-| T-10 | Preuve de rendu : 4 maquettes à 3 largeurs | US-04 | web | SHOULD | 3 | T-07, T-08 | — |
+| T-10 | Preuve de rendu : trois états à 5 largeurs | US-01, US-03, US-04 | web | MUST | 3 | T-07, T-08 | — |
 
-**Total** : 34 points — MUST 31, SHOULD 3.
+**Total** : 34 points — MUST 34, SHOULD 0.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Agrégat | T-01 → T-06, T-08 | 25 |
 | 2. États | T-07, T-09, T-10 | 9 |
 
-**Chemin critique** (23 points) : T-01 → T-02 → T-04 → T-05 → T-06 → T-09. La tâche la plus risquée est T-03 (seuils de « proche de la barrière » et de contrainte, à fixer avec le propriétaire du produit avant le code).
+**Chemin critique** (23 points) : T-01 → T-02 → T-04 → T-05 → T-06 → T-08 → T-10. La tâche la plus risquée est T-03 : le signal « proche de la barrière » n'a pas de donnée source aujourd'hui (question ouverte du README, à trancher avant le code).
 
 **Parallélisable** : T-02 et T-03 après T-01 ; T-07 en parallèle de T-06.
 
@@ -57,7 +57,7 @@ flowchart LR
 
 Critères d'acceptation :
 - [ ] Schéma zod par bloc (`stats`, `recentBacktests`, `recentAnalyses`, `products`, `signals`, `unreadNotifications`), chaque bloc nullable (D6).
-- [ ] Chaque champ numérique documente son unité (ratio, EUR, date `YYYY-MM-DD`).
+- [ ] Chaque champ numérique documente son unité (ratio, montant dans la `currency` portée par la ligne, date `YYYY-MM-DD`) : V2-04, livrée avant, a retiré l'euro implicite.
 
 ### T-02 · Service d'agrégation
 
@@ -65,7 +65,8 @@ Critères d'acceptation :
 - **Fichiers** : `apps/core-backend/services/dashboard.service.ts`, `repositories/`, `test/dashboard.service.test.ts`
 
 Critères d'acceptation :
-- [ ] Le service réutilise les repositories existants ; aucun SQL brut.
+- [ ] Le service réutilise les repositories existants ; aucun SQL brut ; toutes les lectures sont limitées à l'utilisateur de la session (test avec deux utilisateurs).
+- [ ] Le compteur de non lues n'est pas dans la base `trading` : il est lu auprès de notification-service (clé interne, délai court) ; service injoignable = bloc `null`.
 - [ ] Un bloc en échec renvoie `null` et est loggué, sans faire échouer l'agrégat.
 - [ ] Tests avec faux repository : compte vide, compte plein, un bloc en échec.
 
@@ -75,8 +76,8 @@ Critères d'acceptation :
 - **Fichiers** : `apps/core-backend/services/dashboard.signals.ts`, `constants/dashboard.constants.ts`, `test/dashboard.signals.test.ts`
 
 Critères d'acceptation :
-- [ ] Seuils en constantes nommées (proximité de barrière en ratio, contrainte de drawdown lue du risque).
-- [ ] Un signal de service dégradé n'est émis que pour un administrateur.
+- [ ] Contrainte de drawdown : le statut `VIOLATED` de `risk.service.ts` est réutilisé, pas recalculé. Barrière : règle retenue à la question ouverte du README, seuil éventuel en constante nommée.
+- [ ] Un signal de service dégradé n'est émis que pour un administrateur, à partir de `MonitoringService.getServices()` ; les sondes ne partent pas pour les autres utilisateurs.
 - [ ] Tests : un cas par signal, aucun signal, ordre par gravité.
 
 ### T-04 · Route `GET /api/dashboard`
@@ -95,6 +96,7 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 - [ ] `getDashboard()` dans `api.ts`, hook `useDashboard()`, types dérivés du contrat.
+- [ ] Le dashboard se recharge à chaque notification reçue (flux SSE de `features/notifications/stream.tsx`) et après le lancement d'un backtest, sans recharger la page.
 - [ ] Quatre `StatCard` branchées ; formatters de `lib/format.ts`.
 
 ### T-06 · Sections
@@ -132,11 +134,11 @@ Critères d'acceptation :
 - **Fichiers** : `apps/web/e2e/dashboard.e2e.ts`
 
 Critères d'acceptation :
-- [ ] Compte neuf : premiers pas visibles ; après un backtest terminé, le tableau le montre.
+- [ ] Compte neuf : premiers pas visibles ; après un backtest terminé, le tableau le montre sans rechargement manuel.
 
 ### T-10 · Preuve de rendu
 
-- **US** : US-04 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-07, T-08 · **Commits** : —
+- **US** : US-01, US-03, US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-07, T-08 · **Commits** : —
 - **Fichiers** : aucun (mesure)
 
 Critères d'acceptation :

@@ -6,9 +6,9 @@
 
 | Couche | Existant | Manque |
 | --- | --- | --- |
-| `apps/core-backend` | Événements `backtest.completed`, vérification d'e-mail (better-auth) | Modèle de parrainage, étapes datées, échéance, récompense |
-| Registre de crédits | Prévu par la V2-10 | Ligne de récompense idempotente |
-| `apps/web/src/features/` | Dashboard, Paramètres | Page de saisie du code, checklist, onglet Parrainage |
+| `apps/core-backend` | Événement `backtest.completed` ; better-auth sans envoi d'e-mail, donc aucune adresse vérifiée avant V2-06 (T-14) ; aucune fonction d'alerte | Modèle de parrainage, étapes datées, échéance, récompense |
+| Registre de crédits | À livrer par la V2-10 | Ligne de récompense idempotente |
+| `apps/web/src/features/` | Paramètres ; dashboard vide, à livrer par V2-05 | Page de saisie du code, checklist, onglet Parrainage |
 
 ## Hors périmètre
 
@@ -26,7 +26,7 @@ Critères d'acceptation :
 - [ ] Un lien `/r/<code>` et un code personnel dans Paramètres > Parrainage (`55.1`).
 - [ ] La liste des filleuls affiche leur e-mail, leurs trois étapes, « n / 3 » et les jours restants ou « Expiré » (D5).
 
-Tâches : T-01, T-04, T-07.
+Tâches : T-01, T-04, T-07, T-10.
 
 #### US-02 · Rejoindre avec un code — SHOULD
 
@@ -35,7 +35,7 @@ Tâches : T-01, T-04, T-07.
 Critères d'acceptation :
 - [ ] Après la création du compte, une page « Avez-vous un code de parrainage ? » (`55`), ignorable ; le lien `/r/<code>` pré-remplit le code ; un code inconnu affiche une erreur sans bloquer.
 - [ ] Le filleul est informé que son parrain verra son e-mail et son avancement (D5).
-- [ ] Un auto-parrainage est refusé ; un seul parrain par compte.
+- [ ] Un auto-parrainage est refusé ; un seul parrain par compte, même après « Réinitialiser mes données ».
 
 Tâches : T-01, T-04, T-05, T-08, T-09.
 
@@ -58,7 +58,7 @@ Critères d'acceptation :
 - [ ] Une seule récompense par filleul, écrite dans le registre de crédits (V2-10) de façon idempotente (D6).
 - [ ] Plafond de récompenses par parrain (D7).
 
-Tâches : T-03.
+Tâches : T-03, T-10.
 
 ---
 

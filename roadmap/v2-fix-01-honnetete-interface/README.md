@@ -3,7 +3,7 @@
 - **Statut** : Livrée
 - **Roadmap** : hors « Roadmap annuelle » — revue « client » du 2026-12-08 (premier lot de la V2)
 - **Période** : 2026-12-09
-- **Branche / PR** : `fix/11-honnetete-interface`
+- **Branche / PR** : `fix/11-honnetete-interface` — PR #28 (fusionnée le 2026-12-09)
 - **Points** : 9 (MUST 9) — réels 9 + retouche de la sidebar
 - **Maquettes** : `05.4 · Sidebar · à modifier (fix-11)` (node `756:27497`, section Figma `756:26914`) — **validées le 2026-12-09** (nom de marque : Azimut) ; le code peut commencer
 - **Écrans modifiés** : sidebar de tous les écrans (`constants/sidebar.tsx`) : entrées Optimisation, Paper trading, Rapports et section « Trading virtuel » retirées — mise à jour faite (copie `05.4`)
@@ -30,6 +30,8 @@ Un client qui ouvre l'application ne tombe plus sur des pages vides, ne voit plu
 
 - T-03 change le contrat de `GET /api/market/details/:id` : la réponse devient `{ currency, points }` (`MarketHistory`), `MarketAsset` gagne `currency` ; market-service convertit les sous-unités (`GBp` → `GBP`). Le web n'avait aucune autre source de devise.
 - La sidebar a aussi été remise au gabarit de la maquette `05.4` (pas de 34 px entre entrées, écart de 4 px entre groupes, sous-titre `navigation.tagline` sous « Azimut »), mesuré aux cinq largeurs : demande du 2026-12-09.
+
+Révision du 2026-12-22 : clôture relue contre le code. Tous les critères prouvés sont cochés ; deux restent ouverts et partiels, sans effet visible dans le menu (fil d'Ariane absent sur les trois pages masquées, trois descriptions `navigation.descriptions` devenues inutiles). Ils se règlent quand ces pages reviennent dans le menu ou sont supprimées. Chemin critique et graphe corrigés (T-04 dépend de T-01 et T-02).
 
 ## Bilan
 

@@ -6,11 +6,12 @@
 
 | Couche | Existant | Manque |
 | --- | --- | --- |
-| `apps/backtest-engine/engine/` | Valeur, rendement, frais, dividendes réinvestis | Moteur fiscal pur, valeur nette, traînée fiscale |
+| `apps/backtest-engine/engine/` | Valeur, rendement, frais de courtage (`feeRate`), dividendes réinvestis, ventes dues au rebalancement | Moteur fiscal pur, valeur nette, traînée fiscale |
 | `packages/contracts` | Schémas de résultat de backtest | `tax.ts` : profil, enveloppe, barème versionné, champs de résultat nullables |
 | `apps/core-backend` | Backtest, Paramètres (profil) | Profil fiscal, enveloppe du backtest |
 | `apps/core-backend/prisma` | `Backtest`, `BacktestResult` | `TaxProfile`, `Backtest.wrapper` nullable, champs nets nullables |
-| `apps/web/src/features/settings` | Onglets Profil, Notifications, Apparence | Onglet Fiscalité |
+| `apps/web/src/features/settings` | Onglets Profil, Portefeuille (grisé), Notifications, Apparence ; Abonnement, Sécurité et Connexions à livrer avant | Onglet Fiscalité |
+| Éligibilité au PEA | Aucune donnée (TD-59) | Source à choisir en T-01 |
 
 ## Hors périmètre
 
@@ -21,7 +22,7 @@
 
 ## Décisions à valider
 
-Voir le tableau D1 à D8 du `README.md`, et le parcours métier.
+Voir le tableau D1 à D10 du `README.md`, et le parcours métier.
 
 ---
 
@@ -53,7 +54,7 @@ Critères d'acceptation :
 - [ ] Un actif non éligible au PEA déclenche un avertissement sans bloquer (D6).
 - [ ] Les valeurs de référence de l'engine sont couvertes par des tests (plusieurs durées, plus-value, moins-value, dividendes).
 
-Tâches : T-02, T-03, T-04, T-05, T-07, T-09, T-10, T-13.
+Tâches : T-02, T-03, T-04, T-05, T-07, T-09, T-10, T-13, T-15, T-16.
 
 #### US-03 · Comparer PEA et compte-titres — MUST
 
@@ -64,7 +65,7 @@ Critères d'acceptation :
 - [ ] Le PEA tient compte de l'ancienneté de l'enveloppe et de la durée de la simulation ; une vente avant cinq ans est signalée comme telle.
 - [ ] La mention « estimation, pas un conseil fiscal » est visible.
 
-Tâches : T-04, T-05, T-09, T-13.
+Tâches : T-04, T-05, T-09, T-13, T-15.
 
 ### Lot 2 — Portefeuille réel et frais
 
@@ -83,7 +84,8 @@ Tâches : T-11.
 **En tant qu'** utilisateur, **je veux** voir ce que les frais coûtent sur la durée **afin de** comparer des supports.
 
 Critères d'acceptation :
-- [ ] Le résultat montre la valeur avec et sans frais (frais d'ETF et de courtage saisis dans le backtest) et l'écart en montant et en pourcentage.
+- [ ] Le résultat montre la valeur avec et sans les frais de courtage saisis dans le backtest, et l'écart en montant et en pourcentage.
+- [ ] Une aide rappelle que les frais de gestion d'un ETF sont déjà dans son cours.
 
 Tâches : T-12.
 
@@ -95,6 +97,6 @@ Tâches : T-12.
 | --- | --- | --- | --- | --- |
 | US-01 | Déclarer mes réglages fiscaux | MUST | 1 | contracts, core-backend, web |
 | US-02 | Voir un résultat après impôt | MUST | 1 | engine, core-backend, web |
-| US-03 | Comparer PEA et compte-titres | MUST | 1 | engine, web |
+| US-03 | Comparer PEA et compte-titres | MUST | 1 | backtest-engine, web |
 | US-04 | Plus-value latente de mon portefeuille | SHOULD | 2 | core-backend, web |
 | US-05 | Mesurer l'effet des frais | SHOULD | 2 | engine, web |

@@ -4,7 +4,7 @@
 - **Roadmap** : hors « Roadmap annuelle » — idée du 2026-12-09 (différenciation pour le public français), n° 7 de `roadmap/IDEES.md`
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/v3-03-frais-et-fiscalite`
-- **Points** : 61 (MUST 49, SHOULD 12) — prévus
+- **Points** : 60 (MUST 48, SHOULD 12) — prévus
 - **Maquettes** : section Figma `782:29242` : `54 · Paramètres · Fiscalité` (`782:29243`), `54.4 · Paramètres · Fiscalité · sans réglages` (`782:29613`), `54.5 · Nouveau backtest · enveloppe fiscale` (`782:29977`), `54.1 · Résultat · après impôt` (`782:30405`), `54.2 · Résultat · comparateur PEA / compte-titres` (`782:31034`), `54.3 · Portefeuille · plus-value latente` (`782:31673`) — proposées, à valider. Les chiffres sont des valeurs d'exemple.
 - **Écrans modifiés** : `06 · Paramètres` : onglet « Fiscalité » (`54`, `54.4`) ; `12 · Nouveau backtest` (dernier état `738:24823`) : bloc « Enveloppe fiscale » (`54.5`) ; `13 · Résultat d'un backtest` (dernier état `738:24960`) : sections « Après impôt » (`54.1`) et « Comparer les enveloppes » (`54.2`) ; `47.1 · Portefeuille · positions` (`761:28049`, feature V2-01) : bloc « Fiscalité estimée » (`54.3`) — copies dessinées, à valider
 - **Dépend de** : V1-08 (frais du backtest), V1-11 (dividendes), V1-fix-10 (page Paramètres). V2-01 (portefeuille réel) pour la plus-value latente (SHOULD).
@@ -44,7 +44,13 @@ Un **engine pur** calcule l'impôt (règles fiscales, valeurs de référence tes
 
 ## Écarts au plan
 
-Aucun (planification). Les taux et règles cités dans les critères sont des **exemples à confirmer** par T-01 ; aucun nombre fiscal n'est supposé exact ici.
+Révision du 2026-12-22 : plan comparé au code. T-04 et T-09 (8 points) découpées : T-15 (PEA) et T-16 (choix de l'enveloppe) ; T-13 ne garde que l'E2E et passe de 4 à 3 points (4 n'est pas dans l'échelle). Total de 61 à 60 points. Trois hypothèses du plan ne tenaient pas :
+
+- Les « frais d'ETF saisis dans le backtest » n'existent pas : un backtest n'a que `feeRate` (courtage). Le cours d'un ETF est déjà net de ses frais de gestion ; les retirer encore les compterait deux fois. US-05 mesure donc le courtage.
+- Aucune donnée d'éligibilité au PEA n'existe dans le projet (`assetProfile` n'est pas appelé, TD-59) : la source de l'avertissement (D6) est à choisir en T-01.
+- Un rebalancement vend des lignes avant l'horizon : au compte-titres, ces ventes sont des cessions, alors que D4 suppose une seule vente à la fin. T-01 tranche : les imposer l'année de la vente, ou les ignorer et le dire à l'écran.
+
+Les taux et règles cités dans les critères sont des **exemples à confirmer** par T-01 ; aucun nombre fiscal n'est supposé exact ici.
 
 ## Bilan
 

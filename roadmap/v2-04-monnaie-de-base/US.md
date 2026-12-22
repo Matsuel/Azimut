@@ -4,6 +4,8 @@
 
 ## Point de départ
 
+> Écrit avant V2-01 à V2-03 : à relire au démarrage, le portefeuille réel et `FxClient` existeront alors.
+
 | Couche | Existant | Manque |
 | --- | --- | --- |
 | `packages/utils/src/fx.ts` | `REFERENCE_CURRENCY = "EUR"` (monnaie de calcul), `rateOn` | Monnaie de calcul passée en paramètre |
@@ -13,7 +15,7 @@
 | `apps/core-backend` | Modèle `User` (better-auth), `Backtest`, `BacktestResult`, `PricingRequest`, `StructuredProduct`, `interfaces/backtest.interface.ts` | `User.baseCurrency`, colonnes `currency` nullables, route de réglage, recalcul en lot, événement `user.currency.changed` |
 | `apps/market-service` | `utils/currency.ts` (sous-unités), routes de cours | Paramètre `currency`, conversion par `FxClient`, `null` + raison |
 | `apps/notification-service` | Catégories `BACKTESTS`, `RISK` | Types de recalcul terminé / échoué |
-| `apps/web` | `BACKTEST_CURRENCY`, `PRICING_CURRENCY`, `STRUCTURED_CURRENCY`, `lib/format.ts` (`currencySymbol`, `formatWholePrice`), onglet Paramètres > Apparence | Sélecteur, badges, bandeaux de recalcul, états « non couverte » |
+| `apps/web` | `BACKTEST_CURRENCY`, `PRICING_CURRENCY`, `STRUCTURED_CURRENCY`, `OPTION_DEFAULT_CURRENCY`, `lib/format.ts` (`currencySymbol`, `formatWholePrice`), onglet Paramètres > Apparence | Sélecteur, badges, bandeaux de recalcul, états « non couverte » |
 
 ## Maquettes
 
@@ -27,7 +29,7 @@ Section Figma `Features 29–30 · fx-service et monnaie de base (F29–F32)` (n
 | `06.5 · Apparence · recalcul en cours` | `738:30752` | — | V2-04 |
 | `06.6 · Apparence · monnaie indisponible` | `738:31002` | — | V2-04 |
 | `09 · Monitoring · à modifier (F29)` | `738:32255` | `606:14644` | V2-03 |
-| `05 · Dashboard · à modifier (F30)` | `738:27942` | `301:6083` | V2-04 |
+| `05 · Dashboard · à modifier (F30)` | `738:27942` | `301:6083` | non codé : remplacé par la maquette de V2-05 |
 | `07 · Marché · à modifier (F30)` | `738:28346` | `13:1079` | V2-04 |
 | `08 · Détail d’un symbole · à modifier (F30)` | `738:28787` | `497:16802` | V2-04 |
 | `08 · Détail d’un symbole · monnaie non convertible (F30)` | `738:33991` | — | V2-04 |
@@ -68,6 +70,7 @@ Section Figma `Features 29–30 · fx-service et monnaie de base (F29–F32)` (n
 - `35` : la ligne « Change CHF/USD » est inventée pour montrer le cas non convertible ; le texte d'aide n'est pas dessiné.
 - `36` : le calculateur source n'a ni delta ni vega ; ils prennent la place de « Valeur temps · intrinsèque » dans les sous-lignes des cartes de prix. À trancher : les garder ici ou renvoyer à l'onglet Grecques.
 - `33` / `34` / `13` en recalcul : on grise les **anciens** chiffres en EUR avec le badge « Calculé en EUR » (D4).
+- `05` : cette copie part de l'ancien dashboard, que V2-05 remplace entièrement (maquette `756:26915`, validée) ; elle ne sert plus.
 - `33` : VaR et CVaR passent d'un pourcentage à un montant, le pourcentage en légende. Un calcul de montant par le backend est nécessaire (contrat T-03/T-05).
 - Fichier Figma : pas de composants `InfoHint` ni `Progress` (icône `icon/info` et barre clonée en attendant) ; variantes `destructive`, `warning`, `info` du composant `Alert` cassées (aplats pleins), bandeaux dessinés en `default` détaché.
 - `39.2` / `40` : le nominal contractuel reste dans la monnaie d'émission (D7), converti à côté. Le nominal de la source est 100 000 €.
@@ -102,7 +105,7 @@ Critères d'acceptation :
 - [ ] Un dialog annonce ce qui sera recalculé avant d'enregistrer (`06.4`).
 - [ ] Catalogue indisponible : le sélecteur est désactivé et montre l'état d'erreur (`06.6`).
 
-Tâches : T-01, T-02, T-11.
+Tâches : T-01, T-02, T-11, T-14.
 
 ### Lot 2 — Calculs dans ma monnaie
 
@@ -116,7 +119,7 @@ Critères d'acceptation :
 - [ ] L'effet de change se décompose par rapport à la monnaie de base, pas à l'euro.
 - [ ] Un résultat antérieur à la feature s'affiche comme calculé en EUR.
 
-Tâches : T-03, T-04, T-07, T-12.
+Tâches : T-03, T-04, T-07, T-12, T-14, T-15.
 
 #### US-03 · Risque, projection, pricing et produits dans ma monnaie — MUST
 
@@ -127,7 +130,7 @@ Critères d'acceptation :
 - [ ] Un produit émis garde son nominal contractuel dans sa monnaie d'émission, affiché aussi converti (D7).
 - [ ] Le spot d'un sous-jacent s'affiche dans sa monnaie d'origine avec sa conversion.
 
-Tâches : T-03, T-05, T-06, T-07, T-12.
+Tâches : T-03, T-05, T-06, T-07, T-17, T-18.
 
 ### Lot 3 — Recalcul et consultation
 
@@ -141,18 +144,19 @@ Critères d'acceptation :
 - [ ] Un deuxième changement est refusé tant que le recalcul dure (`409 CURRENCY_RECALCULATION_IN_PROGRESS`) ; le sélecteur est désactivé avec la progression (`06.5`).
 - [ ] Un message Kafka rejoué ne crée pas de seconde exécution (transition gardée par statut).
 
-Tâches : T-02, T-08, T-12.
+Tâches : T-02, T-08, T-11, T-12, T-14, T-16, T-17, T-18.
 
 #### US-05 · Les cours sont affichés dans ma monnaie — MUST
 
 **En tant qu'** utilisateur, **je veux** voir les cours d'actions dans ma monnaie **afin de** juger un titre sans convertir de tête.
 
 Critères d'acceptation :
-- [ ] Marché, détail d'un symbole et dashboard montrent les cours convertis, la monnaie de cotation en gris (`05`, `07`, `08`).
+- [ ] Marché et détail d'un symbole montrent les cours convertis, la monnaie de cotation en gris (`07`, `08`).
+- [ ] Le portefeuille réel (V2-01) est valorisé dans ma monnaie.
 - [ ] La conversion est faite par market-service ; le web ne calcule rien.
 - [ ] Une conversion impossible affiche `<Dash />` et une aide (`08 · Détail d'un symbole · monnaie non convertible (F30)`).
 
-Tâches : T-10, T-13.
+Tâches : T-10, T-13, T-19.
 
 #### US-06 · Une monnaie non couverte est expliquée — MUST
 
@@ -163,7 +167,7 @@ Critères d'acceptation :
 - [ ] Aucun taux n'est extrapolé.
 - [ ] Un résultat recalculé qui échoue pour cette raison garde son ancien résultat et le signale.
 
-Tâches : T-04, T-05, T-06, T-08, T-12.
+Tâches : T-03, T-04, T-05, T-06, T-08, T-12, T-14, T-16, T-17, T-18.
 
 #### US-07 · Je suis prévenu à la fin du recalcul — SHOULD
 
@@ -185,6 +189,6 @@ Tâches : T-09.
 | US-02 | Mes backtests sont dans ma monnaie | MUST | 2 | contracts, backtest-engine, core-backend, web |
 | US-03 | Risque, projection, pricing et produits dans ma monnaie | MUST | 2 | contracts, engines, core-backend, web |
 | US-04 | Mes anciens résultats sont recalculés | MUST | 3 | core-backend, web |
-| US-05 | Les cours sont affichés dans ma monnaie | MUST | 3 | market-service, web |
+| US-05 | Les cours sont affichés dans ma monnaie | MUST | 3 | market-service, core-backend, web |
 | US-06 | Une monnaie non couverte est expliquée | MUST | 3 | engines, web |
 | US-07 | Je suis prévenu à la fin du recalcul | SHOULD | 3 | core-backend, notification-service |

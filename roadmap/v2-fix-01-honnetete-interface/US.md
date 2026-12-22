@@ -1,6 +1,6 @@
 # V2-fix-01 · Honnêteté de l'interface — User stories
 
-> Sources : revue « client » du 2026-12-08, `TECH-DEBT.md` (TD-45, TD-56), maquette `05.4 · Sidebar · à modifier (fix-11)` (`756:27497`, proposée).
+> Sources : revue « client » du 2026-12-08, `TECH-DEBT.md` (TD-45, TD-56), maquette `05.4 · Sidebar · à modifier (fix-11)` (`756:27497`, validée le 2026-12-09).
 
 ## Point de départ
 
@@ -34,9 +34,9 @@
 **En tant qu'** utilisateur, **je veux** que chaque entrée du menu ouvre une page utile **afin de** ne pas croire l'application inachevée.
 
 Critères d'acceptation :
-- [ ] Optimisation, Paper trading et Rapports ne figurent plus dans la sidebar ; la section « Trading virtuel » non plus.
-- [ ] Les URLs directes répondent toujours (pas de 404).
-- [ ] Le fil d'Ariane et les messages `navigation.*` restent cohérents en FR et EN.
+- [x] Optimisation, Paper trading et Rapports ne figurent plus dans la sidebar ; la section « Trading virtuel » non plus.
+- [x] Les URLs directes répondent toujours (pas de 404).
+- [ ] Le fil d'Ariane et les messages `navigation.*` restent cohérents en FR et EN. — *Partiel : les trois pages masquées, ouvertes par leur URL, n'ont plus de fil d'Ariane (`AppHeader` ne connaît que les onglets du menu) ; les clés FR et EN sont à parité.*
 
 Tâches : T-01.
 
@@ -45,8 +45,8 @@ Tâches : T-01.
 **En tant qu'** utilisateur, **je veux** voir pourquoi ma connexion ou mon inscription échoue **afin de** corriger ma saisie.
 
 Critères d'acceptation :
-- [ ] Des identifiants refusés affichent le message traduit du formulaire, sans erreur non gérée dans la console.
-- [ ] Un test couvre le rejet de `mutateAsync` pour `LoginForm` et `RegisterForm`.
+- [x] Des identifiants refusés affichent le message traduit du formulaire, sans erreur non gérée dans la console.
+- [x] Un test couvre le rejet de `mutateAsync` pour `LoginForm` et `RegisterForm`.
 
 Tâches : T-02.
 
@@ -55,9 +55,9 @@ Tâches : T-02.
 **En tant qu'** utilisateur, **je veux** voir le prix d'un actif dans sa devise de cotation **afin de** ne pas lire un `$` faux.
 
 Critères d'acceptation :
-- [ ] La liste et le graphique de Marché affichent EUR, USD, GBP ou JPY selon l'actif ; une sous-unité (GBp) est convertie par market-service.
-- [ ] `MARKET_CURRENCY` est supprimé (grep).
-- [ ] Un test de `lib/format` couvre une devise non USD.
+- [x] La liste et le graphique de Marché affichent EUR, USD, GBP ou JPY selon l'actif ; une sous-unité (GBp) est convertie par market-service.
+- [x] `MARKET_CURRENCY` est supprimé (grep).
+- [x] Un test de `lib/format` couvre une devise non USD.
 
 Tâches : T-03.
 

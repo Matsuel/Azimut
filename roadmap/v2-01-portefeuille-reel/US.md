@@ -1,15 +1,15 @@
 # V2-01 · Portefeuille réel : positions, import et analyse — User stories
 
-> Sources : idée du 2026-11-25 (agrégateur de comptes, projections sur un portefeuille réel), `roadmap/v1-08-portfolio-v1/` (allocations), `roadmap/v1-14-projection-monte-carlo/` (projection), `roadmap/v1-fix-10-parametres-profil/` (réinitialisation des données). Maquettes dessinées le 2026-12-08, proposées : `47` (`761:27608`), `47.1` (`761:28049`), `47.2` (`762:27513`), `47.3` (`762:27720`), section Figma `761:27607` ; l'entrée « Portefeuille » de la sidebar est dessinée dans ces cadres.
+> Sources : idée du 2026-11-25 (agrégateur de comptes, projections sur un portefeuille réel), `roadmap/v1-08-portfolio-v1/` (allocations), `roadmap/v1-14-projection-monte-carlo/` (projection), `roadmap/v1-fix-10-parametres-profil/` (réinitialisation des données). Maquettes dessinées le 2026-12-08, proposées (à valider avant T-08) : `47` (`761:27608`), `47.1` (`761:28049`), `47.2` (`762:27513`), `47.3` (`762:27720`), section Figma `761:27607` ; l'entrée « Portefeuille » de la sidebar est dessinée dans ces cadres.
 
 ## Point de départ
 
 | Couche | Existant | Manque |
 | --- | --- | --- |
 | `prisma/schema.prisma` | `Portfolio` (`userId`, `name`) et `TradingAccount` (`balance`, paper trading, sans écran actif) ; `Backtest`, `BacktestAllocation` (`weight` `Decimal(3,2)`) | `PortfolioPosition`, `Backtest.portfolioId` nullable |
-| `core-backend` | `PortfolioController`, `PortfolioService` : CRUD d'un `Portfolio` (nom) ; `BacktestService` crée un backtest et publie `backtest.requested` | Positions (CRUD), valorisation, import CSV, création d'un backtest d'analyse |
+| `core-backend` | `PortfolioController`, `PortfolioService` : CRUD d'un `Portfolio` (nom), sans écran qui l'appelle ; `BacktestService` crée un backtest et publie `backtest.requested` | Positions (CRUD), valorisation, import CSV, création d'un backtest d'analyse |
 | `packages/contracts` | `allocationsSchema` (poids au pourcent, somme = 1), `backtestRequestedPayloadSchema`, codes d'erreur `API_ERROR_CODES` | Schémas de position et d'import, codes d'erreur d'import |
-| `packages/market-client` | `MarketClient` : cours et dividendes | Utilisation depuis `core-backend` pour la valorisation (aujourd'hui `backtest-engine` et `risk-engine`) |
+| `packages/market-client` | `MarketClient` : cours et dividendes, 50 symboles par appel, erreur sur un symbole inconnu | Découpage des demandes ; utilisation depuis `core-backend` pour la valorisation (aujourd'hui `backtest-engine` et `risk-engine`) |
 | `apps/market-service` | `GET /api/market/search`, `/closes`, taux de change (feature V1-11) | Résolution d'un ISIN en symbole : à vérifier (D3) |
 | `apps/web` | Formulaire de backtest (`features/backtest/form/`, sélecteur de symboles), pages Risque et Projection, `features/settings` (réinitialisation) | Feature `portfolio` (liste, positions, saisie, import, analyse) ; entrée de sidebar |
 | Moteurs | `risk-engine` calcule risque et projection après `backtest.completed` | Rien : réutilisés tels quels (D5) |
@@ -48,7 +48,8 @@ Critères d'acceptation :
 - [ ] Le symbole se choisit avec le sélecteur de symboles existant ; un doublon de symbole est refusé avec un message clair.
 - [ ] Une quantité nulle ou négative et un prix de revient négatif sont refusés côté API (`zod`) et côté formulaire.
 - [ ] Au-delà de 50 positions, l'API répond par une erreur dédiée.
-- [ ] Un utilisateur ne peut lire ni modifier le portefeuille d'un autre (réponse `404`).
+- [ ] Un utilisateur ne peut lire ni modifier le portefeuille d'un autre (réponse `403`, comme les autres ressources).
+- [ ] Un portefeuille se crée, se renomme et se supprime depuis l'écran, avec confirmation avant suppression.
 - [ ] Un portefeuille supprimé supprime ses positions ; « Réinitialiser mes données » (V1-fix-10) les supprime aussi.
 
 Tâches : T-01, T-02, T-04, T-09, T-13, T-14.
@@ -77,7 +78,7 @@ Critères d'acceptation :
 - [ ] La date du dernier cours utilisé est affichée.
 - [ ] Les données calculées (valeur, poids, plus-value) portent une aide contextuelle (`InfoHint`, entrées `glossary.<clé>` en FR et EN).
 
-Tâches : T-05, T-08.
+Tâches : T-05, T-08, T-15.
 
 ### Lot 2 — Analyse
 
@@ -92,7 +93,7 @@ Critères d'acceptation :
 - [ ] Un portefeuille vide ou sans cours exploitable ne lance pas d'analyse et dit pourquoi.
 - [ ] Relancer l'analyse crée un nouveau backtest sans modifier les précédents.
 
-Tâches : T-07, T-11, T-13.
+Tâches : T-07, T-11, T-13, T-15.
 
 #### US-05 · Retrouver risque et projection depuis le portefeuille — SHOULD
 

@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (« un produit complet sans jamais de pub peut ne servir à rien »)
 - **Période** : la landing et la liste d'attente démarrent tout de suite ; le reste suit la V2
 - **Branche / PR** : `feat/v3-02-lancement-et-acquisition`
-- **Points** : 58 (MUST 45, SHOULD 13) — prévus
+- **Points** : 56 (MUST 45, SHOULD 11) — prévus
 - **Maquettes** : section Figma `784:29800` (proposées, à valider) : `53 · Landing publique` bureau (`784:29801`) et mobile (`784:30061`), `53.1 · Démo sans compte` (`785:29837`), `53.2 · Résultat partagé · page publique` (`785:30032`), `53.3 · Partager un résultat` (`785:30326`), `53.5 · Nouveautés · journal public` (`785:30228`)
 - **Écrans modifiés** : `01 · Connexion` et `02 · Inscription` : lien de retour vers la landing ; page Risque et Résultat d'un backtest : bouton « Partager » — dessinés (`53.7` `803:32413`, `53.6` `803:31929`) ; `01` et `02` : lien « Retour au site » ajouté aux copies (`764:28138`, `763:28837`)
-- **Dépend de** : la landing et la liste d'attente (T-01, T-02) n'ont aucune dépendance. Le partage et la démo dépendent de la lecture publique des résultats ; le parrainage de V2-10 (crédits) ; l'ouverture publique de V3-01 (cadre légal) et de V2-06 (connexion facile).
+- **Dépend de** : la landing et la liste d'attente (T-01, T-02, T-14) ne dépendent d'aucune feature, mais d'un hébergement public avec un domaine et HTTPS, qui n'est prévu nulle part (V1-24 livre un cluster local en HTTP), et d'une page de confidentialité pour les e-mails collectés (V2-02, T-09). Le partage et la démo dépendent de la lecture publique des résultats ; le parrainage de V2-10 (crédits) ; l'ouverture publique de V3-01 (cadre légal) et de V2-06 (connexion facile).
 
 ## Objectif
 
@@ -67,7 +67,7 @@ Un journal public (changelog) tient la liste et sert de matière aux annonces ; 
 
 | Phase | Quand | Contenu | Sortie attendue |
 | --- | --- | --- | --- |
-| 0 · Préparation | Dès maintenant, pendant la V2 | Landing et liste d'attente (T-02), journal public (T-13), première annonce, mesure d'audience (T-06) | 200 adresses de liste d'attente |
+| 0 · Préparation | Dès maintenant, pendant la V2 | Landing et liste d'attente (T-02, T-14), journal public (T-13), première annonce, mesure d'audience (T-06) | 200 adresses de liste d'attente |
 | 1 · Bêta fermée | Dès V2-fix-01, V2-05 et V2-01 livrées | 30 à 50 invités (liste d'attente, école, communautés) ; entretiens courts ; une annonce par feature livrée | Défauts bloquants corrigés, premiers chiffres d'activation |
 | 2 · Lancement public | Après V3-01, V2-06 et V2-02 | Démo, partage, lancement sur les plateformes, communautés | Premiers abonnés |
 | 3 · Croissance | Ensuite | Contenu régulier, parrainage, écoles | Rétention et activation en hausse |
@@ -101,7 +101,9 @@ Landing publique et pages de contenu côté web ; une route publique en lecture 
 
 ## Écarts au plan
 
-Aucun (planification). Les chiffres de l'entonnoir sont des hypothèses.
+Révision du 2026-12-22 : plan comparé au code. Deux morceaux n'avaient pas de tâche : le stockage de la liste d'attente (T-14, la landing n'était qu'un écran) et la page de démo `53.1` (T-15, T-03 ne livre que la route). T-02, T-03 et T-07 (8 points) découpées, articles dans T-16. T-13 manquait dans la table des lots (55 points au lieu de 58) ; chemin critique recalculé. Précisé : le calculateur DCA lit des scénarios déjà calculés par le moteur, le web ne calcule rien ; un lien partagé disparaît avec son backtest. T-09 passe de 5 à 3 points : l'envoi d'e-mails est créé par V2-02 (T-24). Total de 58 à 56 points.
+
+Les chiffres de l'entonnoir sont des hypothèses.
 
 ## Bilan
 

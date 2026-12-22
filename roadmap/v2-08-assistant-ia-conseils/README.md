@@ -4,7 +4,7 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (après la V2)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/v2-08-assistant-ia-conseils`
-- **Points** : 57 (MUST 51, SHOULD 6) — prévus
+- **Points** : 62 (MUST 54, SHOULD 8) — prévus
 - **Maquettes** : section Figma `773:28635` : `49 · Conseils IA · carte sur Risque` (`773:28637`), `49.1 · chargement, erreur, données insuffisantes` (`773:29179`), `49.2 · réservé à l'offre Pro` (`773:29710`) — proposées, à valider
 - **Écrans modifiés** : `33 · Risque` (`454:12126`) et `13 · Résultat d'un backtest` : carte « Conseils IA » ; `12 · Nouveau backtest` : formulaire pré-rempli depuis une suggestion ; `06 · Paramètres > Abonnement` (feature V2-02) : ligne de quota IA — dessinés le 2026-12-09 : `49.3 · Nouveau backtest prérempli` (`803:33948`), `49.4 · Résultat avec carte Conseils IA` (`803:34255`)
 - **Dépend de** : V1-13 (risque), V1-14 (projection), V2-02 (offre Pro), V1-15 (notifications). V2-01 (portefeuille réel) pour les conseils sur un vrai portefeuille (SHOULD).
@@ -34,7 +34,7 @@ Un nouveau worker Kafka `ai-advisor` (sans base, sans API, sondes seules, comme 
 
 ## Écarts au plan
 
-Aucun (planification).
+Révision du 2026-12-22 : plan comparé au code. Le déploiement du nouveau service manquait : T-14 (chart, image, topics, secret, scripts, `AGENTS.md`, ADR). T-05, T-07 et T-09 (8 points) découpées : T-15 (client du modèle), T-16 (quota et cache), T-17 (tester une piste) ; le portefeuille réel, SHOULD, sort d'une tâche MUST (T-18). T-07 ne dépend plus de T-05 : le contrat suffit, le chemin critique passe de 38 à 28 points. Ajouté : relance des demandes restées sans réponse, limite de débit, quota qui survit à la réinitialisation des données, texte libre jamais envoyé au modèle. Notification au nom du contrat (`ADVICE_READY`), avec catégorie et rendu web. Le composant « Généré par IA » naît ici (V3-01 le réutilise). Total de 57 à 62 points.
 
 ## Bilan
 

@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (V2, priorité 8) ; concrétise l'extension « agrégateur DSP2 » du 2026-11-25
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/v2-07-synchronisation-powens`
-- **Points** : 75 (MUST 68, SHOULD 7) — prévus
+- **Points** : 73 (MUST 66, SHOULD 7) — prévus
 - **Maquettes** : section Figma `764:28137` : `47.4 · Connecter un compte de bourse` (`764:28677`), `47.5 · Portefeuille synchronisé` (`764:28826`), `48.5 · Paramètres · Connexions bancaires` (`764:29127`) — proposées
 - **Écrans modifiés** : `47.1 · Portefeuille · positions` (`761:28049`, feature V2-01) : positions en lecture seule, bouton « Synchroniser maintenant », alerte de consentement — copie `47.5` dessinée ; `47 · Portefeuilles` (`761:27608`) : bouton « Connecter un compte de bourse » (à dessiner avec la copie `· à modifier (F33)`) ; `06 · Paramètres` : onglet « Connexions » — copie dessinée
-- **Dépend de** : V2-01 (portefeuille réel, source `AGGREGATOR`), V2-02 (offre Pro), V1-15 (notifications). Le webhook de Powens exige une URL publique HTTPS : mise en service sur un environnement déployé (V1-23, V1-24) ; en local, par tunnel.
+- **Dépend de** : V2-01 (portefeuille réel, source `AGGREGATOR`), V2-02 (offre Pro), V1-15 (notifications). V3-07 (journal d'audit : connexion et révocation). Le webhook de Powens exige une URL publique HTTPS : l'environnement `dev` de V1-24 est un cluster local en HTTP, la mise en service attend un hébergement public ; en local, par tunnel.
 
 ## Objectif
 
@@ -34,11 +34,15 @@ Powens est l'agrégateur DSP2 : l'utilisateur est redirigé vers son interface (
 | D11 | Mode de synchronisation : webhook `CONNECTION_SYNCED` en voie principale, rapprochement nocturne en filet de sécurité, synchronisation à la demande | Powens recommande les webhooks plutôt que l'interrogation répétée ; un webhook peut être perdu, le rapprochement le rattrape sans coût continu. | `US.md` |
 | D12 | Le webhook ne traite rien : il vérifie la signature, enregistre l'événement (boîte de réception idempotente) et publie `bank.sync.requested` ; un consommateur fait la synchronisation | Réponse rapide à Powens, rejeu sûr (Kafka at-least-once, ADR 0006), reprise après panne. | `US.md` |
 | D13 | Une synchronisation est un instantané daté : un instantané plus ancien que le dernier appliqué est ignoré | Les événements peuvent arriver dans le désordre ; jamais de retour à un état ancien. | `US.md` |
-| D14 | Porte d'entrée « go / no-go » au spike : si les PEA ou les courtiers visés ne sont pas couverts, ou si le coût par connexion dépasse la marge de l'offre Pro, la feature s'arrête et l'import CSV (V2-01) reste la voie | Couverture et tarif de Powens ne sont pas publics : ne pas construire 75 points sur une hypothèse. | `US.md` |
+| D14 | Porte d'entrée « go / no-go » au spike : si les PEA ou les courtiers visés ne sont pas couverts, ou si le coût par connexion dépasse la marge de l'offre Pro, la feature s'arrête et l'import CSV (V2-01) reste la voie | Couverture et tarif de Powens ne sont pas publics : ne pas construire 73 points sur une hypothèse. | `US.md` |
 
 ## Écarts au plan
 
-Aucun (planification). Les détails de l'API Powens (jeton, webview, investissements, signature du webhook, durée du consentement, couverture des PEA, tarif par connexion) sont vérifiés par le spike T-01, pas supposés ici. Recherche du 2026-12-09 : Powens documente un webhook `CONNECTION_SYNCED` dont la charge contient les investissements trouvés et recommande les webhooks à l'interrogation répétée ; il annonce un rafraîchissement quotidien des données d'actifs, jusqu'à quatre par jour pour certains établissements ; son tarif n'est pas public et la couverture des PEA n'est pas confirmée.
+Révision du 2026-12-22 : plan comparé au code et à la documentation de Powens. Le webhook était décrit deux fois (T-07 et T-16) : il est dans T-16. Les tests rejoignent la tâche du comportement (règle `AGENTS.md`) ; T-13 porte maintenant la révocation à la suppression du compte et à la réinitialisation (D10), qu'aucune tâche ne réalisait. Le chiffrement (T-15) passe avant le premier jeton stocké (T-05). T-06 et T-10 (8 points) découpées : T-18 (ISIN) et T-19 (portefeuille synchronisé). Notifications aux noms du contrat (`BANK_CONSENT_EXPIRING`, `BANK_SYNC_FAILED`), avec catégorie et rendu web. Le rapprochement suit le modèle existant (intervalle dans `index.ts`, garde en base) au lieu d'un `CronJob`. Total de 75 à 73 points.
+
+Vérifié le 2026-12-22 dans la documentation de Powens ([webhooks](https://docs.powens.com/documentation/integration-guides/webhooks), [connexions](https://docs.powens.com/api-reference/user-connections/connections)) : les webhooks n'existent que pour un utilisateur permanent, donc avec un jeton par utilisateur et non par connexion ; la signature est `BI-Signature`, un HMAC-SHA256 de « méthode.chemin.date.corps brut », avec la date dans `BI-Signature-Date` ; `id_webhook_data` identifie l'événement ; une réponse autre que 2XX est renvoyée plus tard ; aucun événement n'annonce la fin du consentement, elle se lit dans le champ `expire` de la connexion.
+
+Les détails de l'API Powens (jeton, webview, investissements, signature du webhook, durée du consentement, couverture des PEA, tarif par connexion) sont vérifiés par le spike T-01, pas supposés ici. Recherche du 2026-12-09 : Powens documente un webhook `CONNECTION_SYNCED` dont la charge contient les investissements trouvés et recommande les webhooks à l'interrogation répétée ; il annonce un rafraîchissement quotidien des données d'actifs, jusqu'à quatre par jour pour certains établissements ; son tarif n'est pas public et la couverture des PEA n'est pas confirmée.
 
 ## Bilan
 

@@ -90,35 +90,41 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 | V1-fix-06 | [Robustesse de la projection Monte Carlo](v1-fix-06-projection-robustesse/) | — | 2026-11-16 | — | Livrée | 6 ᵃ |
 | V1-15 | [Notifications : service dédié, page et toaster](v1-15-notification-service/) | 7 ᶜ | 2026-11-17 → 2026-11-18 | — | Livrée | 46 |
 | V1-fix-07 | [Ajustements web après les notifications](v1-fix-07-web-notifications-et-historique/) | — | 2026-11-18 | — | Livrée | 4 ᵃ |
-| V1-16 | [Monitoring : sondes de santé et page d'état des services](v1-16-monitoring/) | 8 ᵈ | 2026-11-19 → 2026-11-20 | — | Livrée | 35 |
-| V1-17 | [Taux et obligations](v1-17-taux-et-obligations/) | 8 | 2026-11-20 | — | Livrée | 27 |
+| V1-16 | [Monitoring : sondes de santé et page d'état des services](v1-16-monitoring/) | 8 ᵈ | 2026-11-19 → 2026-11-20 | #18 | Livrée | 35 |
+| V1-17 | [Taux et obligations](v1-17-taux-et-obligations/) | 8 | 2026-11-20 | #19 | Livrée | 27 |
 | V1-18 | [Options vanilles : payoffs et Black-Scholes](v1-18-options-vanilles/) | 9 | 2026-11-23 | #21 | Livrée | 21 |
+| V1-fix-09 | [Navigation automatique et pages d'index de section](v1-fix-09-navigation-automatique/) | — | 2026-11-21 | #20 | Livrée | 24 |
 | V1-19 | [Grecques, volatilité implicite et smile](v1-19-grecques-volatilite-implicite/) | 9 | 2026-11-23 → 2026-11-24 | #22 | Livrée | 27 |
-| V1-20 | [Pricing Monte Carlo et option à barrière](v1-20-pricing-monte-carlo-barriere/) | 10 | 2026-11-24 | — | Livrée | 22 |
-| V1-21 | [Produits structurés : décomposition, juste valeur, marge](v1-21-produits-structures/) | 10 | 2026-11-25 | — | Livrée | 128 |
+| V1-20 | [Pricing Monte Carlo et option à barrière](v1-20-pricing-monte-carlo-barriere/) | 10 | 2026-11-24 | #23 | Livrée | 22 |
+| V1-21 | [Produits structurés : décomposition, juste valeur, marge](v1-21-produits-structures/) | 10 | 2026-11-25 | #25 | Livrée | 128 |
 | V1-fix-08 | [Correctifs après les taux et obligations](v1-fix-08-taux-pricing-et-ci/) | — | 2026-11-21 | — | Livrée | 8 ᵃ |
-| V1-fix-10 | [Paramètres : profil, notifications et réinitialisation des données](v1-fix-10-parametres-profil/) | — | 2026-11-24 | — | Livrée | 46 |
-| V1-22 | [Stress de produit et term sheet](v1-22-stress-produit-term-sheet/) | 10 | 2026-12-04 | — | Livrée | 33 |
+| V1-fix-10 | [Paramètres : profil, notifications et réinitialisation des données](v1-fix-10-parametres-profil/) | — | 2026-11-24 | #24 | Livrée | 46 |
+| V1-22 | [Stress de produit et term sheet](v1-22-stress-produit-term-sheet/) | 10 | 2026-12-04 | #27 | Livrée | 33 |
 | V1-23 | [Pipeline CI/CD et images](v1-23-cicd-et-images/) | 11 | 2026-12-09 | #29 | Livrée | 26 |
-| V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | — | — | Planifiée | 39 |
-| V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 58 |
-| V2-fix-01 | [Honnêteté de l'interface : menu, connexion et devise des prix](v2-fix-01-honnetete-interface/) | — | 2026-12-09 | — | Livrée | 9 |
-| V1-fix-11 | [Écran de maintenance automatique](v1-fix-11-ecran-maintenance/) | — | 2026-12-11 | — | Livrée | 8 ᵃ |
+| V1-24 | [Kubernetes, Helm et Argo CD](v1-24-kubernetes-helm-argocd/) | 11 | 2026-12-09 → 2026-12-11 | #30 | Livrée | 45 |
+| V1-25 | [Observabilité : OpenTelemetry, traces, runbooks](v1-25-observabilite/) | 11 | — | — | Planifiée | 37 |
+| V1-26 | [Résilience et soutenance](v1-26-resilience-et-soutenance/) | 12 | — | — | Planifiée | 43 |
+| V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | — | — | Planifiée | 53 |
+| V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | — | — | Planifiée | 96 |
+| V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | — | — | Planifiée | 44 |
+| V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | — | — | Planifiée | 77 |
+| V2-fix-01 | [Honnêteté de l'interface : menu, connexion et devise des prix](v2-fix-01-honnetete-interface/) | — | 2026-12-09 | #28 | Livrée | 9 |
+| V1-fix-11 | [Écran de maintenance automatique](v1-fix-11-ecran-maintenance/) | — | 2026-12-11 | #38 | Livrée | 8 ᵃ |
 | V1-27 | [Feature flags : activer une fonctionnalité après le déploiement](v1-27-feature-flags/) | — | — | — | Planifiée | 30 |
 | V2-05 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](v2-05-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
-| V2-06 | [Connexion Google, Apple et clé d'accès (passkey)](v2-06-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 41 |
-| V2-07 | [Synchronisation des comptes de bourse par Powens](v2-07-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 75 |
-| V2-08 | [Assistant IA : pistes d'optimisation (offre Pro)](v2-08-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 57 |
-| V2-09 | [Serveur MCP : connecter un assistant IA à Azimut (offre Pro)](v2-09-serveur-mcp/) | — ᶠ | — | — | Planifiée | 55 |
-| V2-10 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](v2-10-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 64 |
-| V3-01 | [Cadre légal européen : pages, consentements et transparence](v3-01-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 48 |
-| V3-02 | [Lancement et acquisition : faire connaître Azimut](v3-02-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 58 |
-| V3-03 | [Frais et fiscalité (France) : résultats après impôt](v3-03-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 61 |
+| V2-06 | [Connexion Google, Apple et clé d'accès (passkey)](v2-06-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 51 |
+| V2-07 | [Synchronisation des comptes de bourse par Powens](v2-07-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 73 |
+| V2-08 | [Assistant IA : pistes d'optimisation (offre Pro)](v2-08-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 62 |
+| V2-09 | [Serveur MCP : connecter un assistant IA à Azimut (offre Pro)](v2-09-serveur-mcp/) | — ᶠ | — | — | Planifiée | 50 |
+| V2-10 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](v2-10-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 65 |
+| V3-01 | [Cadre légal européen : pages, consentements et transparence](v3-01-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 47 |
+| V3-02 | [Lancement et acquisition : faire connaître Azimut](v3-02-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 56 |
+| V3-03 | [Frais et fiscalité (France) : résultats après impôt](v3-03-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 60 |
 | V3-04 | [Parrainage : inviter un proche, avec une checklist des deux côtés](v3-04-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
-| V3-05 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](v3-05-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 63 |
-| V3-07 | [Journal d'audit des actions sensibles](v3-07-journal-audit/) | — ᶠ | — | — | Planifiée | 13 |
+| V3-05 | [Administration des utilisateurs : actions en lot, cadeaux d'abonnement et de crédits](v3-05-admin-utilisateurs-lot/) | — ᶠ | — | — | Planifiée | 70 |
+| V3-07 | [Journal d'audit des actions sensibles](v3-07-journal-audit/) | — ᶠ | — | — | Planifiée | 16 |
 | V3-09 | [Tableau de bord administrateur](v3-09-dashboard-admin/) | — ᶠ | — | — | Planifiée | 43 |
-| V3-06 | [Logs et exploitation depuis la page Monitoring](v3-06-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 61 |
+| V3-06 | [Logs et exploitation depuis la page Monitoring](v3-06-logs-et-exploitation/) | — ᶠ | — | — | Planifiée | 54 |
 | V3-08 | [Favoris de symboles](v3-08-favoris-symboles/) | — | — | — | Planifiée | 27 |
 
 ᵃ estimés a posteriori d’après les diffs.
@@ -133,11 +139,11 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 
 ## Features à venir (ordre d’exécution)
 
-**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **V1-23** CI/CD et images → **V1-24** Kubernetes → **V1-25** Observabilité → **V1-26** Résilience → **V2-01** Portefeuille réel → **V2-02** Offres et abonnement → **V2-03** fx-service → **V2-04** Monnaie de base, puis la V2 : **V2-05** Dashboard réel → **V3-07** Journal d'audit → **V2-06** Connexion sociale → **V2-07** Powens → **V2-08** Assistant IA → **V2-09** Serveur MCP → **V2-10** Crédits → **V3-01** Cadre légal → **V3-02** Lancement → **V3-03** Frais et fiscalité → **V3-04** Parrainage → **V3-05** Admin en lot → **V3-06** Logs (lot 1 dès V1-16, lot 2 après V1-24) → **V3-09** Dashboard admin (après V2-05 et V1-16). Livrées : V1-01 à V1-23, V1-fix-01 à V1-fix-11 (sauf V1-fix-09, hors table), V2-fix-01. **Prochaine : V1-24.** Numéros d'avant le 2026-12-11 : voir « Numérotation par version ». Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
+**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **V1-23** CI/CD et images → **V1-24** Kubernetes → **V1-25** Observabilité → **V1-26** Résilience → **V1-27** Feature flags → **V2-01** Portefeuille réel → **V2-02** Offres et abonnement → **V2-03** fx-service → **V2-04** Monnaie de base, puis la V2 : **V2-05** Dashboard réel → **V3-07** Journal d'audit → **V2-06** Connexion sociale → **V2-07** Powens → **V2-08** Assistant IA → **V2-09** Serveur MCP → **V2-10** Crédits → **V3-01** Cadre légal → **V3-02** Lancement → **V3-03** Frais et fiscalité → **V3-04** Parrainage → **V3-05** Admin en lot → **V3-06** Logs (lot 1 dès V1-16, lot 2 après V1-24) → **V3-09** Dashboard admin (après V2-05 et V1-16). Livrées : V1-01 à V1-24, V1-fix-01 à V1-fix-11, V2-fix-01. **Prochaine : V1-25.** Numéros d'avant le 2026-12-11 : voir « Numérotation par version ». Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
 
 Ordre fixé le 2026-11-03 d’après les dépendances, pas d’après les mois seuls. L’internationalisation (V1-10) est **urgente** : elle passe avant toute nouvelle page, pour que les écrans suivants naissent traduits. Chaque feature est planifiée avec le skill `feature-roadmap` (dossier `roadmap/v<V>-<NN>-<slug>/`). « Dépend de » liste les features qui doivent être **livrées** avant.
 
-Planification : **toutes les features V1-10 à V2-02 (anciennes 10 à 28) sont planifiées** (dossiers `roadmap/v<V>-<NN>-<slug>/`, statut `Planifiée`). Maquettes Figma des anciennes 31 à 40 : **dessinées** (aucune pour V1-23 à V1-26, infrastructure ; V1-16 réutilise la maquette 09).
+Planification : **chaque feature restante, de V1-25 à V3-09, a son dossier** `roadmap/v<V>-<NN>-<slug>/` (statut `Planifiée`), relu contre le code le 2026-12-22. Maquettes Figma des anciennes 31 à 40 : **dessinées** (aucune pour V1-23 à V1-26, infrastructure ; V1-16 réutilise la maquette 09).
 
 | # | Feature | Mois | Dépend de | Pourquoi à cette place |
 | --- | --- | --- | --- | --- |
@@ -160,25 +166,25 @@ Planification : **toutes les features V1-10 à V2-02 (anciennes 10 à 28) sont p
 | V1-25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | V1-24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
 | V1-26 | Résilience et soutenance | 12 | V1-25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
 | V1-27 | [Feature flags](v1-27-feature-flags/) | avant la V2 | V1-04, V1-16 | Déployer éteint, allumer après : flags globaux on/off déclarés dans le code, stockés dans core-backend, bloquant l'interface et les routes, page d'administration. Demande du 2026-12-11 ; 30 points (dont topic compacté `feature-flag.changed`, D8). |
-| V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | V1-13, V1-14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 50 points. |
-| V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | V2-01, V1-fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 89 points, dont résiliation et moyens de paiement. |
-| V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | V1-16 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 39 points. |
-| V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | V2-03, V1-fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 71 points. |
+| V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | V1-13, V1-14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 53 points. |
+| V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | V2-01, V1-fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 96 points, dont résiliation et moyens de paiement. |
+| V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | V1-16, V1-24 | Service dédié (base `fx`, Frankfurter seule source de change) : catalogue des monnaies avec date de début d'historique, taux et taux croisés pour les moteurs. Idée du 2026-11-29 ; 44 points. |
+| V2-04 | [Monnaie de base de l'utilisateur](v2-04-monnaie-de-base/) | — ᵉ | V2-03, V2-01, V1-fix-10 | Réglage dans Paramètres, calculs et écrans dans cette monnaie, recalcul des anciens résultats. Suites dessinées : F31 vue deux monnaies, F32 backtest multi-monnaies. Idée du 2026-11-29 ; 77 points. |
 | V2-fix-01 | [Honnêteté de l'interface](v2-fix-01-honnetete-interface/) | V2 · 1 | — | Menu sans pages vides, erreur de connexion lisible, prix dans la bonne devise (TD-45, TD-56). 9 points. |
-| V2-05 | [Dashboard réel](v2-05-dashboard-reel/) | V2 · 2 | V1-13, V1-15, V1-21, V2-fix-01 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
-| V2-06 | [Connexion Google, Apple et clé d'accès](v2-06-connexion-sociale-passkey/) | V2 · 5 | V1-02 | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 41 points. |
-| V2-07 | [Synchronisation Powens](v2-07-synchronisation-powens/) | V2 · 8 | V2-01, V2-02, V1-15 (+ V1-24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 75 points. |
-| V2-08 | [Assistant IA](v2-08-assistant-ia-conseils/) | V2+ · 10 | V1-13, V1-14, V2-02, V1-15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 57 points. |
-| V2-09 | [Serveur MCP](v2-09-serveur-mcp/) | V2+ · 11 | V2-02, V1-13, V1-14, V1-21 | Connexion d'un assistant par consentement (aucune clé API), outils de lecture et `create_backtest`, offre Pro ; indépendante de la 34. 55 points. |
-| V2-10 | [Crédits à l'usage](v2-10-credits-paiement-usage/) | V2+ · 6b | V2-02, V2-08 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 64 points. |
-| V3-01 | [Cadre légal européen](v3-01-cadre-legal-europeen/) | V2 · 6c | V2-02, V2-10, V2-08, V2-07 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 43 points. |
-| V3-02 | [Lancement et acquisition](v3-02-lancement-et-acquisition/) | dès maintenant (T-01, T-02) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (feature 40). 58 points. |
-| V3-03 | [Frais et fiscalité (France)](v3-03-frais-et-fiscalite/) | V3 · 1 | V1-08, V1-11, V1-fix-10 (V2-01 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 61 points. |
-| V3-04 | [Parrainage](v3-04-parrainage/) | après 36 et 37 | V2-10, V3-01 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
-| V3-05 | [Administration des utilisateurs en lot](v3-05-admin-utilisateurs-lot/) | après 28 et 36 | V1-04, V2-02, V2-10 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 63 points. |
-| V3-07 | [Journal d'audit](v3-07-journal-audit/) | avant 35, 41 et 42 (lot 2) | V1-04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 13 points. |
-| V3-09 | [Tableau de bord administrateur](v3-09-dashboard-admin/) | après 31 et 16 | V1-04, V1-16 (blocs : V2-02, V2-10, V3-02, V3-04, V3-06, V3-07) | Récap pour les administrateurs : chiffres clés, courbes, abonnés, entonnoir, services, points à surveiller. 43 points. |
-| V3-06 | [Logs et exploitation](v3-06-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après 24 | V1-16 (lot 1), V1-24 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 61 points. |
+| V2-05 | [Dashboard réel](v2-05-dashboard-reel/) | V2 · 2 | V1-13, V1-15, V1-16, V1-21, V2-fix-01, V2-04 | Première page vue, aujourd'hui vide ; agrégat `GET /api/dashboard`, premiers pas, signaux. 34 points. |
+| V2-06 | [Connexion Google, Apple et clé d'accès](v2-06-connexion-sociale-passkey/) | V2 · 5 | V1-02, V2-02 (CGU, envoi d'e-mails) | Barrière d'entrée d'un lancement public ; Apple suppose un environnement déployé. 51 points. |
+| V2-07 | [Synchronisation Powens](v2-07-synchronisation-powens/) | V2 · 8 | V2-01, V2-02, V1-15 (+ V1-24 pour le webhook) | Positions du PEA et du compte-titres synchronisées en lecture seule, offre Pro. 73 points. |
+| V2-08 | [Assistant IA](v2-08-assistant-ia-conseils/) | V2+ · 10 | V1-13, V1-14, V2-02, V1-15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 62 points. |
+| V2-09 | [Serveur MCP](v2-09-serveur-mcp/) | V2+ · 11 | V2-02, V1-13, V1-14, V1-21 | Connexion d'un assistant par consentement (aucune clé API), outils de lecture et `create_backtest`, offre Pro ; indépendante de V2-08. 50 points. |
+| V2-10 | [Crédits à l'usage](v2-10-credits-paiement-usage/) | V2+ · 6b | V2-02, V2-08 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 65 points. |
+| V3-01 | [Cadre légal européen](v3-01-cadre-legal-europeen/) | V2 · 6c | V2-02, V2-10, V2-08, V2-07 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 47 points. |
+| V3-02 | [Lancement et acquisition](v3-02-lancement-et-acquisition/) | dès maintenant (T-01, T-02, T-14) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (V3-04). 56 points. |
+| V3-03 | [Frais et fiscalité (France)](v3-03-frais-et-fiscalite/) | V3 · 1 | V1-08, V1-11, V1-fix-10 (V2-01 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 60 points. |
+| V3-04 | [Parrainage](v3-04-parrainage/) | après V2-10 et V3-01 | V2-01, V2-05, V2-06 (T-14), V2-10, V3-01 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
+| V3-05 | [Administration des utilisateurs en lot](v3-05-admin-utilisateurs-lot/) | après V2-02 et V2-10 | V1-04, V2-02, V2-06 (T-14, réinitialisation), V2-10, V3-07 | Sélection multiple d'utilisateurs : e-mail vérifié, réinitialisation, suppression, cadeaux de mois de Pro et de crédits, tracés et révocables. 70 points. |
+| V3-07 | [Journal d'audit](v3-07-journal-audit/) | avant V2-09, V3-05 et V3-06 (lot 2) | V1-04 | Une table et un service d'audit partagés, route et page de lecture administrateur. 16 points. |
+| V3-09 | [Tableau de bord administrateur](v3-09-dashboard-admin/) | après V2-05 et V1-16 | V1-04, V1-16 (blocs : V2-02, V2-10, V3-02, V3-04, V3-06, V3-07) | Récap pour les administrateurs : chiffres clés, courbes, abonnés, entonnoir, services, points à surveiller. 43 points. |
+| V3-06 | [Logs et exploitation](v3-06-logs-et-exploitation/) | lot 1 tout de suite, lot 2 après V1-24 | V1-16 (lot 1), V1-24 et V3-07 (lot 2) | Logs JSON corrélés, Loki, onglet Logs dans Monitoring, redémarrage par l'API Kubernetes. 54 points. |
 | V3-08 | [Favoris de symboles](v3-08-favoris-symboles/) | indépendante | — | Étoile sur la liste du Marché et la fiche d'un symbole, onglet Favoris ; table `FavoriteSymbol` dans core-backend, route `assets?symbols=` dans market-service. Demande du 2026-12-11 ; 27 points. |
 
 ᶜ hors « Roadmap annuelle » : notifications remontées du COULD le 2026-11-17, avant la feature V1-16.
@@ -194,29 +200,29 @@ Planification : **toutes les features V1-10 à V2-02 (anciennes 10 à 28) sont p
 
 ## V2 et V3 : ordre de priorité (décidé le 2026-12-08)
 
-La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à un produit utilisable par un client : il s'y connecte facilement, y retrouve son vrai portefeuille, le voit synchronisé, et peut payer. Priorité = ce qui retire d'abord les défauts visibles, ensuite ce qui débloque le lancement, enfin ce qui est le plus coûteux.
+La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à un produit utilisable par un client : il s'y connecte facilement, y retrouve son vrai portefeuille, le voit synchronisé, et peut payer. Priorité = ce qui retire d'abord les défauts visibles, ensuite ce qui débloque le lancement, enfin ce qui est le plus coûteux. En cas d'écart, l'ordre d'exécution retenu le 2026-12-09 (section « Features à venir ») prime sur ces rangs.
 
 | Rang | Feature | Pourquoi ce rang | Points |
 | --- | --- | --- | --- |
-| 0 | V3-02 Landing et liste d'attente (T-01, T-02) | Sans dépendance : démarre tout de suite et alimente la bêta ; le reste de la 38 suit la V2. | 11 |
-| 1 | V2-fix-01 Honnêteté de l'interface | Défauts visibles dès la première minute, coût minimal. | 9 |
+| 0 | V3-02 Landing et liste d'attente (T-01, T-02, T-14) | Sans dépendance : démarre tout de suite et alimente la bêta ; le reste de V3-02 suit la V2. | 11 |
+| 1 | V2-fix-01 Honnêteté de l'interface (livrée) | Défauts visibles dès la première minute, coût minimal. | 9 |
 | 2 | V2-05 Dashboard réel | Première page vue ; tout son contenu existe déjà. | 34 |
 | 2c | V3-09 Tableau de bord administrateur | Utile dès la bêta pour piloter ; ses blocs s'allument à mesure que les features livrent leurs données. | 43 |
-| 2b | V3-06 Logs et exploitation (lot 1 : logs) | Aucun prérequis lourd (seulement la page Monitoring existante) : chaque bug suivant se diagnostique plus vite ; le lot 2 (redémarrage) suit la 24. | 37 puis 24 |
-| 3 | V1-23 Pipeline CI/CD et images | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
-| 4 | V2-01 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 50 |
-| 5 | V2-06 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 41 |
-| 6 | V2-03 puis 30 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 110 |
-| 7 | V2-02 Offres et abonnement | Rend l'application payable ; exige 27. | 89 |
-| 7a | V3-01 Cadre légal européen | À livrer avant d'ouvrir 28 et 36 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 48 |
-| 7b | V2-10 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige 28, et 34 pour le conseil IA (sinon débit des backtests seul). | 64 |
-| 7c | V3-04 Parrainage | Récompense en crédits : exige 36 (registre) et 37 (information du filleul). | 33 |
-| 7d | V3-07 Journal d'audit | Partagé par 35, 41 et 42 (lot 2) : à faire avant eux, évite trois tables différentes. | 13 |
-| 7e | V3-05 Administration des utilisateurs en lot | Utile dès la bêta (testeurs, comptes à nettoyer) ; les cadeaux exigent 28 et 36, les actions en lot sont libres. | 63 |
-| 8 | V1-24 puis 25, 26 Déploiement | Condition du lancement public et du webhook de la 33. | — |
-| 9 | V2-07 Synchronisation Powens | Le plus coûteux et le plus dépendant (27, 28, URL publique). | 69 |
-| 10 | V2-08 Assistant IA | Valeur Pro forte, mais exige le risque (13), l'offre (28) et un cadrage juridique. | 57 |
-| 11 | V2-09 Serveur MCP | Argument Pro pour utilisateurs avancés ; dépend de l'offre (28) et de l'autorisation par consentement. | 55 |
+| 2b | V3-06 Logs et exploitation (lot 1 : logs) | Aucun prérequis lourd (seulement la page Monitoring existante) : chaque bug suivant se diagnostique plus vite ; le lot 2 (redémarrage) suit V1-24 et V3-07. | 33 puis 21 |
+| 3 | V1-23 Pipeline CI/CD et images (livrée) | Sans image, ni démo ni déploiement ; libre de toute dépendance. | — |
+| 4 | V2-01 Portefeuille réel | Fait passer de la simulation à l'outil utilisé sur son vrai PEA. | 53 |
+| 5 | V2-06 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 51 |
+| 6 | V2-03 puis V2-04 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 121 |
+| 7 | V2-02 Offres et abonnement | Rend l'application payable ; exige V2-01. | 96 |
+| 7a | V3-01 Cadre légal européen | À livrer avant d'ouvrir V2-02 et V2-10 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 47 |
+| 7b | V2-10 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige V2-02, et V2-08 pour le conseil IA (sinon débit des backtests seul). | 65 |
+| 7c | V3-04 Parrainage | Récompense en crédits : exige V2-10 (registre) et V3-01 (information du filleul). | 33 |
+| 7d | V3-07 Journal d'audit | Partagé par V2-09, V3-05 et V3-06 (lot 2) : à faire avant eux, évite trois tables différentes. | 16 |
+| 7e | V3-05 Administration des utilisateurs en lot | Utile dès la bêta (testeurs, comptes à nettoyer) ; les cadeaux exigent V2-02 et V2-10, les actions en lot demandent V3-07. | 70 |
+| 8 | V1-24 (livrée) puis V1-25, V1-26 Déploiement | Condition du lancement public et du webhook de V2-07. | — |
+| 9 | V2-07 Synchronisation Powens | Le plus coûteux et le plus dépendant (V2-01, V2-02, URL publique). | 73 |
+| 10 | V2-08 Assistant IA | Valeur Pro forte, mais exige le risque (V1-13), l'offre (V2-02) et un cadrage juridique. | 62 |
+| 11 | V2-09 Serveur MCP | Argument Pro pour utilisateurs avancés ; dépend de l'offre (V2-02) et de l'autorisation par consentement. | 50 |
 
 Jalon **V2** = V2-fix-01, V2-05, V2-01, V2-06, V2-02, V2-07 (anciens fix-11, 31, 27, 32, 28, 33) ; V2-08 et V2-09 (IA et MCP, offre Pro) suivent le jalon (et le déploiement V1-23 à V1-24 qui les porte). Le moteur de calcul est gelé : aucune de ces features n'ajoute de calcul financier.
 
@@ -248,6 +254,7 @@ Jalon **V2** = V2-fix-01, V2-05, V2-01, V2-06, V2-02, V2-07 (anciens fix-11, 31,
 | 2026-12-11 | Numérotation par version : les features ne vont plus de 01 à 45 mais ont une suite par version (`V1-01` à `V1-26`, `V2-01` à `V2-10`, `V3-01` à `V3-09`), les correctifs aussi (`V1-fix-01` à `V1-fix-11`, `V2-fix-01`) ; dossiers `roadmap/v<V>-<NN>-<slug>/`. Feature flags (`V1-27`) ajoutée comme dernière feature de la V1, avant la V2 : flags globaux on/off déclarés dans le code, stockés dans core-backend, page d'administration. Écran de maintenance automatique livré (`V1-fix-11`, PR #38). | [V1-27](v1-27-feature-flags/), [V1-fix-11](v1-fix-11-ecran-maintenance/) |
 | 2026-12-11 | Maquettes de V1-27 (feature flags) **validées** : liste, chargement, erreur, aucun flag, confirmation, sidebar. La feature n'est pas la prochaine à développer : l'ordre d'exécution reste V1-24 (Kubernetes) d'abord. Cas ambigus de la renumérotation tranchés (V1-20, V1-21, V1-12, V2-04). | [V1-27](v1-27-feature-flags/) |
 | 2026-12-11 | Préparation de la V2 dans la V1 : V1-27 gagne un topic compacté `feature-flag.changed` (T-09, 5 points, publication seule, D8 ; D4 révisé) et V1-26 une authentification et des ACL Kafka (T-08, 10 points, SHOULD). L'environnement `azimut-demo` est supprimé (V1-24, D7). | — |
+| 2026-12-22 | Relecture de toute la roadmap restante contre le code (25 dossiers, 1 154 → 1 197 points) : tâches trop grosses découpées, déploiement des nouveaux services et suppression des données ajoutés, dépendances corrigées, V1-20, V1-24 et V2-fix-01 clôturées. Aucune décision `D<n>` ni aucun ordre changé ; les points ouverts restent des questions. | Ligne « Révision du 2026-12-22 » de chaque README |
 
 ## Conventions communes
 

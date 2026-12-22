@@ -1,10 +1,10 @@
 # V1-24 · Kubernetes, Helm et Argo CD
 
-- **Statut** : En cours (code livré sur la branche, PR à ouvrir)
+- **Statut** : Livrée
 - **Roadmap** : Mois 11 — Mois 11 — Plateforme de déploiement (Kubernetes, Helm, Argo CD, environnement dev)
-- **Période** : à fixer au démarrage de la feature
-- **Branche / PR** : `feat/kubernetes-helm-argocd` — PR à ouvrir
-- **Points** : 45 (MUST 39, SHOULD 6) — prévus (34 au plan initial ; révisé le 2026-12-09, voir « Écarts au plan »)
+- **Période** : 2026-12-09 → 2026-12-11 (correctifs d'après fusion compris)
+- **Branche / PR** : `feat/kubernetes-helm-argocd` — PR #30 (fusionnée le 2026-12-09), puis #34 (adresse interne de l'API), #35 (images amd64 et arm64), #37 (tags `dev` écrits par la CI), #42 (`azimut-demo` supprimé), #43 (image `migrate`)
+- **Points** : 45 (MUST 39, SHOULD 6) — prévus (34 au plan initial ; révisé le 2026-12-09, voir « Écarts au plan ») ; non repris en réalisé : les correctifs d'après fusion s'y sont ajoutés
 - **Maquettes** : aucune (infrastructure)
 - **Écrans modifiés** : aucun (infrastructure)
 - **Dépend de** : V1-23 (images publiées) ; V1-16 (routes `/liveness` et `/readiness` des services, à déclarer comme probes).
@@ -40,11 +40,16 @@ Plan révisé le 2026-12-09, avant le premier commit de code :
 - **Migrations** : T-06 passe de 3 à 5 points : il faut une image `migrate` (D8), donc une étape de `Dockerfile` et deux entrées de `images.yml`.
 - **Argo CD** : T-07 passe de 5 à 8 points : il installe aussi les opérateurs et l'ingress, et gérait deux environnements (D7, réduit à un le 2026-12-11 : les 8 points restent comptés, effort non recalculé).
 - **Cluster** : T-01 passe de 3 à 4 points (script des secrets, D9). T-09 passe de 2 à 3 (prérequis et installation pas à pas).
-- Les topics ne sont pas seulement `backtest.*` : les dix topics des contrats sont déclarés.
+- Les topics ne sont pas seulement `backtest.*` : dix topics sont déclarés. Le onzième, `user.data.reset` (V1-fix-10), manque (voir « Bilan »).
+
+Révision du 2026-12-22 : feature clôturée. La PR #30 est fusionnée depuis le 2026-12-09 alors que le statut disait « En cours ». Les critères prouvés par le dépôt ou la CI sont cochés ; ceux qui demandent un cluster allumé restent ouverts.
 
 ## Bilan
 
-À écrire à la clôture de la feature.
+- **Livré** : les 9 tâches. Huit charts (`deploy/charts/`), Argo CD en app-of-apps, opérateurs épinglés, environnement `dev`, images `migrate`, scripts et `deploy/README.md`. Depuis `9ca9101`, la CI lance `helm lint` et `helm template` sur chaque chart avec les valeurs `dev`.
+- **Non prouvé** : une stack complète saine sur kind. Les PR #34 et #35 corrigent des erreurs lues sur le cluster (`azimut-dev`), donc il a tourné, mais aucun relevé « tous les pods prêts, Argo CD `Synced` et `Healthy` » n'est gardé. Le 2026-12-22, Docker est éteint et le contexte `kind-azimut` n'existe pas : rien à relire. À prouver au premier essai de V1-25 ou de V1-26, qui ont besoin de ce cluster.
+- **Écart** : `user.data.reset` n'est ni dans `deploy/charts/kafka/values.yaml` ni dans `packages/contracts/test/deploy-topics.test.ts` (qui n'importe pas `ACCOUNT_TOPICS`). core-backend le crée au démarrage (`ensureTopics`), donc rien ne casse, mais la liste déclarée est fausse. Repris par V1-26.
+- **Dette** : TD-80 et TD-85 (image web liée à une URL), TD-83 (charts recopiés), TD-86 (reste la validation des CRD par kubeconform et l'essai sur un cluster). TD-81 est réglée par T-06.
 
 ## Fichiers
 
