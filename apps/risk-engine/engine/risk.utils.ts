@@ -4,8 +4,8 @@ import { VAR_CONFIDENCE } from "../constants/risk.constants";
 
 /**
  * Cours convertis en euros au taux du jour : `euros = cours local / taux`, `taux` = unités de devise pour 1 €.
- * Taux du jour = dernier taux connu à cette date, ou le premier de la série si elle le précède.
- * Un symbole coté en euros ou sans devise connue reste inchangé. Lève une erreur si le taux d'une devise manque.
+ * Taux du jour = `rateOn` ; un cours antérieur au premier taux connu (au-delà de sa tolérance) est écarté, l'historique du symbole
+ * commence donc plus tard. Un symbole coté en euros ou sans devise connue reste inchangé. Lève une erreur si le taux d'une devise manque.
  */
 export function toEuros(prices: DailyCloses, currencies: Record<string, string>, fxRates: DailyCloses): DailyCloses {
     const converted: DailyCloses = {};
@@ -17,7 +17,10 @@ export function toEuros(prices: DailyCloses, currencies: Record<string, string>,
         }
         const rates = fxRates[fxPairSymbol(currency)];
         if (!rates?.length) throw new Error(`No market data for ${fxPairSymbol(currency)}`);
-        converted[symbol] = series.map(({ date, close }) => ({ date, close: close / rateOn(rates, date) }));
+        converted[symbol] = series.flatMap(({ date, close }) => {
+            const rate = rateOn(rates, date);
+            return rate === null ? [] : [{ date, close: close / rate }];
+        });
     }
     return converted;
 }

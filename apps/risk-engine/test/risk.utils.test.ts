@@ -53,3 +53,18 @@ test("conversion en euros : taux du jour, euros inchangés, taux manquant lève"
     expect(out.FR).toBe(prices.FR)
     expect(() => toEuros(prices, { US: "USD" }, {})).toThrow("EURUSD=X")
 })
+
+test("conversion en euros : un cours à plus de 7 jours du premier taux est écarté, l'historique commun commence plus tard", () => {
+    const dates = ["2003-11-21", "2003-11-28", "2003-12-01", "2003-12-31"]
+    const prices = { US: dates.map((date) => ({ date, close: 100 })), FR: dates.map((date) => ({ date, close: 5 })) }
+    const fx = { "EURUSD=X": [{ date: "2003-12-01", close: 1.2 }, { date: "2003-12-31", close: 1.25 }] }
+
+    const out = toEuros(prices, { US: "USD", FR: "EUR" }, fx)
+
+    const common = commonDates([out.US!, out.FR!])
+    expect(common).toEqual(["2003-11-28", "2003-12-01", "2003-12-31"])
+    // 1,20 / 1,25 − 1 : le change du dernier mois n'est pas dilué dans des jours au taux inventé
+    expect(dailyReturns(out.US!, common)[1]).toBeCloseTo(-0.04, 10)
+    // Aucun jour couvert par un taux : même forme qu'un actif sans cours
+    expect(toEuros({ US: [prices.US[0]!] }, { US: "USD" }, fx).US).toEqual([])
+})

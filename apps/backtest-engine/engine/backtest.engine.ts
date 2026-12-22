@@ -233,14 +233,16 @@ function fullOutcome(params: BacktestParams, market: MarketInput, calendar: stri
  * seulement si un dividende a été perçu) et, hors euro, en devise locale (cours non convertis) : `returnBreakdown` passe du
  * rendement du cours seul au rendement en euros, avec `fx` = rendement en euros − rendement local (null si aucun symbole de
  * l'allocation ne cote hors euro). Un rejeu sans dividendes n'a lieu que si l'allocation en a : sinon il vaut la simulation d'origine.
- * Lève `BacktestError` « No market data for EURxxx=X » si le taux d'une devise étrangère manque.
+ * Un cours antérieur au premier taux de change connu ne compte pas : le calendrier commence plus tard, comme pour un actif récent.
+ * Lève `BacktestError` « No market data for EURxxx=X » si le taux d'une devise étrangère manque, « No market data for <symbol> »
+ * si aucun cours d'un symbole n'a de taux.
  */
 export default function runBacktest(params: BacktestParams, prices: PriceSeries, { dividends = {}, currencies = {}, fxRates = {} }: MarketExtras = {}): BacktestOutcome {
     const symbols = params.allocations.map((allocation) => allocation.symbol);
     const local: MarketInput = { prices, dividends };
     const foreign = foreignCurrencies(symbols, currencies).length > 0;
     const converted = toReferenceCurrency(local, currencies, fxRates);
-    // Convertis ou non, les cours gardent les mêmes dates : un seul calendrier pour toutes les simulations
+    // Calendrier des cours convertis, écartés avant le premier taux connu : les rejeux en devise locale partent du même jour
     const calendar = buildCalendar(converted.prices, symbols, params.benchmarkSymbol ? [params.benchmarkSymbol] : []);
     const hasDividends = symbols.some((symbol) => dividends[symbol]?.length);
     const withoutDividends = (market: MarketInput): MarketInput => ({ ...market, dividends: {} });
