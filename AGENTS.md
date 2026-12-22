@@ -30,6 +30,7 @@ Ces règles sont **strictes** : un écart doit être justifié dans le résumé 
 | `packages/http` | Socle des services Express : `AppError` et sous-classes, `RouteDescriptor`/`registerRoutes`, `errorMiddleware`, sondes (`registerProbes`, `startProbeServer`, `kafkaCheck`). |
 | `roadmap/` | Suivi des features : un dossier par feature (`README.md`, `US.md`, `TASKS.md`), maintenu avec le skill `feature-roadmap`. Le `README.md` d'une feature porte ses décisions (`D<n>`, écrans modifiés) : il se lit en entier avec ses cadres Figma avant d'en coder la première ligne (skill `implementer-feature`), et toute décision prise en conversation s'y écrit au moment où elle est prise. |
 | `docs/adr/` | Décisions d'architecture (ADR) : pourquoi le système est fait ainsi. **Lis l'index avant de toucher à l'architecture, à un contrat ou à une règle de propriété** ; une décision `accepted` ne se contourne pas sans un nouvel ADR qui la remplace (format et critères dans `docs/adr/README.md`). |
+| `docs/titre/` | Dossier du titre RNCP39583 : matrice des 34 compétences, matière des livrables (faits et manques, jamais les textes rendus), cahier de recettes, fiches d'anomalie. Tenu par le skill `rapport-titre` (voir « Dossier du titre »). |
 
 ## Responsabilités : qui calcule quoi
 
@@ -117,6 +118,14 @@ Les images sont construites par `.github/workflows/images.yml` (PR : build et te
 - **Format** : `TD-NN` suivant, gravité (`haute`, `moyenne`, `basse`), zone, ce qui est faux et pourquoi ça coûte, `fichier:ligne`, correction proposée, effort (S, M, L). Cherche d'abord une ligne existante (`grep` du fichier ou du symbole) : complète-la plutôt que d'en ouvrir une seconde.
 - **Une dette corrigée** passe dans le tableau « Fermée » (id, date, commit) dans le diff qui la corrige. Une ligne devenue fausse est corrigée ou supprimée.
 - Le résumé rendu à l'utilisateur liste les `TD-NN` ajoutés ou fermés.
+
+## Dossier du titre
+
+Le projet est évalué pour un titre professionnel : une preuve notée au moment où elle naît ne se reconstitue pas. **Tu lances le skill `rapport-titre` toi-même, sans attendre qu'on te le demande**, avant la PR d'une feature ou d'un correctif, à la détection d'une anomalie, à l'acceptation d'un ADR et à la publication d'une version. Il met à jour `docs/titre/` et `CHANGELOG.md` dans la même branche.
+
+- Tu rassembles, le candidat rédige : des faits et des idées en listes, aucun texte prêt à rendre. Les livrables rédigés et le budget chiffré restent hors de ce dépôt public.
+- Chaque affirmation cite sa source ; un fait qui n'a pas eu lieu s'écrit `À COMPLÉTER : …`, une mise en situation `[FICTIF]`.
+- Le résumé rendu à l'utilisateur liste les compétences dont l'état change.
 
 ## Parcours métier avant la maquette
 
