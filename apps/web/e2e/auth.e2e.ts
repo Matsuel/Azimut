@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { unique } from "./helpers"
+import { createBacktest, unique } from "./helpers"
 
 // Parcours sans session : ce fichier ignore le compte partagé
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -35,10 +35,26 @@ test("se déconnecter depuis le menu du profil ramène à la connexion et ferme 
     await page.getByRole("button", { name: "Créer le compte" }).click()
     await expect(page).toHaveURL(/\/app$/)
 
+    // Liste lue par ce compte : elle entre dans le cache du navigateur
+    const { name } = await createBacktest(page.request)
+    await page.getByRole("link", { name: "Backtests", exact: true }).first().click()
+    await expect(page.getByText(name)).toBeVisible()
+
     await page.getByRole("button", { name: /Grace E2E/ }).click()
     await page.getByRole("menuitem", { name: "Se déconnecter" }).click()
     await expect(page).toHaveURL(/\/login$/)
 
+    // Un autre compte dans le même onglet, sans rechargement : rien du précédent ne reste
+    await page.getByRole("link", { name: "Créer un compte" }).click()
+    await page.getByLabel("Nom").fill("Ada E2E")
+    await page.getByLabel("Email").fill(`${unique("suivant").replace(" ", "-")}@azimut.test`)
+    await page.getByLabel("Mot de passe").fill("e2e-password-123")
+    await page.getByRole("button", { name: "Créer le compte" }).click()
+    await page.getByRole("link", { name: "Backtests", exact: true }).first().click()
+    await expect(page.getByRole("heading", { name: "Backtests" })).toBeVisible()
+    await expect(page.getByText(name)).toHaveCount(0)
+
+    await page.context().clearCookies()
     await page.goto("/app")
     await expect(page).toHaveURL(/\/login\?redirect=%2Fapp$/)
 })

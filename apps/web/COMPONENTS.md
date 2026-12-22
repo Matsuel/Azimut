@@ -115,6 +115,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
 - [`features/auth`](src/features/auth/COMPONENTS.md)
   - [LoginForm](src/features/auth/COMPONENTS.md#loginform) : formulaire de connexion (email + mot de passe) dans une `FormSection` 
   - [RegisterForm](src/features/auth/COMPONENTS.md#registerform) : formulaire d'inscription (nom + email + mot de passe) dans une `FormSection` 
+  - [ClearUserData](src/features/auth/COMPONENTS.md#clearuserdata) : vide le cache et les toasts à l'arrivée sur connexion / inscription
   - [`features/auth/api.ts`](src/features/auth/COMPONENTS.md#featuresauthapits) : exports `login`, `register`
   - [`features/auth/hook.ts`](src/features/auth/COMPONENTS.md#featuresauthhookts) : exports `useLogin`, `useRegister`
   - [`features/auth/schema.ts`](src/features/auth/COMPONENTS.md#featuresauthschemats) : exports `createLoginSchema(t)` / `LoginValues`, `createRegisterSchema(t)` / `RegisterValues`
