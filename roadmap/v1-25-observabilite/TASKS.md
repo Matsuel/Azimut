@@ -1,51 +1,55 @@
 # V1-25 · Observabilité : OpenTelemetry, traces, runbooks — Tâches
 
-> Décisions : `US.md`. Échelle de points, statuts et définition de terminé commune : [`roadmap/README.md`](../README.md). Points prévus.
+> Décisions : `US.md`. Échelle de points, statuts et définition de terminé commune : [`roadmap/README.md`](../README.md). Points prévus. Plan révisé le 2026-12-22 (voir « Écarts au plan » du README).
 
 ## Synthèse
 
 | Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Logger structuré avec identifiant de trace | US-01 | packages/utils | MUST | 3 | — | — |
-| T-02 | Traces OpenTelemetry dans core-backend | US-01 | core-backend | MUST | 5 | — | — |
+| T-01 | Logger structuré avec identifiant de trace | US-01 | packages/utils | MUST | 3 | T-02 | — |
+| T-02 | Socle OpenTelemetry partagé et traces HTTP | US-01 | packages/http, core-backend, market-service, notification-service | MUST | 5 | — | — |
 | T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | — |
-| T-04 | Span du worker lié à la trace de la demande | US-01 | backtest-engine | MUST | 3 | T-03 | — |
-| T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | core-backend | MUST | 5 | T-02, T-04 | — |
-| T-06 | Collecteur, Prometheus et Grafana en local et sur le cluster | US-02 | infra | MUST | 3 | T-05 | — |
-| T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-06 | — |
-| T-08 | Runbook par alerte | US-03 | docs | SHOULD | 2 | T-07 | — |
+| T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | — |
+| T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | — |
+| T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | — |
+| T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | — |
+| T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | — |
+| T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | — |
 
-**Total** : 29 points — MUST 27, SHOULD 2.
+**Total** : 37 points — MUST 34, SHOULD 3.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Logs | T-01 | 3 |
-| 2. Traces | T-02 → T-04 | 13 |
-| 3. Métriques | T-05 → T-08 | 13 |
+| 2. Traces | T-02 → T-04 | 15 |
+| 3. Métriques | T-05 → T-09 | 19 |
 
-**Chemin critique** (26 points) : T-02 → T-03 → T-04 → T-05 → T-06 → T-07 → T-08. T-03 : modifier les headers Kafka touche tous les consumers ; le test de non-régression sur l'enveloppe doit passer avant.
+**Chemin critique** (18 points) : T-02 → T-05 → T-07 → T-09. T-02 porte le risque : le SDK OpenTelemetry vise Node, les services tournent sous Bun. T-03 : modifier les headers Kafka touche tous les consommateurs ; le test de non-régression sur l'enveloppe doit passer avant.
 
-**Parallélisable** : T-01, T-02 dès le début ; T-01 et T-02 dès le début ; T-03 après T-02 ; T-06 et T-07 après T-05.
+**Parallélisable** : T-02 d'abord ; T-01, T-03, T-05 et T-06 ensuite ; T-08 et T-09 après T-07.
 
 ## Graphe des dépendances
 
 ```mermaid
 flowchart LR
     T01[T-01 Logger structuré avec identifiant de trace]
-    T02[T-02 Traces OpenTelemetry dans core-backend]
+    T02[T-02 Socle OpenTelemetry partagé et traces HTTP]
     T03[T-03 Propagation de la trace dans Kafka]
-    T04[T-04 Span du worker lié à la trace de la demande]
+    T04[T-04 Spans des consommateurs et des appels entre services]
     T05[T-05 Métriques  simulations, durée, erreurs, lag]
-    T06[T-06 Collecteur, Prometheus et Grafana en local et sur le cluster]
+    T06[T-06 Collecteur, Prometheus, traces et Grafana en local]
     T07[T-07 Tableau de bord versionné  simulations, lag, erreurs]
-    T08[T-08 Runbook par alerte]
+    T08[T-08 Règles d'alerte et runbooks]
+    T09[T-09 La même chaîne sur le cluster]
+    T02 --> T01
     T02 --> T03
     T03 --> T04
     T02 --> T05
-    T04 --> T05
-    T05 --> T06
+    T02 --> T06
+    T05 --> T07
     T06 --> T07
     T07 --> T08
+    T07 --> T09
 ```
 
 ---
@@ -54,70 +58,94 @@ flowchart LR
 
 ### T-01 · Logger structuré avec identifiant de trace
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : — · **Commits** : —
-- **Fichiers** : `packages/utils/src/logger.ts`
+- **US** : US-01 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : —
+- **Fichiers** : `packages/utils/src/logger.ts`, `packages/utils/test/`
 
 Critères d’acceptation :
-- [ ] Chaque ligne de log porte `traceId` et, si présent, `executionId`.
+- [ ] Chaque ligne de log écrite dans un span porte son `traceId` et, si présent, `executionId` ; `Logger.here()` ne change pas pour ses appelants.
 - [ ] Format JSON en production, lisible en développement.
+- [ ] Hors périmètre : masquage des secrets, `LOG_FORMAT` et `requestId` sont dans V3-06 (T-01, T-02). Si V3-06 est livrée avant, cette tâche n'ajoute que `traceId`.
 
 ## Lot 2 — Traces
 
-### T-02 · Traces OpenTelemetry dans core-backend
+### T-02 · Socle OpenTelemetry partagé et traces HTTP
 
 - **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : — · **Commits** : —
-- **Fichiers** : `apps/core-backend/lib/telemetry.ts`, `index.ts`
+- **Fichiers** : `packages/http/src/telemetry.ts` (les cinq services backend en dépendent déjà), `apps/*/env.ts`, `apps/*/index.ts`, `apps/*/.env.example`
 
 Critères d’acceptation :
-- [ ] Chaque requête HTTP produit un span ; export OTLP vers un collecteur.
+- [ ] À vérifier en premier : un span créé sous Bun arrive au collecteur. L'instrumentation automatique du SDK s'appuie sur le chargement de modules de Node ; si elle ne prend pas sous Bun, les spans sont posés à la main dans `packages/http` et `packages/kafka`.
+- [ ] Une seule initialisation, partagée : aucun service ne recopie la configuration du SDK.
+- [ ] Chaque requête HTTP des trois services Express produit un span (routes de sonde exclues) ; export OTLP vers un collecteur.
+- [ ] Adresse du collecteur lue dans `env.ts`, facultative : absente, rien n'est exporté et le service démarre (tests, E2E, poste sans collecteur). Collecteur injoignable : le service continue.
+- [ ] Les spans en attente sont envoyés à l'arrêt (`onShutdown`).
 
 ### T-03 · Propagation de la trace dans Kafka
 
 - **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : —
-- **Fichiers** : `packages/kafka/src/*`
+- **Fichiers** : `packages/kafka/src/kafka.producer.ts` (transmet déjà `headers`), `kafka.consumer.ts`, `packages/kafka/test/`
 
 Critères d’acceptation :
-- [ ] Le contexte de trace part dans les headers du message.
+- [ ] Le contexte de trace part dans les headers du message ; `KafkaConsumer` le relit et le rend actif pendant le handler.
 - [ ] `createKafkaEvent` ne change pas de forme (enveloppe inchangée).
+- [ ] Un message sans header, ou avec un header illisible, est traité comme avant (test).
 
-### T-04 · Span du worker lié à la trace de la demande
+### T-04 · Spans des consommateurs et des appels entre services
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-03 · **Commits** : —
-- **Fichiers** : `apps/backtest-engine/consumers/backtest.consumer.ts`
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-03 · **Commits** : —
+- **Fichiers** : `apps/{backtest-engine,risk-engine,core-backend,notification-service}/consumers/`, `packages/market-client/src/`, proxy de core-backend
 
 Critères d’acceptation :
-- [ ] Le traitement d'un `backtest.requested` apparaît dans la même trace que la requête HTTP.
+- [ ] Le traitement d'un `backtest.requested` apparaît dans la même trace que la requête HTTP, puis `backtest.completed`, `risk.completed`, `projection.completed` et `notification.requested`.
+- [ ] Les appels HTTP à market-service (moteurs par `MarketClient`, web par le proxy de core-backend) transmettent le contexte de trace.
+- [ ] Le span porte `executionId` en attribut (D3) ; un échec du handler marque le span en erreur.
 
 ## Lot 3 — Métriques
 
 ### T-05 · Métriques : simulations, durée, erreurs, lag
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02, T-04 · **Commits** : —
-- **Fichiers** : `apps/core-backend/lib/metrics.ts`, `apps/backtest-engine/`
+- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : —
+- **Fichiers** : `packages/http/src/probes.ts` (serveur des sondes, seul port des deux workers), `apps/core-backend/`, `apps/backtest-engine/`, `apps/risk-engine/`
 
 Critères d’acceptation :
-- [ ] Compteurs par statut, histogramme de durée, lag de consumer exposés en Prometheus.
+- [ ] Compteurs par statut, histogramme de durée, taux d'erreur HTTP et lag de consumer exposés en Prometheus.
+- [ ] `GET /metrics` répond sur le port des sondes des cinq services et n'est pas joignable par l'ingress.
+- [ ] Le lag a une seule source, la même en local et sur le cluster (exporter Kafka ou client d'administration de kafkajs) ; le choix est écrit dans le README de la feature.
+- [ ] `executionId` et `userId` ne sont jamais des étiquettes de métrique (une série par valeur).
 
-### T-06 · Collecteur, Prometheus et Grafana en local et sur le cluster
+### T-06 · Collecteur, Prometheus, traces et Grafana en local
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-05 · **Commits** : —
-- **Fichiers** : `docker-compose.yml`, `deploy/charts/observability/`
+- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : —
+- **Fichiers** : `docker-compose.yml` (profil séparé : `bun run dev` n'en a pas besoin), `infra/observability/`
 
 Critères d’acceptation :
-- [ ] Les métriques et traces arrivent dans Grafana en local et sur kind.
+- [ ] Les métriques et les traces arrivent dans Grafana en local ; les sources de données sont déclarées par fichier, sans clic.
+- [ ] Les services tournent sur le poste (`bun run dev`) et sont lus par Prometheus depuis son conteneur.
 
 ### T-07 · Tableau de bord versionné : simulations, lag, erreurs
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-06 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-05, T-06 · **Commits** : —
 - **Fichiers** : `deploy/dashboards/azimut.json`
 
 Critères d’acceptation :
-- [ ] Trois panneaux : simulations par statut, lag, erreurs ; le JSON est dans le dépôt.
+- [ ] Trois panneaux : simulations par statut, lag, erreurs ; le JSON est dans le dépôt et chargé au démarrage de Grafana.
+- [ ] Le critère MVP du README racine (« un dashboard montre au moins simulations, lag et erreurs ») est coché.
 
-### T-08 · Runbook par alerte
+### T-08 · Règles d'alerte et un runbook par alerte
 
-- **US** : US-03 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-07 · **Commits** : —
-- **Fichiers** : `deploy/runbooks/`
+- **US** : US-03 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-07 · **Commits** : —
+- **Fichiers** : `deploy/alerts/`, `deploy/runbooks/`
 
 Critères d’acceptation :
+- [ ] Au moins une règle versionnée pour chacun des trois signaux du tableau (simulations en échec, lag qui ne baisse plus, erreurs HTTP) ; état visible dans Grafana, aucun envoi (hors périmètre).
 - [ ] Une page par alerte : symptôme, cause probable, action.
+
+### T-09 · La même chaîne sur le cluster (chart, Argo CD, variables)
+
+- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-07 · **Commits** : —
+- **Fichiers** : `deploy/charts/observability/`, `deploy/argocd/root/`, `deploy/envs/dev/`, ConfigMap des cinq charts de service, `deploy/README.md`
+
+Critères d’acceptation :
+- [ ] Collecteur, Prometheus, stockage des traces et Grafana installés par Argo CD, versions épinglées ; mot de passe Grafana hors Git (`create-secrets.sh`).
+- [ ] Les métriques et les traces des cinq services arrivent dans Grafana sur kind ; `helm lint` et `helm template` passent en CI.
+- [ ] Le relevé qui manque à V1-24 est gardé dans `deploy/README.md` : pods prêts, Argo CD `Synced` et `Healthy`, mémoire Docker réellement nécessaire (6 Go annoncés sans l'observabilité).

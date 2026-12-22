@@ -9,8 +9,9 @@
 | `apps/risk-engine`, `apps/backtest-engine` | Corrélations, VaR, contributions, métriques, projection | Rien : l'IA lit leurs résultats |
 | `packages/contracts` | Schémas de risque, de projection et de backtest, topics | `advice.ts` : demande, suggestion, résultat |
 | `apps/core-backend` | Plans et `PLAN_LIMIT` (V2-02), `notification.requested` | Service de demande de conseil, quota, cache |
-| `apps/notification-service` | Enregistrement idempotent par `dedupKey` | Type `advice.ready` |
+| `apps/notification-service`, `apps/web/src/features/notifications` | Enregistrement idempotent par `dedupKey`, une catégorie par type, texte rendu par le web | Type `ADVICE_READY` : contrat, migration, catégorie, icône et textes |
 | `apps/` | Workers Kafka sans base (`backtest-engine`, `risk-engine`) | `ai-advisor` |
+| `deploy/`, `.github/workflows/images.yml` | Un chart par service, topics déclarés dans le chart Kafka, liste des images | Chart, image, topics `advice.*` et secret de `ai-advisor` |
 | `apps/web/src/features/risk`, `backtest` | Pages Risque et Résultat, formulaire de backtest | Carte « Conseils IA », pré-remplissage |
 
 ## Hors périmètre
@@ -22,7 +23,7 @@
 
 ## Décisions à valider
 
-Voir le tableau D1 à D9 du `README.md`.
+Voir le tableau D1 à D10 du `README.md`.
 
 ---
 
@@ -38,9 +39,10 @@ Critères d'acceptation :
 - [ ] Un bouton « Obtenir des pistes » sur Risque et sur le résultat d'un backtest termine une demande asynchrone ; l'état « en cours » s'affiche puis les pistes.
 - [ ] Chaque piste a un titre, une explication, les métriques citées et, quand c'est possible, des paramètres de backtest proposés.
 - [ ] Un backtest sans risque calculé ou non terminé ne peut pas être soumis, avec la raison.
+- [ ] Une demande restée sans réponse passe en échec après un délai, comme une exécution de backtest, et peut être relancée.
 - [ ] Le web n'affiche que ce que l'API renvoie ; aucun chiffre n'est calculé côté web.
 
-Tâches : T-02, T-03, T-04, T-05, T-07, T-08, T-09, T-11.
+Tâches : T-02, T-03, T-04, T-05, T-07, T-08, T-09, T-11, T-14, T-15.
 
 #### US-02 · Tester une piste en un clic — MUST
 
@@ -51,7 +53,7 @@ Critères d'acceptation :
 - [ ] Des paramètres invalides ou hors limites sont ignorés par le formulaire (validation `zod` habituelle) et signalés.
 - [ ] Rien n'est lancé sans action explicite de l'utilisateur.
 
-Tâches : T-09.
+Tâches : T-17.
 
 #### US-03 · Des conseils fiables et encadrés — MUST
 
@@ -61,6 +63,7 @@ Critères d'acceptation :
 - [ ] Aucune piste ne recommande d'acheter ou de vendre un titre nommé ; la formulation est « pistes à tester ».
 - [ ] Une piste qui cite une métrique absente de l'entrée est rejetée et n'est pas affichée.
 - [ ] Les réponses affichent « Généré par IA », la date, et la mention « simulation, pas un conseil en investissement ».
+- [ ] Aucun texte saisi par l'utilisateur (nom d'un backtest) n'est envoyé au modèle : seuls des chiffres, des symboles et des dates partent.
 - [ ] Un jeu de cas de référence (faux modèle) vérifie le refus, le format et le rejet des citations inexistantes.
 
 Tâches : T-01, T-05, T-06, T-10.
@@ -75,8 +78,9 @@ Critères d'acceptation :
 - [ ] L'offre gratuite reçoit `403` `PLAN_LIMIT` et la proposition de passer à Pro ; Pro a un quota mensuel lu du plan.
 - [ ] Une demande identique (mêmes résultats) réutilise la réponse sans consommer de quota (D6).
 - [ ] L'onglet Abonnement affiche l'usage du mois ; un échec du modèle ne consomme pas le quota.
+- [ ] « Réinitialiser mes données » efface les conseils mais pas l'usage du mois : le quota ne se contourne pas.
 
-Tâches : T-03, T-07, T-10.
+Tâches : T-03, T-10, T-16.
 
 #### US-05 · Pistes sur un portefeuille réel — SHOULD
 
@@ -85,7 +89,7 @@ Tâches : T-03, T-07, T-10.
 Critères d'acceptation :
 - [ ] Depuis un portefeuille (feature V2-01), l'analyse existante sert d'entrée ; même parcours que US-01.
 
-Tâches : T-09.
+Tâches : T-18.
 
 ### Lot 3 — Exploitation
 

@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — idée du 2026-11-29 (monnaie de base choisie par l'utilisateur) ; socle de la feature V2-04
 - **Période** : à planifier
 - **Branche / PR** : `feat/v2-03-fx-service`
-- **Points** : 39 (MUST 36, SHOULD 3) — prévus
+- **Points** : 44 (MUST 41, SHOULD 3) — prévus (39 au plan initial ; révisé le 2026-12-22)
 - **Maquettes** : aucune propre (service sans écran) ; la ligne `fx-service` de la page Monitoring est dessinée dans `09 · Monitoring · à modifier (F29)` (node `738:32255`, section Figma `741:26537`)
 - **Écrans modifiés** : `09 · Monitoring` (node `606:14644`, dernier état `09 · Monitoring · à modifier (F16)`) : ligne `fx-service` (statut, dernière synchronisation du catalogue) — dessiné dans la copie `09 · Monitoring · à modifier (F29)` (`738:32255`, états « opérationnel » et « dégradé »)
-- **Dépend de** : V1-16 (sondes et page Monitoring, livrée)
+- **Dépend de** : V1-16 (sondes et page Monitoring, livrée), V1-24 (charts et images, livrée) ; V2-01, livrée avant dans l'ordre retenu, dont la valorisation change de source de taux (T-09)
 
 ## Objectif
 
@@ -37,7 +37,18 @@ Un service dédié sait quelles monnaies ISO existent, depuis quelle date chacun
 
 ## Écarts au plan
 
-Aucun (planification).
+Révision du 2026-12-22 : plan relu contre le code et contre l'API de Frankfurter (39 → 44 points).
+
+- **T-12 ajoutée** (5 points) : aucune tâche ne déployait le nouveau service ni sa base, alors que la CI, les images, Argo CD et le script des tags ont des listes écrites en dur.
+- **T-11** passe de US-03 (SHOULD) à US-02 (MUST) et vient après T-09. Le faux market-service cote tout en euros : aucun parcours ne convertissait, il faut y ajouter un actif en dollars.
+- **T-09** couvre aussi la valorisation du portefeuille réel (V2-01), qui lit les mêmes paires Yahoo.
+- **T-10** : le contrat des sondes ne sait pas porter une date de synchronisation ; elle dépend de T-04.
+- Chemin critique recalculé (24 points).
+
+## Question ouverte
+
+- **Source des taux (D3), à trancher avant T-06.** D3 s'appuie sur « les taux de la BCE ne se révisent pas ». Or l'API v2 mélange par défaut plusieurs fournisseurs ; seul le paramètre `providers` impose une source. La BCE seule garde la reproductibilité mais ne couvre pas les monnaies exotiques, qui sont la raison d'être du service (D2). Le mélange les couvre, mais un taux passé peut changer quand une source s'ajoute. Mesuré le 2026-12-22 : pour 1 EUR en USD au 2024-01-02, le mélange (une centaine de sources) donne 1,1018 et la BCE 1,0956, soit 0,57 % d'écart.
+- L'ADR 0008 est encore `proposed` : à passer `accepted` au démarrage, avec la réponse à cette question.
 
 ## Fichiers
 

@@ -43,9 +43,9 @@
 **En tant que** développeur, **je veux** déployer les services, Kafka et PostgreSQL sur un cluster par commande **afin de** vérifier que l'architecture tourne hors de mon poste.
 
 Critères d’acceptation :
-- [ ] La stack complète (six services, Kafka, deux bases) démarre sur kind.
-- [ ] Le README de `deploy/` liste les prérequis (Docker, kind, kubectl, helm) et l'installation pas à pas.
-- [ ] Les probes (routes livrées en V1-16) indiquent l'état de chaque service.
+- [ ] La stack complète (six services, Kafka, deux bases) démarre sur kind. — *Non prouvé : aucun relevé gardé, cluster éteint le 2026-12-22.*
+- [x] Le README de `deploy/` liste les prérequis (Docker, kind, kubectl, helm) et l'installation pas à pas.
+- [ ] Les probes (routes livrées en V1-16) indiquent l'état de chaque service. — *Déclarées dans les six charts ; leur effet sur un cluster n'est pas prouvé.*
 
 Tâches : T-01, T-02, T-03, T-04, T-05, T-06, T-08, T-09 (détail dans `TASKS.md`).
 
@@ -62,7 +62,7 @@ Tâches : T-01, T-02, T-03, T-04, T-05, T-06, T-08, T-09 (détail dans `TASKS.md
 **En tant que** développeur, **je veux** qu'un changement dans `deploy/` se déploie après fusion **afin de** éviter les déploiements manuels non traçables.
 
 Critères d’acceptation :
-- [ ] Argo CD synchronise le cluster avec le dépôt.
+- [ ] Argo CD synchronise le cluster avec le dépôt. — *Manifestes livrés, tags `dev` écrits par la CI ; synchronisation non relevée.*
 
 Tâches : T-07 (détail dans `TASKS.md`).
 

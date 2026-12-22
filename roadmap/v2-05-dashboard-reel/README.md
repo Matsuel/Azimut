@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — revue « client » du 2026-12-08 (V2, priorité 2)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/v2-05-dashboard-reel`
-- **Points** : 34 (MUST 31, SHOULD 3) — prévus
+- **Points** : 34 (MUST 34, SHOULD 0) — prévus (révisé le 2026-12-22)
 - **Maquettes** : section Figma `756:26914` : `05 · Dashboard · à modifier (F31)` (`756:26915`), `05.2 · premiers pas, compte vide` (`756:27109`), `05.3 · chargement` (`756:27303`), `05.4 · Sidebar · à modifier (fix-11)` (`756:27497`) — **validées le 2026-12-09** (nom de marque : Azimut) ; le code peut commencer
 - **Écrans modifiés** : `05 · Dashboard` (`301:6083`, mode sombre `301:7064`) : contenu entièrement remplacé (la maquette d'origine montrait des données sans source : paper trading, explorateur, alertes) — à mettre à jour (copie `· à modifier (F31)` dessinée) ; le mode sombre `05.1` est à redessiner après validation
-- **Dépend de** : V1-13 (risque), V1-21 (produits), V1-15 (notifications), V2-fix-01 (sidebar)
+- **Dépend de** : V1-13 (risque), V1-21 (produits), V1-15 (notifications), V1-16 (état des services), V2-04 (monnaie des montants), V2-fix-01 (sidebar)
 
 ## Objectif
 
@@ -30,7 +30,18 @@ Aucune valeur n'est calculée par le web : core-backend expose **un agrégat** `
 
 ## Écarts au plan
 
-Aucun (planification).
+Révision du 2026-12-22 : plan relu contre le code (34 points, inchangés).
+
+- **T-10** passe MUST : la preuve de rendu est obligatoire pour tout écran. Son titre disait 3 largeurs, son critère 5.
+- Montants dans la monnaie portée par la donnée, plus en euros : V2-04 est livrée avant.
+- **T-02** : le compteur de non lues vit dans notification-service, l'agrégat l'appelle par HTTP.
+- **T-05** : rechargement sur notification, sans quoi « sans recharger à la main » (US-03) n'était porté par aucune tâche.
+- Chemin critique corrigé : même total (23 points), mais les tâches citées n'en faisaient que 21.
+
+## Questions ouvertes
+
+- **« Proche de sa barrière » (D2), avant T-03** : aucun résultat stocké ne porte la distance à la barrière, seulement « barrière touchée » (oui ou non). Soit le signal devient « barrière touchée », soit backtest-engine ajoute le niveau du pire sous-jacent à chaque revalorisation (contrat, stockage et calcul à ajouter, voir TD-76).
+- **Portefeuille réel, avant T-01** : V2-01 sera livrée, mais la maquette validée ne le montre pas. L'ajouter demande une maquette.
 
 ## Bilan
 

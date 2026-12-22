@@ -3,7 +3,7 @@
 - **Statut** : Livrée
 - **Roadmap** : Mois 10 — Mois 10 — Pricing et produits structurés (Monte Carlo validé contre Black-Scholes, option à barrière)
 - **Période** : 2026-11-24
-- **Branche / PR** : `feat/v1-20-pricing-monte-carlo-barriere` — PR vers `develop`
+- **Branche / PR** : `feat/v1-20-pricing-monte-carlo-barriere` — PR #23 (fusionnée le 2026-11-24)
 - **Points** : 22 (MUST 19, SHOULD 3) — réalisés = prévus
 - **Maquettes** : `38 · Pricing Monte Carlo` (créée, node `462:13129`)
 - **Écrans modifiés** : `36 · Calculateur d’option` (node `459:12719`) : bouton « Pricing Monte Carlo » vers la page 38 — dessiné dans la copie `à modifier (F20)` ; l’original est mis à jour au codage
@@ -34,6 +34,8 @@ Moteur : trajectoires GBM réutilisant le PRNG de V1-14, prix moyen actualisé, 
 ## Écarts au plan
 
 D5 à D9 ajoutées en cours de route : kind `OPTION_MC` plutôt que le champ `method` de T-05, trois produits par demande, graine non saisissable (la maquette 38 montre un champ Seed), maturité bornée à 1 an, PRNG déplacé dans `packages/utils`.
+
+Révision du 2026-12-22 : clôture relue contre le code. Les critères de `US.md` et `TASKS.md` sont cochés (moteur et parité prouvés par `apps/backtest-engine/test/options.mc.test.ts`, bornes et graine par `apps/core-backend/test/pricing.routes.test.ts`, écran par `apps/web/test/monte-carlo.test.tsx` et `apps/web/e2e/options.e2e.ts`). Restent ouverts, hors critères : la mesure visuelle contre la maquette 38 et la mise à jour du cadre 36 dans Figma (TD-64).
 
 ## Bilan
 

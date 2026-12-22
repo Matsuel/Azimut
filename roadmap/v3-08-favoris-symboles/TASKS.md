@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | 1. Marquer et retrouver | T-01 → T-09 | 27 |
 
-**Chemin critique** (18 points) : T-01 → T-02 → T-03 → T-05 → T-06 → T-08. La tâche la plus risquée est T-06 (étoile dans une ligne cliquable : le clic ne doit pas ouvrir la fiche).
+**Chemin critique** (20 points) : T-01 → T-02 → T-03 → T-05 → T-06 → T-08. La tâche la plus risquée est T-06 (étoile dans une ligne cliquable : le clic ne doit pas ouvrir la fiche).
 
 **Parallélisable** : T-02 → T-03 (core-backend) et T-04 (market-service) en parallèle après T-01 ; T-06 et T-07 en parallèle après T-05.
 
@@ -62,6 +62,7 @@ Critères d'acceptation :
 Critères d'acceptation :
 - [ ] Modèle `{ id, userId, symbol, createdAt }`, `@@unique([userId, symbol])`, relation `User` en cascade ; migration.
 - [ ] Repository (`list`, `add` idempotent, `remove`, `count`) testé sur `trading_test`.
+- [ ] Favoris effacés par la réinitialisation des données (`AccountRepository.deleteUserData`) et présents dans l'export (V2-02, T-11, si livré).
 
 ### T-03 · Service, controller et routes `favorites`
 
