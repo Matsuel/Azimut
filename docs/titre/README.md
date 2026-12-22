@@ -45,7 +45,8 @@ Jury de certification en octobre 2027. Les livrables sont individuels et uniques
 | Rédaction | L'IA rassemble les faits et les idées dans ces fichiers ; le candidat rédige tous les textes rendus. |
 | Confidentialité | Ce dépôt public garde la matrice, la matière et les registres. Les livrables rédigés et le budget chiffré restent dans un dossier privé, hors du dépôt. |
 | Commanditaire | `[FICTIF]`, avec de vrais bêta-testeurs : la demande est une mise en situation, les retours d'usage sont réels et datés. |
-| Accessibilité | Référentiel OPQUAST, déjà travaillé par le candidat en certification. |
+| Accessibilité | Référentiel OPQUAST, déjà travaillé par le candidat en certification ([V1-28](../../roadmap/v1-28-accessibilite-opquast/README.md)). |
+| Planification | Le travail du titre est une feature, [V1-29](../../roadmap/v1-29-dossier-du-titre/README.md), avec son calendrier ; les fonctionnalités gèlent le 2027-06-15. |
 
 ## Règles de rédaction
 

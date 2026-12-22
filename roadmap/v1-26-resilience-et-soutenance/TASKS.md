@@ -10,23 +10,23 @@
 | T-02 | Scénarios de panne contrôlés : Kafka et PostgreSQL | US-01 | infra | MUST | 5 | T-04, T-09 | — |
 | T-03 | Sauvegarde des deux bases et restauration testée | US-02 | infra | MUST | 5 | — | — |
 | T-04 | Test de charge scripté | US-01 | infra | MUST | 3 | — | — |
-| T-05 | Audit de sécurité de base | US-04 | docs | SHOULD | 2 | — | — |
+| T-05 | Revue de sécurité OWASP, dix catégories | US-04 | docs | MUST | 3 | — | — |
 | T-06 | Jeu de données de démo reproductible | US-03 | core-backend | MUST | 3 | — | — |
-| T-07 | Script de démo, architecture, vidéo de secours et rapport | US-03 | docs | MUST | 5 | T-01, T-02, T-06 | — |
-| T-08 | Kafka : listener SCRAM, comptes et matrice d'ACL (Strimzi) | US-04 | infra | SHOULD | 3 | — | — |
+| T-07 | Script de démo, architecture et vidéo de secours | US-03 | docs | MUST | 5 | T-01, T-02, T-06 | — |
+| T-08 | Kafka : listener SCRAM, comptes et matrice d'ACL (Strimzi) | US-05 | infra | SHOULD | 3 | — | — |
 | T-09 | File des messages en échec (TD-58) | US-01 | packages/kafka | MUST | 5 | — | — |
-| T-10 | Kafka : identifiants facultatifs dans `packages/kafka` | US-04 | packages/kafka | SHOULD | 3 | — | — |
-| T-11 | Kafka : mot de passe de chaque service dans son chart | US-04 | infra | SHOULD | 2 | T-08, T-10 | — |
-| T-12 | Kafka : vérification des ACL sur kind | US-04 | infra | SHOULD | 2 | T-11 | — |
+| T-10 | Kafka : identifiants facultatifs dans `packages/kafka` | US-05 | packages/kafka | SHOULD | 3 | — | — |
+| T-11 | Kafka : mot de passe de chaque service dans son chart | US-05 | infra | SHOULD | 2 | T-08, T-10 | — |
+| T-12 | Kafka : vérification des ACL sur kind | US-05 | infra | SHOULD | 2 | T-11 | — |
 
-**Total** : 43 points — MUST 31, SHOULD 12.
+**Total** : 44 points — MUST 34, SHOULD 10.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Résilience | T-01, T-02, T-09 | 15 |
 | 2. Données | T-03 | 5 |
 | 3. Charge | T-04 | 3 |
-| 4. Sécurité | T-05, T-08, T-10, T-11, T-12 | 12 |
+| 4. Sécurité | T-05, T-08, T-10, T-11, T-12 | 13 |
 | 5. Démo | T-06, T-07 | 8 |
 
 **Chemin critique** (15 points) : T-09 → T-02 → T-07. T-02 : les pannes sur le cluster sont longues à répéter ; les noter dès le premier passage, pas à la répétition finale.
@@ -41,9 +41,9 @@ flowchart LR
     T02[T-02 Scénarios de panne contrôlés  Kafka et PostgreSQL]
     T03[T-03 Sauvegarde des deux bases et restauration testée]
     T04[T-04 Test de charge scripté]
-    T05[T-05 Audit de sécurité de base]
+    T05[T-05 Revue de sécurité OWASP]
     T06[T-06 Jeu de données de démo reproductible]
-    T07[T-07 Script de démo, architecture, vidéo et rapport]
+    T07[T-07 Script de démo, architecture et vidéo]
     T08[T-08 Listener SCRAM, comptes et ACL]
     T09[T-09 File des messages en échec]
     T10[T-10 Identifiants facultatifs dans packages/kafka]
@@ -118,18 +118,20 @@ Critères d’acceptation :
 
 ## Lot 4 — Sécurité
 
-### T-05 · Audit de sécurité de base
+### T-05 · Revue de sécurité OWASP, dix catégories
 
-- **US** : US-04 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : — · **Commits** : —
-- **Fichiers** : `audit/` (fichier de résultats)
+- **US** : US-04 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : — · **Commits** : —
+- **Fichiers** : `audit/securite.md`, `TECH-DEBT.md`
 
 Critères d’acceptation :
 - [ ] `bun audit` passé une fois, résultat écrit. Les failles HIGH et CRITICAL des dépendances et les secrets committés bloquent déjà la CI (Trivy, `ci.yml` et `images.yml`) : rien à refaire.
-- [ ] Liste des points OWASP vérifiés, avec leur statut.
+- [ ] Les dix catégories de l'OWASP Top 10:2025, relevées sur le site de l'OWASP, ont chacune : le risque pour Azimut, la mesure en place avec son fichier ou son test, le statut (couvert, partiel, absent) et la date.
+- [ ] Les trois catégories encore sans matière sont traitées : cryptographie, conception, journalisation et alerte (avec V1-25).
+- [ ] Un écart grave est corrigé avant d'être publié : le dépôt est public. Les autres ont une ligne dans `TECH-DEBT.md`, sans mode d'emploi pour les exploiter.
 
 ### T-08 · Kafka : listener SCRAM, comptes et matrice d'ACL (Strimzi)
 
-- **US** : US-04 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : — · **Commits** : —
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : — · **Commits** : —
 - **Fichiers** : `deploy/charts/kafka/`, `packages/contracts/test/deploy-topics.test.ts`
 
 Pourquoi : le listener Strimzi actuel est sans authentification (`plain`, port 9092) ; tout pod du cluster peut publier `backtest.requested` ou `notification.requested`. La V2 (comptes bancaires Powens, crédits) fait circuler des données sensibles : l'authentification se met en place tant que le cluster est petit.
@@ -141,7 +143,7 @@ Critères d'acceptation :
 
 ### T-10 · Kafka : identifiants facultatifs dans `packages/kafka`
 
-- **US** : US-04 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : — · **Commits** : —
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : — · **Commits** : —
 - **Fichiers** : `packages/kafka/src/config/kafka.config.ts`, `kafka.client.ts`, `packages/kafka/test/`
 
 Critères d'acceptation :
@@ -150,7 +152,7 @@ Critères d'acceptation :
 
 ### T-11 · Kafka : mot de passe de chaque service dans son chart
 
-- **US** : US-04 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-08, T-10 · **Commits** : —
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-08, T-10 · **Commits** : —
 - **Fichiers** : les charts `core-backend`, `notification-service`, `backtest-engine`, `risk-engine`
 
 Critères d'acceptation :
@@ -158,7 +160,7 @@ Critères d'acceptation :
 
 ### T-12 · Kafka : vérification des ACL sur kind
 
-- **US** : US-04 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-11 · **Commits** : —
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-11 · **Commits** : —
 - **Fichiers** : `deploy/README.md`
 
 Critères d'acceptation :
@@ -179,13 +181,13 @@ Critères d’acceptation :
 - [ ] Mot de passe du compte de démo lu dans l'environnement, jamais dans le dépôt.
 - [ ] V3-05 T-14 (données d'exemple de développement) étend ce fichier, elle n'en crée pas un second.
 
-### T-07 · Script de démo, architecture, vidéo de secours et rapport
+### T-07 · Script de démo, architecture et vidéo de secours
 
 - **US** : US-03 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-01, T-02, T-06 · **Commits** : —
 - **Fichiers** : `docs/demo.md`, `docs/architecture.md`, `README.md`
 
 Critères d’acceptation :
 - [ ] Le script suit les 7 étapes du README ; il utilise le tableau et les traces de V1-25 (étape 6) et le rattrapage du worker (étape 7).
-- [ ] Un schéma d'architecture d'une page et un diagramme de séquence d'une simulation.
-- [ ] Vidéo de secours enregistrée ; rapport rédigé.
+- [ ] Un schéma d'architecture d'une page, légendé, et un diagramme de séquence d'une simulation ; ils servent aussi à C1.5 (V1-29).
+- [ ] Vidéo de secours enregistrée.
 - [ ] Les cases « MVP terminé lorsque » du README racine sont relues et cochées quand elles sont prouvées.

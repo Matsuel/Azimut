@@ -13,7 +13,7 @@
 | T-05 | Page cookies et test qui interdit les traceurs non essentiels | US-01, US-04 | web | MUST | 3 | T-04 | — |
 | T-06 | Pied de page légal et dialog de ré-acceptation | US-01, US-03 | web | MUST | 3 | T-03, T-04 | — |
 | T-07 | Transparence de l'IA : page et contrôle des écrans | US-02 | web | MUST | 2 | T-04 | — |
-| T-08 | Accessibilité : audit automatisé, corrections, déclaration | US-05 | web | SHOULD | 5 | T-04 | — |
+| T-08 | Déclaration d'accessibilité | US-05 | web | SHOULD | 2 | T-04 | — |
 | T-09 | Page « Mes données » : droits et contact | US-01, US-04 | web | MUST | 3 | T-04 | — |
 | T-10 | Acceptation des CGV à l'achat (abonnement et crédits) | US-03 | core-backend, web | MUST | 3 | T-03 | — |
 | T-11 | Textes FR/EN des documents (après validation) | US-01 | web | MUST | 3 | T-15 | — |
@@ -21,13 +21,13 @@
 | T-14 | Export et suppression de compte : contrôle complet | US-04 | core-backend | MUST | 3 | T-02 | — |
 | T-15 | Les onze documents, sous-traitants en fichier unique | US-01 | web | MUST | 3 | T-01, T-04 | — |
 
-**Total** : 47 points — MUST 42, SHOULD 5.
+**Total** : 44 points — MUST 42, SHOULD 2.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Documents | T-01, T-04, T-05, T-07, T-09, T-11, T-15 | 22 |
 | 2. Consentements | T-02, T-03, T-06, T-10, T-12, T-14 | 20 |
-| 3. Accessibilité | T-08 | 5 |
+| 3. Accessibilité | T-08 | 2 |
 
 **Chemin critique** (17 points) : T-02 → T-04 → T-15 → T-11 → T-12. La tâche la plus risquée est T-01 : sans les informations de l'éditeur et la validation d'un juriste, aucune page ne peut ouvrir au public.
 
@@ -180,11 +180,11 @@ Critères d'acceptation :
 
 ## Lot 3. Accessibilité
 
-### T-08 · Accessibilité : audit automatisé, corrections, déclaration
+### T-08 · Déclaration d'accessibilité
 
-- **US** : US-05 · **Priorité** : SHOULD · **Points** : 5 · **Dépend de** : T-04 · **Commits** : —
-- **Fichiers** : `apps/web/` (écrans clés), `apps/web/e2e/`
+- **US** : US-05 · **Priorité** : SHOULD · **Points** : 2 · **Dépend de** : T-04 · **Commits** : —
+- **Fichiers** : `apps/web/messages/`, page `/legal/accessibility`, `audit/accessibilite.md` (résultat de V1-28)
 
 Critères d'acceptation :
-- [ ] Audit automatisé (clavier, contrastes, libellés) sur connexion, dashboard, risque, backtest ; blocages corrigés.
-- [ ] Déclaration d'accessibilité avec les écarts restants.
+- [ ] La grille de V1-28 est rejouée sur les écrans clés s'ils ont changé depuis.
+- [ ] La page donne le référentiel, la date de l'audit, les écarts restants et un contact.

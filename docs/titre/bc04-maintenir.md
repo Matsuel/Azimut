@@ -34,7 +34,8 @@
 - Canal de signalement et destinataire
 - Critères de qualité et de performance
 - Preuve d'une alerte déclenchée puis reçue
-- V1-25 apporte les métriques, mais écarte l'envoi d'alertes de son périmètre
+
+Ces quatre points sont prévus dans [V1-25](../../roadmap/v1-25-observabilite/TASKS.md) (T-08 et T-10).
 
 ### C4.2.1 · Consignation des anomalies
 
