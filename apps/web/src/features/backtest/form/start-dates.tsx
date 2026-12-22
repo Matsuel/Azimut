@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { useFormatters } from "@/lib/format"
 import { MAX_START_DATES } from "../constants"
-import { startDateIssue } from "../utils"
+import { isOutOfRange, startDateIssue } from "../utils"
 
 interface StartDatesProps {
     dates: (Date | undefined)[]
@@ -18,7 +18,7 @@ interface StartDatesProps {
 
 /**
  * Départ 1 à 10 d'un lot (maquettes 12 et 32) : une date par champ sur deux colonnes, refus affiché sous le champ fautif
- * (manquante, doublon, moins d'un an avant la fin), « Ajouter une date » et compteur « n / 10 dates ».
+ * (manquante, doublon, avant 1900, moins d'un an avant la fin), « Ajouter une date » et compteur « n / 10 dates ».
  * Contrôle d'ergonomie : le backend revérifie les dates avant tout calcul.
  */
 export function StartDates({ dates, onChange, end, action }: StartDatesProps) {
@@ -46,6 +46,7 @@ export function StartDates({ dates, onChange, end, action }: StartDatesProps) {
                                 value={date}
                                 invalid={Boolean(message)}
                                 placeholder={t("placeholder")}
+                                disabled={isOutOfRange}
                                 onChange={(next) => onChange(dates.map((d, i) => (i === index ? next : d)))}
                             />
                             {message && <FieldError>{message}</FieldError>}

@@ -26,6 +26,11 @@ export const MIN_START_DATES = 2
 export const MAX_START_DATES = 10
 // Un départ de lot précède la fin commune d'au moins un an (`BATCH_MIN_YEARS_BEFORE_END` des contrats)
 export const MIN_YEARS_BEFORE_END = 1
+// Bornes de saisie imposées par le backend (`BACKTEST_MIN_DATE`, `BACKTEST_MAX_DAYS_AHEAD`, `BACKTEST_MAX_AMOUNT` des contrats, égalité
+// testée) : premier jour admis (YYYY-MM-DD), jours de fin admis après le jour UTC courant, montant maximal en `BACKTEST_CURRENCY`
+export const MIN_DATE = "1900-01-01"
+export const MAX_DAYS_AHEAD = 1
+export const MAX_AMOUNT = 1_000_000_000
 // Durée de fenêtre lue par la carte « Fenêtres négatives » et choisie par défaut dans le graphique (`BATCH_SUMMARY_WINDOW_YEARS`)
 export const SUMMARY_WINDOW_YEARS = 3
 

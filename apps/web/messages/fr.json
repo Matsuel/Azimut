@@ -46,6 +46,9 @@
         "IDS_NOT_DISTINCT": "Choisissez deux backtests différents.",
         "START_DATES_NOT_UNIQUE": "Les dates de départ doivent être distinctes.",
         "START_TOO_CLOSE_TO_END": "Un départ doit précéder la fin d’au moins un an.",
+        "DATE_TOO_EARLY": "Une date ne peut pas précéder le 01/01/1900.",
+        "END_TOO_LATE": "La date de fin ne peut pas dépasser demain.",
+        "AMOUNT_TOO_HIGH": "Un montant ne peut pas dépasser 1 000 000 000.",
         "SYMBOL_NOT_FOUND": "Ce symbole est introuvable.",
         "INSUFFICIENT_HISTORY": "L’historique de cours commun à ces sous-jacents est trop court pour estimer leurs corrélations.",
         "STRUCTURED_TRACKING_LIMIT_REACHED": "Trop de produits suivis automatiquement : coupez le suivi d’un autre produit."
@@ -445,7 +448,10 @@
             "endAfterStart": "Doit être après la date de début",
             "greaterThanZero": "Doit être supérieur à 0",
             "startCount": "Entre {min} et {max} dates de départ",
-            "startsDistinct": "Les dates de départ doivent être distinctes"
+            "startsDistinct": "Les dates de départ doivent être distinctes",
+            "tooEarly": "Pas avant le 01/01/1900",
+            "tooLate": "Au plus tard demain",
+            "maxAmount": "Au plus {max, number}"
         },
         "quick": {
             "name": "Test rapide {symbol}",
@@ -705,7 +711,8 @@
             "add": "Ajouter une date",
             "count": "{count} / {max} dates",
             "duplicate": "Refusé : date déjà utilisée par un autre départ.",
-            "tooClose": "Refusé : moins d’un an avant la fin commune ({end})."
+            "tooClose": "Refusé : moins d’un an avant la fin commune ({end}).",
+            "tooEarly": "Refusé : pas avant le 01/01/1900."
         }
     },
     "market": {

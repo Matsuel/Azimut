@@ -314,7 +314,7 @@ Source : `src/features/backtest/hook.ts`.
 
 | Export | Rôle (et unité) |
 | --- | --- |
-| `createBacktestFormSchema(t)` | `t` = `useTranslations("backtest")` : messages dans la langue active. Formulaire complet, miroir de `createBacktestSchema` du backend. `weight` en **pourcent entier** (`NaN` rejeté) ; montants en devise de saisie ; `fee` en **pourcentage** par ordre. Body de `POST /api/backtest`. |
+| `createBacktestFormSchema(t)` | `t` = `useTranslations("backtest")` : messages dans la langue active. Formulaire complet, miroir de `createBacktestSchema` du backend. `weight` en **pourcent entier** (`NaN` rejeté) ; montants en devise de saisie, au plus `MAX_AMOUNT` ; dates pas avant `MIN_DATE`, fin au plus tard demain (UTC) ; `fee` en **pourcentage** par ordre. Body de `POST /api/backtest`. |
 | `BacktestValues` | Type des valeurs. `multipleStarts` + `extraStartDates` (`{ date }[]`, vidé hors lot) : lot de départs, `start` est le Départ 1, 2 à 10 dates distinctes au total, chacune au moins un an avant `end`. |
 | `createQuickBacktestFormSchema(t)` | Même `t`. Test rapide : `name` et `allocations` (100 % sur le symbole) ajoutés par `QuickBacktestForm`. |
 | `QuickBacktestValues` | Type des valeurs. |
@@ -335,6 +335,7 @@ Source : `src/features/backtest/schema.ts`.
 | `DEFAULT_INVESTMENT_MODE`, `DEFAULT_INITIAL_AMOUNT`, `DEFAULT_FEE_PERCENT` | Valeurs initiales du formulaire et du test rapide : `LUMP_SUM`, 10 000 en `BACKTEST_CURRENCY`, 0,1 % par ordre. |
 | `DEFAULT_REBALANCE_FREQUENCY` | Fréquence par défaut du formulaire complet et du test rapide (même défaut que le schéma du backend). |
 | `DEFAULT_BENCHMARK_SYMBOL` | Benchmark proposé par le formulaire complet (D9), retirable. |
+| `MIN_DATE`, `MAX_DAYS_AHEAD`, `MAX_AMOUNT` | Bornes de saisie imposées par le backend : premier jour admis (`YYYY-MM-DD`), jours de fin admis après le jour UTC courant (1 = demain), montant maximal en `BACKTEST_CURRENCY`. Copies de `BACKTEST_MIN_DATE`, `BACKTEST_MAX_DAYS_AHEAD` et `BACKTEST_MAX_AMOUNT` des contrats, égalité testée. |
 | `dataProviderLabels` | Nom du fournisseur de cours (nom propre, non traduit). Les autres libellés du domaine (stratégie, règle d'exécution, type de cours, avertissement, benchmark absent, titres de comparaison) sont dans `messages/*.json`, namespace `backtest`. |
 | `previewSteps` | Clés des étapes affichées par le récapitulatif ; textes `backtest.preview.steps.<étape>`. |
 | `statusVariants` | Variante du badge de chaque statut d'exécution (libellé `backtest.status.<statut>`). |
@@ -364,6 +365,8 @@ Source : `src/features/backtest/constants.ts`.
 | `formatAmount(f, v)` | Montant en `BACKTEST_CURRENCY`, au format de la langue active. |
 | `formatWholeAmount(f, v)` | Montant en `BACKTEST_CURRENCY` arrondi à l'unité (« 15 820 € »), via `formatWholePrice`. |
 | `formatRecovery(f, t, …)` | Durée `formatDuration` ; si `recoveryDays` est null : « Aucune baisse » sans baisse, « Non récupéré » si `peakDated` (`maxDrawdownPeakDate` non null ; `true` pour un benchmark), sinon `null`, affiché `<Dash />` par l'écran (résultat antérieur, que l'API renvoie aussi à null). |
+| `isTooEarly(date)`, `isTooLate(date)`, `isOutOfRange(date)` | Jour avant `MIN_DATE`, après demain en UTC, ou l'un des deux : schéma du formulaire et jours grisés des calendriers (`disabled`). |
+| `startDateIssue(dates, index, end)` | Refus d'un départ de lot : `"required"`, `"duplicate"`, `"tooEarly"`, `"tooClose"` (textes `backtest.startDates.*`) ou `null`. |
 | `benchmarkLabel(t, symbol)` | Nom de la série du benchmark : « Benchmark URTH ». |
 | `BacktestTranslator` | Type du traducteur `useTranslations("backtest")`, passé aux helpers qui produisent du texte (`getExecutionDuration`, `formatRecovery`, `benchmarkLabel`). |
 | `comparisonLabel` | « A · 60/40 » : colonnes, légende et infobulles de la comparaison. |

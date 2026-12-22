@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { addYears } from "@azimut/utils";
+import { addYears, DAY_MS } from "@azimut/utils";
 import {
     API_ERROR_CODES,
     API_ERROR_MESSAGES,
+    BACKTEST_MAX_AMOUNT,
+    BACKTEST_MAX_DAYS_AHEAD,
+    BACKTEST_MIN_DATE,
     BATCH_MIN_YEARS_BEFORE_END,
     BATCH_START_DATES_LIMITS,
     MAX_CLOSES_SYMBOLS,
@@ -38,15 +41,39 @@ const allocationInputsSchema = z
     })
     .transform((allocations) => allocations.map(({ symbol, weight }) => ({ symbol, weight: weight / FULL_PERCENT })));
 
+// Numéro du jour saisi : le web envoie un minuit local sérialisé en UTC, arrondi au minuit UTC le plus proche comme `businessDays`
+const enteredDay = (date: Date) => Math.round(date.getTime() / DAY_MS);
+
+const MIN_DAY = enteredDay(new Date(BACKTEST_MIN_DATE));
+
+// Date ISO (`YYYY-MM-DD` ou instant) : `z.coerce.date()` seul lirait `null` comme 1970 et le 31 février comme le 2 mars
+const dateSchema = z
+    .union([z.iso.date(), z.iso.datetime({ offset: true })])
+    .pipe(z.coerce.date())
+    .refine((date) => enteredDay(date) >= MIN_DAY, {
+        message: API_ERROR_MESSAGES.DATE_TOO_EARLY,
+        params: { code: API_ERROR_CODES.DATE_TOO_EARLY },
+    });
+
+const endDateSchema = dateSchema.refine((date) => enteredDay(date) <= Math.floor(Date.now() / DAY_MS) + BACKTEST_MAX_DAYS_AHEAD, {
+    message: API_ERROR_MESSAGES.END_TOO_LATE,
+    params: { code: API_ERROR_CODES.END_TOO_LATE },
+});
+
+const amountSchema = z.number().refine((amount) => amount <= BACKTEST_MAX_AMOUNT, {
+    message: API_ERROR_MESSAGES.AMOUNT_TOO_HIGH,
+    params: { code: API_ERROR_CODES.AMOUNT_TOO_HIGH },
+});
+
 // Champs communs à un backtest seul et à un lot de départs ; les dates de début sont propres à chacun
 const backtestFields = {
     name: z.string().min(1),
     investmentMode: backtestRequestedPayloadSchema.shape.investmentMode,
     allocations: allocationInputsSchema,
-    end: z.coerce.date(),
+    end: endDateSchema,
     // Montants dans la devise de saisie : capital versé le premier jour, puis versement mensuel (RECURRING seulement)
-    initialAmount: z.number().min(0),
-    recurringAmount: z.number().positive().optional(),
+    initialAmount: amountSchema.min(0),
+    recurringAmount: amountSchema.positive().optional(),
     rebalanceFrequency: backtestRequestedPayloadSchema.shape.rebalanceFrequency.default("NONE"),
     // Pourcentage par ordre (0.1 = 0,1 %), stocké en fraction
     fee: z.number().min(0).max(100),
@@ -75,7 +102,7 @@ const withInvestmentRules = <T extends z.ZodType<{ investmentMode: "LUMP_SUM" | 
 
 export const createBacktestSchema = withInvestmentRules(
     z
-        .object({ ...backtestFields, start: z.coerce.date() })
+        .object({ ...backtestFields, start: dateSchema })
         .refine((v) => v.start < v.end, {
             path: ["end"],
             message: API_ERROR_MESSAGES.END_BEFORE_START,
@@ -88,7 +115,7 @@ export const latestBatchStart = (end: Date) => addYears(end, -BATCH_MIN_YEARS_BE
 
 // 2 à 10 dates de départ distinctes (D1)
 const startDatesSchema = z
-    .array(z.coerce.date())
+    .array(dateSchema)
     .min(BATCH_START_DATES_LIMITS.min)
     .max(BATCH_START_DATES_LIMITS.max)
     .refine((dates) => new Set(dates.map((date) => date.getTime())).size === dates.length, {
