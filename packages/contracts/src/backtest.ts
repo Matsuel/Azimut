@@ -214,6 +214,15 @@ export const benchmarkSchema = z.object({
 // Durées (années) des fenêtres glissantes d'un résultat (D3)
 export const ROLLING_WINDOW_YEARS = [1, 3, 5] as const;
 
+// Bornes de saisie imposées par core-backend (création, lot, aperçu) : sans elles, le coût de l'aperçu croît avec la période
+// et un montant dépasse les colonnes `Decimal(18,2)`. Recopiées dans `features/backtest/constants.ts` du web, égalité testée.
+// Premier jour admis, YYYY-MM-DD : aucune série de cours utile ne commence avant
+export const BACKTEST_MIN_DATE = "1900-01-01";
+// Dernier jour de fin admis, en jours après le jour UTC courant : 1 (demain), tolérance des fuseaux en avance sur UTC
+export const BACKTEST_MAX_DAYS_AHEAD = 1;
+// Devise saisie : maximum du capital initial et de chaque versement mensuel
+export const BACKTEST_MAX_AMOUNT = 1_000_000_000;
+
 // Nombre de dates de départ d'un lot de backtests liés (D1)
 export const BATCH_START_DATES_LIMITS = { min: 2, max: 10 } as const;
 

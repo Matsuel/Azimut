@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import type { Projection } from "@azimut/contracts"
+import type { BacktestStatus } from "../generated/prisma/client"
 import type { IProjectionRepository } from "../repositories/projection.repository"
 import type { ProjectionRecord, ProjectionRunRecord } from "../interfaces/projection.interface"
 import { PROJECTION_TIMEOUT_MS } from "../constants/projection.constants"
@@ -29,20 +30,26 @@ function record(result: Partial<NonNullable<ProjectionRecord["result"]>> | null 
     }
 }
 
-function setup(current: ProjectionRecord | null, firstReception = true) {
+// `attached` : issues successives de `setProjection` (la dernière se répète) ; `held` : issue de `holdProjection`
+function setup(current: ProjectionRecord | null, attached = [true], held = false) {
     const notified: Parameters<ProjectionService["notify"]>[0][] = []
     const stored: { executionId: string; projection: Projection | null; durationMs: number | null }[] = []
+    const holding: { executionId: string; from: BacktestStatus[]; projection: Projection | null; durationMs: number | null }[] = []
     const service = new ProjectionService()
     service.notify = async (payload) => void notified.push(payload)
     service.repo = {
         getByBacktestId: async () => current,
         setProjection: async (executionId: string, value: Projection | null, _computedAt: Date, durationMs: number | null) => {
             stored.push({ executionId, projection: value, durationMs })
-            return firstReception
+            return attached[stored.length - 1] ?? attached.at(-1)!
+        },
+        holdProjection: async (executionId: string, from: BacktestStatus[], value: Projection | null, _receivedAt: Date, durationMs: number | null) => {
+            holding.push({ executionId, from, projection: value, durationMs })
+            return held
         },
         getExecutionBacktest: async () => ({ id: "b1", userId: "u1", name: "Mon backtest" }),
     } as IProjectionRepository
-    return { service, stored, notified }
+    return { service, stored, holding, notified }
 }
 
 test("projection calculée : COMPUTED", async () => {
@@ -168,9 +175,30 @@ test("projection.completed : rien pour une projection null ni pour un rejeu", as
     const withYears: Projection = { ...projection, years: [{ years: 30, lossProbability: 0.05 }] as never }
     const nullCase = setup(record())
     await nullCase.service.store({ executionId: "e1", finishedAt: "2024-01-01T00:00:00.000Z", projection: null })
-    const replay = setup(record(), false)
+    const replay = setup(record(), [false])
     await replay.service.store({ executionId: "e1", finishedAt: "2024-01-01T00:00:00.000Z", projection: withYears })
 
     expect(nullCase.notified).toEqual([])
     expect(replay.notified).toEqual([])
+})
+
+test("projection.completed avant le résultat : gardée sur l'exécution active, sans notification", async () => {
+    const withYears: Projection = { ...projection, years: [{ years: 30, lossProbability: 0.05 }] as never }
+    const { service, stored, holding, notified } = setup(record(null), [false], true)
+
+    await service.store({ executionId: "e1", finishedAt: "2024-01-01T00:00:00.000Z", projection: withYears, durationMs: 700 })
+
+    expect(holding).toEqual([{ executionId: "e1", from: ["PENDING", "RUNNING"], projection: withYears, durationMs: 700 }])
+    expect(stored).toHaveLength(1)
+    expect(notified).toEqual([])
+})
+
+test("résultat écrit par une autre instance entre les deux essais : la projection y est écrite et notifiée une fois", async () => {
+    const withYears: Projection = { ...projection, years: [{ years: 30, lossProbability: 0.05 }] as never }
+    const { service, stored, holding, notified } = setup(record(), [false, true])
+
+    await service.store({ executionId: "e1", finishedAt: "2024-01-01T00:00:00.000Z", projection: withYears })
+
+    expect([stored.length, holding.length]).toEqual([2, 1])
+    expect(notified.map(({ dedupKey }) => dedupKey)).toEqual(["PROJECTION_COMPLETED:e1"])
 })

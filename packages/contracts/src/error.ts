@@ -39,6 +39,9 @@ export const API_ERROR_CODES = {
     IDS_NOT_DISTINCT: "IDS_NOT_DISTINCT",
     START_DATES_NOT_UNIQUE: "START_DATES_NOT_UNIQUE",
     START_TOO_CLOSE_TO_END: "START_TOO_CLOSE_TO_END",
+    DATE_TOO_EARLY: "DATE_TOO_EARLY",
+    END_TOO_LATE: "END_TOO_LATE",
+    AMOUNT_TOO_HIGH: "AMOUNT_TOO_HIGH",
 } as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[keyof typeof API_ERROR_CODES];
@@ -81,4 +84,7 @@ export const API_ERROR_MESSAGES: Record<ApiErrorCode, string> = {
     IDS_NOT_DISTINCT: "Ids must be distinct",
     START_DATES_NOT_UNIQUE: "Start dates must be unique",
     START_TOO_CLOSE_TO_END: "Start must be at least one year before the end",
+    DATE_TOO_EARLY: "Must not be before 1900-01-01",
+    END_TOO_LATE: "Must not be after tomorrow (UTC)",
+    AMOUNT_TOO_HIGH: "Must not exceed 1,000,000,000",
 };

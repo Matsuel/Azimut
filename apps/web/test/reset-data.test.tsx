@@ -46,7 +46,8 @@ test("la carte ouvre le dialog avec le récapitulatif des familles supprimées",
 
     expect(await screen.findByText(fr.settings.reset.dialog.title)).toBeTruthy()
     expect(screen.getByText(fr.settings.reset.dialog.families.backtests)).toBeTruthy()
-    expect(screen.getAllByText(fr.settings.reset.dialog.deleted)).toHaveLength(4)
+    expect(screen.getByText(fr.settings.reset.dialog.families.structuredProducts)).toBeTruthy()
+    expect(screen.getAllByText(fr.settings.reset.dialog.deleted)).toHaveLength(5)
 })
 
 test("confirmation désactivée tant que la saisie n'est pas exactement le mot", async () => {

@@ -46,6 +46,9 @@
         "IDS_NOT_DISTINCT": "Pick two different backtests.",
         "START_DATES_NOT_UNIQUE": "Start dates must be different.",
         "START_TOO_CLOSE_TO_END": "A start date must be at least one year before the end.",
+        "DATE_TOO_EARLY": "A date cannot be earlier than 01/01/1900.",
+        "END_TOO_LATE": "The end date cannot be later than tomorrow.",
+        "AMOUNT_TOO_HIGH": "An amount cannot exceed 1,000,000,000.",
         "SYMBOL_NOT_FOUND": "This symbol was not found.",
         "INSUFFICIENT_HISTORY": "The price history these underlyings share is too short to estimate their correlations.",
         "STRUCTURED_TRACKING_LIMIT_REACHED": "Too many products under automatic tracking: turn off tracking on another product."
@@ -201,7 +204,7 @@
             "title": "Data",
             "description": "Manage your account data.",
             "action": "Reset my data",
-            "warning": "Deletes all your backtests, portfolios, pricing calculations and notifications. This cannot be undone.",
+            "warning": "Deletes all your backtests, portfolios, pricing calculations, structured products and notifications. This cannot be undone.",
             "button": "Reset",
             "dialog": {
                 "title": "Reset my data?",
@@ -210,6 +213,7 @@
                     "backtests": "Backtests and their executions",
                     "portfolios": "Portfolios",
                     "pricing": "Pricing calculations",
+                    "structuredProducts": "Structured products and their tracking",
                     "notifications": "Notifications and preferences"
                 },
                 "deleted": "Deleted",
@@ -445,7 +449,10 @@
             "endAfterStart": "Must be after the start date",
             "greaterThanZero": "Must be greater than 0",
             "startCount": "Between {min} and {max} start dates",
-            "startsDistinct": "Start dates must be different"
+            "startsDistinct": "Start dates must be different",
+            "tooEarly": "Not before 01/01/1900",
+            "tooLate": "Tomorrow at the latest",
+            "maxAmount": "At most {max, number}"
         },
         "quick": {
             "name": "Quick test {symbol}",
@@ -705,7 +712,8 @@
             "add": "Add a date",
             "count": "{count} / {max} dates",
             "duplicate": "Rejected: date already used by another start.",
-            "tooClose": "Rejected: less than a year before the common end ({end})."
+            "tooClose": "Rejected: less than a year before the common end ({end}).",
+            "tooEarly": "Rejected: not before 01/01/1900."
         }
     },
     "market": {

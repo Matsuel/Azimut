@@ -17,6 +17,7 @@ import { useFormatters } from "@/lib/format"
 import { BACKTEST_CURRENCY, investmentModes, rebalanceFrequencies } from "../constants"
 import type { BacktestValues } from "../schema"
 import type { InvestmentMode } from "../types"
+import { isOutOfRange } from "../utils"
 import { AllocationField } from "./allocation-field"
 import { StartDates } from "./start-dates"
 
@@ -53,8 +54,8 @@ export function PeriodAndCapitalFields({ afterPeriod }: { afterPeriod?: ReactNod
     return (
         <>
             <FieldRow>
-                <DateField name="start" label={t("start")} />
-                <DateField name="end" label={t("end")} />
+                <DateField name="start" label={t("start")} disabled={isOutOfRange} />
+                <DateField name="end" label={t("end")} disabled={isOutOfRange} />
             </FieldRow>
             {afterPeriod}
             <FieldRow>
