@@ -277,7 +277,8 @@ test("sans backtest choisi, le tableau des backtests s'affiche et un clic ouvre 
     fetchMock.mockImplementation((async () => Response.json({ data: [listed], count: 1 })) as unknown as typeof fetch)
     inFrench(<BacktestProjection backtestId="" />)
 
-    fireEvent.click(await screen.findByText("Portefeuille A"))
+    // La ligne, hors du lien du nom : le clic de souris passe par le routeur
+    fireEvent.click((await screen.findByText("Portefeuille A")).closest("tr") as Element)
     expect(push).toHaveBeenCalledWith("/app/projection?backtest=b7")
     expect(getProjection).not.toHaveBeenCalled()
 })

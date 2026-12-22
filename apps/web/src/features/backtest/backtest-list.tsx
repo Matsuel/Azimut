@@ -1,6 +1,5 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 
@@ -26,7 +25,6 @@ export function BacktestList({
     withStats?: boolean
 }) {
     const t = useTranslations("backtest")
-    const router = useRouter()
     const columns = useBacktestColumns()
     const [filter, setFilter] = useState<StatusFilter>("all")
     const [page, setPage] = useState(1)
@@ -56,7 +54,7 @@ export function BacktestList({
                     query={{ ...query, data: query.data?.data }}
                     columns={columns}
                     rowKey={(b) => b.id}
-                    onRowClick={(b) => router.push(rowHref(b.id))}
+                    rowHref={(b) => rowHref(b.id)}
                     emptyMessage={t("list.empty")}
                     pagination={{ page, pageSize: PAGE_SIZE, count: query.data?.count ?? 0, onPageChange: setPage }}
                 />

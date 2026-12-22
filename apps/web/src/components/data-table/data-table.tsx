@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
 import { ErrorState } from "@/components/query-status"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { cn } from "@/lib/utils"
+import { DataRows } from "./data-table-rows"
 import { TablePagination, type TablePaginationProps } from "./table-pagination"
 
 export type Column<T> = {
@@ -25,7 +25,7 @@ type DataTableSource<T> = { query: QueryState<T>; rows?: never } | { rows: T[]; 
 type DataTableProps<T> = DataTableSource<T> & {
     columns: Column<T>[]
     rowKey: (row: T) => string
-    onRowClick?: (row: T) => void
+    rowHref?: (row: T) => string // ligne navigable : lien sur la première colonne (sans élément interactif)
     emptyMessage?: ReactNode
     pagination?: TablePaginationProps // page courante (à partir de 1) et count total, toutes pages confondues
 }
@@ -56,40 +56,11 @@ function SkeletonRows({ columns }: { columns: number }) {
     ))
 }
 
-function DataRows<T>({
-    rows,
-    columns,
-    rowKey,
-    onRowClick,
-}: Pick<DataTableProps<T>, "columns" | "rowKey" | "onRowClick"> & { rows: T[] }) {
-    return rows.map((row) => (
-        <TableRow
-            key={rowKey(row)}
-            onClick={onRowClick ? () => onRowClick(row) : undefined}
-            className={cn(onRowClick && "cursor-pointer")}
-        >
-            {columns.map((col, i) => (
-                <TableCell key={i} className={col.className}>
-                    {col.cell(row)}
-                </TableCell>
-            ))}
-        </TableRow>
-    ))
-}
-
 /**
  * Tableau générique : lignes d'une requête (`query`, avec états chargement / erreur / vide) ou déjà chargées (`rows`),
  * colonnes déclarées dans `features/<domaine>/column.tsx`, pagination optionnelle. Cadre et titre : `TableCard`.
  */
-export function DataTable<T>({
-    query,
-    rows,
-    columns,
-    rowKey,
-    onRowClick,
-    emptyMessage,
-    pagination,
-}: DataTableProps<T>) {
+export function DataTable<T>({ query, rows, columns, rowKey, rowHref, emptyMessage, pagination }: DataTableProps<T>) {
     const t = useTranslations("components.dataTable")
     const { data, isPending, isError, error, refetch } = query ?? {
         data: rows,
@@ -114,7 +85,7 @@ export function DataTable<T>({
                 <span className="text-body text-muted-foreground">{emptyMessage ?? t("empty")}</span>
             </StatusRow>
         )
-    else body = <DataRows rows={data} columns={columns} rowKey={rowKey} onRowClick={onRowClick} />
+    else body = <DataRows rows={data} columns={columns} rowKey={rowKey} rowHref={rowHref} />
 
     return (
         <div className="flex flex-col gap-4">
