@@ -373,7 +373,7 @@ Les montants sont dans la devise saisie, affichée `EUR` par le web (`BACKTEST_C
 
 ## Risque
 
-Calculé par `risk-engine` après chaque backtest (`risk.completed`), stocké avec le résultat par core-backend. Les ratios sont des nombres JSON (pas des `Decimal` sérialisés) : `0.132` = 13,2 %.
+Calculé par `risk-engine` après chaque backtest (`risk.completed`), stocké avec le résultat par core-backend (reçu avant ce résultat, il est gardé sur l'exécution puis rattaché avec lui). Les ratios sont des nombres JSON (pas des `Decimal` sérialisés) : `0.132` = 13,2 %.
 
 ### GET /api/risk/:backtestId
 
@@ -405,7 +405,7 @@ Calculé par `risk-engine` après chaque backtest (`risk.completed`), stocké av
 
 ## Projection
 
-Calculée par `risk-engine` après le risque de chaque backtest (`projection.completed`), stockée avec le résultat par core-backend. Les valeurs sont des nombres JSON en EUR, les probabilités des ratios (`0.2` = 20 %).
+Calculée par `risk-engine` après le risque de chaque backtest (`projection.completed`), stockée avec le résultat par core-backend (reçue avant ce résultat, elle est gardée sur l'exécution, puis rattachée et notifiée avec lui). Les valeurs sont des nombres JSON en EUR, les probabilités des ratios (`0.2` = 20 %).
 
 ### GET /api/projection/:backtestId
 

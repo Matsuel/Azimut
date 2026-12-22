@@ -72,9 +72,11 @@ describeWithDb("AccountRepository (base de test)", () => {
         const { executionId } = await seed(userId)
         await repo.deleteUserData(userId)
 
-        expect(await backtests.completeExecution(executionId, ["PENDING", "RUNNING"], { finishedAt: new Date(), maxDrawdown: -0.1 } as never)).toBe(false)
+        expect(await backtests.completeExecution(executionId, ["PENDING", "RUNNING"], { finishedAt: new Date(), maxDrawdown: -0.1 } as never)).toBeNull()
         expect(await new RiskRepository().setRisk(executionId, null, new Date())).toBe(false)
+        expect(await new RiskRepository().holdRisk(executionId, ["PENDING", "RUNNING"], null, new Date())).toBe(false)
         expect(await new ProjectionRepository().setProjection(executionId, null, new Date(), 1)).toBe(false)
+        expect(await new ProjectionRepository().holdProjection(executionId, ["PENDING", "RUNNING"], null, new Date(), 1)).toBe(false)
     })
 
     test("ni le suivi quotidien ni une revalorisation tardive ne recréent un produit supprimé, et rien n'est à notifier", async () => {

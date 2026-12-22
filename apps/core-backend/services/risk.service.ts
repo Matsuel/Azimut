@@ -9,12 +9,19 @@ import {
     type RiskView,
 } from "@azimut/contracts"
 import { BadRequestError, ForbiddenError, NotFoundError } from "@azimut/http"
-import { COMPARABLE_STATUSES } from "../constants/backtest.constants"
+import { ACTIVE_STATUSES, COMPARABLE_STATUSES } from "../constants/backtest.constants"
 import type { RiskRecord } from "../interfaces/risk.interface"
 import { publishNotification } from "./notification.publisher"
+import { attachOrHold, type AnalysisOutcome } from "./pending-analysis.service"
 import RiskRepository, { type IRiskRepository } from "../repositories/risk.repository"
 
 const logger = Logger.here()
+
+const STORE_LOGS: Record<AnalysisOutcome, string> = {
+    ATTACHED: "Risk stored",
+    HELD: "Risk held until the backtest result",
+    IGNORED: "Risk completed event ignored",
+}
 
 /** Vérification d'une limite : respectée si `|measured| ≤ limit` (égalité comprise). */
 const check = (limit: number, measured: number): RiskConstraintCheck => ({
@@ -53,10 +60,17 @@ class RiskService {
     // Publication de `notification.requested` (substituable en test)
     notify = publishNotification
 
-    /** `risk.completed` : enregistre le risque du résultat de l'exécution (`null` : données insuffisantes). Rejeu ou résultat absent : ignoré. */
+    /**
+     * `risk.completed` : enregistre le risque du résultat de l'exécution (`null` : données insuffisantes), ou le garde en attente s'il arrive avant
+     * ce résultat. Rejeu, exécution en échec ou absente : ignoré.
+     */
     async store({ executionId, risk }: RiskCompletedPayload) {
-        const stored = await this.repo.setRisk(executionId, risk, new Date())
-        logger.info(stored ? "Risk stored" : "Risk completed event ignored", { executionId })
+        const receivedAt = new Date()
+        const outcome = await attachOrHold(
+            () => this.repo.setRisk(executionId, risk, receivedAt),
+            () => this.repo.holdRisk(executionId, ACTIVE_STATUSES, risk, receivedAt),
+        )
+        logger.info(STORE_LOGS[outcome], { executionId })
     }
 
     /** Risque du dernier résultat terminé d'un backtest, avec sa contrainte de drawdown ; état `UNAVAILABLE` sans risque reçu (D17). */

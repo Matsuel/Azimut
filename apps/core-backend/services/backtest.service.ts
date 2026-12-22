@@ -23,6 +23,7 @@ import { ACTIVE_STATUSES, COMPARABLE_STATUSES, EXECUTION_TIMEOUT_MS } from "../c
 import { BadRequestError, ConflictError, ForbiddenError, InternalError, NotFoundError } from "@azimut/http";
 import { producer } from "../lib/kafka";
 import { publishNotification } from "./notification.publisher";
+import { projectionNotification } from "./projection.service";
 import BacktestRepository, { type IBacktestRepository } from "../repositories/backtest.repository";
 import type { Backtest, BacktestResult, BacktestStatus, Prisma } from "../generated/prisma/client";
 import { latestBatchStart } from "../interfaces/backtest.interface";
@@ -318,7 +319,10 @@ class BacktestService {
         logger.info(updated ? "Backtest execution running" : "Backtest started event ignored", { executionId })
     }
 
-    /** `backtest.completed` : exécution active → `COMPLETED` et enregistrement du résultat, dans une transaction. */
+    /**
+     * `backtest.completed` : exécution active → `COMPLETED` et enregistrement du résultat, dans une transaction. Une projection arrivée avant lui
+     * y est rattachée, puis notifiée ici (à l'instant de sa réception) : elle n'était pas visible plus tôt.
+     */
     async complete({
         executionId,
         finishedAt,
@@ -329,15 +333,15 @@ class BacktestService {
         maxDrawdownRecoveryDate,
         ...result
     }: BacktestCompletedPayload) {
-        const updated = await this.repo.completeExecution(executionId, ACTIVE_STATUSES, {
+        const completed = await this.repo.completeExecution(executionId, ACTIVE_STATUSES, {
             finishedAt: new Date(finishedAt),
             maxDrawdownDate: maxDrawdownDate ? new Date(maxDrawdownDate) : null,
             maxDrawdownPeakDate: maxDrawdownPeakDate ? new Date(maxDrawdownPeakDate) : null,
             maxDrawdownRecoveryDate: maxDrawdownRecoveryDate ? new Date(maxDrawdownRecoveryDate) : null,
             ...result,
         })
-        logger.info(updated ? "Backtest execution completed" : "Backtest completed event ignored", { executionId })
-        const backtest = updated ? await this.repo.getExecutionBacktest(executionId) : null
+        logger.info(completed ? "Backtest execution completed" : "Backtest completed event ignored", { executionId })
+        const backtest = completed ? await this.repo.getExecutionBacktest(executionId) : null
         if (!backtest) return
         await this.notify({
             userId: backtest.userId,
@@ -347,6 +351,9 @@ class BacktestService {
             // Le résultat stocke le drawdown négatif ; la notification porte sa valeur absolue
             params: { backtestId: backtest.id, name: backtest.name, cagr: result.cagr, sharpe: result.sharpeRatio, maxDrawdown: Math.abs(result.maxDrawdown) },
         })
+        const held = completed?.projection
+        const projection = held && projectionNotification(executionId, backtest, held.value, held.receivedAt.toISOString())
+        if (projection) await this.notify(projection)
     }
 
     /** `backtest.failed` : exécution active → `FAILED` avec sa cause. */

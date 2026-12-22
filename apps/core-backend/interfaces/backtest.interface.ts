@@ -17,11 +17,12 @@ import {
     type BacktestCompletedPayload,
     type BacktestComparison,
     type ComparedMetric,
+    type Projection,
     type RollingWindow,
     type BacktestStatus as ContractBacktestStatus,
 } from "@azimut/contracts";
 import { BacktestStatus, type BacktestResult, type Prisma } from "../generated/prisma/client";
-import type { batchBacktest, batchResult, comparedBacktest, comparedResult } from "../repositories/backtest.repository";
+import type { batchBacktest, batchResult, comparedBacktest, comparedResult, pendingAnalysis } from "../repositories/backtest.repository";
 
 const FULL_PERCENT = 100;
 
@@ -185,8 +186,16 @@ export type CreateBacktestDTO = Prisma.BacktestUncheckedCreateInput;
 
 // Courbe, ordres, positions et comparaisons omis des exécutions : seul le dernier résultat terminé les porte
 export type BacktestWithExecutions = Prisma.BacktestGetPayload<{
-    include: { allocations: true; executions: { include: { result: { omit: { equityCurve: true; trades: true; holdings: true; lumpSumComparison: true; benchmark: true; rollingSummary: true } } } } };
+    include: { allocations: true; executions: { omit: typeof pendingAnalysis; include: { result: { omit: { equityCurve: true; trades: true; holdings: true; lumpSumComparison: true; benchmark: true; rollingSummary: true } } } } };
 }>;
+
+// Exécution telle que l'API la renvoie, sans les calculs en attente de leur résultat
+export type BacktestExecutionRecord = Prisma.BacktestExecutionGetPayload<{ omit: typeof pendingAnalysis }>;
+
+// Exécution terminée ; `projection` : celle qui l'attendait, rattachée avec le résultat (`value` null = historique insuffisant), null si aucune
+export interface CompletedExecution {
+    projection: { value: Projection | null; receivedAt: Date } | null;
+}
 
 // Résultat de la dernière exécution COMPLETED remonté au niveau du backtest
 export type ComparedBacktestDTO = Omit<ComparedBacktestRecord, "executions"> & {
