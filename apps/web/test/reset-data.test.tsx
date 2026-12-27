@@ -76,7 +76,7 @@ test("succès : appel de l'API, caches invalidés, dialog fermé, toast", async 
     expect(resetAccountData).toHaveBeenCalledTimes(1)
     expect(invalidate).toHaveBeenCalledWith() // sans filtre : tous les caches
     // La fermeture passe par l'animation de sortie de la boîte
-    await waitFor(() => expect(screen.queryByText(fr.settings.reset.dialog.title)).toBeNull(), { timeout: 4000 })
+    // Booléen et non `toBeNull()` sur le nœud : à chaque essai raté, bun sérialise tout l’élément React (plusieurs secondes en CI) await waitFor(() => expect(screen.queryByText(fr.settings.reset.dialog.title) === null).toBe(true), { timeout: 4000 })
 }, 10_000)
 
 test("échec : message d'erreur, dialog ouvert, pas de toast", async () => {
