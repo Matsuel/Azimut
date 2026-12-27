@@ -75,7 +75,6 @@ export function BacktestBatchView({ batchId }: { batchId: string }) {
     const { errorMessage } = useApiErrorMessages()
     const { data: batch, isPending, isError, error, refetch } = useBacktestBatch(batchId)
     const rerun = useRerunBacktestBatch(batchId)
-    const router = useRouter()
     const columns = useBatchColumns(batch?.endDate ?? "")
 
     if (isPending) return <LoadingState className="h-64" />
@@ -110,7 +109,7 @@ export function BacktestBatchView({ batchId }: { batchId: string }) {
                     rows={batch.rows}
                     columns={columns}
                     rowKey={(row) => row.backtestId}
-                    onRowClick={(row) => router.push(routes.backtest(row.backtestId))}
+                    rowHref={(row) => routes.backtest(row.backtestId)}
                     emptyMessage={t("results.empty")}
                 />
                 <p className="text-small text-muted-foreground">{t("results.note")}</p>

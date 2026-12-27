@@ -46,7 +46,8 @@ test("la carte ouvre le dialog avec le récapitulatif des familles supprimées",
 
     expect(await screen.findByText(fr.settings.reset.dialog.title)).toBeTruthy()
     expect(screen.getByText(fr.settings.reset.dialog.families.backtests)).toBeTruthy()
-    expect(screen.getAllByText(fr.settings.reset.dialog.deleted)).toHaveLength(4)
+    expect(screen.getByText(fr.settings.reset.dialog.families.structuredProducts)).toBeTruthy()
+    expect(screen.getAllByText(fr.settings.reset.dialog.deleted)).toHaveLength(5)
 })
 
 test("confirmation désactivée tant que la saisie n'est pas exactement le mot", async () => {
@@ -75,7 +76,7 @@ test("succès : appel de l'API, caches invalidés, dialog fermé, toast", async 
     expect(resetAccountData).toHaveBeenCalledTimes(1)
     expect(invalidate).toHaveBeenCalledWith() // sans filtre : tous les caches
     // La fermeture passe par l'animation de sortie de la boîte
-    await waitFor(() => expect(screen.queryByText(fr.settings.reset.dialog.title)).toBeNull(), { timeout: 4000 })
+    // Booléen et non `toBeNull()` sur le nœud : à chaque essai raté, bun sérialise tout l’élément React (plusieurs secondes en CI) await waitFor(() => expect(screen.queryByText(fr.settings.reset.dialog.title) === null).toBe(true), { timeout: 4000 })
 }, 10_000)
 
 test("échec : message d'erreur, dialog ouvert, pas de toast", async () => {

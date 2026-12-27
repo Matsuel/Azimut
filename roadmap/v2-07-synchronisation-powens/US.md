@@ -7,10 +7,11 @@
 | Couche | Existant | Manque |
 | --- | --- | --- |
 | `apps/core-backend` | Portefeuilles (feature V2-01 à livrer), `notification.requested` publié après transition gardée | Module Powens : client, `BankConnection`, webhook, synchronisation |
-| `packages/contracts` | Contrat de notification | Types `bank.consent.expiring`, `bank.sync.failed` ; schéma de connexion |
-| `apps/notification-service` | Enregistrement idempotent par `dedupKey` | Deux types de notification |
+| `packages/contracts` | Contrat de notification : types en majuscules, une catégorie par type (`BACKTESTS`, `RISK`) | Types `BANK_CONSENT_EXPIRING`, `BANK_SYNC_FAILED` et leur catégorie ; schéma de connexion ; topic `bank.sync.requested` |
+| `apps/notification-service` | Enregistrement idempotent par `dedupKey`, préférences par catégorie | Deux types de notification, migration des énumérations |
+| `apps/core-backend/repositories/account.repository.ts` | La réinitialisation supprime backtests, portefeuilles et demandes de pricing, `User` reste | Révocation et suppression des connexions (aucune cascade depuis `User` à la réinitialisation) |
 | `apps/core-backend/prisma` | `Portfolio`, `PortfolioPosition` (V2-01) | `BankConnection`, valeur `AGGREGATOR` de `source` |
-| `apps/web/src/features/settings` | Onglets Profil, Notifications, Apparence, Abonnement (V2-02) | Onglet Connexions ; dialog de connexion ; portefeuille synchronisé |
+| `apps/web/src/features/settings` | Onglets Profil, Portefeuille (grisé), Notifications, Apparence ; Abonnement (V2-02) et Sécurité (V2-06) à livrer | Onglet Connexions ; dialog de connexion ; portefeuille synchronisé |
 
 ## Hors périmètre
 
@@ -20,7 +21,7 @@
 
 ## Décisions à valider
 
-Voir le tableau D1 à D10 du `README.md`.
+Voir le tableau D1 à D14 du `README.md`.
 
 ---
 
@@ -38,7 +39,7 @@ Critères d'acceptation :
 - [ ] Un utilisateur gratuit reçoit `403` `PLAN_LIMIT` et la proposition de passer à Pro ; au-delà de 5 connexions, idem.
 - [ ] Un refus ou un abandon chez Powens ramène sur la liste sans rien créer.
 
-Tâches : T-01 → T-05, T-09, T-10.
+Tâches : T-01 → T-05, T-09, T-10, T-19.
 
 #### US-02 · Positions toujours à jour — MUST
 
@@ -50,8 +51,9 @@ Critères d'acceptation :
 - [ ] Les positions importées portent la source `AGGREGATOR` et ne sont pas modifiables à la main.
 - [ ] Un ISIN non résolu devient une position « non valorisée » signalée, sans bloquer les autres.
 - [ ] Une signature de webhook invalide est refusée (`400`, rien n'est écrit).
+- [ ] « Synchroniser maintenant » a une limite de débit : un clic répété ne lance pas plusieurs lectures payantes.
 
-Tâches : T-04, T-06, T-07, T-13, T-16, T-17.
+Tâches : T-04, T-06, T-07, T-16, T-17, T-18.
 
 ### Lot 2 — Vie de la connexion
 
@@ -60,7 +62,7 @@ Tâches : T-04, T-06, T-07, T-13, T-16, T-17.
 **En tant qu'** utilisateur, **je veux** être prévenu quand mon consentement bancaire expire ou qu'une synchronisation échoue **afin de** le renouveler.
 
 Critères d'acceptation :
-- [ ] Une notification `bank.consent.expiring` part 14 jours avant l'expiration, une `bank.sync.failed` à chaque échec d'authentification, chacune une seule fois (`dedupKey`).
+- [ ] Une notification `BANK_CONSENT_EXPIRING` part 14 jours avant l'expiration, une `BANK_SYNC_FAILED` à chaque échec d'authentification, chacune une seule fois (`dedupKey`).
 - [ ] Le portefeuille et l'onglet Connexions montrent l'alerte et un bouton « Renouveler » ou « Reconnecter ».
 
 Tâches : T-08, T-11.
@@ -72,7 +74,8 @@ Tâches : T-08, T-11.
 Critères d'acceptation :
 - [ ] L'onglet Paramètres > Connexions liste chaque connexion (courtier, état, dernière synchronisation, fin du consentement).
 - [ ] « Déconnecter » révoque chez Powens, détache le portefeuille et conserve ses positions en `MANUAL` (D8).
-- [ ] La suppression du compte et la réinitialisation des données révoquent toutes les connexions (D10).
+- [ ] La suppression du compte et la réinitialisation des données révoquent toutes les connexions (D10) ; si Powens ne répond pas, l'utilisateur en est informé et la révocation est reprise.
+- [ ] Connexion et révocation figurent au journal d'audit (V3-07), sans donnée bancaire.
 
 Tâches : T-07, T-11, T-13.
 
@@ -83,7 +86,7 @@ Tâches : T-07, T-11, T-13.
 **En tant que** propriétaire du produit, **je veux** que les jetons soient chiffrés et le parcours testé **afin de** ne jamais exposer l'accès à un compte bancaire.
 
 Critères d'acceptation :
-- [ ] Jetons chiffrés en base, jamais dans les logs ni les réponses d'API.
+- [ ] Jetons chiffrés en base, jamais dans les logs ni les réponses d'API ; la clé de chiffrement peut changer sans reconnecter les utilisateurs.
 - [ ] Tests unitaires du service et du webhook ; E2E contre un faux Powens.
 
 Tâches : T-12, T-14, T-15.

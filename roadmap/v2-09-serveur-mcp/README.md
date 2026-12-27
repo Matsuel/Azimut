@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (après la V2)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/v2-09-serveur-mcp`
-- **Points** : 55 (MUST 52, SHOULD 3) — prévus
+- **Points** : 50 (MUST 47, SHOULD 3) — prévus
 - **Maquettes** : section Figma `773:28636` (proposées, à valider ; refaites le 2026-12-09 sans clé API) : `50 · Paramètres · Assistants IA` (`773:30211`), `50.1 · Autoriser un assistant` (écran de consentement, `773:30580`) ; l'ancien `50.2 · Jeton créé, à copier` est retiré
 - **Écrans modifiés** : `06 · Paramètres` : onglet « Assistants IA » (remplace « Accès API », qui n'existe plus) ; page publique de consentement `/mcp/autoriser` — dessinés (`50`, `50.1`)
-- **Dépend de** : V2-02 (offre Pro, limites par plan), V1-13, V1-14 et V1-21 (données lues). Indépendante de V2-08. ; V3-07 (journal d'audit partagé : la feature écrit dans le journal, elle ne crée pas sa propre table)
+- **Dépend de** : V2-02 (offre Pro, limites par plan), V1-13, V1-14 et V1-21 (données lues). Indépendante de V2-08. V3-07 (journal d'audit partagé : la feature écrit dans le journal, elle ne crée pas sa propre table). Un assistant hébergé (hors de la machine de l'utilisateur) ne peut joindre qu'une adresse publique en HTTPS : l'environnement `dev` de V1-24 est un cluster local en HTTP, il ne suffit que pour un client local.
 
 ## Objectif
 
@@ -33,7 +33,11 @@ Un **serveur MCP** (Model Context Protocol, transport HTTP) est monté sur core-
 
 ## Écarts au plan
 
-Aucun (planification).
+Révision du 2026-12-22 : plan comparé au code et à la documentation. Le spike (T-01) précède maintenant la table (T-02) : les tables dépendent de son choix. T-03 et T-08 (8 points) découpées : T-13 (cycle de vie des jetons) et T-14 (page de consentement). T-11 (tests seuls, 5 points) retirée : chaque tâche porte ses tests (règle `AGENTS.md`). Ajouté : adresses `/.well-known` et ingress, retour vers le consentement après connexion, plan Pro vérifié à chaque appel, clé d'idempotence enregistrée. Total de 55 à 50 points.
+
+Vérifié le 2026-12-22 : la [spécification MCP du 2026-07-28](https://modelcontextprotocol.io/specification/latest/basic/authorization) exige les métadonnées de ressource protégée (RFC 9728), OAuth 2.1 et des jetons émis pour ce serveur seulement ; elle préfère les documents de métadonnées de client et déclare l'enregistrement dynamique obsolète. Le [plugin MCP de better-auth](https://www.better-auth.com/docs/plugins/mcp) fournit découverte, consentement et tables OAuth (`oauthClient`, `oauthAccessToken`, `oauthRefreshToken`, `oauthConsent`…) ; sa documentation ne dit pas si les jetons sont hachés (D3).
+
+À trancher : l'ADR 0010 (`proposed`) décrit encore un « jeton personnel haché, montré une seule fois », contraire à D3 et D9.
 
 ## Bilan
 

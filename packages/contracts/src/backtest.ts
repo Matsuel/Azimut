@@ -120,7 +120,7 @@ export const equityPointSchema = z.object({
     benchmarkValue: z.number().optional(),
     // Valeur du même portefeuille sans dividendes réinvestis (cours seuls), EUR ; absent si aucun dividende n'a été perçu
     priceOnlyValue: z.number().optional(),
-    // Ratio ≤ 0 : baisse depuis le plus haut de l'indice TWR (hors versements), 0 sur un plus haut
+    // Ratio ≤ 0 : baisse depuis le plus haut de l'indice TWR (net de frais, hors versements, 1 avant le premier achat), 0 sur un plus haut
     drawdown: z.number().max(0),
 });
 
@@ -197,7 +197,7 @@ export const benchmarkSchema = z.object({
     volatility: z.number().min(0).nullable(),
     // Sans unité ; null si volatilité nulle ou sous deux points
     sharpeRatio: z.number().nullable(),
-    // Ratio ≤ 0, hors versements (TWR)
+    // Ratio ≤ 0, net de frais et hors versements (TWR)
     maxDrawdown: z.number().max(0),
     // Jours calendaires ; null si non récupéré ou sans baisse
     recoveryDays: z.number().int().min(0).nullable(),
@@ -213,6 +213,15 @@ export const benchmarkSchema = z.object({
 
 // Durées (années) des fenêtres glissantes d'un résultat (D3)
 export const ROLLING_WINDOW_YEARS = [1, 3, 5] as const;
+
+// Bornes de saisie imposées par core-backend (création, lot, aperçu) : sans elles, le coût de l'aperçu croît avec la période
+// et un montant dépasse les colonnes `Decimal(18,2)`. Recopiées dans `features/backtest/constants.ts` du web, égalité testée.
+// Premier jour admis, YYYY-MM-DD : aucune série de cours utile ne commence avant
+export const BACKTEST_MIN_DATE = "1900-01-01";
+// Dernier jour de fin admis, en jours après le jour UTC courant : 1 (demain), tolérance des fuseaux en avance sur UTC
+export const BACKTEST_MAX_DAYS_AHEAD = 1;
+// Devise saisie : maximum du capital initial et de chaque versement mensuel
+export const BACKTEST_MAX_AMOUNT = 1_000_000_000;
 
 // Nombre de dates de départ d'un lot de backtests liés (D1)
 export const BATCH_START_DATES_LIMITS = { min: 2, max: 10 } as const;
@@ -236,7 +245,8 @@ export const rollingWindowSchema = z.object({
     years: z.number().int().positive(),
     // Nombre de fenêtres de cette durée sur l'historique ; la durée n'est pas publiée si l'historique est plus court
     count: z.number().int().positive(),
-    // Ratios annuels de l'indice TWR (hors versements) : (1 + rendement de la fenêtre) ^ (1 / years) − 1
+    // Ratios annuels de l'indice TWR (net de frais, hors versements) : (1 + rendement de la fenêtre) ^ (1 / years) − 1,
+    // de la clôture du départ à celle de la fin : les frais payés le jour du départ ne comptent pas
     // Pire, médian et meilleur
     worst: z.number(),
     median: z.number(),
@@ -278,7 +288,7 @@ export const backtestCompletedPayloadSchema = z.object({
     totalTrades: z.number().int().min(0),
     // Rebalancements qui ont passé au moins un ordre (D7) ; 0 avec rebalanceFrequency NONE
     rebalanceCount: z.number().int().min(0),
-    // Ratio ≤ 0, mesuré hors versements (performance pondérée dans le temps)
+    // Ratio ≤ 0, mesuré net de frais et hors versements (performance pondérée dans le temps) : les frais d'entrée comptent comme une baisse
     maxDrawdown: z.number().max(0),
     maxDrawdownDate: z.iso.date().nullable(),
     // Plus haut précédant le creux du maxDrawdown, YYYY-MM-DD ; null sans baisse
@@ -287,9 +297,9 @@ export const backtestCompletedPayloadSchema = z.object({
     maxDrawdownRecoveryDate: z.iso.date().nullable(),
     // Jours calendaires du plus haut à la récupération ; null si non récupéré ou sans baisse
     recoveryDays: z.number().int().min(0).nullable(),
-    // Ratio annuel (0.07 = +7 %/an) : rendement annualisé de l'indice TWR sur la durée calendaire (D3) ; null sous deux points
+    // Ratio annuel (0.07 = +7 %/an) : rendement annualisé de l'indice TWR (net de frais, entrée comprise) sur la durée calendaire (D3) ; null sous deux points
     cagr: z.number().nullable(),
-    // Ratio annuel (0.15 = 15 %/an) : écart-type des rendements journaliers TWR × √252 (D4) ; null sous deux points
+    // Ratio annuel (0.15 = 15 %/an) : écart-type des rendements journaliers TWR × √252 (D4), sans les frais d'entrée du premier jour ; null sous deux points
     volatility: z.number().min(0).nullable(),
     // Sans unité : (cagr − riskFreeRate) / volatility (D5) ; null si volatilité nulle ou sous deux points
     sharpeRatio: z.number().nullable(),

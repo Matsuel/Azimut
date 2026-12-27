@@ -4,7 +4,7 @@
 - **Roadmap** : hors « Roadmap annuelle » — idée du 2026-11-25 (agrégateur de comptes, volet « portefeuille réel »)
 - **Période** : à fixer au démarrage de la feature
 - **Branche / PR** : `feat/portefeuille-reel` — PR à ouvrir
-- **Points** : 50 (MUST 47, SHOULD 3) — prévus
+- **Points** : 53 (MUST 51, SHOULD 2) — prévus (50 au plan initial ; révisé le 2026-12-22)
 - **Maquettes** : section Figma `761:27607` : `47 · Portefeuilles` (`761:27608`), `47.1 · Portefeuille · positions` (`761:28049`), `47.2 · Ajouter une position` (`762:27513`), `47.3 · Importer un relevé · résultat` (`762:27720`) — proposées, à valider
 - **Écrans modifiés** : sidebar (`constants/sidebar.tsx`, entrée « Portefeuille ») — à dessiner ; point d'entrée vers les pages Risque et Projection depuis un portefeuille — à trancher (US-05)
 - **Dépend de** : V1-13 (risque), V1-14 (projection) et V1-11 (taux de change) livrées. Prépare V2-02 (limites par offre).
@@ -33,7 +33,14 @@ Une position porte sa `source` (`MANUAL` ou `IMPORT`). Une source `AGGREGATOR` (
 
 ## Écarts au plan
 
-Aucun (planification).
+Révision du 2026-12-22 : plan relu contre le code avant de démarrer (50 → 53 points).
+
+- **T-15 ajoutée** (2 points) : avec 50 positions, une seule paire de change fait dépasser la limite de 50 symboles de market-service, et un symbole inconnu fait échouer toute la lecture.
+- **T-09** (3 → 5 points) : aucune tâche ne créait, renommait ni supprimait un portefeuille à l'écran.
+- **T-12** (3 → 2 points) : les adresses vers Risque et Projection d'un backtest existent déjà dans `routes`.
+- **T-14** : la réinitialisation oublie aussi les produits structurés de V1-21 ; corrigé au même endroit.
+- **Accès** : un portefeuille d'un autre utilisateur répond `403`, comme le reste de l'API, et non `404`.
+- Formule de la plus-value écrite, limite de débit sur l'analyse, états chargement, erreur et vide, fichier `error.ts`. Chemin critique recalculé (29 points).
 
 ## Bilan
 

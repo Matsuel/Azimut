@@ -69,7 +69,7 @@ Catalogue des routes HTTP exposées par core-backend (port 8000) et appelées pa
   | `EXECUTION_IN_PROGRESS` | 409 | dernière exécution `PENDING`/`RUNNING` |
   | `BACKTEST_QUEUE_FAILED` | 500 | publication Kafka impossible |
 
-  Une issue zod personnalisée porte son code dans `params.code` (à côté de `code: "custom"`, `path`, `message`) : `SYMBOLS_NOT_UNIQUE`, `WEIGHTS_NOT_100`, `END_BEFORE_START`, `RECURRING_AMOUNT_REQUIRED`, `RECURRING_AMOUNT_NOT_ALLOWED`, `INITIAL_AMOUNT_NOT_POSITIVE`, `IDS_NOT_DISTINCT`. Une issue zod native (`too_small`…) n'a pas de `params.code`. Les codes sont dans `API_ERROR_CODES` (`packages/contracts/src/error.ts`). Côté web, `apiFetch` lève `ApiError` (`status`, `body`, `code`) ; `apiIssues(error)` extrait `{ path, code }` des `issues` d'un `400`.
+  Une issue zod personnalisée porte son code dans `params.code` (à côté de `code: "custom"`, `path`, `message`) : `SYMBOLS_NOT_UNIQUE`, `WEIGHTS_NOT_100`, `END_BEFORE_START`, `RECURRING_AMOUNT_REQUIRED`, `RECURRING_AMOUNT_NOT_ALLOWED`, `INITIAL_AMOUNT_NOT_POSITIVE`, `IDS_NOT_DISTINCT`, `START_DATES_NOT_UNIQUE`, `START_TOO_CLOSE_TO_END`, `DATE_TOO_EARLY`, `END_TOO_LATE`, `AMOUNT_TOO_HIGH`. Une issue zod native (`too_small`…) n'a pas de `params.code`. Les codes sont dans `API_ERROR_CODES` (`packages/contracts/src/error.ts`). Côté web, `apiFetch` lève `ApiError` (`status`, `body`, `code`) ; `apiIssues(error)` extrait `{ path, code }` des `issues` d'un `400`.
 - **Sérialisation** : `Decimal` Prisma → string (`"0.001"`), `DateTime` → ISO 8601 (`"2026-01-31T00:00:00.000Z"`). Ratios en fraction (`0.342` = 34,2 %).
 - **Propriété** : une ressource d'un autre utilisateur → `403 { "error": "Access denied" }` ; inexistante → `404`. Exception : `GET /api/backtest/compare` répond `404` dans les deux cas.
 
@@ -207,9 +207,9 @@ Les montants sont dans la devise saisie, affichée `EUR` par le web (`BACKTEST_C
   - `name` : string non vide ;
   - `investmentMode` : `"LUMP_SUM"` (versement unique de `initialAmount`) | `"RECURRING"` (`initialAmount` le premier jour, puis `recurringAmount` chaque mois) ; enum du contrat `backtest.requested` ;
   - `allocations` : `[{ "symbol": string, "weight": int }]` non vide, `weight` en **pourcent entier** de 1 à 100 (D2), symboles uniques, somme des poids = 100 exactement ; converti en ratio par le schéma (`60` → `0.6`) ;
-  - `start`, `end` : dates (coercées depuis ISO), `start < end` ;
-  - `initialAmount` : number ≥ 0, devise de saisie ; > 0 en `LUMP_SUM` ;
-  - `recurringAmount` : number > 0, devise de saisie, montant de chaque versement mensuel ; **requis** en `RECURRING`, **interdit** en `LUMP_SUM` ;
+  - `start`, `end` : dates ISO (`YYYY-MM-DD` ou instant ISO 8601 ; `null`, nombre, jour inexistant et texte libre refusés), `start < end`, pas avant le 1900-01-01 (`BACKTEST_MIN_DATE`), `end` au plus tard demain en UTC (`BACKTEST_MAX_DAYS_AHEAD`) ; bornes comparées au jour saisi (minuit UTC le plus proche) ;
+  - `initialAmount` : number de 0 à 1 000 000 000 (`BACKTEST_MAX_AMOUNT`), devise de saisie ; > 0 en `LUMP_SUM` ;
+  - `recurringAmount` : number > 0 et ≤ 1 000 000 000 (`BACKTEST_MAX_AMOUNT`), devise de saisie, montant de chaque versement mensuel ; **requis** en `RECURRING`, **interdit** en `LUMP_SUM` ;
   - `rebalanceFrequency` : `"NONE"` | `"MONTHLY"` | `"QUARTERLY"` | `"YEARLY"` (`REBALANCE_FREQUENCIES` du contrat), optionnel, `"NONE"` par défaut ; retour aux poids cibles au premier jour de cotation de chaque période, à la clôture (D7) ;
   - `fee` : number de 0 à 100, **pourcentage** par ordre, achat ou vente (`0.1` = 0,1 %, D8), stocké en `feeRate = fee / 100` ;
   - `benchmarkSymbol` : string non vide | null, optionnel ; symbole rejoué à 100 % avec les mêmes versements, dates et frais (D9) ; absent ou null = sans benchmark.
@@ -220,7 +220,7 @@ Les montants sont dans la devise saisie, affichée `EUR` par le web (`BACKTEST_C
   ```json
   { "id": "cm…", "name": "60/40", "allocations": [{ "symbol": "AAPL", "weight": "0.6", "...": "…" }, { "symbol": "IEF", "weight": "0.4", "...": "…" }], "investmentMode": "RECURRING", "initialAmount": "10000", "recurringAmount": "500", "investmentFrequency": "MONTHLY", "rebalanceFrequency": "YEARLY", "feeRate": "0.001", "benchmarkSymbol": "URTH", "...": "…", "executions": [{ "id": "cm…", "status": "PENDING", "attempt": 1, "result": null, "...": "…" }] }
   ```
-- **Erreurs** : `400 { "error": "Invalid backtest", "issues": [ZodIssue] }` → body invalide, une issue par erreur avec son chemin : `["end"]` `"Must be after start"` ; `["allocations"]` `"Weights must sum to 100"` (somme ≠ 100), `"Symbols must be unique"` (symbole en double) ou tableau vide ; `["allocations", i, "weight"]` → poids non entier, < 1 ou > 100 ; `["recurringAmount"]` `"Required for RECURRING"` / `"Only allowed for RECURRING"` ; `["initialAmount"]` `"Must be positive for LUMP_SUM"`. Les anciens champs `strategy`, `symbols`, `amount` ne sont plus acceptés ; `401` ; `500 { "error": "Backtest could not be queued" }` → publication Kafka impossible (le backtest reste créé, son exécution passe `FAILED`).
+- **Erreurs** : `400 { "error": "Invalid backtest", "issues": [ZodIssue] }` → body invalide, une issue par erreur avec son chemin : `["end"]` `"Must be after start"` ou `END_TOO_LATE` ; `["start"]` ou `["end"]` `DATE_TOO_EARLY` ; `["initialAmount"]` ou `["recurringAmount"]` `AMOUNT_TOO_HIGH` ; `["allocations"]` `"Weights must sum to 100"` (somme ≠ 100), `"Symbols must be unique"` (symbole en double) ou tableau vide ; `["allocations", i, "weight"]` → poids non entier, < 1 ou > 100 ; `["recurringAmount"]` `"Required for RECURRING"` / `"Only allowed for RECURRING"` ; `["initialAmount"]` `"Must be positive for LUMP_SUM"`. Les anciens champs `strategy`, `symbols`, `amount` ne sont plus acceptés ; `401` ; `500 { "error": "Backtest could not be queued" }` → publication Kafka impossible (le backtest reste créé, son exécution passe `FAILED`).
 - **Effets** : écrit `Backtest` (`investmentMode`, `initialAmount`, `recurringAmount` ou null, `investmentFrequency: MONTHLY` en `RECURRING` et null sinon, `rebalanceFrequency`, `benchmarkSymbol` ou null), ses `BacktestAllocation` (une ligne par actif, `weight` en ratio, création imbriquée dans la même transaction) et une `BacktestExecution` `PENDING`. Publie `backtest.requested` (clé `executionId`, payload `BacktestRequestedPayload` de `@azimut/contracts`). Les événements `backtest.started|completed|failed` font ensuite évoluer l'exécution.
 - **Appelant** : `createBacktest(values)` de `apps/web/src/features/backtest/api.ts`, hook `useCreateBacktest()` (invalide `["backtest", "list"]` et `["backtest", "stats"]`) ; utilisé par `NewBacktestForm` et `QuickBacktestForm`.
 - **Source** : `routes/backtest/backtest.routes.ts`, `controller/backtest.controller.ts`, `services/backtest.service.ts`, `interfaces/backtest.interface.ts`.
@@ -275,7 +275,7 @@ Les montants sont dans la devise saisie, affichée `EUR` par le web (`BACKTEST_C
   { "name": "Portefeuille A", "investmentMode": "LUMP_SUM", "allocations": [{ "symbol": "AAPL", "weight": 60 }, { "symbol": "IEF", "weight": 40 }], "startDates": ["2016-01-01", "2017-01-01"], "end": "2026-06-30", "initialAmount": 10000, "fee": 0.1 }
   ```
 - **Réponse** : `202 { "batchId": string, "backtests": Backtest[] }` : un backtest par date, du plus ancien au plus récent, du même nom, chacun avec sa première exécution `PENDING`.
-- **Erreurs** : `400 INVALID_BACKTEST` (issues : `START_DATES_NOT_UNIQUE`, `START_TOO_CLOSE_TO_END` sur `startDates`, nombre de dates hors 2–10, règles du mode d'investissement) → rien n'est créé ; `401` ; `500 BACKTEST_QUEUE_FAILED` si un départ n'a pas pu être publié (les départs déjà créés restent).
+- **Erreurs** : `400 INVALID_BACKTEST` (issues : `START_DATES_NOT_UNIQUE`, `START_TOO_CLOSE_TO_END` sur `startDates`, nombre de dates hors 2–10, règles du mode d'investissement, bornes de dates et de montants de `POST /api/backtest` : `DATE_TOO_EARLY` sur `startDates[i]`, `END_TOO_LATE`, `AMOUNT_TOO_HIGH`) → rien n'est créé ; `401` ; `500 BACKTEST_QUEUE_FAILED` si un départ n'a pas pu être publié (les départs déjà créés restent).
 - **Effets** : un backtest, une exécution et un événement `backtest.requested` (clé = `executionId`) par date.
 - **Appelant** : `createBacktestBatch(values)` de `apps/web/src/features/backtest/api.ts`, hook `useCreateBacktestBatch()` ; utilisé par `NewBacktestForm`.
 - **Source** : `routes/backtest/backtest.routes.ts`, `controller/backtest.controller.ts`, `services/backtest.service.ts` (`createBatch`), `interfaces/backtest.interface.ts`.
@@ -303,7 +303,7 @@ Les montants sont dans la devise saisie, affichée `EUR` par le web (`BACKTEST_C
 - **Auth** : session requise.
 - **Entrée** : params `batchId` ; body `batchStartDatesSchema` : `{ "startDates": ["2018-01-01", "2020-01-01"] }` (2 à 10 dates distinctes, chacune au moins un an avant la fin commune du lot). La stratégie et la fin commune sont celles du lot.
 - **Réponse** : `202 { "batchId": string, "backtests": Backtest[] }` : un **nouveau** lot ; l'ancien reste intact.
-- **Erreurs** : `400 INVALID_BACKTEST` (dates invalides) ou `400 START_TOO_CLOSE_TO_END` ; `401` ; `403` ; `404 BACKTEST_NOT_FOUND`.
+- **Erreurs** : `400 INVALID_BACKTEST` (dates invalides, en double ou avant le 1900-01-01 : `DATE_TOO_EARLY`) ou `400 START_TOO_CLOSE_TO_END` ; `401` ; `403` ; `404 BACKTEST_NOT_FOUND`.
 - **Effets** : comme `POST /api/backtest/batch`.
 - **Appelant** : `restartBacktestBatch(batchId, startDates)`, hook `useRestartBacktestBatch(batchId)` ; utilisé par la carte « Dates de départ » de `BacktestBatchView`.
 - **Source** : `services/backtest.service.ts` (`restartBatch`).
@@ -373,7 +373,7 @@ Les montants sont dans la devise saisie, affichée `EUR` par le web (`BACKTEST_C
 
 ## Risque
 
-Calculé par `risk-engine` après chaque backtest (`risk.completed`), stocké avec le résultat par core-backend. Les ratios sont des nombres JSON (pas des `Decimal` sérialisés) : `0.132` = 13,2 %.
+Calculé par `risk-engine` après chaque backtest (`risk.completed`), stocké avec le résultat par core-backend (reçu avant ce résultat, il est gardé sur l'exécution puis rattaché avec lui). Les ratios sont des nombres JSON (pas des `Decimal` sérialisés) : `0.132` = 13,2 %.
 
 ### GET /api/risk/:backtestId
 
@@ -405,7 +405,7 @@ Calculé par `risk-engine` après chaque backtest (`risk.completed`), stocké av
 
 ## Projection
 
-Calculée par `risk-engine` après le risque de chaque backtest (`projection.completed`), stockée avec le résultat par core-backend. Les valeurs sont des nombres JSON en EUR, les probabilités des ratios (`0.2` = 20 %).
+Calculée par `risk-engine` après le risque de chaque backtest (`projection.completed`), stockée avec le résultat par core-backend (reçue avant ce résultat, elle est gardée sur l'exécution, puis rattachée et notifiée avec lui). Les valeurs sont des nombres JSON en EUR, les probabilités des ratios (`0.2` = 20 %).
 
 ### GET /api/projection/:backtestId
 
@@ -539,7 +539,7 @@ Produits que l'utilisateur garde (V1-21, D22 et D23) : un brouillon (`DRAFT`) se
 - **Entrée** : param `id` ; aucun body.
 - **Réponse** : `202`, `PricingView` en `PENDING` : la demande de calcul, à suivre par `GET /api/pricing/:id` (même polling que le prix). À `COMPLETED`, relire `GET /api/structured-products/:id` : un instantané est ajouté (`snapshots`), et si le moteur détecte un rappel le produit est `REDEEMED`. Une demande `FAILED` (cours indisponibles, délai dépassé) n'ajoute rien.
 - **Erreurs** : `401` ; `404 STRUCTURED_PRODUCT_NOT_FOUND` ; `409 { "code": "STRUCTURED_PRODUCT_NOT_REVALUABLE" }` → produit pas `ISSUED` (brouillon sans vie, remboursé qui ne se revalorise plus, D26), sans résultat, ou autre qu'un autocallable (seul produit dont le moteur rejoue la vie).
-- **Effets** : publie `pricing.requested` (`kind` `STRUCTURED`, avec `revaluation: { productId, result }`) ; backtest-engine lit les clôtures du ou des sous-jacents depuis la date de valeur, rejoue le produit et publie `pricing.completed` avec `revaluation` (`snapshot`, `redeemedOn`, `barrierTouchedOn`). core-backend l'attache par une transition gardée sur `ISSUED` : l'instantané du même jour est remplacé (rejeu sans effet), les 90 plus récents sont gardés, la barrière touchée ajoute l'événement `BARRIER_TOUCHED`, un rappel passe le produit en `REDEEMED`, coupe `autoTracking` et ajoute `RECALLED`. L'instantané n'a pas de risque : celui de l'émission reste dans `result.risk`.
+- **Effets** : publie `pricing.requested` (`kind` `STRUCTURED`, avec `revaluation: { productId, result }`) ; backtest-engine lit les clôtures du ou des sous-jacents depuis la date de valeur (et 15 jours avant, pour un départ un jour sans cotation), rejoue le produit et publie `pricing.completed` avec `revaluation` (`snapshot`, `redeemedOn`, `barrierTouchedOn`). core-backend l'attache par une transition gardée sur `ISSUED` : l'instantané du même jour est remplacé (rejeu sans effet), les 90 plus récents sont gardés, la barrière touchée ajoute l'événement `BARRIER_TOUCHED`, un rappel passe le produit en `REDEEMED`, coupe `autoTracking` et ajoute `RECALLED`. L'instantané n'a pas de risque : celui de l'émission reste dans `result.risk`.
 - **Appelant** : « Revaloriser » de la fiche produit (T-23, à venir).
 - **Source** : `controller/structured-product.controller.ts`, `services/structured-product.service.ts` (`revalue`, `applyRevaluation`), `consumers/pricing.consumer.ts`, `repositories/structured-product.repository.ts` (`attachRevaluation`).
 
@@ -570,7 +570,7 @@ Produits que l'utilisateur garde (V1-21, D22 et D23) : un brouillon (`DRAFT`) se
 - **Entrée** : aucune (pas de body).
 - **Réponse** : `204`, sans corps.
 - **Erreurs** : `401` → pas de session ; `500` → la transaction a échoué (rien n'est supprimé ni publié) ou la publication de `user.data.reset` a échoué (données `trading` déjà supprimées : relancer l'appel, la suppression est idempotente).
-- **Effets** : **irréversible**. En une transaction, supprime les backtests (allocations, exécutions et résultats en cascade), les portefeuilles (comptes de trading en cascade) et les demandes de pricing de l'utilisateur ; `User`, `Account` et `Session` restent. Après le succès, publie `user.data.reset` `{ userId }` (clé Kafka = `userId`) : notification-service purge les notifications et préférences de l'utilisateur. Un échec de publication fait échouer l'appel. Un résultat d'engine arrivé après la suppression (`backtest.completed`, `risk.completed`, `projection.completed`) est ignoré (ligne absente, aucune erreur).
+- **Effets** : **irréversible**. En une transaction, supprime les backtests (allocations, exécutions et résultats en cascade), les portefeuilles (comptes de trading en cascade), les demandes de pricing et les produits structurés (instantanés et événements compris, suivi automatique arrêté) de l'utilisateur ; `User`, `Account` et `Session` restent. Après le succès, publie `user.data.reset` `{ userId }` (clé Kafka = `userId`) : notification-service purge les notifications et préférences de l'utilisateur. Un échec de publication fait échouer l'appel. Un résultat d'engine arrivé après la suppression (`backtest.completed`, `risk.completed`, `projection.completed`, `pricing.completed` et sa revalorisation) est ignoré (ligne absente, aucune erreur).
 - **Appelant** : `apps/web/src/features/settings`.
 - **Source** : `routes/account/account.routes.ts`, `controller/account.controller.ts`, `services/account.service.ts`, `repositories/account.repository.ts`.
 

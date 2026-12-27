@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (condition d'un lancement public dans l'Union européenne)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/v3-01-cadre-legal-europeen`
-- **Points** : 48 (MUST 41, SHOULD 7) — prévus
+- **Points** : 47 (MUST 42, SHOULD 5) — prévus
 - **Maquettes** : section Figma `794:30566` (proposées, à valider, dessinées le 2026-12-09) : `52 · Légal · centre d'information` (`794:30567`), `52.1 · Nos conditions ont changé` (`794:30716`), `52.2 · Pied de page légal, pages publiques` (`803:34793`), `52.3 · Pied de page dans l'application` (`803:34885`) ; le gabarit d'une page légale existe déjà : `48.3 · Pages légales · CGU` (`763:28802`)
 - **Écrans modifiés** : `48.3 · Pages légales` : devient le gabarit commun des documents ; pied de page de toutes les pages publiques et de l'application — dessiné (`52.2`, `52.3`)
-- **Dépend de** : V2-02 (CGU et confidentialité, case à l'inscription), V2-10 (conditions de vente, rétractation), V2-08 (transparence de l'IA), V2-07 (information DSP2). **Les textes juridiques eux-mêmes sont rédigés ou validés par un juriste : cette feature livre les pages, les mécanismes et les gabarits, pas le droit.**
+- **Dépend de** : V2-02 (CGU et confidentialité, case à l'inscription), V2-10 (conditions de vente, rétractation), V2-08 (transparence de l'IA), V2-07 (information DSP2), V2-09 (assistants autorisés), V3-07 (journal d'audit). Les features livrées après (V3-04, V3-05, V3-06) mettent elles-mêmes à jour textes, export et suppression. **Les textes juridiques eux-mêmes sont rédigés ou validés par un juriste : cette feature livre les pages, les mécanismes et les gabarits, pas le droit.**
 
 ## Objectif
 
@@ -30,7 +30,7 @@ Une page publique par document sous `/legal/<document>` (gabarit unique, textes 
 | Avertissement sur les risques | « Simulation, pas un conseil en investissement », limites des données passées | Cadre financier et loyauté de l'information. |
 | Transparence de l'IA | Ce que fait l'assistant, ce qu'il ne fait pas, contenus générés signalés | Règlement européen sur l'IA (information des utilisateurs). |
 | Accessibilité | Déclaration et voie de contact | Exigences d'accessibilité des services en ligne. |
-| Médiation de la consommation | Médiateur et lien de la plateforme européenne de règlement des litiges | Obligation pour les ventes aux consommateurs. |
+| Médiation de la consommation | Médiateur (nom, adresse, site) ; la plateforme européenne de règlement des litiges a fermé le 20 juillet 2025 ([règlement (UE) 2024/3228](https://eur-lex.europa.eu/eli/reg/2024/3228/oj)), plus de lien à afficher | Obligation pour les ventes aux consommateurs. |
 | Mes données | Export, rectification, effacement, contact | Droits RGPD (export et suppression : feature V2-02). |
 
 ## Décisions
@@ -47,7 +47,11 @@ Une page publique par document sous `/legal/<document>` (gabarit unique, textes 
 
 ## Écarts au plan
 
-Aucun (planification). Cette feature étend la V2-02 (qui livre CGU, confidentialité et case d'acceptation) sans la remplacer.
+Révision du 2026-12-22 : plan comparé au code et aux autres features. T-13 retirée : elle couvrait des features livrées après celle-ci (V3-04 à V3-06) et répétait T-11 pour le reste ; T-14 devient un contrôle complet de l'export et de la suppression. T-04 (8 points) découpée : gabarit (T-04) et documents (T-15). T-07 passe en MUST, car US-01 exige déjà la page « Transparence de l'IA » ; le composant « Généré par IA » vient de V2-08. T-10 enregistre l'acceptation des CGV, l'accord avant paiement étant livré par V2-10. Reprise des acceptations déjà stockées (`termsAcceptedAt`) ajoutée. Lien vers la plateforme européenne de litiges retiré (fermée). Total de 48 à 47 points.
+
+À faire confirmer par le juriste (T-01) : la fonction de rétractation en ligne imposée depuis le 19 juin 2026 aux contrats conclus en ligne avec un consommateur (directive (UE) 2023/2673, transposée à l'article L. 221-21 du code de la consommation selon les commentaires lus) et son application à l'abonnement (V2-02) et aux crédits (V2-10) ; l'information des utilisateurs d'une IA (article 50 du règlement européen sur l'IA, applicable depuis le 2 août 2026 selon les commentaires lus).
+
+Cette feature étend la V2-02 (qui livre CGU, confidentialité et case d'acceptation) sans la remplacer.
 
 ## Bilan
 

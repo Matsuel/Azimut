@@ -1,6 +1,6 @@
 # V2-10 · Crédits : paiement à l'usage — User stories
 
-> Sources : demande du 2026-12-08, `roadmap/v2-02-offres-et-abonnement/` (Stripe, plans), `roadmap/v2-08-assistant-ia-conseils/`. Aucune maquette n'existe encore : les écrans sont à dessiner avant le code.
+> Sources : demande du 2026-12-08, `roadmap/v2-02-offres-et-abonnement/` (Stripe, plans), `roadmap/v2-08-assistant-ia-conseils/`. Maquettes proposées le 2026-12-09, à valider avant le code : `51` à `51.5`, section Figma `793:30290` ; bouton de rétractation à dessiner.
 
 ## Point de départ
 
@@ -8,7 +8,8 @@
 | --- | --- | --- |
 | `apps/core-backend` | Plans et `PLAN_LIMIT`, Stripe Checkout et webhook (feature V2-02 à livrer) | Registre de crédits, débit, incitation |
 | `apps/core-backend/prisma` | Tables du domaine | `CreditLedger` |
-| `packages/contracts` | Schémas de réponse des routes | `credits.ts` |
+| `packages/contracts`, `packages/http` | Schémas de réponse des routes ; codes d'erreur ; pas de classe d'erreur `402` | `credits.ts`, code `INSUFFICIENT_CREDITS`, classe `402` |
+| `apps/core-backend/repositories/account.repository.ts` | La réinitialisation supprime les données du laboratoire | Le registre de crédits n'y entre pas |
 | `apps/web/src/features/settings` | Onglet Abonnement (V2-02) | Bloc crédits, dialogs d'achat |
 
 ## Hors périmètre
@@ -39,9 +40,10 @@ Critères d'acceptation :
 - [ ] Le solde et l'historique (achats, dépenses, remboursements) s'affichent dans Paramètres > Abonnement.
 - [ ] Le consentement à l'exécution immédiate et l'information précontractuelle (prix TTC, expiration, rétractation) sont affichés avant le paiement (D8).
 - [ ] Les crédits expirent 12 mois après l'achat, les plus anciens consommés d'abord ; un rappel est envoyé 30 jours avant (D7).
-- [ ] Aucun remboursement des crédits non utilisés ; dans les 14 jours suivant l'achat et sans crédit consommé, le paiement est remboursé (D9).
+- [ ] Aucun remboursement des crédits non utilisés ; dans les 14 jours suivant l'achat et sans crédit consommé, un bouton de l'historique demande la rétractation et le paiement est remboursé (D9).
+- [ ] « Réinitialiser mes données » ne touche pas aux crédits achetés ; supprimer le compte annonce le solde perdu.
 
-Tâches : T-01, T-02, T-03, T-04, T-05, T-08, T-09, T-11, T-14, T-15.
+Tâches : T-01, T-02, T-03, T-04, T-05, T-08, T-09, T-11, T-14, T-15, T-17, T-18.
 
 #### US-02 · Dépenser mes crédits sur une action — MUST
 
@@ -54,7 +56,7 @@ Critères d'acceptation :
 - [ ] Un abonné Pro, ou un utilisateur sous sa limite, ne dépense aucun crédit (D6).
 - [ ] Le solde ne passe jamais sous zéro, y compris avec deux actions simultanées.
 
-Tâches : T-01, T-02, T-04, T-06, T-10, T-13.
+Tâches : T-01, T-02, T-04, T-06, T-10, T-13, T-16.
 
 ### Lot 2 — Encourager l'abonnement
 

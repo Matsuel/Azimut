@@ -1,7 +1,7 @@
 import type { useTranslations } from "next-intl"
 import type { ChartPoint } from "@/components/area-series-chart"
 import type { Formatters } from "@/lib/format"
-import { activeStatuses, BACKTEST_CURRENCY, MIN_YEARS_BEFORE_END } from "./constants"
+import { activeStatuses, BACKTEST_CURRENCY, MAX_DAYS_AHEAD, MIN_DATE, MIN_YEARS_BEFORE_END } from "./constants"
 import type {
     AllocationInput,
     Backtest,
@@ -135,15 +135,28 @@ export const yearsBetween = (from: string | Date, to: string | Date) =>
 /** `date` + `years` années civiles, en heure locale (les dates saisies sont à minuit local). */
 const addYears = (date: Date, years: number) => new Date(date.getFullYear() + years, date.getMonth(), date.getDate())
 
-export type StartDateIssue = "required" | "duplicate" | "tooClose"
+// Numéro du jour saisi : minuit local ramené au minuit UTC le plus proche, comme le backend
+const enteredDay = (date: Date) => Math.round(date.getTime() / DAY_MS)
+
+/** Jour antérieur à `MIN_DATE`, refusé par le backend (`DATE_TOO_EARLY`). */
+export const isTooEarly = (date: Date) => enteredDay(date) < enteredDay(new Date(MIN_DATE))
+
+/** Jour de fin postérieur à demain en UTC, refusé par le backend (`END_TOO_LATE`). */
+export const isTooLate = (date: Date) => enteredDay(date) > Math.floor(Date.now() / DAY_MS) + MAX_DAYS_AHEAD
+
+/** Jour non sélectionnable dans les calendriers d'un backtest. */
+export const isOutOfRange = (date: Date) => isTooEarly(date) || isTooLate(date)
+
+export type StartDateIssue = "required" | "duplicate" | "tooEarly" | "tooClose"
 
 /**
- * Problème d'un départ de lot, ou `null` : date manquante, doublon d'une autre ligne, ou moins d'`BATCH_MIN_YEARS_BEFORE_END` an
- * avant la fin commune. Miroir ergonomique de `createBatchSchema` : le backend reste seul juge.
+ * Problème d'un départ de lot, ou `null` : date manquante, doublon d'une autre ligne, avant `MIN_DATE`, ou moins
+ * d'`BATCH_MIN_YEARS_BEFORE_END` an avant la fin commune. Miroir ergonomique de `createBatchSchema` : le backend reste seul juge.
  */
 export function startDateIssue(dates: (Date | undefined)[], index: number, end: Date): StartDateIssue | null {
     const date = dates[index]
     if (!date) return "required"
     if (dates.some((other, i) => i !== index && other?.getTime() === date.getTime())) return "duplicate"
+    if (isTooEarly(date)) return "tooEarly"
     return addYears(date, MIN_YEARS_BEFORE_END) > end ? "tooClose" : null
 }

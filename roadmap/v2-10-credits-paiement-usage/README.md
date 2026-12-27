@@ -4,10 +4,10 @@
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-08 (complète la feature V2-02)
 - **Période** : à fixer au démarrage
 - **Branche / PR** : `feat/v2-10-credits-paiement-usage`
-- **Points** : 64 (MUST 61, SHOULD 3) — prévus
+- **Points** : 65 (MUST 62, SHOULD 3) — prévus
 - **Maquettes** : section Figma `793:30290` (proposées, à valider, dessinées le 2026-12-09) : `51 · Paramètres · Abonnement · crédits` (`793:30291`), `51.1 · Acheter des crédits` (`793:30591`), `51.2 · Crédits insuffisants` (`793:30793`), `51.3 · Bandeau « Pro est plus avantageux »` (`793:30988`), `51.4 · Conseil IA, Pro ou crédits` (`803:33219`), `51.5 · Limite de backtests atteinte, Pro ou crédits` (`803:33608`)
-- **Écrans modifiés** : `48 · Paramètres · Abonnement` (`763:27779`, feature V2-02) : bloc de solde et d'historique ; dialogs de limite atteinte (`48.1`, `763:28523`) et du conseil IA (`49.2`, `773:29710`) : choix « acheter des crédits » en plus de « passer à Pro » — à dessiner
-- **Dépend de** : V2-02 (Stripe, plans, `PLAN_LIMIT`), V2-08 (conseils IA, première action payante). Le débit des autres actions est ajouté quand leur feature existe.
+- **Écrans modifiés** : `48 · Paramètres · Abonnement` (`763:27779`, feature V2-02) : bloc de solde et d'historique ; dialogs de limite atteinte (`48.1`, `763:28523`) et du conseil IA (`49.2`, `773:29710`) : choix « acheter des crédits » en plus de « passer à Pro » — dessinés (`51.4`, `51.5`) ; bouton de rétractation dans l'historique des achats — à dessiner
+- **Dépend de** : V2-02 (Stripe, plans, `PLAN_LIMIT`), V2-08 (conseils IA, première action payante). Le débit des autres actions est ajouté quand leur feature existe. Le webhook Stripe exige une URL publique HTTPS en production (en local : événements signés de test).
 
 ## Objectif
 
@@ -46,7 +46,9 @@ Un **registre de crédits en ajout seul** (`CreditLedger`) dans core-backend : c
 
 ## Écarts au plan
 
-Aucun (planification). La feature V2-08 prévoyait `PLAN_LIMIT` pour l'offre gratuite : avec celle-ci, l'offre gratuite peut aussi payer à l'acte.
+Révision du 2026-12-22 : plan comparé au code. T-04 et T-09 (8 points) découpées : T-16 (remboursement d'une action) et T-17 (dialog d'achat). T-18 ajoutée : la rétractation (D9) existait côté serveur mais aucun écran ne permettait de l'exercer. T-13 ne garde que l'E2E, chaque service porte ses tests. Précisé : une somme lue dans une transaction ordinaire n'empêche pas deux débits simultanés, et le verrou SQL est interdit par `AGENTS.md` ; l'erreur `402` n'existe pas dans `packages/http` ; les crédits payés survivent à « Réinitialiser mes données » ; l'accord demandé avant le paiement (D8) est daté et conservé. Total de 64 à 65 points.
+
+La feature V2-08 prévoyait `PLAN_LIMIT` pour l'offre gratuite : avec celle-ci, l'offre gratuite peut aussi payer à l'acte.
 
 ## Bilan
 

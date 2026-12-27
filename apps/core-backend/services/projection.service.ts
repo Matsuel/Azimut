@@ -1,13 +1,34 @@
 import { Logger } from "@azimut/utils"
-import { API_ERROR_CODES, type Projection, type ProjectionCompletedPayload, type ProjectionRun, type ProjectionState, type ProjectionView } from "@azimut/contracts"
+import { API_ERROR_CODES, type NotificationRequestedPayload, type Projection, type ProjectionCompletedPayload, type ProjectionRun, type ProjectionState, type ProjectionView } from "@azimut/contracts"
 import { ForbiddenError, NotFoundError } from "@azimut/http"
-import { COMPARABLE_STATUSES } from "../constants/backtest.constants"
+import { ACTIVE_STATUSES, COMPARABLE_STATUSES } from "../constants/backtest.constants"
 import { PROJECTION_TIMEOUT_MS } from "../constants/projection.constants"
+import type { NotifiedBacktest } from "../interfaces/notification.interface"
 import type { ProjectionRecord, ProjectionStatus } from "../interfaces/projection.interface"
 import { publishNotification } from "./notification.publisher"
+import { attachOrHold, type AnalysisOutcome } from "./pending-analysis.service"
 import ProjectionRepository, { type IProjectionRepository } from "../repositories/projection.repository"
 
 const logger = Logger.here()
+
+const STORE_LOGS: Record<AnalysisOutcome, string> = {
+    ATTACHED: "Projection stored",
+    HELD: "Projection held until the backtest result",
+    IGNORED: "Projection completed event ignored",
+}
+
+/** `PROJECTION_COMPLETED` (D5) d'une projection rattachée à son résultat ; `null` si elle n'a aucun horizon (historique insuffisant). `occurredAt` : ISO 8601. */
+export function projectionNotification(executionId: string, backtest: NotifiedBacktest, projection: Projection | null, occurredAt: string): NotificationRequestedPayload | null {
+    const horizon = projection?.years.at(-1)
+    if (!projection || !horizon) return null
+    return {
+        userId: backtest.userId,
+        type: "PROJECTION_COMPLETED",
+        dedupKey: `PROJECTION_COMPLETED:${executionId}`,
+        occurredAt,
+        params: { backtestId: backtest.id, name: backtest.name, scenarios: projection.paths, lossProbability: horizon.lossProbability },
+    }
+}
 
 class ProjectionService {
     repo: IProjectionRepository = new ProjectionRepository()
@@ -17,23 +38,22 @@ class ProjectionService {
     notify = publishNotification
 
     /**
-     * `projection.completed` : enregistre la projection du résultat de l'exécution (`null` : historique insuffisant, moins de 2 jours communs). Rejeu ou résultat absent : ignoré.
-     * Publie `PROJECTION_COMPLETED` à la première réception d'une projection non nulle (D5).
+     * `projection.completed` : enregistre la projection du résultat de l'exécution (`null` : historique insuffisant, moins de 2 jours communs), ou la
+     * garde en attente si elle arrive avant ce résultat. Rejeu, exécution en échec ou absente : ignoré.
+     * Publie `PROJECTION_COMPLETED` à la première réception d'une projection non nulle (D5) ; gardée en attente, elle n'est pas encore visible :
+     * `BacktestService.complete` la notifie avec le résultat.
      */
     async store({ executionId, finishedAt, projection, durationMs }: ProjectionCompletedPayload) {
-        const stored = await this.repo.setProjection(executionId, projection, new Date(), durationMs ?? null)
-        logger.info(stored ? "Projection stored" : "Projection completed event ignored", { executionId })
-        const horizon = projection?.years.at(-1)
-        if (!stored || !projection || !horizon) return
+        const receivedAt = new Date()
+        const outcome = await attachOrHold(
+            () => this.repo.setProjection(executionId, projection, receivedAt, durationMs ?? null),
+            () => this.repo.holdProjection(executionId, ACTIVE_STATUSES, projection, receivedAt, durationMs ?? null),
+        )
+        logger.info(STORE_LOGS[outcome], { executionId })
+        if (outcome !== "ATTACHED" || !projection) return
         const backtest = await this.repo.getExecutionBacktest(executionId)
-        if (!backtest) return
-        await this.notify({
-            userId: backtest.userId,
-            type: "PROJECTION_COMPLETED",
-            dedupKey: `PROJECTION_COMPLETED:${executionId}`,
-            occurredAt: finishedAt,
-            params: { backtestId: backtest.id, name: backtest.name, scenarios: projection.paths, lossProbability: horizon.lossProbability },
-        })
+        const notification = backtest && projectionNotification(executionId, backtest, projection, finishedAt)
+        if (notification) await this.notify(notification)
     }
 
     /** Projection du dernier résultat terminé d'un backtest ; état `PENDING` tant que `projection.completed` attendu n'est pas reçu, `UNAVAILABLE` pour un ancien résultat, sans résultat terminé, ou si l'attente dépasse `PROJECTION_TIMEOUT_MS`. */

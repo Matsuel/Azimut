@@ -74,6 +74,25 @@ test("POST /api/backtest avec un body invalide : 400 INVALID_BACKTEST et issues 
     expect(create).not.toHaveBeenCalled()
 })
 
+test("dates hors bornes : 400 INVALID_BACKTEST sur la création, l'aperçu, le lot et ses nouvelles dates", async () => {
+    const { start, ...batch } = validBody
+    const requests = [
+        ["/api/backtest", { ...validBody, start: "0001-01-01" }],
+        ["/api/backtest/preview", { ...validBody, start: "0001-01-01" }],
+        ["/api/backtest/batch", { ...batch, startDates: ["0001-01-01", start] }],
+        ["/api/backtest/batch/l1/starts", { startDates: ["0001-01-01", start] }],
+    ] as const
+
+    for (const [path, body] of requests) {
+        const response = await app.request(path, { method: "POST", body: JSON.stringify(body) })
+        expect(response.status).toBe(400)
+        const { code, issues } = (await response.json()) as { code: string; issues: { params?: { code: string } }[] }
+        expect(code).toBe("INVALID_BACKTEST")
+        expect(issues.map((issue) => issue.params?.code)).toContain("DATE_TOO_EARLY")
+    }
+    expect(create).not.toHaveBeenCalled()
+})
+
 test("POST /api/backtest valide : 202 et le service reçoit l'utilisateur et les poids en ratios", async () => {
     create.mockResolvedValue({ id: "b1" } as never)
 

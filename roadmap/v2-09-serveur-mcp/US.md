@@ -9,7 +9,9 @@
 | `apps/core-backend` | Services backtest, risque, projection, produits ; better-auth (sessions) ; `express-rate-limit` | Autorisation OAuth du protocole MCP, serveur MCP, audit (V3-07) |
 | `apps/core-backend/prisma` | Tables du domaine | `McpGrant` (autorisation d'un assistant) ; journal d'audit : feature V3-07 |
 | `packages/contracts` | Schémas de réponse des routes | Schémas d'entrée des outils |
-| `apps/web/src/features/settings` | Onglets Profil, Notifications, Apparence, Abonnement (V2-02) | Onglet « Assistants IA » et page de consentement |
+| `apps/web/src/features/settings` | Onglets Profil, Portefeuille (grisé), Notifications, Apparence ; Abonnement (V2-02) à livrer | Onglet « Assistants IA » et page de consentement |
+| `apps/web/src/lib/routes.ts` | `safeRedirect` n'accepte qu'un retour vers `/app` | Retour vers la page de consentement après connexion |
+| `deploy/charts/web` (ingress) | `/api` vers core-backend, le reste vers le web | Adresses `/.well-known/*` du protocole vers core-backend |
 
 ## Hors périmètre
 
@@ -19,7 +21,7 @@
 
 ## Décisions à valider
 
-Voir le tableau D1 à D8 du `README.md`.
+Voir le tableau D1 à D9 du `README.md`.
 
 ---
 
@@ -33,12 +35,12 @@ Voir le tableau D1 à D8 du `README.md`.
 
 Critères d'acceptation :
 - [ ] Paramètres > Assistants IA (`50`) affiche l'adresse du serveur à copier et un guide de connexion ; aucun secret n'est affiché ni copiable.
-- [ ] L'assistant ouvre la page de consentement (`50.1`) : nom de l'assistant, droits demandés (lecture par défaut, écriture seulement si cochée), « Autoriser » ou « Refuser » ; l'utilisateur doit être connecté.
+- [ ] L'assistant ouvre la page de consentement (`50.1`) : nom de l'assistant, droits demandés (lecture par défaut, écriture seulement si cochée), « Autoriser » ou « Refuser » ; l'utilisateur doit être connecté ; s'il ne l'est pas, il se connecte puis revient sur la même demande.
 - [ ] Les autorisations sont stockées hachées ; la liste montre l'assistant, ses droits, sa dernière utilisation et un bouton « Révoquer ».
 - [ ] Révoquer rend l'accès inutilisable immédiatement ; une autorisation révoquée ou expirée reçoit `401`.
-- [ ] L'offre gratuite reçoit `403` `PLAN_LIMIT` et la proposition de passer à Pro.
+- [ ] L'offre gratuite reçoit `403` `PLAN_LIMIT` et la proposition de passer à Pro ; un abonnement terminé coupe l'accès des assistants déjà autorisés.
 
-Tâches : T-02, T-03, T-04, T-08, T-10.
+Tâches : T-02, T-03, T-04, T-08, T-10, T-13, T-14.
 
 ### Lot 2 — Outils
 
@@ -52,7 +54,7 @@ Critères d'acceptation :
 - [ ] Un identifiant d'un autre utilisateur répond comme inexistant.
 - [ ] Un client MCP standard découvre les outils et leurs descriptions.
 
-Tâches : T-01, T-05, T-06, T-11.
+Tâches : T-01, T-05, T-06.
 
 #### US-03 · Lancer un backtest par l'assistant — MUST
 
@@ -63,7 +65,7 @@ Critères d'acceptation :
 - [ ] Les limites du plan (V2-02) s'appliquent ; un même appel rejoué (clé d'idempotence) ne crée qu'un backtest.
 - [ ] Le backtest suit le flux asynchrone habituel et apparaît dans l'application.
 
-Tâches : T-07, T-11.
+Tâches : T-07.
 
 ### Lot 3 — Maîtrise
 

@@ -25,7 +25,7 @@
 
 **Chemin critique** (13 points) : T-01 → T-02 → T-03. T-03 : la barrière surveillée jour par jour doit être testée par la parité knock-out + knock-in avant tout affichage.
 
-**Parallélisable** : T-01, T-05 dès le début ; T-01, T-05 dès le début ; T-07 après T-06.
+**Parallélisable** : T-01, T-05 dès le début ; T-07 après T-06.
 
 ## Graphe des dépendances
 
@@ -55,8 +55,8 @@ flowchart LR
 - **Fichiers** : `packages/utils/src/random.ts` (le PRNG de V1-14 y est déplacé : un import entre apps est interdit), `apps/backtest-engine/engine/options.mc.ts`, tests
 
 Critères d’acceptation :
-- [ ] Trajectoires géométriques browniennes sous la mesure neutre au risque (dérive r − q).
-- [ ] Même seed : mêmes trajectoires (réutilise le PRNG de V1-14 T-01).
+- [x] Trajectoires géométriques browniennes sous la mesure neutre au risque (dérive r − q).
+- [x] Même seed : mêmes trajectoires (réutilise le PRNG de V1-14 T-01).
 
 ### T-02 · Engine : prix Monte Carlo et erreur standard
 
@@ -64,7 +64,7 @@ Critères d’acceptation :
 - **Fichiers** : `apps/backtest-engine/engine/options.mc.ts`
 
 Critères d’acceptation :
-- [ ] Prix = moyenne actualisée des payoffs ; erreur standard renvoyée avec le prix.
+- [x] Prix = moyenne actualisée des payoffs ; erreur standard renvoyée avec le prix.
 
 ### T-03 · Engine : option à barrière (knock-out et knock-in)
 
@@ -72,9 +72,9 @@ Critères d’acceptation :
 - **Fichiers** : `apps/backtest-engine/engine/options.mc.ts`
 
 Critères d’acceptation :
-- [ ] Surveillance quotidienne de la barrière (D2).
-- [ ] Knock-out : payoff nul si la barrière est touchée ; knock-in : l'inverse.
-- [ ] Test : knock-out + knock-in = option vanille.
+- [x] Surveillance quotidienne de la barrière (D2).
+- [x] Knock-out : payoff nul si la barrière est touchée ; knock-in : l'inverse.
+- [x] Test : knock-out + knock-in = option vanille.
 
 ### T-04 · Test de convergence vers Black-Scholes
 
@@ -82,7 +82,7 @@ Critères d’acceptation :
 - **Fichiers** : `apps/backtest-engine/test/options.mc.test.ts`
 
 Critères d’acceptation :
-- [ ] Sur une option européenne, |prix MC − BS| < 3 erreurs standard (D3).
+- [x] Sur une option européenne, |prix MC − BS| < 3 erreurs standard (D3).
 
 ## Lot 2 — Contrat
 
@@ -92,7 +92,7 @@ Critères d’acceptation :
 - **Fichiers** : `packages/contracts/src/pricing.ts`
 
 Critères d’acceptation :
-- [ ] Kind `OPTION_MC` du pipeline `pricing.*` (D5), ajout sans rupture ; migration de l'enum `PricingKind`.
+- [x] Kind `OPTION_MC` du pipeline `pricing.*` (D5), ajout sans rupture ; migration de l'enum `PricingKind`.
 
 ## Lot 3 — Service
 
@@ -102,7 +102,7 @@ Critères d’acceptation :
 - **Fichiers** : `packages/contracts/src/pricing.ts` (bornes), `apps/core-backend/test/pricing.routes.test.ts`
 
 Critères d’acceptation :
-- [ ] Validation zod ; nombre de trajectoires borné à [10 000 ; 1 000 000], 100 000 par défaut (D4) ; seed absente de l'API, fixe et stockée avec le résultat.
+- [x] Validation zod ; nombre de trajectoires borné à [10 000 ; 1 000 000], 100 000 par défaut (D4) ; seed absente de l'API, fixe et stockée avec le résultat.
 
 ## Lot 4 — Écrans
 
@@ -112,4 +112,4 @@ Critères d’acceptation :
 - **Fichiers** : `apps/web/src/features/pricing/`
 
 Critères d’acceptation :
-- [ ] Méthode et erreur standard affichées telles que reçues ; réglage du nombre de trajectoires pour voir la convergence (D4).
+- [x] Méthode et erreur standard affichées telles que reçues ; réglage du nombre de trajectoires pour voir la convergence (D4).

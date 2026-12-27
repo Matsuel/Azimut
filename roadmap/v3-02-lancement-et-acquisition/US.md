@@ -1,16 +1,18 @@
 # V3-02 · Lancement et acquisition — User stories
 
-> Sources : demande du 2026-12-08, le plan du `README.md` de cette feature, `roadmap/v2-10-credits-paiement-usage/` `roadmap/v3-01-cadre-legal-europeen/` (mesure sans cookie). Maquettes dessinées le 2026-12-09 (proposées), section `784:29800` : landing `784:29801` (mobile `784:30061`), démo `785:29837`, résultat partagé `785:30032`, partage `785:30326`, parrainage `785:30960`, nouveautés `785:30228`.
+> Sources : demande du 2026-12-08, le plan du `README.md` de cette feature, `roadmap/v2-10-credits-paiement-usage/`, `roadmap/v3-01-cadre-legal-europeen/` (mesure sans cookie). Maquettes dessinées le 2026-12-09 (proposées), section `784:29800` : landing `784:29801` (mobile `784:30061`), démo `785:29837`, résultat partagé `785:30032`, partage `785:30326`, parrainage `785:30960`, nouveautés `785:30228`.
 
 ## Point de départ
 
 | Couche | Existant | Manque |
 | --- | --- | --- |
 | `apps/web/src/app/(base)/page.tsx` | Page d'accueil minimale | Landing publique, liste d'attente |
+| `apps/core-backend/prisma` | Tables liées à un utilisateur | Table des inscrits à la liste d'attente (sans compte), résultat partagé |
+| `deploy/` | Cluster local en HTTP (V1-24) | Hébergement public, domaine, HTTPS (hors de cette feature, bloquant) |
 | `apps/core-backend` | Routes derrière session, `express-rate-limit` | Lecture publique de la démo et d'un résultat partagé |
 | `apps/web/src/features/backtest` | Résultat d'un backtest | Bouton « Partager », page publique |
 | Mesure d'audience | Aucune | Événements d'entonnoir sans cookie |
-| E-mails | Aucun | Fournisseur d'envoi (opt-in, désinscription) |
+| E-mails | Aucun envoi aujourd'hui (V1-15 n'affiche que des notifications dans l'application) ; socle créé par V2-02 (T-24) | E-mails de démarrage, opt-in, désinscription |
 
 ## Hors périmètre
 
@@ -18,11 +20,11 @@
 
 - Publicité payante : phase 4 du plan, après preuve économique ; pas de développement dédié.
 - Boutique d'applications, application mobile.
-- Programme d'affiliation rémunéré en argent (seuls les crédits récompensent, D5).
+- Programme d'affiliation rémunéré en argent (seuls les crédits récompensent, V3-04).
 
 ## Décisions à valider
 
-Voir le tableau D1 à D6 du `README.md`.
+Voir le tableau du `README.md` (D1 à D4, D6, D7 ; D5 est partie dans V3-04).
 
 ---
 
@@ -36,10 +38,10 @@ Voir le tableau D1 à D6 du `README.md`.
 
 Critères d'acceptation :
 - [ ] La landing présente la promesse, trois fonctionnalités avec capture, les offres (V2-02, V2-10), une FAQ et un appel à l'action ; elle est en FR et EN.
-- [ ] Avant l'ouverture, un formulaire de liste d'attente enregistre l'e-mail avec consentement.
+- [ ] Avant l'ouverture, un formulaire de liste d'attente enregistre l'e-mail avec consentement ; chacun peut en demander le retrait.
 - [ ] La page est rapide, lisible sur mobile et porte des balises de partage (titre, description, image).
 
-Tâches : T-01, T-02, T-10, T-11.
+Tâches : T-01, T-02, T-10, T-11, T-14.
 
 #### US-02 · Essayer sans compte — MUST
 
@@ -50,7 +52,7 @@ Critères d'acceptation :
 - [ ] La route est publique, limitée en débit et ne renvoie aucune donnée d'utilisateur.
 - [ ] Un visiteur ne peut rien modifier.
 
-Tâches : T-03, T-12.
+Tâches : T-03, T-12, T-15.
 
 #### US-03 · Des pages utiles qui se trouvent — SHOULD
 
@@ -60,7 +62,7 @@ Critères d'acceptation :
 - [ ] Un calculateur DCA public et au moins cinq articles pédagogiques, avec balises, plan du site et lien vers la démo.
 - [ ] Chaque page rappelle « simulation, pas un conseil en investissement ».
 
-Tâches : T-07, T-10.
+Tâches : T-07, T-10, T-16.
 
 ### Lot 2 — Se propager
 
@@ -71,7 +73,7 @@ Tâches : T-07, T-10.
 Critères d'acceptation :
 - [ ] « Partager » crée un lien public en lecture seule vers un instantané anonymisé (sans nom ni e-mail) ; le lien se révoque à tout moment.
 - [ ] La page publique montre le résultat, la mention de simulation et un appel à créer son compte.
-- [ ] Un lien révoqué répond comme inexistant.
+- [ ] Un lien révoqué répond comme inexistant, comme un lien dont le backtest ou le compte a été supprimé.
 
 Tâches : T-04, T-05, T-12.
 
@@ -93,7 +95,7 @@ Critères d'acceptation :
 - [ ] Une nouvelle entrée s'ajoute à chaque feature livrée visible par l'utilisateur ; le modèle d'entrée est écrit dans la page de contribution.
 - [ ] La liste d'attente et les inscrits (opt-in, US-06) peuvent être prévenus d'une nouvelle entrée.
 
-Tâches : T-13, T-11.
+Tâches : T-13.
 
 ### Lot 3 — Mesurer
 
@@ -113,7 +115,7 @@ Tâches : T-06, T-12.
 
 | US | Titre | Priorité | Lot | Couches |
 | --- | --- | --- | --- | --- |
-| US-01 | Une landing qui explique et donne envie | MUST | 1 | web |
+| US-01 | Une landing qui explique et donne envie | MUST | 1 | core-backend, web |
 | US-02 | Essayer sans compte | MUST | 1 | core-backend, web |
 | US-03 | Des pages utiles qui se trouvent | SHOULD | 1 | web |
 | US-04 | Partager un résultat | MUST | 2 | core-backend, web |

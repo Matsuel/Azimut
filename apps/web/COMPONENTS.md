@@ -115,6 +115,7 @@ Catalogues par feature (exports publics : écrans, sections, `api.ts`, `hook.ts`
 - [`features/auth`](src/features/auth/COMPONENTS.md)
   - [LoginForm](src/features/auth/COMPONENTS.md#loginform) : formulaire de connexion (email + mot de passe) dans une `FormSection` 
   - [RegisterForm](src/features/auth/COMPONENTS.md#registerform) : formulaire d'inscription (nom + email + mot de passe) dans une `FormSection` 
+  - [ClearUserData](src/features/auth/COMPONENTS.md#clearuserdata) : vide le cache et les toasts à l'arrivée sur connexion / inscription
   - [`features/auth/api.ts`](src/features/auth/COMPONENTS.md#featuresauthapits) : exports `login`, `register`
   - [`features/auth/hook.ts`](src/features/auth/COMPONENTS.md#featuresauthhookts) : exports `useLogin`, `useRegister`
   - [`features/auth/schema.ts`](src/features/auth/COMPONENTS.md#featuresauthschemats) : exports `createLoginSchema(t)` / `LoginValues`, `createRegisterSchema(t)` / `RegisterValues`
@@ -502,13 +503,13 @@ Primitives shadcn (base-ui), voir la doc shadcn. Seule base des briques d'interf
 ### DataTable
 
 - **Import** : `import { DataTable, type Column } from "@/components/data-table/data-table"`.
-- **Rôle** : tableau branché sur une requête TanStack Query (`query`) ou sur des lignes déjà chargées (`rows`) : gère chargement (5 lignes `Skeleton`), erreur (`ErrorState`), vide, clic de ligne et pagination optionnelle. Colonnes déclarées dans `features/<domaine>/column.tsx`. Sans cadre : l'entourer de `TableCard` pour la bordure et le titre.
+- **Rôle** : tableau branché sur une requête TanStack Query (`query`) ou sur des lignes déjà chargées (`rows`) : gère chargement (5 lignes `Skeleton`), erreur (`ErrorState`), vide, lignes navigables et pagination optionnelle. Colonnes déclarées dans `features/<domaine>/column.tsx`. Sans cadre : l'entourer de `TableCard` pour la bordure et le titre.
 - **Props** :
   - `query` (optionnel) : Résultat de hook ; pour filtrer, passer `{ ...query, data }`.
   - `rows` (optionnel) : Lignes déjà en mémoire (ex. `result.trades` d'un détail déjà chargé) : pas d'état chargement / erreur.
   - `columns` : Colonnes.
   - `rowKey` : Clé React de ligne.
-  - `onRowClick` (optionnel) : Rend les lignes cliquables.
+  - `rowHref` (optionnel) : `(row) => string`, page ouverte par la ligne. La première cellule devient un `next/link` (Tab, Entrée, clic du milieu) et le reste de la ligne est cliquable à la souris ; un lien ou un bouton de cellule garde son comportement. La première colonne ne doit contenir aucun élément interactif.
   - `emptyMessage` (optionnel) : Affiché si `data` est vide.
   - `pagination` (optionnel) : Pied de tableau (`TablePagination`) : « 21–40 sur 57 », précédent / numéros (ellipses au-delà de 7 pages) / suivant ; masqué sur une seule page. `page` commence à 1, `count` = total toutes pages confondues ; `data` ne contient que la page affichée (page serveur ou `paginate`).
   `Column<T>` : `{ header: ReactNode; cell: (row: T) => ReactNode; className?: string }` (`className` appliquée à l'en-tête et aux cellules).
@@ -520,13 +521,13 @@ Primitives shadcn (base-ui), voir la doc shadcn. Seule base des briques d'interf
           query={{ ...query, data: query.data?.data }}
           columns={columns}
           rowKey={(b) => b.id}
-          onRowClick={(b) => router.push(routes.backtest(b.id))}
+          rowHref={(b) => routes.backtest(b.id)}
           emptyMessage="Aucun backtest."
           pagination={{ page, pageSize: PAGE_SIZE, count: query.data?.count ?? 0, onPageChange: setPage }}
       />
   </TableCard>
   ```
-- **Source** : `src/components/data-table/data-table.tsx` (`StatusRow`, `DataRows` internes), `src/components/data-table/table-pagination.tsx`.
+- **Source** : `src/components/data-table/data-table.tsx` (`StatusRow` interne), `src/components/data-table/data-table-rows.tsx` (`DataRows`, réservé à `DataTable`), `src/components/data-table/table-pagination.tsx`.
 
 ### TableCard
 

@@ -2,9 +2,9 @@
 
 - **Statut** : Planifiée
 - **Roadmap** : hors « Roadmap annuelle » — demande du 2026-12-09
-- **Période** : dès que la V2-05 et la V1-16 sont livrées ; les blocs s'enrichissent avec les features suivantes
+- **Période** : le lot 1 ne dépend que de features livrées (V1-04, V1-16) et peut démarrer à tout moment ; les blocs s'enrichissent avec les features suivantes
 - **Branche / PR** : `feat/v3-09-dashboard-admin`
-- **Points** : 43 (MUST 30, SHOULD 13) — prévus
+- **Points** : 43 (MUST 27, SHOULD 16) — prévus
 - **Maquettes** : section Figma `816:34085` (proposées, à valider, dessinées le 2026-12-09) : `60 · Administration · Tableau de bord` (`816:34086`), `60.1 · chargement` (`816:34807`), `60.2 · sources non disponibles` (`816:35528`)
 - **Écrans modifiés** : sidebar, groupe Administration : entrée « Tableau de bord » en première position (page d'arrivée d'un administrateur) — dessinée, et ajoutée à la sidebar des écrans admin 56, 57 et 58
 - **Dépend de** : V1-04 (rôle administrateur), V1-16 (état des services). Blocs optionnels selon les features livrées : V2-02 (abonnements), V2-10 (crédits), V3-02 (entonnoir), V3-04 (parrainage), V3-06 (erreurs de logs), V3-07 (journal d'audit), V2-08 (coût de l'IA).
@@ -30,7 +30,7 @@ Un service de core-backend agrège les données du domaine avec Prisma (`count`,
 
 ## Écarts au plan
 
-Aucun (planification).
+Révision du 2026-12-22 : plan comparé au code. T-03 (8 points) découpée : les actifs partent dans T-10, car une session est supprimée à la déconnexion ou à l'expiration et le passé ne se recalcule pas. T-07 (8 points) découpée : T-11 affiche abonnements, crédits et entonnoir, qu'aucune tâche web ne couvrait (US-02). Deux lots : le récap de base, puis les blocs qui attendent d'autres features. L'entonnoir vient de V3-02 (T-06), sans second calcul. Corrigé : les notifications ne sont pas dans la base de core-backend. Total inchangé : 43 points.
 
 ## Bilan
 

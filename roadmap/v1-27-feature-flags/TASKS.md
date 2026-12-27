@@ -24,7 +24,7 @@
 | 2. Administration | T-01, T-07 | 8 |
 | 3. Exploitation | T-08 | 3 |
 
-**Chemin critique** (19 points) : T-02 → T-03 → T-04 → T-05 → T-06 → T-07 → T-08 ; T-01 (maquette) se fait en parallèle et doit être validée avant T-07.
+**Chemin critique** (22 points) : T-02 → T-03 → T-04 → T-05 → T-06 → T-07 → T-08 ; T-01 (maquette) se fait en parallèle et doit être validée avant T-07.
 
 **Parallélisable** : T-01 (Figma) avec T-02 à T-05.
 
@@ -62,7 +62,7 @@ Critères d'acceptation :
 - **Fichiers** : `apps/core-backend/prisma/schema.prisma`, `apps/core-backend/prisma/migrations/`, `apps/core-backend/repositories/feature-flag.repository.ts`, `apps/core-backend/test/feature-flag.repository.test.ts`
 
 Critères d'acceptation :
-- [ ] Modèle `FeatureFlag` (`key` clé primaire, `enabled` `@default(false)`, `createdAt`, `updatedAt`, `updatedById` nullable) ; migration sans donnée à migrer.
+- [ ] Modèle `FeatureFlag` (`key` clé primaire, `enabled` `@default(false)`, `createdAt`, `updatedAt`, `updatedById` nullable, `onDelete: SetNull` : supprimer un administrateur ne supprime pas un flag) ; migration sans donnée à migrer.
 - [ ] Repository : `findAll`, `createMissing(keys)` (ignore les clés existantes), `setEnabled(key, enabled, userId)` ; aucune règle métier.
 - [ ] Test sur la base `trading_test` (`describeWithDb`).
 
@@ -79,11 +79,11 @@ Critères d'acceptation :
 ### T-05 · Routes `/api/flags` et admin, middleware `requireFlag`
 
 - **US** : US-01, US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-04 · **Commits** : —
-- **Fichiers** : `apps/core-backend/routes/feature-flag.routes.ts`, `apps/core-backend/middlewares/require-flag.middleware.ts`, `apps/core-backend/API.md`, `apps/core-backend/test/`
+- **Fichiers** : `apps/core-backend/routes/feature-flag/{index,feature-flag.routes}.ts`, `apps/core-backend/controller/feature-flag.controller.ts`, `apps/core-backend/middleware/require-flag.middleware.ts`, `packages/contracts/src/error.ts`, `apps/web/messages/{fr,en}.json` (`errors.FEATURE_DISABLED`), `apps/core-backend/API.md`, `apps/core-backend/test/`
 
 Critères d'acceptation :
-- [ ] `GET /api/flags` (session), `GET /api/admin/feature-flags` et `PATCH /api/admin/feature-flags/:key` (rôle administrateur) ; entrées dans `API.md`.
-- [ ] `requireFlag(key)` : `404` `FEATURE_DISABLED` si éteint, passe sinon ; code ajouté à `ApiErrorCode`.
+- [ ] `GET /api/flags` (session), `GET /api/admin/feature-flags` et `PATCH /api/admin/feature-flags/:key` (`freshAuthMiddleware` puis `requireAdmin`, comme les autres routes d'administration) ; entrées dans `API.md`.
+- [ ] `requireFlag(key)` : `404` `FEATURE_DISABLED` si éteint, passe sinon ; code ajouté à `API_ERROR_CODES` et `API_ERROR_MESSAGES`, traduit en français et en anglais.
 - [ ] Tests de route (`startApp`) : visiteur `401`, non-administrateur `403`, clé inconnue `404`, bascule `200`.
 
 ### T-06 · Web : api, hook `useFlag`, `FlagGate`
@@ -104,7 +104,7 @@ Critères d'acceptation :
 - **Fichiers** : cadres `62`, `62.1`, `62.2`, `62.3`, `62.4` et `Sidebar · à modifier (V1-27)`
 
 Critères d'acceptation :
-- [ ] Cinq écrans et la copie de sidebar, variables et styles du fichier.
+- [x] Cinq écrans et la copie de sidebar, variables et styles du fichier.
 - [x] Validés par l'utilisateur le 11/12/2026 et notés dans `US.md` avec leur node-id.
 
 ### T-07 · Page d'administration, confirmation, sidebar, textes

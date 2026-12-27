@@ -46,6 +46,9 @@
         "IDS_NOT_DISTINCT": "Pick two different backtests.",
         "START_DATES_NOT_UNIQUE": "Start dates must be different.",
         "START_TOO_CLOSE_TO_END": "A start date must be at least one year before the end.",
+        "DATE_TOO_EARLY": "A date cannot be earlier than 01/01/1900.",
+        "END_TOO_LATE": "The end date cannot be later than tomorrow.",
+        "AMOUNT_TOO_HIGH": "An amount cannot exceed 1,000,000,000.",
         "SYMBOL_NOT_FOUND": "This symbol was not found.",
         "INSUFFICIENT_HISTORY": "The price history these underlyings share is too short to estimate their correlations.",
         "STRUCTURED_TRACKING_LIMIT_REACHED": "Too many products under automatic tracking: turn off tracking on another product."
@@ -201,7 +204,7 @@
             "title": "Data",
             "description": "Manage your account data.",
             "action": "Reset my data",
-            "warning": "Deletes all your backtests, portfolios, pricing calculations and notifications. This cannot be undone.",
+            "warning": "Deletes all your backtests, portfolios, pricing calculations, structured products and notifications. This cannot be undone.",
             "button": "Reset",
             "dialog": {
                 "title": "Reset my data?",
@@ -210,6 +213,7 @@
                     "backtests": "Backtests and their executions",
                     "portfolios": "Portfolios",
                     "pricing": "Pricing calculations",
+                    "structuredProducts": "Structured products and their tracking",
                     "notifications": "Notifications and preferences"
                 },
                 "deleted": "Deleted",
@@ -445,7 +449,10 @@
             "endAfterStart": "Must be after the start date",
             "greaterThanZero": "Must be greater than 0",
             "startCount": "Between {min} and {max} start dates",
-            "startsDistinct": "Start dates must be different"
+            "startsDistinct": "Start dates must be different",
+            "tooEarly": "Not before 01/01/1900",
+            "tooLate": "Tomorrow at the latest",
+            "maxAmount": "At most {max, number}"
         },
         "quick": {
             "name": "Quick test {symbol}",
@@ -705,7 +712,8 @@
             "add": "Add a date",
             "count": "{count} / {max} dates",
             "duplicate": "Rejected: date already used by another start.",
-            "tooClose": "Rejected: less than a year before the common end ({end})."
+            "tooClose": "Rejected: less than a year before the common end ({end}).",
+            "tooEarly": "Rejected: not before 01/01/1900."
         }
     },
     "market": {
@@ -754,7 +762,7 @@
         "shared": {
             "moneyUnit": "Amount shown in euros. Prices are not converted: for an asset listed in dollars, the amount is actually in dollars.",
             "marketMoneyUnit": "Amount shown in dollars. Prices are not converted: for an asset listed in another currency (e.g. in euros on Euronext), the value is actually in its listing currency.",
-            "twr": "The engine chains the portfolio’s performance day after day, measured before the day’s contribution: a monthly contribution is not counted as performance (time-weighted return, TWR)."
+            "twr": "The engine chains the portfolio’s performance day after day into an index, net of fees and excluding contributions: a monthly contribution is not counted as performance, but the fees on the day’s orders reduce it (time-weighted return, TWR)."
         },
         "finalValue": {
             "title": "Final value",
@@ -859,7 +867,7 @@
         "cagr": {
             "title": "CAGR (annualised return)",
             "purpose": "The average return per year, to compare strategies over different durations.",
-            "computation": "{twr} The cumulative performance is then scaled to a 365.25-day calendar year, including for a period shorter than one year (extrapolation).",
+            "computation": "{twr} The index starts at 1 before the first purchase, so entry fees count. The cumulative performance is then scaled to a 365.25-day calendar year, including for a period shorter than one year (extrapolation).",
             "formula": "CAGR = (final index / initial index)^(365.25 / days) − 1",
             "unit": "Annual ratio displayed as a percentage.",
             "readingTip": "+7%: the portfolio grew by 7% a year on average. Over less than a year the figure is extrapolated and can look extreme."
@@ -867,7 +875,7 @@
         "volatility": {
             "title": "Volatility",
             "purpose": "How widely the portfolio swings: the higher it is, the bumpier the ride.",
-            "computation": "{twr} The engine takes the standard deviation of these daily returns (over the whole simulated history), then annualises it by multiplying by √252, the number of trading days in a year.",
+            "computation": "{twr} The engine takes the standard deviation of these daily returns (over the whole simulated history, without the first day’s entry fees), then annualises it by multiplying by √252, the number of trading days in a year.",
             "formula": "volatility = standard deviation(daily returns) × √252",
             "unit": "Annual ratio displayed as a percentage.",
             "readingTip": "15%: over a year, the return typically strays ±15% from its average."
@@ -889,7 +897,7 @@
         "maxDrawdown": {
             "title": "Max drawdown",
             "purpose": "The worst loss along the way: the largest fall of the portfolio from its previous peak. It is the “worst moment” you would have had to sit through without selling.",
-            "computation": "{twr} Each day, the engine compares this index with its highest value so far; the max drawdown is the deepest fall. On the result, the note in the Risk block gives the date of that peak and the panel the date of the trough.",
+            "computation": "{twr} Each day, the engine compares this index with its highest value so far; the max drawdown is the deepest fall. The index starts at 1 before the first purchase: entry fees count as a first fall. On the result, the note in the Risk block gives the date of that peak and the panel the date of the trough.",
             "formula": "drawdown(t) = index(t) / max index(s ≤ t) − 1\nmax drawdown = min drawdown(t)",
             "unit": "Ratio displayed as a percentage, always ≤ 0%. 0% means no fall.",
             "readingTip": "−12.99%: at its worst, the portfolio was worth 12.99% less than its previous best level. The closer to 0, the smoother the ride."
@@ -911,7 +919,7 @@
         "drawdownCurve": {
             "title": "Drawdown curve",
             "purpose": "See, for each day, how far the portfolio is below its previous peak.",
-            "computation": "{twr} Each point is the day’s index divided by its highest value so far, minus 1.",
+            "computation": "{twr} Each point is the day’s index divided by its highest value so far, minus 1. The index starts at 1 before the first purchase: with fees, the curve starts below 0%.",
             "formula": "drawdown(t) = index(t) / max index(s ≤ t) − 1",
             "unit": "Ratio displayed as a percentage, always ≤ 0%.",
             "readingTip": "The curve touches 0% at each new peak; its lowest point is the max drawdown."
@@ -1113,7 +1121,7 @@
         "rollingWindow": {
             "title": "Rolling windows",
             "purpose": "Answers “how much would I have lost entering at the wrong time?”: the return obtained by entering on each trading day and leaving 1, 3 or 5 years later.",
-            "computation": "{twr} For each start day, the return is that of the index between that day and the first trading day one, three or five years later, scaled to one year; starts without a full window are ignored.",
+            "computation": "{twr} For each start day, the return is that of the index between that day and the first trading day one, three or five years later, scaled to one year; starts without a full window are ignored. Fees paid on the start day do not count.",
             "formula": "Annualised return = (index at window end / index at start)^(1 / years) − 1",
             "unit": "Annual ratio displayed as a percentage; negative share = share of windows with a negative return.",
             "readingTip": "Worst −4.1%/yr over 3 years: entering at the worst time would have returned −4.1% a year for 3 years."

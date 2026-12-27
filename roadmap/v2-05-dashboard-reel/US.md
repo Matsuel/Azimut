@@ -1,6 +1,6 @@
 # V2-05 · Dashboard réel — User stories
 
-> Sources : revue « client » du 2026-12-08, `apps/web/src/app/app/page.tsx` (page vide), `GET /api/backtest/stats` (`API.md`), maquettes `05 · Dashboard · à modifier (F31)` et variantes (section `756:26914`, proposées).
+> Sources : revue « client » du 2026-12-08, `apps/web/src/app/app/page.tsx` (page vide), `GET /api/backtest/stats` (`API.md`), maquettes `05 · Dashboard · à modifier (F31)` et variantes (section `756:26914`, validées le 2026-12-09).
 
 ## Point de départ
 
@@ -15,7 +15,7 @@
 
 - Graphique de valeur de portefeuilles (D4), marge cumulée des produits (D5).
 - Personnalisation des cartes, widgets déplaçables : jamais demandé.
-- Portefeuilles réels sur le dashboard : ajoutés par la feature V2-01 une fois livrée.
+- Portefeuilles réels sur le dashboard : absents de la maquette validée. V2-01 est livrée avant cette feature : voir la question ouverte du `README.md`.
 
 ## Décisions à valider
 
@@ -37,8 +37,9 @@ Critères d'acceptation :
 - [ ] Un tableau des produits (type, statut, juste valeur, marge) ; `<Dash />` quand la valeur n'existe pas.
 - [ ] Toutes les valeurs viennent de `GET /api/dashboard` ; le web ne calcule rien.
 - [ ] Les données calculées affichées portent une aide contextuelle (`InfoHint`, entrées `glossary.<clé>` FR et EN).
+- [ ] Chaque montant s'affiche dans la monnaie portée par la donnée (V2-04).
 
-Tâches : T-01, T-02, T-04, T-05, T-06, T-08.
+Tâches : T-01, T-02, T-04, T-05, T-06, T-08, T-10.
 
 #### US-02 · Savoir ce qui demande mon attention — MUST
 
@@ -63,7 +64,7 @@ Critères d'acceptation :
 - [ ] Un bloc « Aller plus loin » mène à Taux, Options et Structuration.
 - [ ] Dès le premier backtest, l'écran rempli remplace les premiers pas, sans recharger à la main.
 
-Tâches : T-07, T-09.
+Tâches : T-07, T-09, T-10.
 
 #### US-04 · Chargement et erreurs partielles — SHOULD
 

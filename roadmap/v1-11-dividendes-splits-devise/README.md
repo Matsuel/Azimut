@@ -23,7 +23,7 @@ Moteur : `chart` avec `events: 'div|split'`, réinvestissement dans `runBacktest
 | --- | --- | --- | --- |
 | D1 | **Dividendes** : Réinvestis au cours de l'ex-date, sans frais | Un réinvestissement est un rachat ; le frais par ordre (D8 de 08) s'applique aux ordres de stratégie, pas aux dividendes. Option « encaissés en cash » reportée. | `US.md` (à valider) |
 | D2 | **Type de cours** : Ajout de `TOTAL_RETURN` à `priceType` | Ajout pur : les résultats `CLOSE_SPLIT_ADJUSTED` restent lisibles, sans recalcul. | `US.md` (à valider) |
-| D3 | **Devise de référence** : EUR ; conversion au cours du jour | Cohérent avec le hors périmètre (comptes mono-devise EUR). Pas de conversion au cours de départ (non demandé). | `US.md` (à valider) |
+| D3 | **Devise de référence** : EUR ; conversion au cours du jour. Amendée le 2026-12-22 (TD-91) : le premier taux connu couvre 7 jours calendaires avant sa date ; plus tôt, cours et dividendes sont écartés et le backtest commence plus tard, comme pour un actif récent | Cohérent avec le hors périmètre (comptes mono-devise EUR). Pas de conversion au cours de départ (non demandé). Un taux inventé effaçait l'effet du change. | `US.md` (à valider) |
 
 ## Écarts au plan
 

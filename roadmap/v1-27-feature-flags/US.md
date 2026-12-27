@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `packages/contracts` | Schémas zod et topics partagés | `feature-flags.ts` : registre `FEATURE_FLAGS`, schémas des réponses (dates ISO 8601) |
 | `apps/core-backend/prisma/schema.prisma` | Base `trading` | Modèle `FeatureFlag` et sa migration |
-| `apps/core-backend` (repository, service, routes) | Rôle administrateur (`hasAdminRole`), routes admin du Monitoring | `feature-flag.repository.ts`, `feature-flag.service.ts`, `feature-flag.routes.ts`, middleware `requireFlag`, entrées dans `API.md` |
+| `apps/core-backend` (repository, service, routes) | Rôle administrateur (`hasAdminRole`), routes admin du Monitoring | `feature-flag.repository.ts`, `feature-flag.service.ts`, `feature-flag.controller.ts`, `routes/feature-flag/`, middleware `requireFlag`, code `FEATURE_DISABLED`, entrées dans `API.md` |
 | `apps/web/src/features/` | `monitoring/` (groupe `(admin)`), `apps/web/src/constants/sidebar.tsx` | `features/flags/` (api, hook, `FlagGate`), page `(admin)/feature-flags`, entrée sidebar, textes fr/en |
 | `docs/adr/` | Décisions d'architecture | ADR « feature flags en base dans core-backend » |
 
@@ -25,7 +25,7 @@
 
 ## Décisions à valider
 
-Aucune : D1 à D7 du `README.md` sont prises.
+Aucune : D1 à D8 du `README.md` sont prises.
 
 ---
 

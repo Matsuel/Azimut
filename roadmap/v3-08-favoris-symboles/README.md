@@ -31,7 +31,7 @@ Core-backend est propriétaire des favoris : modèle `FavoriteSymbol` dans la ba
 
 ## Écarts au plan
 
-Aucun (planification).
+Révision du 2026-12-22 : plan conforme au code, points inchangés (chemin critique : 20 points et non 18). Ajouté à T-02 : la réinitialisation des données garde l'utilisateur, la cascade de D2 ne suffit donc pas à effacer les favoris.
 
 ## Bilan
 

@@ -223,11 +223,11 @@ describe("runBacktest", () => {
                 ],
             });
 
-            // 200 € versés dans les deux cas, 1 % de frais : 198 € investis
+            // 200 € versés dans les deux cas, 1 % de frais : 198 € investis. Indice net de frais : 0,99 puis 0,99 × 198 / 199 = 0,985025
             expect(result.lumpSumComparison!.finalValue).toBe(result.finalValue);
             expect(result.equityCurve).toEqual([
-                { date: "2024-01-02", value: 99, invested: 100, lumpSumValue: 198, drawdown: 0 },
-                { date: "2024-02-01", value: 198, invested: 200, lumpSumValue: 198, drawdown: 0 },
+                { date: "2024-01-02", value: 99, invested: 100, lumpSumValue: 198, drawdown: -0.01 },
+                { date: "2024-02-01", value: 198, invested: 200, lumpSumValue: 198, drawdown: -0.014975 },
             ]);
         });
     });
@@ -460,7 +460,8 @@ describe("runBacktest", () => {
         });
 
         // Valeurs de référence figées : un écart signale un changement de calcul, à justifier puis à mettre à jour ici.
-        // Poids 50/50 exactement représentables : identiques à l'ancienne répartition équipondérée (non-régression T-02)
+        // Poids 50/50 exactement représentables : identiques à l'ancienne répartition équipondérée (non-régression T-02).
+        // Métriques de l'indice TWR (drawdown, CAGR, volatilité, Sharpe, fenêtres) : nettes de frais, voir backtest.twr.test.ts
         test("jeu de référence : métriques figées", () => {
             const { equityCurve, trades, holdings, rollingSummary, ...metrics } = runBacktest(params, referencePrices);
 
@@ -477,14 +478,14 @@ describe("runBacktest", () => {
                 returnBreakdown: { price: 0.020708, dividends: 0, local: 0.020708, fx: null },
                 totalTrades: 48,
                 rebalanceCount: 0,
-                maxDrawdown: -0.295875,
+                maxDrawdown: -0.296804,
                 maxDrawdownDate: "2023-07-07",
                 maxDrawdownPeakDate: "2022-05-06",
                 maxDrawdownRecoveryDate: "2023-10-26",
                 recoveryDays: 538,
-                cagr: -0.00426,
-                volatility: 0.21697,
-                sharpeRatio: -0.019632,
+                cagr: -0.006168,
+                volatility: 0.216967,
+                sharpeRatio: -0.02843,
                 executionRule: "CLOSE_ON_SCHEDULED_DAY",
                 riskFreeRate: 0,
                                 lumpSumComparison: { finalValue: 2363.86, totalReturn: -0.015058, maxDrawdown: -0.302102, dcaAdvantage: 85.84 },
@@ -492,7 +493,7 @@ describe("runBacktest", () => {
             });
             // Deux ans d'historique : seules les fenêtres d'un an existent ; la courbe porte un point par fenêtre
             expect(rollingSummary.map(({ years, count, points }) => [years, count, points.length])).toEqual([[1, 259, 259]]);
-            expect(rollingSummary[0]).toMatchObject({ worst: -0.280841, median: -0.059272, best: 0.097355, negativeShare: 0.722008 });
+            expect(rollingSummary[0]).toMatchObject({ worst: -0.281782, median: -0.059951, best: 0.096517, negativeShare: 0.722008 });
             expect(equityCurve).toHaveLength(520);
             expect(trades).toHaveLength(48);
             expect(holdings).toEqual([
@@ -648,6 +649,47 @@ describe("effet du change (D3)", () => {
 
         // 12,5 titres × 1,1 $ / 1,1 = 12,5 €
         expect(result.dividendTotal).toBe(12.5);
+    });
+
+    describe("premier taux connu bien après le premier cours", () => {
+        // Titre à 50 $ en 2000, 100 $ ensuite ; 1 € = 1,20 $ au premier taux connu (lundi 1er décembre 2003), puis 1,25 $
+        const late = {
+            AAA: [
+                { date: "2000-01-03", close: 50 },
+                { date: "2003-11-21", close: 100 },
+                { date: "2003-11-28", close: 100 },
+                { date: "2003-12-01", close: 100 },
+                { date: "2003-12-31", close: 100 },
+            ],
+        };
+        const lateRates = { "EURUSD=X": [{ date: "2003-12-01", close: 1.2 }, { date: "2003-12-31", close: 1.25 }] };
+        const usdExtras = { currencies: { AAA: "USD" }, fxRates: lateRates };
+
+        test("la simulation part du premier cours convertible, rendement local compris", () => {
+            const result = runBacktest(lumpSum, late, { ...usdExtras, dividends: { AAA: [{ date: "2003-11-21", amount: 5 }] } });
+
+            // Vendredi 28 novembre : à 3 jours du premier taux ; le 21 est à 10 jours, donc écarté
+            expect(result.equityCurve.map((point) => point.date)).toEqual(["2003-11-28", "2003-12-01", "2003-12-31"]);
+            expect(result.trades[0]!.date).toBe("2003-11-28");
+            // Cours plat en dollars : 1,20 / 1,25 − 1 = −4 % en euros, tout vient du change
+            expect(result.totalReturn).toBe(-0.04);
+            expect(result.returnBreakdown).toEqual({ price: 0, dividends: 0, local: 0, fx: -0.04 });
+            expect(result.dividendTotal).toBe(0);
+        });
+
+        test("un benchmark en devise retarde de même une stratégie en euros", () => {
+            const euros = { EUR1: late.AAA.map(({ date }) => ({ date, close: 10 })) };
+            const result = runBacktest({ ...lumpSum, allocations: [{ symbol: "EUR1", weight: 1 }], benchmarkSymbol: "AAA" }, { ...euros, ...late }, usdExtras);
+
+            expect(result.equityCurve[0]).toEqual({ date: "2003-11-28", value: 1000, invested: 1000, drawdown: 0, benchmarkValue: 1000 });
+            expect(result.benchmark!.totalReturn).toBe(-0.04);
+        });
+
+        test("toute la période sans taux : même erreur qu'un symbole sans cours", () => {
+            const before = { AAA: late.AAA.slice(0, 2) };
+
+            expect(() => runBacktest(lumpSum, before, usdExtras)).toThrow(expect.objectContaining({ code: "NO_MARKET_DATA", message: "No market data for AAA" }));
+        });
     });
 
     test("taux manquant : NO_MARKET_DATA sur la paire", () => {
