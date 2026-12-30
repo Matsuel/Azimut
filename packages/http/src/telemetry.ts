@@ -4,6 +4,7 @@ import { resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
 import type { NextFunction, Request, Response } from "express";
+import { httpRequests } from "./metrics";
 
 /**
  * Initialise l'export des traces en OTLP/HTTP. `endpoint` est la base du collecteur (`http://localhost:4318`) :
@@ -21,10 +22,10 @@ export function startTelemetry(serviceName: string, endpoint: string | undefined
 }
 
 /**
- * Span serveur par requête, posé à la main : sous Bun, l'instrumentation automatique d'Express ne prend pas.
- * À monter après `registerProbes` (les sondes ne sont pas tracées). L'URL n'est pas enregistrée : elle peut porter un jeton.
+ * Span serveur et compteur `http_requests_total` par requête, posés à la main : sous Bun, l'instrumentation automatique
+ * d'Express ne prend pas. À monter après `registerProbes` (sondes et `/metrics` ni tracés ni comptés). L'URL n'est pas enregistrée : elle peut porter un jeton.
  */
-export function traceRequests(req: Request, res: Response, next: NextFunction): void {
+export function observeRequests(req: Request, res: Response, next: NextFunction): void {
     const parent = propagation.extract(context.active(), req.headers);
     const span = trace
         .getTracer("@azimut/http")
@@ -40,6 +41,7 @@ export function traceRequests(req: Request, res: Response, next: NextFunction): 
         span.setAttribute("http.response.status_code", res.statusCode);
         if (res.statusCode >= 500) span.setStatus({ code: SpanStatusCode.ERROR });
         span.end();
+        httpRequests.inc({ method: req.method, route: req.route ? String(req.route.path) : "unmatched", status: res.statusCode });
     });
 
     context.with(trace.setSpan(parent, span), next);

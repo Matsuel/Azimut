@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { errorMiddleware, registerProbes, startTelemetry, traceRequests } from "@azimut/http";
+import { errorMiddleware, registerProbes, startTelemetry, observeRequests } from "@azimut/http";
 import { authRateLimit, backtestCreateRateLimit, pricingCreateRateLimit } from './middleware/rate-limit.middleware';
 import { dbHealthCheck } from './utils/db';
 import { CORE_BACKEND_CHECKS } from './utils/probes';
@@ -45,7 +45,7 @@ app.set('trust proxy', env.TRUST_PROXY);
 
 // Sondes Kubernetes, avant helmet et les limiteurs
 registerProbes(app, CORE_BACKEND_CHECKS);
-app.use(traceRequests);
+app.use(observeRequests);
 
 app.use(helmet());
 

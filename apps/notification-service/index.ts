@@ -1,5 +1,5 @@
 import express from "express";
-import { errorMiddleware, kafkaCheck, registerProbes, startTelemetry, traceRequests } from "@azimut/http";
+import { errorMiddleware, kafkaCheck, registerProbes, startTelemetry, observeRequests } from "@azimut/http";
 import { KafkaClient, KafkaConsumer } from "@azimut/kafka";
 import { ACCOUNT_TOPICS, NOTIFICATION_TOPICS } from "@azimut/contracts";
 import { Logger, onShutdown } from "@azimut/utils";
@@ -35,7 +35,7 @@ registerProbes(app, [
     { name: "database", check: isDbConnected },
     kafkaCheck([consumer, accountConsumer]),
 ]);
-app.use(traceRequests);
+app.use(observeRequests);
 
 app.use(express.json());
 

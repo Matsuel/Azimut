@@ -25,6 +25,7 @@ OpenTelemetry dans les cinq services backend (exécutés par Bun), initialisé u
 | D2 | **Métriques** : Prometheus, pas d'outil propriétaire | Standard du déploiement Kubernetes (V1-24). | Validée le 2026-12-30 |
 | D3 | **Corrélation** : `traceId` dans les logs et les traces, `executionId` en attribut | Relie une simulation à ses logs sans changer le format des événements Kafka. | Validée le 2026-12-30 |
 | D4 | **Stockage des traces** : Tempo | Les deux sont cités par le README racine ; Grafana lit Tempo sans second écran. | Validée le 2026-12-30 |
+| D5 | **Lag** : `kafka-exporter`, la même image en local et sur le cluster | Une seule source, sans code dans les services. | 2026-12-30 (T-05) |
 
 ## Écarts au plan
 

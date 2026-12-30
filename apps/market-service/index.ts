@@ -1,5 +1,5 @@
 import express from 'express';
-import { errorMiddleware, registerProbes, startTelemetry, traceRequests } from "@azimut/http";
+import { errorMiddleware, registerProbes, startTelemetry, observeRequests } from "@azimut/http";
 import internalAuthMiddleware from './middleware/internal-auth.middleware';
 import marketRouter from './routes/market';
 import { Logger, onShutdown } from '@azimut/utils';
@@ -15,7 +15,7 @@ const app = express();
 // Sondes sans clé interne (lues par core-backend et Kubernetes) : la readiness dépend du seul fournisseur Yahoo (D3)
 const marketService = new MarketService();
 registerProbes(app, [{ name: 'provider', check: () => marketService.isProviderReachable() }]);
-app.use(traceRequests);
+app.use(observeRequests);
 
 app.use(express.json());
 

@@ -1,6 +1,15 @@
 import { context, propagation, SpanKind, SpanStatusCode, trace, type TextMapGetter } from "@opentelemetry/api";
 import { EXECUTION_ID_KEY } from "@azimut/utils";
 import type { EachMessagePayload, IHeaders } from "kafkajs";
+import { Histogram } from "prom-client";
+
+// Pour `backtest.requested`, c'est la durée d'une simulation ; un handler qui lève compte en `error`
+const messageDuration = new Histogram({
+    name: "kafka_message_duration_seconds",
+    help: "Durée de traitement d'un message Kafka",
+    labelNames: ["topic", "outcome"],
+    buckets: [0.05, 0.25, 1, 5, 15, 60, 300],
+});
 
 // kafkajs rend les en-têtes en Buffer
 const headerGetter: TextMapGetter<IHeaders> = {
@@ -22,13 +31,18 @@ export async function traceMessage({ topic, message }: EachMessagePayload, value
         .startSpan(`${topic} process`, { kind: SpanKind.CONSUMER, attributes: { ...(executionId && { executionId }) } }, parent);
     const active = trace.setSpan(parent, span);
 
+    const stop = messageDuration.startTimer({ topic });
+    let outcome = "ok";
+
     try {
         // `executionId` suit aussi dans les logs du handler
         await context.with(executionId ? active.setValue(EXECUTION_ID_KEY, executionId) : active, handle);
     } catch (error) {
+        outcome = "error";
         span.setStatus({ code: SpanStatusCode.ERROR });
         throw error;
     } finally {
         span.end();
+        stop({ outcome });
     }
 }

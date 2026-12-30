@@ -1,6 +1,6 @@
 export * from "./errors";
 export { errorMiddleware } from "./error.middleware";
-export { startTelemetry, traceRequests } from "./telemetry";
+export { observeRequests, startTelemetry } from "./telemetry";
 export { registerRoutes, type RouteDescriptor } from "./route";
 export {
     kafkaCheck,

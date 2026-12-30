@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import type { Router } from "express";
 import type { DependencyStatus, LivenessResponse, ProbeChecks, ReadinessResponse } from "@azimut/contracts";
 import { Logger } from "@azimut/utils";
+import { readMetrics } from "./metrics";
 
 const logger = Logger.here();
 
@@ -67,10 +68,14 @@ export async function runReadiness(checks: ProbeCheck[]): Promise<ReadinessResul
     return { httpStatus: ready ? 200 : 503, body: { status: ready ? "ok" : "unavailable", checks: result } };
 }
 
-/** Enregistre `GET /liveness` (toujours 200, aucun contrôle) et `GET /readiness` sur une app ou un routeur Express. */
+/** Enregistre `GET /liveness` (toujours 200, aucun contrôle), `GET /metrics` (Prometheus) et `GET /readiness` sur une app ou un routeur Express. */
 export function registerProbes(app: Pick<Router, "get">, checks: ProbeCheck[]): void {
     app.get("/liveness", (_req, res) => {
         res.json(LIVENESS);
+    });
+    app.get("/metrics", async (_req, res) => {
+        const { contentType, body } = await readMetrics();
+        res.type(contentType).send(body);
     });
     app.get("/readiness", async (_req, res) => {
         const { httpStatus, body } = await runReadiness(checks);
@@ -79,7 +84,7 @@ export function registerProbes(app: Pick<Router, "get">, checks: ProbeCheck[]): 
 }
 
 /**
- * Serveur `node:http` minimal des workers Kafka sans Express (D5) : `GET /liveness` et `GET /readiness`, 404 sinon.
+ * Serveur `node:http` minimal des workers Kafka sans Express (D5) : `GET /liveness`, `GET /readiness` et `GET /metrics`, 404 sinon.
  * Résout une fois en écoute (port 0 = port libre) ; l'appelant enregistre `close` avec `onShutdown`.
  */
 export async function startProbeServer(port: number, checks: ProbeCheck[]): Promise<{ port: number; close: () => Promise<void> }> {
@@ -93,6 +98,11 @@ export async function startProbeServer(port: number, checks: ProbeCheck[]): Prom
         if (req.method === "GET" && path === "/readiness") {
             const { httpStatus, body } = await runReadiness(checks);
             return send(httpStatus, body);
+        }
+        if (req.method === "GET" && path === "/metrics") {
+            const { contentType, body } = await readMetrics();
+            res.writeHead(200, { "content-type": contentType });
+            return res.end(body);
         }
         send(404, { error: "Not found" });
     });

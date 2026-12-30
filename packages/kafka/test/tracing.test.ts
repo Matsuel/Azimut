@@ -3,6 +3,7 @@ import { SpanStatusCode, trace } from "@opentelemetry/api"
 import { InMemorySpanExporter, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import type { Consumer, EachMessagePayload, Producer } from "kafkajs"
+import { register } from "prom-client"
 
 process.env.KAFKA_BROKERS = "broker-a:9092, broker-b:9092"
 process.env.KAFKA_CLIENT_ID = "kafka-test"
@@ -67,4 +68,5 @@ test("un handler qui lève marque le span en erreur et l'exception repart", asyn
         }),
     ).rejects.toThrow("base indisponible")
     expect(exporter.getFinishedSpans()[0]?.status.code).toBe(SpanStatusCode.ERROR)
+    expect(await register.metrics()).toContain('kafka_message_duration_seconds_count{topic="backtest.requested",outcome="error"}')
 })

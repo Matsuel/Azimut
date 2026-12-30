@@ -4,7 +4,7 @@ import type { Server } from "node:http";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
 import { InMemorySpanExporter, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
-import { registerProbes, startTelemetry, traceRequests } from "../src";
+import { registerProbes, startProbeServer, startTelemetry, observeRequests } from "../src";
 
 const exporter = new InMemorySpanExporter();
 const provider = new NodeTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] });
@@ -16,7 +16,7 @@ beforeAll(async () => {
     provider.register();
     const app = express();
     registerProbes(app, []);
-    app.use(traceRequests);
+    app.use(observeRequests);
     app.use(express.json());
     app.post("/items/:id", async (_req, res) => {
         await Bun.sleep(1);
@@ -67,4 +67,20 @@ test("les sondes ne produisent aucun span", async () => {
 
 test("sans adresse de collecteur, startTelemetry ne fait rien et l'arrêt se résout", async () => {
     await startTelemetry("test", undefined)();
+});
+
+test("GET /metrics compte les requêtes par route, sans les sondes", async () => {
+    await fetch(`${url}/boom`);
+    await fetch(`${url}/liveness`);
+    const body = await (await fetch(`${url}/metrics`)).text();
+    expect(body).toContain('http_requests_total{method="GET",route="/boom",status="500"}');
+    expect(body).not.toContain('route="/liveness"');
+});
+
+test("le serveur de sondes des workers sert aussi /metrics", async () => {
+    const probes = await startProbeServer(0, []);
+    const response = await fetch(`http://localhost:${probes.port}/metrics`);
+    expect(response.headers.get("content-type")).toStartWith("text/plain");
+    expect(await response.text()).toContain("# TYPE http_requests_total counter");
+    await probes.close();
 });

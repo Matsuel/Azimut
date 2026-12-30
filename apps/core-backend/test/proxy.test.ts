@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test"
 import express from "express"
 import type { Server } from "node:http"
 import { INTERNAL_KEY_HEADER } from "@azimut/contracts"
-import { errorMiddleware, traceRequests } from "@azimut/http"
+import { errorMiddleware, observeRequests } from "@azimut/http"
 import { trace } from "@opentelemetry/api"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { env } from "../env"
@@ -70,7 +70,7 @@ test("le service relayé reçoit la trace de la requête en cours", async () => 
     const provider = new NodeTracerProvider()
     provider.register()
     const app = express()
-    app.use(traceRequests, proxyTo(`http://localhost:${upstreamPort}`), errorMiddleware)
+    app.use(observeRequests, proxyTo(`http://localhost:${upstreamPort}`), errorMiddleware)
     const traced = await listen(app)
     const traceId = "0af7651916cd43dd8448eb211c80319c"
 
