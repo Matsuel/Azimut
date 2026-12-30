@@ -1,4 +1,5 @@
 import { context, propagation, SpanKind, SpanStatusCode, trace, type TextMapGetter } from "@opentelemetry/api";
+import { EXECUTION_ID_KEY } from "@azimut/utils";
 import type { EachMessagePayload, IHeaders } from "kafkajs";
 
 // kafkajs rend les en-têtes en Buffer
@@ -14,13 +15,16 @@ const headerGetter: TextMapGetter<IHeaders> = {
  */
 export async function traceMessage({ topic, message }: EachMessagePayload, value: unknown, handle: () => Promise<void>): Promise<void> {
     const parent = propagation.extract(context.active(), message.headers ?? {}, headerGetter);
-    const executionId = (value as { payload?: { executionId?: unknown } } | null)?.payload?.executionId;
+    const id = (value as { payload?: { executionId?: unknown } } | null)?.payload?.executionId;
+    const executionId = typeof id === "string" ? id : undefined;
     const span = trace
         .getTracer("@azimut/kafka")
-        .startSpan(`${topic} process`, { kind: SpanKind.CONSUMER, attributes: typeof executionId === "string" ? { executionId } : {} }, parent);
+        .startSpan(`${topic} process`, { kind: SpanKind.CONSUMER, attributes: { ...(executionId && { executionId }) } }, parent);
+    const active = trace.setSpan(parent, span);
 
     try {
-        await context.with(trace.setSpan(parent, span), handle);
+        // `executionId` suit aussi dans les logs du handler
+        await context.with(executionId ? active.setValue(EXECUTION_ID_KEY, executionId) : active, handle);
     } catch (error) {
         span.setStatus({ code: SpanStatusCode.ERROR });
         throw error;

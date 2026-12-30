@@ -1,3 +1,4 @@
+import { context, createContextKey, isSpanContextValid, trace } from "@opentelemetry/api";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +10,19 @@ const levelOrder: Record<Level, number> = {
     warn: 2,
     error: 3,
 };
+
+/** Clé du contexte OpenTelemetry portant l'`executionId` en cours de traitement, écrit dans chaque ligne de log. */
+export const EXECUTION_ID_KEY = createContextKey("azimut.executionId");
+
+/** Identifiants de la trace en cours, vides hors d'un span. */
+function traceFields(): { traceId?: string; executionId?: string } {
+    const span = trace.getActiveSpan()?.spanContext();
+    const executionId = context.active().getValue(EXECUTION_ID_KEY) as string | undefined;
+    return {
+        ...(span && isSpanContextValid(span) && { traceId: span.traceId }),
+        ...(executionId && { executionId }),
+    };
+}
 
 function nowISO() {
     return new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
@@ -85,12 +99,17 @@ export class Logger {
 
         if (!this.shouldLog(level)) return;
 
-        const ts = `[${nowISO()}]`;
-        const lvl = level.toUpperCase();
         const msg = parts.map(stringifyArg).join(" ");
-        const line = `${ts} ${lvl} ${this.name} ${msg}`;
+        const ids = traceFields();
 
-        console.log(line);
+        // Une ligne JSON en production (lue par un collecteur de logs), texte lisible ailleurs
+        if (process.env.NODE_ENV === "production") {
+            console.log(JSON.stringify({ time: new Date().toISOString(), level, name: this.name, message: msg, ...ids }));
+            return;
+        }
+
+        const suffix = Object.entries(ids).map(([key, value]) => ` ${key}=${value}`).join("");
+        console.log(`[${nowISO()}] ${level.toUpperCase()} ${this.name} ${msg}${suffix}`);
     }
 
     debug(...args: unknown[]) {
