@@ -13,7 +13,7 @@
 | T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | `22f2ca9` |
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | `5523d6d` |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | `afd2877` |
-| T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | — |
+| T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | `1ba55f6` |
 | T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | — |
 
 **Total** : 37 points — MUST 34, SHOULD 3.
@@ -133,7 +133,7 @@ Critères d’acceptation :
 
 ### T-08 · Règles d'alerte et un runbook par alerte
 
-- **US** : US-03 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-07 · **Commits** : —
+- **US** : US-03 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-07 · **Commits** : `1ba55f6`
 - **Fichiers** : `deploy/alerts/`, `deploy/runbooks/`
 
 Critères d’acceptation :
