@@ -9,7 +9,7 @@
 | T-01 | Logger structuré avec identifiant de trace | US-01 | packages/utils | MUST | 3 | T-02 | — |
 | T-02 | Socle OpenTelemetry partagé et traces HTTP | US-01 | packages/http, core-backend, market-service, notification-service | MUST | 5 | — | `759c266` |
 | T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | `eb4c912` |
-| T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | — |
+| T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | `1f54359` |
 | T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | — |
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | — |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | — |
@@ -92,13 +92,13 @@ Critères d’acceptation :
 
 ### T-04 · Spans des consommateurs et des appels entre services
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-03 · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-03 · **Commits** : `1f54359`
 - **Fichiers** : `apps/{backtest-engine,risk-engine,core-backend,notification-service}/consumers/`, `packages/market-client/src/`, proxy de core-backend
 
 Critères d’acceptation :
-- [ ] Le traitement d'un `backtest.requested` apparaît dans la même trace que la requête HTTP, puis `backtest.completed`, `risk.completed`, `projection.completed` et `notification.requested`.
-- [ ] Les appels HTTP à market-service (moteurs par `MarketClient`, web par le proxy de core-backend) transmettent le contexte de trace.
-- [ ] Le span porte `executionId` en attribut (D3) ; un échec du handler marque le span en erreur.
+- [x] Le traitement d'un `backtest.requested` apparaît dans la même trace que la requête HTTP, puis `backtest.completed`, `risk.completed`, `projection.completed` et `notification.requested`.
+- [x] Les appels HTTP à market-service (moteurs par `MarketClient`, web par le proxy de core-backend) transmettent le contexte de trace.
+- [x] Le span porte `executionId` en attribut (D3) ; un échec du handler marque le span en erreur.
 
 ## Lot 3 — Métriques
 
