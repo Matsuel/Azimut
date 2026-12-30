@@ -7,7 +7,7 @@
 | Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-01 | Logger structuré avec identifiant de trace | US-01 | packages/utils | MUST | 3 | T-02 | — |
-| T-02 | Socle OpenTelemetry partagé et traces HTTP | US-01 | packages/http, core-backend, market-service, notification-service | MUST | 5 | — | — |
+| T-02 | Socle OpenTelemetry partagé et traces HTTP | US-01 | packages/http, core-backend, market-service, notification-service | MUST | 5 | — | `759c266` |
 | T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | — |
 | T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | — |
 | T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | — |
@@ -70,15 +70,15 @@ Critères d’acceptation :
 
 ### T-02 · Socle OpenTelemetry partagé et traces HTTP
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : — · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : — · **Commits** : `759c266`
 - **Fichiers** : `packages/http/src/telemetry.ts` (les cinq services backend en dépendent déjà), `apps/*/env.ts`, `apps/*/index.ts`, `apps/*/.env.example`
 
 Critères d’acceptation :
-- [ ] À vérifier en premier : un span créé sous Bun arrive au collecteur. L'instrumentation automatique du SDK s'appuie sur le chargement de modules de Node ; si elle ne prend pas sous Bun, les spans sont posés à la main dans `packages/http` et `packages/kafka`.
-- [ ] Une seule initialisation, partagée : aucun service ne recopie la configuration du SDK.
-- [ ] Chaque requête HTTP des trois services Express produit un span (routes de sonde exclues) ; export OTLP vers un collecteur.
-- [ ] Adresse du collecteur lue dans `env.ts`, facultative : absente, rien n'est exporté et le service démarre (tests, E2E, poste sans collecteur). Collecteur injoignable : le service continue.
-- [ ] Les spans en attente sont envoyés à l'arrêt (`onShutdown`).
+- [x] À vérifier en premier : un span créé sous Bun arrive au collecteur. L'instrumentation automatique du SDK s'appuie sur le chargement de modules de Node ; si elle ne prend pas sous Bun, les spans sont posés à la main dans `packages/http` et `packages/kafka`. Résultat (2026-12-30) : sous Bun 1.4.2, l'instrumentation automatique crée le span HTTP mais aucun span Express (pas de nom de route) ; spans posés à la main.
+- [x] Une seule initialisation, partagée : aucun service ne recopie la configuration du SDK.
+- [x] Chaque requête HTTP des trois services Express produit un span (routes de sonde exclues) ; export OTLP vers un collecteur.
+- [x] Adresse du collecteur lue dans `env.ts`, facultative : absente, rien n'est exporté et le service démarre (tests, E2E, poste sans collecteur). Collecteur injoignable : le service continue.
+- [x] Les spans en attente sont envoyés à l'arrêt (`onShutdown`).
 
 ### T-03 · Propagation de la trace dans Kafka
 
