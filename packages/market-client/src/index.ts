@@ -1,3 +1,4 @@
+import { context, propagation } from "@opentelemetry/api";
 import {
     dailyClosesSchema,
     dividendsSchema,
@@ -49,9 +50,12 @@ async function readMarket({ baseUrl, apiKey }: MarketServiceConfig, path: string
  * (`INVALID_QUERY`, `INTERNAL_ERROR`…) figure dans le message.
  */
 async function fetchMarket(url: URL, apiKey: string): Promise<unknown> {
+    const headers: Record<string, string> = { [INTERNAL_KEY_HEADER]: apiKey };
+    // Rattache la requête reçue par market-service à la trace en cours
+    propagation.inject(context.active(), headers);
     const call = () =>
         fetch(url, {
-            headers: { [INTERNAL_KEY_HEADER]: apiKey },
+            headers,
             signal: AbortSignal.timeout(MARKET_SERVICE_TIMEOUT_MS),
         });
     const first = await call().catch(() => null);

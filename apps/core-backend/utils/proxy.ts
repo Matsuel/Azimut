@@ -1,4 +1,5 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { context, propagation } from "@opentelemetry/api";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { Logger } from "@azimut/utils";
 import { INTERNAL_KEY_HEADER } from "@azimut/contracts";
@@ -27,6 +28,11 @@ const proxyTo = (target: string, { stream = false }: { stream?: boolean } = {}):
                 // Preuve d'origine : market-service refuse tout appel qui ne la porte pas
                 proxyReq.setHeader(INTERNAL_KEY_HEADER, env.INTERNAL_API_KEY);
                 if (req.userId) proxyReq.setHeader("x-user-id", req.userId);
+
+                // Le service relayé poursuit la trace de la requête en cours, pas celle annoncée par le client
+                const trace: Record<string, string> = {};
+                propagation.inject(context.active(), trace);
+                for (const [name, value] of Object.entries(trace)) proxyReq.setHeader(name, value);
 
                 logger.info(`Proxying ${req.method} ${req.originalUrl} to ${target}`, { userId: req.userId });
             },
