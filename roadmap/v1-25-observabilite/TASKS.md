@@ -14,7 +14,7 @@
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | `5523d6d` |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | `afd2877` |
 | T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | `1ba55f6` |
-| T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | — |
+| T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | `7e76cbf` |
 
 **Total** : 37 points — MUST 34, SHOULD 3.
 
@@ -142,10 +142,10 @@ Critères d’acceptation :
 
 ### T-09 · La même chaîne sur le cluster (chart, Argo CD, variables)
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-07 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-07 · **Commits** : `7e76cbf`
 - **Fichiers** : `deploy/charts/observability/`, `deploy/argocd/root/`, `deploy/envs/dev/`, ConfigMap des cinq charts de service, `deploy/README.md`
 
 Critères d’acceptation :
-- [ ] Collecteur, Prometheus, stockage des traces et Grafana installés par Argo CD, versions épinglées ; mot de passe Grafana hors Git (`create-secrets.sh`).
-- [ ] Les métriques et les traces des cinq services arrivent dans Grafana sur kind ; `helm lint` et `helm template` passent en CI.
-- [ ] Le relevé qui manque à V1-24 est gardé dans `deploy/README.md` : pods prêts, Argo CD `Synced` et `Healthy`, mémoire Docker réellement nécessaire (6 Go annoncés sans l'observabilité).
+- [x] Collecteur, Prometheus, stockage des traces et Grafana installés par Argo CD, versions épinglées ; mot de passe Grafana hors Git (`create-secrets.sh`).
+- [x] Les métriques et les traces des cinq services arrivent dans Grafana sur kind ; `helm lint` et `helm template` passent en CI.
+- [x] Le relevé qui manque à V1-24 est gardé dans `deploy/README.md` : pods prêts, Argo CD `Synced` et `Healthy`, mémoire Docker réellement nécessaire (6 Go annoncés sans l'observabilité).
