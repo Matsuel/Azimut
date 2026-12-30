@@ -6,7 +6,7 @@
 
 | Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Logger structuré avec identifiant de trace | US-01 | packages/utils | MUST | 3 | T-02 | — |
+| T-01 | Logger structuré avec identifiant de trace | US-01 | packages/utils | MUST | 3 | T-02 | `04c52ab` |
 | T-02 | Socle OpenTelemetry partagé et traces HTTP | US-01 | packages/http, core-backend, market-service, notification-service | MUST | 5 | — | `759c266` |
 | T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | `eb4c912` |
 | T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | `1f54359` |
@@ -58,13 +58,13 @@ flowchart LR
 
 ### T-01 · Logger structuré avec identifiant de trace
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : `04c52ab`
 - **Fichiers** : `packages/utils/src/logger.ts`, `packages/utils/test/`
 
 Critères d’acceptation :
-- [ ] Chaque ligne de log écrite dans un span porte son `traceId` et, si présent, `executionId` ; `Logger.here()` ne change pas pour ses appelants.
-- [ ] Format JSON en production, lisible en développement.
-- [ ] Hors périmètre : masquage des secrets, `LOG_FORMAT` et `requestId` sont dans V3-06 (T-01, T-02). Si V3-06 est livrée avant, cette tâche n'ajoute que `traceId`.
+- [x] Chaque ligne de log écrite dans un span porte son `traceId` et, si présent, `executionId` ; `Logger.here()` ne change pas pour ses appelants.
+- [x] Format JSON en production, lisible en développement.
+- [x] Hors périmètre : masquage des secrets, `LOG_FORMAT` et `requestId` sont dans V3-06 (T-01, T-02). Si V3-06 est livrée avant, cette tâche n'ajoute que `traceId`.
 
 ## Lot 2 — Traces
 
