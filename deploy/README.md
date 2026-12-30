@@ -34,7 +34,7 @@ Ce dossier déploie toute la stack Azimut (six services, Kafka, deux bases Postg
 | `helm` | Génère les fichiers Kubernetes à partir des charts de `charts/` | `brew install helm` |
 | `openssl` | Fabrique les mots de passe aléatoires (déjà présent sur macOS) | — |
 
-Vérifie : `docker info`, `kind version`, `kubectl version --client`, `helm version`. Compte environ **6 Go de mémoire** alloués à Docker (Réglages → Resources) : la stack complète lance Kafka, deux bases et six services.
+Vérifie : `docker info`, `kind version`, `kubectl version --client`, `helm version`. Compte **8 Go de mémoire** alloués à Docker (Réglages → Resources) : la stack complète lance Kafka, deux bases, six services et l'observabilité (voir « Relevé »).
 
 ## Créer et détruire le cluster
 
@@ -88,13 +88,22 @@ kubectl -n azimut-dev port-forward svc/grafana 3002:3000                        
 
 Aucun ingress : ni Grafana ni les `/metrics` des services ne sont exposés hors du cluster. Métriques et traces sont perdues au redémarrage de leur pod. Une alerte se lit dans Grafana (Alerting), sa page est dans `deploy/runbooks/`.
 
+## Relevé
+
+Stack complète avec l'observabilité, relevée le 2026-12-30 sur un Mac Apple Silicon (Docker : 7,75 Gio, 10 processeurs), commit `cee1d11` :
+
+- Argo CD : 13 applications `Synced` et `Healthy`. `ingress-nginx` garde une dernière opération en `Failed`, car son image est arrivée après le délai ; sans effet, le contrôleur tourne.
+- Pods de `azimut-dev` : tous prêts, les deux Jobs de migration terminés.
+- Mémoire du nœud : 5,5 Gio en fonctionnement, pic à 6,8 Gio pendant l'installation (cache disque compris).
+- Durée : environ 40 minutes, presque toutes passées à télécharger les images (environ 600 Kio/s ce jour-là). Pendant ce temps, les deux moteurs et `kafka-exporter` redémarrent en boucle : ils attendent Kafka.
+
 ## En cas de problème
 
 | Symptôme | Cause probable | Que faire |
 | --- | --- | --- |
 | Pod en `CreateContainerConfigError` | Secret `azimut-secrets` absent | `deploy/scripts/create-secrets.sh <env>` |
 | Pod en `ImagePullBackOff` | Tag d'image inexistant, ou image web non chargée | Vérifier le tag dans `envs/` ; relancer `build-web.sh <env>` |
-| Pod en `Pending` | Mémoire de Docker insuffisante | Augmenter la mémoire de Docker Desktop (6 Go) |
+| Pod en `Pending` | Mémoire de Docker insuffisante | Augmenter la mémoire de Docker Desktop (8 Go) |
 | Application Argo CD `OutOfSync` / `Degraded` | Voir le détail dans l'interface Argo CD | `kubectl -n argocd describe application <nom>` |
 | Service qui redémarre en boucle | Base ou Kafka pas encore prêts | Attendre ; sinon `kubectl -n azimut-dev logs deploy/<service>` |
 | `http://dev.azimut.localtest.me` ne répond pas | Ingress pas prêt, ou port 80 déjà pris sur le Mac | `kubectl -n ingress-nginx get pods` ; libérer le port 80 |

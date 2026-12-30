@@ -47,7 +47,7 @@ Révision du 2026-12-22 : feature clôturée. La PR #30 est fusionnée depuis le
 ## Bilan
 
 - **Livré** : les 9 tâches. Huit charts (`deploy/charts/`), Argo CD en app-of-apps, opérateurs épinglés, environnement `dev`, images `migrate`, scripts et `deploy/README.md`. Depuis `9ca9101`, la CI lance `helm lint` et `helm template` sur chaque chart avec les valeurs `dev`.
-- **Non prouvé** : une stack complète saine sur kind. Les PR #34 et #35 corrigent des erreurs lues sur le cluster (`azimut-dev`), donc il a tourné, mais aucun relevé « tous les pods prêts, Argo CD `Synced` et `Healthy` » n'est gardé. Le 2026-12-22, Docker est éteint et le contexte `kind-azimut` n'existe pas : rien à relire. À prouver au premier essai de V1-25 ou de V1-26, qui ont besoin de ce cluster.
+- **Non prouvé** : une stack complète saine sur kind. Les PR #34 et #35 corrigent des erreurs lues sur le cluster (`azimut-dev`), donc il a tourné, mais aucun relevé « tous les pods prêts, Argo CD `Synced` et `Healthy` » n'est gardé. Le 2026-12-22, Docker est éteint et le contexte `kind-azimut` n'existe pas : rien à relire. Prouvé depuis, le 2026-12-30, pendant V1-25 : relevé dans `deploy/README.md`.
 - **Écart** : `user.data.reset` n'est ni dans `deploy/charts/kafka/values.yaml` ni dans `packages/contracts/test/deploy-topics.test.ts` (qui n'importe pas `ACCOUNT_TOPICS`). core-backend le crée au démarrage (`ensureTopics`), donc rien ne casse, mais la liste déclarée est fausse. Repris par V1-26.
 - **Dette** : TD-80 et TD-85 (image web liée à une URL), TD-83 (charts recopiés), TD-86 (reste la validation des CRD par kubeconform et l'essai sur un cluster). TD-81 est réglée par T-06.
 

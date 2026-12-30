@@ -14,7 +14,7 @@
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | `5523d6d` |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | `afd2877` |
 | T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | `1ba55f6` |
-| T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | `7e76cbf` |
+| T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | `7e76cbf`, `cee1d11` |
 
 **Total** : 37 points — MUST 34, SHOULD 3.
 
@@ -142,7 +142,7 @@ Critères d’acceptation :
 
 ### T-09 · La même chaîne sur le cluster (chart, Argo CD, variables)
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-07 · **Commits** : `7e76cbf`
+- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-07 · **Commits** : `7e76cbf`, `cee1d11`
 - **Fichiers** : `deploy/charts/observability/`, `deploy/argocd/root/`, `deploy/envs/dev/`, ConfigMap des cinq charts de service, `deploy/README.md`
 
 Critères d’acceptation :
