@@ -1,5 +1,5 @@
 import express from 'express';
-import { errorMiddleware, registerProbes } from "@azimut/http";
+import { errorMiddleware, registerProbes, startTelemetry, traceRequests } from "@azimut/http";
 import internalAuthMiddleware from './middleware/internal-auth.middleware';
 import marketRouter from './routes/market';
 import { Logger, onShutdown } from '@azimut/utils';
@@ -8,13 +8,16 @@ import MarketService from './services/market.service';
 
 const logger = Logger.here()
 
-const app = express();
+const stopTelemetry = startTelemetry('market-service', env.OTEL_EXPORTER_OTLP_ENDPOINT);
 
-app.use(express.json());
+const app = express();
 
 // Sondes sans clé interne (lues par core-backend et Kubernetes) : la readiness dépend du seul fournisseur Yahoo (D3)
 const marketService = new MarketService();
 registerProbes(app, [{ name: 'provider', check: () => marketService.isProviderReachable() }]);
+app.use(traceRequests);
+
+app.use(express.json());
 
 app.use(internalAuthMiddleware);
 
@@ -27,3 +30,4 @@ const server = app.listen(env.PORT, () => {
 });
 
 onShutdown(() => new Promise<void>((resolve) => server.close(() => resolve())));
+onShutdown(stopTelemetry);

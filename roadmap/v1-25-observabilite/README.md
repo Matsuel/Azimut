@@ -1,9 +1,9 @@
 # V1-25 · Observabilité : OpenTelemetry, traces, runbooks
 
-- **Statut** : Planifiée
+- **Statut** : En cours
 - **Roadmap** : Mois 11 — Mois 11 — Plateforme de déploiement (OpenTelemetry, trace d'une simulation de bout en bout, runbooks). Le tableau Grafana de base est un critère MVP du README, non encore coché.
-- **Période** : à fixer au démarrage de la feature
-- **Branche / PR** : `feat/observabilite` — PR à ouvrir
+- **Période** : démarrée le 2026-12-30
+- **Branche / PR** : `feat/v1-25-observabilite` — PR à ouvrir
 - **Points** : 37 (MUST 34, SHOULD 3) — prévus (29 au plan initial ; révisé le 2026-12-22, voir « Écarts au plan »)
 - **Maquettes** : aucune (tableau de bord Grafana, pas de maquette Figma)
 - **Écrans modifiés** : aucun (Grafana, pas d’écran web)
@@ -21,10 +21,10 @@ OpenTelemetry dans les cinq services backend (exécutés par Bun), initialisé u
 
 | # | Décision | Raison | Trace |
 | --- | --- | --- | --- |
-| D1 | **Traces** : OpenTelemetry (SDK Node), export OTLP | Standard ouvert ; un seul format pour les cinq services backend. | `US.md` (à valider) |
-| D2 | **Métriques** : Prometheus, pas d'outil propriétaire | Standard du déploiement Kubernetes (V1-24). | `US.md` (à valider) |
-| D3 | **Corrélation** : `traceId` dans les logs et les traces, `executionId` en attribut | Relie une simulation à ses logs sans changer le format des événements Kafka. | `US.md` (à valider) |
-| D4 | **Stockage des traces** : Tempo ou Jaeger, **à trancher avant T-06** (proposition : Tempo) | Les deux sont cités par le README racine ; Grafana lit Tempo sans second écran. | `US.md` (à valider) |
+| D1 | **Traces** : OpenTelemetry (SDK Node), export OTLP | Standard ouvert ; un seul format pour les cinq services backend. | Validée le 2026-12-30 |
+| D2 | **Métriques** : Prometheus, pas d'outil propriétaire | Standard du déploiement Kubernetes (V1-24). | Validée le 2026-12-30 |
+| D3 | **Corrélation** : `traceId` dans les logs et les traces, `executionId` en attribut | Relie une simulation à ses logs sans changer le format des événements Kafka. | Validée le 2026-12-30 |
+| D4 | **Stockage des traces** : Tempo | Les deux sont cités par le README racine ; Grafana lit Tempo sans second écran. | Validée le 2026-12-30 |
 
 ## Écarts au plan
 

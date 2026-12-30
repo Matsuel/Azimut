@@ -1,6 +1,6 @@
 import { KafkaClient, KafkaConsumer, KafkaProducer } from "@azimut/kafka";
 import { BACKTEST_TOPICS, PROJECTION_TOPICS, RISK_TOPICS } from "@azimut/contracts";
-import { kafkaCheck, startProbeServer } from "@azimut/http";
+import { kafkaCheck, startProbeServer, startTelemetry } from "@azimut/http";
 import { Logger, onShutdown } from "@azimut/utils";
 import RiskConsumer from "./consumers/risk.consumer";
 import RiskPublisher from "./publishers/risk.publisher";
@@ -8,6 +8,8 @@ import RiskService from "./services/risk.service";
 import { env } from "./env";
 
 const logger = Logger.here();
+
+const stopTelemetry = startTelemetry("risk-engine", env.OTEL_EXPORTER_OTLP_ENDPOINT);
 
 const client = new KafkaClient();
 
@@ -35,6 +37,7 @@ async function main(): Promise<void> {
     onShutdown(() => producer.disconnect());
     // Fermées en dernier : les arrêts s'enchaînent dans l'ordre d'enregistrement, le consumer n'attend pas les sondes
     onShutdown(() => probes.close());
+    onShutdown(stopTelemetry);
 
     logger.info("Risk engine is listening to Kafka");
 }
