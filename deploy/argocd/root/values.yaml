@@ -20,6 +20,7 @@ apps:
   - { name: backtest-engine, wave: 2 }
   - { name: risk-engine, wave: 2 }
   - { name: web, wave: 2 }
+  - { name: observability, wave: 2 }
 
 # Opérateurs et ingress, installés une fois par cluster ; versions épinglées (une CRD change avec la version : on ne met jamais à jour sans le décider)
 platform:

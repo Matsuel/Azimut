@@ -1,0 +1,5 @@
+apiVersion: v2
+name: observability
+description: Collecteur OTLP, Tempo, Prometheus, kafka-exporter et Grafana (V1-25)
+type: application
+version: 0.1.0

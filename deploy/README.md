@@ -77,6 +77,17 @@ Tout passe par Git ; on ne modifie jamais le cluster à la main (Argo CD annuler
 - **Attention aux migrations** : Prisma n'a pas de retour arrière. Revenir à une image plus ancienne ne défait pas une migration déjà appliquée ; un schéma se corrige par une nouvelle migration (la version précédente du code doit rester compatible avec le schéma, sinon ne reviens pas en arrière).
 - **Tout recommencer** : `deploy/scripts/cluster-down.sh` puis reprendre à « Installer ».
 
+## Observabilité
+
+Le chart `observability` installe le collecteur OTLP, Tempo, Prometheus, `kafka-exporter` et Grafana dans le même namespace. Sur un environnement existant, relancer `deploy/scripts/create-secrets.sh dev` : il ajoute le Secret `grafana-admin`.
+
+```bash
+kubectl -n azimut-dev get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d   # mot de passe de l'utilisateur admin
+kubectl -n azimut-dev port-forward svc/grafana 3002:3000                                     # puis http://localhost:3002
+```
+
+Aucun ingress : ni Grafana ni les `/metrics` des services ne sont exposés hors du cluster. Métriques et traces sont perdues au redémarrage de leur pod. Une alerte se lit dans Grafana (Alerting), sa page est dans `deploy/runbooks/`.
+
 ## En cas de problème
 
 | Symptôme | Cause probable | Que faire |
