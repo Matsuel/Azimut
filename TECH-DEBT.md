@@ -79,6 +79,7 @@ Registre de la dette connue, à corriger avant qu'elle ne grossisse. La règle q
 | TD-121 | basse | web | **Écarts d'écran relevés le 2026-12-22**, antérieurs à V1-fix-12. À 393 px : les filtres de la liste des backtests dépassent leur carte de 8 px ; une ligne d'allocation est trop large de 27 px, donc la carte « Allocation et période » défile et perd ses marges ; les deux boutons du test rapide dépassent le panneau de 16 px. À toutes les largeurs : dialog de réinitialisation de 384 px (maquette `06.3` : 512) et lignes de tableau de 38 px (maquette 32 : 44). | `apps/web/src/features/backtest/backtest-list.tsx`, `form/allocation-row.tsx:30`, `quick-backtest-form.tsx`, `components/app-dialog.tsx`, `components/ui/table.tsx` | Largeurs souples et retour à la ligne sous 640 px ; largeur du dialog et hauteur de ligne à trancher avec la maquette. | S |
 
 **Gardée volontairement** : TD-23 (cache des cours d'un backtest) tant que la provenance (`fetchedAt`) ne peut pas être publiée exacte.
+| TD-122 | basse | dépôt | **`.DS_Store` non ignoré** : un `git add` de dossier les commite (arrivé sur V1-25, retirés ensuite). | `.gitignore` | Ajouter `.DS_Store` à `.gitignore`. | S |
 
 ## Fermée
 

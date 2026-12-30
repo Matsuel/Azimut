@@ -38,6 +38,12 @@ Révision du 2026-12-22 : plan relu contre le code avant de démarrer (29 → 37
 - **T-08** : aucune tâche ne définissait les alertes dont elle écrivait les runbooks ; elle passe de 2 à 3 points.
 - **V3-06** (logs JSON, Loki) recouvre une partie de T-01 : la limite est écrite dans la tâche.
 
+## État des preuves (2026-12-30)
+
+- **Prouvé** par la stack E2E (38 tests) avec un faux collecteur : une même trace va de `POST /api/backtest` à `backtest.requested`, `backtest.completed`, `risk.completed`, `projection.completed` et `notification.requested` ; aucun parent manquant ; `/metrics` compte 10 simulations demandées et 10 terminées. `market-service` (remplacé par un faux en E2E) a été vérifié seul.
+- **Vérifié à sec** : `helm lint` et `helm template` de tous les charts.
+- **Non prouvé** : les conteneurs collecteur, Tempo, Prometheus, `kafka-exporter` et Grafana n'ont jamais démarré (T-06, T-07, T-08) ; rien n'est déployé sur kind (T-09). Ces critères restent décochés et la feature n'est pas clôturée.
+
 ## Bilan
 
 À écrire à la clôture de la feature.
