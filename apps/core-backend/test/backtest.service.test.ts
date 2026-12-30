@@ -1,4 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test"
+import { register } from "prom-client"
 import { Prisma, type BacktestStatus } from "../generated/prisma/client"
 import type { IBacktestRepository } from "../repositories/backtest.repository"
 
@@ -414,6 +415,8 @@ test("backtest.completed publie BACKTEST_COMPLETED (drawdown en valeur absolue),
     const { repo } = fakeRepo({ completeExecution: async () => ({ projection: null }) })
     const { service, notified } = serviceWith(repo)
 
+    const completed = async () => (await register.getSingleMetric("simulations_total")!.get()).values.find(({ labels }) => labels.status === "completed")?.value ?? 0
+    const before = await completed()
     await service.complete(event)
     expect(notified).toEqual([
         {
@@ -428,6 +431,8 @@ test("backtest.completed publie BACKTEST_COMPLETED (drawdown en valeur absolue),
     const { repo: replayRepo } = fakeRepo({ completeExecution: async () => null })
     const replay = serviceWith(replayRepo)
     await replay.service.complete(event)
+    // Une transition comptée une fois, le rejeu ignoré
+    expect(await completed()).toBe(before + 1)
     expect(replay.notified).toHaveLength(0)
 })
 

@@ -41,8 +41,8 @@
 **En tant que** mainteneur, **je veux** suivre une simulation de la requête HTTP jusqu'au résultat, avec le même identifiant **afin de** démontrer le parcours asynchrone à la soutenance.
 
 Critères d’acceptation :
-- [ ] Une trace relie requête, message Kafka, traitement des workers et retour dans core-backend.
-- [ ] Les logs portent le même identifiant.
+- [x] Une trace relie requête, message Kafka, traitement des workers et retour dans core-backend.
+- [x] Les logs portent le même identifiant.
 
 Tâches : T-01, T-02, T-03, T-04 (détail dans `TASKS.md`).
 
@@ -57,8 +57,8 @@ Tâches : T-01, T-02, T-03, T-04 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** un tableau de bord avec simulations, lag et erreurs **afin de** détecter une panne avant qu'elle ne se voie.
 
 Critères d’acceptation :
-- [ ] Le tableau affiche simulations par statut, lag et erreurs.
-- [ ] Les métriques arrivent dans Grafana en local et sur le cluster.
+- [x] Le tableau affiche simulations par statut, lag et erreurs.
+- [x] Les métriques arrivent dans Grafana en local et sur le cluster.
 
 Tâches : T-05, T-06, T-07, T-09 (détail dans `TASKS.md`).
 
@@ -69,7 +69,7 @@ Tâches : T-05, T-06, T-07, T-09 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** un runbook par alerte **afin de** réagir sans chercher.
 
 Critères d’acceptation :
-- [ ] Les alertes sont définies dans le dépôt ; chacune a son runbook.
+- [x] Les alertes sont définies dans le dépôt ; chacune a son runbook.
 
 Tâches : T-08 (détail dans `TASKS.md`).
 

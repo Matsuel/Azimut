@@ -1125,7 +1125,8 @@ Si le temps manque : finir le MVP du mois 4, documenter ses limites et préparer
 - [x] Un portefeuille multi-actifs avec poids et rebalancement affiche CAGR, volatilité, max drawdown, durée de récupération, Sharpe et benchmark.
 - [x] Un message `backtest.requested` rejoué ne crée ni double exécution ni double résultat.
 - [ ] Les calculs du moteur et les invariants critiques sont couverts par des tests automatisés.
-- [ ] Kafka et PostgreSQL sont observables ; un dashboard montre au moins simulations, lag et erreurs.
+- [x] Un dashboard montre au moins simulations, lag et erreurs.
+- [ ] Kafka et PostgreSQL sont observables.
 - [ ] La recherche d’instruments, la fiche et le graphique lisent les données persistées par Azimut, sans appel navigateur vers un fournisseur externe.
 - [ ] Le README contient l’installation, les limites et le scénario de démo.
 

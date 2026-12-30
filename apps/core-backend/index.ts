@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { errorMiddleware, registerProbes } from "@azimut/http";
+import { errorMiddleware, registerProbes, startTelemetry, observeRequests } from "@azimut/http";
 import { authRateLimit, backtestCreateRateLimit, pricingCreateRateLimit } from './middleware/rate-limit.middleware';
 import { dbHealthCheck } from './utils/db';
 import { CORE_BACKEND_CHECKS } from './utils/probes';
@@ -34,6 +34,8 @@ import { env } from './env';
 
 const logger = Logger.here()
 
+const stopTelemetry = startTelemetry('core-backend', env.OTEL_EXPORTER_OTLP_ENDPOINT);
+
 const backtestService = new BacktestService();
 const structuredProductService = new StructuredProductService();
 
@@ -43,6 +45,7 @@ app.set('trust proxy', env.TRUST_PROXY);
 
 // Sondes Kubernetes, avant helmet et les limiteurs
 registerProbes(app, CORE_BACKEND_CHECKS);
+app.use(observeRequests);
 
 app.use(helmet());
 
@@ -121,6 +124,8 @@ async function main(): Promise<void> {
         structuredProductService.trackAll().catch((error) => logger.error('Structured tracking failed', { error: String(error) }));
     }, STRUCTURED_TRACKING_INTERVAL_MS);
     onShutdown(() => clearInterval(tracker));
+    // En dernier : les spans des fermetures précédentes partent avec
+    onShutdown(stopTelemetry);
 }
 
 // Sans Kafka le backtest ne fonctionne pas : on s'arrête franchement (le serveur et les connexions gardent sinon le process en vie)

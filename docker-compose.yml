@@ -135,6 +135,70 @@ services:
       - trading_network
 
 
+  # ============================================================
+  # OBSERVABILITÉ (profil « observability », voir infra/observability/)
+  # ============================================================
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.167.0
+    profiles: [observability]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    ports:
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - ./deploy/charts/observability/files/otel-collector.yml:/etc/otelcol/config.yaml:ro
+    networks:
+      - trading_network
+
+  tempo:
+    image: grafana/tempo:2.10.11
+    profiles: [observability]
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes:
+      - ./deploy/charts/observability/files/tempo.yml:/etc/tempo.yml:ro
+    networks:
+      - trading_network
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.12.0
+    profiles: [observability]
+    restart: unless-stopped
+    command: ["--kafka.server=kafka:9092"]
+    depends_on:
+      - kafka
+    networks:
+      - trading_network
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: [observability]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/alerts/azimut.rules.yml:/etc/prometheus/azimut.rules.yml:ro
+    networks:
+      - trading_network
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    profiles: [observability]
+    ports:
+      - "127.0.0.1:3002:3000"
+    environment:
+      # Poste de développement seulement : pas de mot de passe, port limité à la boucle locale
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./deploy/charts/observability/files/datasources.yml:/etc/grafana/provisioning/datasources/azimut.yml:ro
+      - ./deploy/charts/observability/files/dashboards.yml:/etc/grafana/provisioning/dashboards/azimut.yml:ro
+      - ./deploy/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - trading_network
+
+
 # ============================================================
 # VOLUMES
 # ============================================================

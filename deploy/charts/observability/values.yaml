@@ -1,0 +1,58 @@
+# Un composant = un Deployment et un Service du même nom (les configurations communes avec le docker-compose les appellent ainsi).
+# `files` : fichiers de `files/` montés depuis un ConfigMap (chemin du conteneur : nom du fichier). `dataDir` : répertoire
+# inscriptible en emptyDir (métriques et traces perdues au redémarrage du pod, voir le hors périmètre de la V1-25).
+components:
+  otel-collector:
+    image: otel/opentelemetry-collector:0.167.0
+    port: 4318
+    user: 10001
+    args: ["--config=/etc/otelcol/config.yaml"]
+    files:
+      /etc/otelcol/config.yaml: otel-collector.yml
+  tempo:
+    image: grafana/tempo:2.10.11
+    port: 3200
+    extraPorts: [4318]
+    user: 10001
+    args: ["-config.file=/etc/tempo/tempo.yml"]
+    dataDir: /var/tempo
+    files:
+      /etc/tempo/tempo.yml: tempo.yml
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.12.0
+    port: 9308
+    user: 65534
+    args: ["--kafka.server=kafka-kafka-bootstrap:9092"]
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    port: 9090
+    user: 65534
+    args: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    dataDir: /prometheus
+    files:
+      /etc/prometheus/azimut.rules.yml: azimut.rules.yml
+  grafana:
+    image: grafana/grafana:13.4.1
+    port: 3000
+    user: 472
+    dataDir: /var/lib/grafana
+    files:
+      /etc/grafana/provisioning/datasources/azimut.yml: datasources.yml
+      /etc/grafana/provisioning/dashboards/azimut.yml: dashboards.yml
+      /var/lib/grafana/dashboards/azimut.json: azimut.json
+    # Mot de passe hors Git : Secret créé par deploy/scripts/create-secrets.sh
+    secretEnv:
+      - { name: GF_SECURITY_ADMIN_PASSWORD, secret: grafana-admin, key: password }
+
+# Services lus par Prometheus : nom du Service Kubernetes et port (`GET /metrics`)
+targets:
+  core-backend: 8000
+  market-service: 8001
+  notification-service: 8002
+  backtest-engine: 8003
+  risk-engine: 8004
+  kafka-exporter: 9308
+
+resources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 512Mi }

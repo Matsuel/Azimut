@@ -2,7 +2,9 @@ import { afterAll, beforeAll, expect, test } from "bun:test"
 import express from "express"
 import type { Server } from "node:http"
 import { INTERNAL_KEY_HEADER } from "@azimut/contracts"
-import { errorMiddleware } from "@azimut/http"
+import { errorMiddleware, observeRequests } from "@azimut/http"
+import { trace } from "@opentelemetry/api"
+import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { env } from "../env"
 import proxyTo from "../utils/proxy"
 
@@ -62,6 +64,25 @@ test("un x-user-id envoyé par le client est écrasé par l'identité vérifiée
     const body = (await response.json()) as { headers: Record<string, string> }
 
     expect(body.headers["x-user-id"]).toBe("verified-user")
+})
+
+test("le service relayé reçoit la trace de la requête en cours", async () => {
+    const provider = new NodeTracerProvider()
+    provider.register()
+    const app = express()
+    app.use(observeRequests, proxyTo(`http://localhost:${upstreamPort}`), errorMiddleware)
+    const traced = await listen(app)
+    const traceId = "0af7651916cd43dd8448eb211c80319c"
+
+    const response = await fetch(`http://localhost:${portOf(traced)}/echo`, { headers: { traceparent: `00-${traceId}-b7ad6b7169203331-01` } })
+    const { headers } = (await response.json()) as { headers: Record<string, string> }
+
+    // Même trace, mais sous le span de core-backend
+    expect(headers.traceparent).toStartWith(`00-${traceId}-`)
+    expect(headers.traceparent).not.toContain("b7ad6b7169203331")
+    await new Promise<void>((resolve) => traced.close(() => resolve()))
+    await provider.shutdown()
+    trace.disable()
 })
 
 test("un microservice injoignable donne une 502", async () => {

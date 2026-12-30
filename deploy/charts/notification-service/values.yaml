@@ -19,6 +19,8 @@ probes:
 
 # Variables non secrètes (ConfigMap)
 env:
+  # Collecteur de traces (chart observability)
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   KAFKA_BROKERS: kafka-kafka-bootstrap:9092
   KAFKA_CLIENT_ID: notification-service
 

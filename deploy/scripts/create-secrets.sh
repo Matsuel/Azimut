@@ -10,6 +10,11 @@ namespace="azimut-${env_name}"
 
 kubectl create namespace "$namespace" --dry-run=client -o yaml | kubectl apply -f -
 
+# Mot de passe Grafana (utilisateur `admin`), dans son propre Secret : il s'ajoute aussi à un environnement déjà installé
+if ! kubectl -n "$namespace" get secret grafana-admin >/dev/null 2>&1; then
+    kubectl -n "$namespace" create secret generic grafana-admin --from-literal=password="$(openssl rand -hex 16)"
+fi
+
 if kubectl -n "$namespace" get secret azimut-secrets >/dev/null 2>&1; then
     echo "Le Secret azimut-secrets existe déjà dans $namespace : inchangé."
     exit 0

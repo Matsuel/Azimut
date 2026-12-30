@@ -24,6 +24,7 @@ import { BadRequestError, ConflictError, ForbiddenError, InternalError, NotFound
 import { producer } from "../lib/kafka";
 import { publishNotification } from "./notification.publisher";
 import { projectionNotification } from "./projection.service";
+import { simulations } from "../utils/metrics";
 import BacktestRepository, { type IBacktestRepository } from "../repositories/backtest.repository";
 import type { Backtest, BacktestResult, BacktestStatus, Prisma } from "../generated/prisma/client";
 import { latestBatchStart } from "../interfaces/backtest.interface";
@@ -341,6 +342,7 @@ class BacktestService {
             ...result,
         })
         logger.info(completed ? "Backtest execution completed" : "Backtest completed event ignored", { executionId })
+        if (completed) simulations.inc({ status: "completed" })
         const backtest = completed ? await this.repo.getExecutionBacktest(executionId) : null
         if (!backtest) return
         await this.notify({
@@ -365,6 +367,7 @@ class BacktestService {
             errorCode,
         })
         logger.info(updated ? "Backtest execution failed" : "Backtest failed event ignored", { executionId, error })
+        if (updated) simulations.inc({ status: "failed" })
         const backtest = updated ? await this.repo.getExecutionBacktest(executionId) : null
         if (!backtest) return
         await this.notify({
@@ -390,6 +393,7 @@ class BacktestService {
             errorCode: "EXECUTION_TIMEOUT",
         })
         if (stale.length > 0) logger.warn("Stale executions failed", { count: stale.length })
+        simulations.inc({ status: "failed" }, stale.length)
         await Promise.all(
             stale.map(({ executionId, backtest }) =>
                 this.notify({
@@ -431,6 +435,7 @@ class BacktestService {
                 key: executionId,
                 value: createKafkaEvent(BACKTEST_TOPICS.requested, payload),
             })
+            simulations.inc({ status: "requested" })
             logger.info("Backtest execution requested", { executionId })
         } catch (error) {
             logger.error("Failed to publish backtest request", { executionId, error })
@@ -439,6 +444,7 @@ class BacktestService {
                 finishedAt: new Date(),
                 error: "Backtest could not be queued",
             })
+            simulations.inc({ status: "failed" })
             throw new InternalError(API_ERROR_CODES.BACKTEST_QUEUE_FAILED)
         }
     }

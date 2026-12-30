@@ -1,3 +1,4 @@
+import { context, propagation } from "@opentelemetry/api";
 import { CompressionTypes, type Producer } from "kafkajs";
 import type { KafkaMessage } from "./kafka.types";
 
@@ -26,6 +27,10 @@ export class KafkaProducer {
         topic: string,
         message: KafkaMessage<T>
     ): Promise<void> {
+        // Le contexte de trace courant voyage dans les en-têtes, jamais dans l'enveloppe ; sans traces, rien n'est ajouté
+        const headers = { ...message.headers };
+        propagation.inject(context.active(), headers);
+
         await this.producer.send({
             topic,
             // La limite du broker (~1 Mo par défaut) s'applique au message compressé : un long backtest (courbes journalières) la dépasse en JSON brut
@@ -34,7 +39,7 @@ export class KafkaProducer {
                 {
                     key: message.key,
                     value: JSON.stringify(message.value),
-                    headers: message.headers,
+                    headers,
                 },
             ],
         });

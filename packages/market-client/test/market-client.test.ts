@@ -1,3 +1,4 @@
+import { context, propagation, ROOT_CONTEXT } from "@opentelemetry/api"
 import { afterEach, expect, test } from "bun:test"
 import { MarketClient } from "../src"
 
@@ -117,4 +118,14 @@ test("chaîne d'options : échéance transmise seulement si fournie, réponse ho
 
     stubFetch(() => Response.json({ ...chain, spot: 0 }))
     await expect(client().getOptionChain("SPY")).rejects.toThrow()
+})
+
+test("la trace en cours est transmise à market-service", async () => {
+    // Propagateur factice : seul l'appel à `inject` est en cause ici
+    propagation.setGlobalPropagator({ inject: (_ctx, carrier) => void ((carrier as Record<string, string>).traceparent = "00-trace"), extract: () => ROOT_CONTEXT, fields: () => ["traceparent"] })
+    const calls = stubFetch(() => Response.json({}))
+    await client().getDailyCloses(["AAA"], start, end).catch(() => {})
+    expect(calls[0]!.headers.get("traceparent")).toBe("00-trace")
+    propagation.disable()
+    context.disable()
 })
