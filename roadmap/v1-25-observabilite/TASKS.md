@@ -11,7 +11,7 @@
 | T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | `eb4c912` |
 | T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | `1f54359` |
 | T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | `22f2ca9` |
-| T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | — |
+| T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | `5523d6d` |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | — |
 | T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | — |
 | T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | — |
@@ -115,7 +115,7 @@ Critères d’acceptation :
 
 ### T-06 · Collecteur, Prometheus, traces et Grafana en local
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-02 · **Commits** : `5523d6d`
 - **Fichiers** : `docker-compose.yml` (profil séparé : `bun run dev` n'en a pas besoin), `infra/observability/`
 
 Critères d’acceptation :
