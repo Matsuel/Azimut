@@ -10,7 +10,7 @@
 | T-02 | Socle OpenTelemetry partagé et traces HTTP | US-01 | packages/http, core-backend, market-service, notification-service | MUST | 5 | — | `759c266` |
 | T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | `eb4c912` |
 | T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | `1f54359` |
-| T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | — |
+| T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | `22f2ca9` |
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | — |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | — |
 | T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | — |
@@ -104,14 +104,14 @@ Critères d’acceptation :
 
 ### T-05 · Métriques : simulations, durée, erreurs, lag
 
-- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : —
+- **US** : US-02 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : `22f2ca9`
 - **Fichiers** : `packages/http/src/probes.ts` (serveur des sondes, seul port des deux workers), `apps/core-backend/`, `apps/backtest-engine/`, `apps/risk-engine/`
 
 Critères d’acceptation :
-- [ ] Compteurs par statut, histogramme de durée, taux d'erreur HTTP et lag de consumer exposés en Prometheus.
-- [ ] `GET /metrics` répond sur le port des sondes des cinq services et n'est pas joignable par l'ingress.
-- [ ] Le lag a une seule source, la même en local et sur le cluster (exporter Kafka ou client d'administration de kafkajs) ; le choix est écrit dans le README de la feature.
-- [ ] `executionId` et `userId` ne sont jamais des étiquettes de métrique (une série par valeur).
+- [x] Compteurs par statut, histogramme de durée, taux d'erreur HTTP et lag de consumer exposés en Prometheus.
+- [x] `GET /metrics` répond sur le port des sondes des cinq services et n'est pas joignable par l'ingress.
+- [x] Le lag a une seule source, la même en local et sur le cluster (exporter Kafka ou client d'administration de kafkajs) ; le choix est écrit dans le README de la feature.
+- [x] `executionId` et `userId` ne sont jamais des étiquettes de métrique (une série par valeur).
 
 ### T-06 · Collecteur, Prometheus, traces et Grafana en local
 
