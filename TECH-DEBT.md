@@ -81,6 +81,7 @@ Registre de la dette connue, à corriger avant qu'elle ne grossisse. La règle q
 **Gardée volontairement** : TD-23 (cache des cours d'un backtest) tant que la provenance (`fetchedAt`) ne peut pas être publiée exacte.
 | TD-122 | basse | dépôt | **`.DS_Store` non ignoré** : un `git add` de dossier les commite (arrivé sur V1-25, retirés ensuite). | `.gitignore` | Ajouter `.DS_Store` à `.gitignore`. | S |
 | TD-123 | basse | dépôt | **Migrations en attente invisibles en dev** : `bun run dev` démarre sur une base en retard, chaque accès échoue en 500 (`column … does not exist`, vécu le 2026-12-30). | `package.json` (`dev`), `apps/core-backend/utils/db.ts` | Signaler au démarrage les migrations non appliquées (`prisma migrate status`). | S |
+| TD-124 | moyenne | CI, déploiement | **Images `-migrate` jamais exécutées en CI** : elles sont construites et analysées, mais aucune migration n'est lancée avec. L'échec d'écriture de la CLI Prisma (utilisateur `bun`) n'a été vu que sur kind, le 2026-12-30. | `.github/workflows/images.yml` (« Test de l'image ») | Lancer l'image `-migrate` contre un PostgreSQL vide avant sa publication. | S |
 
 ## Fermée
 
