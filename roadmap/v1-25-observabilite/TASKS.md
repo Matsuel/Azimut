@@ -119,8 +119,8 @@ Critères d’acceptation :
 - **Fichiers** : `docker-compose.yml` (profil séparé : `bun run dev` n'en a pas besoin), `infra/observability/`
 
 Critères d’acceptation :
-- [ ] Les métriques et les traces arrivent dans Grafana en local ; les sources de données sont déclarées par fichier, sans clic.
-- [ ] Les services tournent sur le poste (`bun run dev`) et sont lus par Prometheus depuis son conteneur.
+- [x] Les métriques et les traces arrivent dans Grafana en local ; les sources de données sont déclarées par fichier, sans clic.
+- [x] Les services tournent sur le poste (`bun run dev`) et sont lus par Prometheus depuis son conteneur.
 
 ### T-07 · Tableau de bord versionné : simulations, lag, erreurs
 
@@ -128,8 +128,8 @@ Critères d’acceptation :
 - **Fichiers** : `deploy/dashboards/azimut.json`
 
 Critères d’acceptation :
-- [ ] Trois panneaux : simulations par statut, lag, erreurs ; le JSON est dans le dépôt et chargé au démarrage de Grafana.
-- [ ] Le critère MVP du README racine (« un dashboard montre au moins simulations, lag et erreurs ») est coché.
+- [x] Trois panneaux : simulations par statut, lag, erreurs ; le JSON est dans le dépôt et chargé au démarrage de Grafana.
+- [x] Le critère MVP du README racine (« un dashboard montre au moins simulations, lag et erreurs ») est coché.
 
 ### T-08 · Règles d'alerte et un runbook par alerte
 
@@ -137,8 +137,8 @@ Critères d’acceptation :
 - **Fichiers** : `deploy/alerts/`, `deploy/runbooks/`
 
 Critères d’acceptation :
-- [ ] Au moins une règle versionnée pour chacun des trois signaux du tableau (simulations en échec, lag qui ne baisse plus, erreurs HTTP) ; état visible dans Grafana, aucun envoi (hors périmètre).
-- [ ] Une page par alerte : symptôme, cause probable, action.
+- [x] Au moins une règle versionnée pour chacun des trois signaux du tableau (simulations en échec, lag qui ne baisse plus, erreurs HTTP) ; état visible dans Grafana, aucun envoi (hors périmètre).
+- [x] Une page par alerte : symptôme, cause probable, action.
 
 ### T-09 · La même chaîne sur le cluster (chart, Argo CD, variables)
 

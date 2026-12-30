@@ -42,7 +42,8 @@ Révision du 2026-12-22 : plan relu contre le code avant de démarrer (29 → 37
 
 - **Prouvé** par la stack E2E (38 tests) avec un faux collecteur : une même trace va de `POST /api/backtest` à `backtest.requested`, `backtest.completed`, `risk.completed`, `projection.completed` et `notification.requested` ; aucun parent manquant ; `/metrics` compte 10 simulations demandées et 10 terminées. `market-service` (remplacé par un faux en E2E) a été vérifié seul.
 - **Vérifié à sec** : `helm lint` et `helm template` de tous les charts.
-- **Non prouvé** : les conteneurs collecteur, Tempo, Prometheus, `kafka-exporter` et Grafana n'ont jamais démarré (T-06, T-07, T-08) ; rien n'est déployé sur kind (T-09). Ces critères restent décochés et la feature n'est pas clôturée.
+- **Prouvé en local** (profil `observability`, services lancés par `bun run dev`, un vrai backtest) : six cibles Prometheus `up` ; une trace unique avec les cinq services, `market-service` compris ; les trois panneaux répondent (simulations, lag, erreurs) ; les trois règles sont visibles dans Grafana.
+- **Non prouvé** : rien n'est déployé sur kind (T-09). Ses critères restent décochés et la feature n'est pas clôturée.
 
 ## Bilan
 
