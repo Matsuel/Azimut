@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-01 | Logger structuré avec identifiant de trace | US-01 | packages/utils | MUST | 3 | T-02 | — |
 | T-02 | Socle OpenTelemetry partagé et traces HTTP | US-01 | packages/http, core-backend, market-service, notification-service | MUST | 5 | — | `759c266` |
-| T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | — |
+| T-03 | Propagation de la trace dans Kafka | US-01 | packages/kafka | MUST | 5 | T-02 | `eb4c912` |
 | T-04 | Spans des consommateurs et des appels entre services | US-01 | backtest-engine, risk-engine, core-backend, notification-service, packages/market-client | MUST | 5 | T-03 | — |
 | T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | — |
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | — |
@@ -82,13 +82,13 @@ Critères d’acceptation :
 
 ### T-03 · Propagation de la trace dans Kafka
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : T-02 · **Commits** : `eb4c912`
 - **Fichiers** : `packages/kafka/src/kafka.producer.ts` (transmet déjà `headers`), `kafka.consumer.ts`, `packages/kafka/test/`
 
 Critères d’acceptation :
-- [ ] Le contexte de trace part dans les headers du message ; `KafkaConsumer` le relit et le rend actif pendant le handler.
-- [ ] `createKafkaEvent` ne change pas de forme (enveloppe inchangée).
-- [ ] Un message sans header, ou avec un header illisible, est traité comme avant (test).
+- [x] Le contexte de trace part dans les headers du message ; `KafkaConsumer` le relit et le rend actif pendant le handler.
+- [x] `createKafkaEvent` ne change pas de forme (enveloppe inchangée).
+- [x] Un message sans header, ou avec un header illisible, est traité comme avant (test).
 
 ### T-04 · Spans des consommateurs et des appels entre services
 
