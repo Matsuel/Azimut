@@ -1,0 +1,23 @@
+# Règles évaluées par Prometheus, visibles dans Grafana (Alerting). Aucun envoi. Une page par alerte dans deploy/runbooks/.
+groups:
+  - name: azimut
+    rules:
+      - alert: SimulationsEnEchec
+        expr: sum(increase(simulations_total{status="failed"}[15m])) > 0
+        annotations:
+          summary: Des simulations ont échoué dans le dernier quart d'heure
+          runbook: deploy/runbooks/SimulationsEnEchec.md
+      - alert: LagBloque
+        # Retard jamais résorbé sur 10 minutes et qui ne baisse pas
+        expr: >
+          min_over_time(sum by (consumergroup) (kafka_consumergroup_lag)[10m:1m]) > 0
+          and delta(sum by (consumergroup) (kafka_consumergroup_lag)[10m:1m]) >= 0
+        annotations:
+          summary: "Le groupe {{ $labels.consumergroup }} ne résorbe plus son retard"
+          runbook: deploy/runbooks/LagBloque.md
+      - alert: ErreursHttp
+        expr: sum by (job) (rate(http_requests_total{status=~"5.."}[5m])) > 0
+        for: 5m
+        annotations:
+          summary: "{{ $labels.job }} répond en erreur 5xx"
+          runbook: deploy/runbooks/ErreursHttp.md
