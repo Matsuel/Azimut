@@ -130,6 +130,16 @@ Quatre règles (`alerts/azimut.rules.yml`) : service indisponible, simulations e
 - **Changer d'adresse** : `ALERT_DISCORD_WEBHOOK_URL=<adresse> deploy/scripts/create-secrets.sh dev`, puis `kubectl -n azimut-dev rollout restart deploy/grafana`.
 - **Pas de rafale** : les alertes simultanées partent dans un seul message après 30 s, puis un message au plus toutes les 5 minutes, et un rappel toutes les 4 heures. Le retour à la normale est envoyé aussi.
 - **Tester** : `bun run alerts` (Docker requis, environ 2 min) arrête de vrais services et vérifie les messages reçus par un faux Discord, avec les mêmes fichiers et des durées raccourcies.
+- **Relevé sur le cluster** (2027-01-02, `6c7f98d`) : pod `risk-engine` supprimé et nœud fermé aux nouveaux pods.
+
+| Heure | Événement |
+| --- | --- |
+| 18:00:02 | Arrêt de `risk-engine` |
+| 18:02:35 | Alerte `ServiceIndisponible` déclenchée |
+| 18:03:06 | Message de panne envoyé, soit 3 min 04 après l'arrêt ; aucun autre pendant la panne |
+| 18:04:02 | `risk-engine` de nouveau prêt, 11 s après la réouverture du nœud |
+| 18:08:07 | Message de retour à la normale (5 minutes au moins après le premier) |
+
 - **Limites** : Grafana n'applique le canal qu'une minute environ après son démarrage ; s'il est lui-même arrêté, ou le Mac éteint, rien n'est envoyé. Le web n'est pas surveillé (TD-130).
 
 ## Relevé

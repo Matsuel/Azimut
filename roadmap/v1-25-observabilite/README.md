@@ -1,10 +1,10 @@
 # V1-25 · Observabilité : OpenTelemetry, traces, runbooks
 
-- **Statut** : En cours (reste T-10 et deux critères de T-08)
+- **Statut** : Livrée
 - **Roadmap** : Mois 11 — Mois 11 — Plateforme de déploiement (OpenTelemetry, trace d'une simulation de bout en bout, runbooks). Le tableau Grafana de base est un critère MVP du README, non encore coché.
-- **Période** : 2026-12-30 →
-- **Branche / PR** : `feat/v1-25-observabilite` — PR #46 (T-01 à T-09) ; T-10 à venir
-- **Points** : 40 (MUST 40), dont 37 livrés — prévus (29 au plan initial ; révisé deux fois le 2026-12-22, voir « Écarts au plan »)
+- **Période** : 2026-12-30 → 2027-01-02
+- **Branche / PR** : `feat/v1-25-observabilite` — PR #46 (T-01 à T-09), puis `feat/v1-25-alertes` — PR #50 (T-08 terminée, T-10)
+- **Points** : 40 (MUST 40) — prévus, non repris en réalisé (29 au plan initial ; révisé deux fois le 2026-12-22, voir « Écarts au plan »)
 - **Maquettes** : aucune (tableau de bord Grafana, pas de maquette Figma)
 - **Écrans modifiés** : aucun (Grafana, pas d’écran web)
 - **Dépend de** : V1-24 (cluster où déployer le collecteur) ; V1-23 pour les images.
@@ -47,14 +47,16 @@ Révision du 2026-12-22 : plan relu contre le code avant de démarrer (29 → 37
 - **Vérifié à sec** : `helm lint` et `helm template` de tous les charts.
 - **Prouvé en local** (profil `observability`, services lancés par `bun run dev`, un vrai backtest) : six cibles Prometheus `up` ; une trace unique avec les cinq services, `market-service` compris ; les trois panneaux répondent (simulations, lag, erreurs) ; les trois règles sont visibles dans Grafana.
 - **Prouvé sur kind** (branche déployée par Argo CD, commit `cee1d11`, un backtest lancé depuis le web) : 13 applications `Synced` et `Healthy`, tous les pods prêts ; six cibles Prometheus `up` ; une trace unique de 18 spans, de `POST /api/backtest` à `notification.requested`, avec les cinq services et aucun parent manquant ; les requêtes des trois panneaux répondent (1 simulation demandée, 1 terminée, lag 0, aucune erreur) ; trois règles chargées, inactives ; sources Prometheus et Tempo valides dans Grafana ; `/metrics` répond 404 par l'ingress.
-- **Limite de cette preuve** : les images venaient de la branche, construites sur le poste et chargées dans kind sous le tag de `develop` (`7220c1f`). Les images publiées par la CI après la fusion n'ont pas encore tourné sur le cluster. Aucune alerte n'a été déclenchée sur le cluster.
+- **Limite de cette preuve** : les images venaient de la branche, construites sur le poste et chargées dans kind sous le tag de `develop` (`7220c1f`). Les images publiées par la CI après la fusion n'ont pas encore tourné sur le cluster. Levé le 2027-01-02 : les images publiées par la CI tournent sur le cluster, et une alerte y a été déclenchée.
 
 ## Bilan
 
 - **Livré** (PR #46) : T-01 à T-09. Traces et métriques des cinq services, logs avec `traceId`, tableau de bord et alertes versionnés, un runbook par alerte, même chaîne en local et sur le cluster. Le relevé que V1-24 n'avait pas gardé est dans `deploy/README.md`.
 - **Écart** : le premier déploiement a montré que l'image `migrate` (V1-24) échouait avec l'utilisateur `bun`, faute de moteur Prisma installé. Corrigé par `cee1d11`.
 - **Constat** : `notification-service` n'écrit aucun log quand un message est traité sans incident ; son traitement se lit dans la trace.
-- **Dette** : TD-122 (`.DS_Store`), TD-123 (migrations en attente en dev), TD-124 (images `migrate` non exécutées en CI), TD-125 (pod de migration visé par le Service), TD-126 (`bootstrap.sh` suit `main` par défaut).
+- **Alertes** (PR #50) : quatre règles évaluées par Grafana, envoyées dans un salon Discord, seuils justifiés dans les runbooks, réception testée par `bun run alerts`. Panne réelle sur le cluster le 2027-01-02 : message envoyé 3 min 04 après l'arrêt de `risk-engine` ([relevé](../../deploy/README.md#alertes)).
+- **Écart** : les règles quittent Prometheus, qui n'envoie rien seul. `/readiness` n'a pas de métrique : sur le cluster, un pod pas prêt sort de son Service et Prometheus le voit arrêté.
+- **Dette** : TD-130 (web non surveillé), TD-122 (`.DS_Store`), TD-123 (migrations en attente en dev), TD-124 (images `migrate` non exécutées en CI), TD-125 (pod de migration visé par le Service), TD-126 (`bootstrap.sh` suit `main` par défaut).
 
 ## Fichiers
 

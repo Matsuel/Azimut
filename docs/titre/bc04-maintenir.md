@@ -26,16 +26,15 @@
 - Chaque service expose deux sondes : `/liveness` (le processus répond) et `/readiness` (sa base, Kafka ou son fournisseur répondent).
 - Kubernetes les lit pour relancer ou isoler un pod.
 - La page Monitoring, réservée aux administrateurs, agrège l'état des cinq services toutes les 15 secondes ([V1-16](../../roadmap/v1-16-monitoring/README.md)).
+- Quatre règles d'alerte : service indisponible (2 min), simulations en échec (1 en 15 min), retard Kafka (10 min sans baisse), erreurs HTTP (5 min de suite). Chaque seuil est justifié par une mesure dans sa [page d'action](../../deploy/runbooks/).
+- Signalement : un salon Discord, destinataire le mainteneur. Le message donne le service, l'heure, la gravité et la marche à suivre ; les alertes simultanées sont regroupées.
+- Panne réelle sur le cluster le 2027-01-02 : message envoyé 3 min 04 après l'arrêt, puis retour à la normale ([relevé](../../deploy/README.md#alertes)).
 - Côté utilisateur, un écran de maintenance s'affiche après deux échecs et disparaît au retour du service ([V1-fix-11](../../roadmap/v1-fix-11-ecran-maintenance/README.md)).
 
 **À COMPLÉTER :**
 
-- Règles d'alerte avec seuils (service indisponible, erreurs, retard Kafka)
-- Canal de signalement et destinataire
-- Critères de qualité et de performance
-- Preuve d'une alerte déclenchée puis reçue
-
-Ces quatre points sont prévus dans [V1-25](../../roadmap/v1-25-observabilite/TASKS.md) (T-08 et T-10).
+- Captures des deux messages reçus, panne et retour à la normale
+- Critères de qualité et de performance retenus pour le produit, à partir des [mesures](../resilience.md)
 
 ### C4.2.1 · Consignation des anomalies
 
