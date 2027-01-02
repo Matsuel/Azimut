@@ -23,6 +23,9 @@ const envSchema = z.object({
     STRUCTURED_TRACKING_MAX_PER_USER: z.coerce.number().int().min(1).default(10),
     // Base du collecteur OTLP/HTTP (`http://localhost:4318`) : absente, aucune trace n'est exportée
     OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
+    // Compte du jeu de données de démo (`bun run seed`) : lu par le seed seulement, sans mot de passe par défaut
+    DEMO_EMAIL: z.email().default("demo@azimut.test"),
+    DEMO_PASSWORD: z.string().min(8).optional(),
 });
 
 const _env = envSchema.parse(process.env);
