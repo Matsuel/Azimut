@@ -13,9 +13,9 @@
 | T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | `22f2ca9` |
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | `5523d6d` |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | `afd2877` |
-| T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | MUST | 3 | T-07 | `1ba55f6` |
+| T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | MUST | 3 | T-07 | `1ba55f6`, `4065367` |
 | T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | `7e76cbf`, `cee1d11` |
-| T-10 | Envoi des alertes et preuve de réception | US-03 | infra, docs | MUST | 3 | T-08, T-09 | — |
+| T-10 | Envoi des alertes et preuve de réception | US-03 | infra, docs | MUST | 3 | T-08, T-09 | `615d9a7`, `3c5e777` |
 
 **Total** : 40 points — MUST 40.
 
@@ -137,14 +137,14 @@ Critères d’acceptation :
 
 ### T-08 · Règles d'alerte et un runbook par alerte
 
-- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-07 · **Commits** : `1ba55f6`
+- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-07 · **Commits** : `1ba55f6`, `4065367`
 - **Fichiers** : `deploy/alerts/`, `deploy/runbooks/`
 
 Critères d’acceptation :
 - [x] Au moins une règle versionnée pour chacun des trois signaux du tableau (simulations en échec, lag qui ne baisse plus, erreurs HTTP) ; état visible dans Grafana ; l'envoi est en T-10.
 - [x] Une page par alerte : symptôme, cause probable, action.
-- [ ] Une règle pour le quatrième signal : service indisponible (`/readiness`).
-- [ ] Chaque seuil est justifié par une mesure ou par un objectif écrit (temps de réponse, durée d'un backtest) : ce sont les critères de qualité et de performance de C4.1.2.
+- [x] Une règle pour le quatrième signal : service indisponible (`/readiness`).
+- [x] Chaque seuil est justifié par une mesure ou par un objectif écrit (temps de réponse, durée d'un backtest) : ce sont les critères de qualité et de performance de C4.1.2.
 
 ### T-09 · La même chaîne sur le cluster (chart, Argo CD, variables)
 
@@ -158,11 +158,11 @@ Critères d’acceptation :
 
 ### T-10 · Envoi des alertes et preuve de réception
 
-- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-09 · **Commits** : —
+- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-09 · **Commits** : `615d9a7`, `3c5e777`
 - **Fichiers** : `deploy/alerts/`, `deploy/charts/observability/`, `deploy/scripts/create-secrets.sh`, `deploy/README.md`
 
 Critères d’acceptation :
-- [ ] Le canal est choisi (D6) et déclaré par fichier ; son adresse est un secret, hors Git.
-- [ ] Le message dit quel service est touché, depuis quand, avec quelle gravité, et porte le lien du runbook ; aucune donnée d'utilisateur n'y figure.
-- [ ] Une même panne n'envoie pas une rafale de messages (regroupement et délai de répétition écrits).
+- [x] Le canal est choisi (D6) et déclaré par fichier ; son adresse est un secret, hors Git.
+- [x] Le message dit quel service est touché, depuis quand, avec quelle gravité, et porte le lien du runbook ; aucune donnée d'utilisateur n'y figure.
+- [x] Une même panne n'envoie pas une rafale de messages (regroupement et délai de répétition écrits).
 - [ ] Preuve sur le cluster : un service arrêté exprès déclenche l'alerte, elle est reçue, puis le retour à la normale aussi ; heures relevées et capture gardées pour C4.1.2.
