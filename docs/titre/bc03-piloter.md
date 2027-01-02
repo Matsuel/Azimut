@@ -83,12 +83,12 @@ Le projet est mené seul. Ce qui touche à l'équipe (C3.3.1, C3.3.2, une partie
 
 **Faits**
 
-- Le parcours de démonstration tient en sept étapes, du portefeuille à la reprise après panne ([README](../../README.md#démonstration-principale-5-à-7-minutes)).
+- Le parcours de démonstration tient en sept étapes, du portefeuille à la reprise après panne : script, durées et plan de secours dans [`docs/demo.md`](../demo.md).
+- Jeu de données à dates fixes : `bun run seed` ; vidéo de secours : `bun run demo:video`, cours fictifs annoncés à l'écran.
 
 **À COMPLÉTER :**
 
-- Jeu de données reproductible et script (V1-26)
 - Version figée
 - Texte en langage client
 - Deux répétitions chronométrées
-- Vidéo de secours
+- Vidéo réenregistrée sur la version figée

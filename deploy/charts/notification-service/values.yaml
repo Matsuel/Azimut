@@ -23,11 +23,15 @@ env:
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   KAFKA_BROKERS: kafka-kafka-bootstrap:9092
   KAFKA_CLIENT_ID: notification-service
+  # Compte déclaré dans deploy/charts/kafka/values.yaml (`users`)
+  KAFKA_USERNAME: kafka-notification-service
 
 # Variables lues dans un Secret : { name, secret, key, optional }
 secretEnv:
   - { name: DATABASE_URL, secret: notifications-db-app, key: uri }
   - { name: INTERNAL_API_KEY, secret: azimut-secrets, key: INTERNAL_API_KEY }
+  # Secret créé par l'opérateur Kafka pour ce compte
+  - { name: KAFKA_PASSWORD, secret: kafka-notification-service, key: password }
 
 resources:
   requests: { cpu: 50m, memory: 192Mi }

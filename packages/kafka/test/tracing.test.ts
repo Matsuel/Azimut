@@ -19,10 +19,12 @@ afterAll(async () => {
     trace.disable()
 })
 
+const producerStub = { publish: async () => {} }
+
 /** Passe un message à `KafkaConsumer.consume` comme le ferait kafkajs (en-têtes en Buffer). */
 async function deliver(headers: Record<string, string>, handler: () => Promise<void>) {
     let eachMessage!: (context: EachMessagePayload) => Promise<void>
-    const consumer = new KafkaConsumer({ run: async (config: { eachMessage: typeof eachMessage }) => void (eachMessage = config.eachMessage) } as unknown as Consumer)
+    const consumer = new KafkaConsumer({ run: async (config: { eachMessage: typeof eachMessage }) => void (eachMessage = config.eachMessage) } as unknown as Consumer, { deadLetters: producerStub, isTransient: () => false })
     await consumer.consume(handler)
     await eachMessage({
         topic: "backtest.requested",

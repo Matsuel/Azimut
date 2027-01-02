@@ -23,12 +23,12 @@
 - Haute disponibilité avec plusieurs réplicas de Kafka.
 - Plusieurs instances de core-backend : les limites de débit sont en mémoire (TD-21). À régler avant de passer `replicas` au-dessus de 1.
 
-## Décisions à valider
+## Décisions (validées le 2027-01-02)
 
 | # | Sujet | Proposition | Raison |
 | --- | --- | --- | --- |
 | D1 | Charge | k6, script versionné | Outil standard, scripts en JavaScript ; nouvelle dépendance d'outil seulement, pas de code applicatif. |
-| D2 | Sauvegarde | CronJob `pg_dump` ou sauvegarde CloudNativePG, restauration testée. **À trancher avant T-03** ; proposition : `pg_dump` vers un volume | Une sauvegarde non restaurée ne prouve rien ; le test de restauration est le critère. La sauvegarde CloudNativePG demande un stockage objet ou des instantanés de volume, que le cluster kind n'a pas. |
+| D2 | Sauvegarde | CronJob `pg_dump` vers un volume, restauration testée | Une sauvegarde non restaurée ne prouve rien ; le test de restauration est le critère. La sauvegarde CloudNativePG demande un stockage objet ou des instantanés de volume, que le cluster kind n'a pas. |
 | D3 | Pannes | Arrêt de Kafka et de PostgreSQL, arrêt du worker | Couvre les trois composants avec état ; pas de chaos aléatoire (COULD). |
 | D4 | Audit | Revue des dix catégories OWASP, `bun audit` et scan de secrets, pas d'audit externe | Compétence éliminatoire du titre ; un audit externe est hors périmètre. |
 
@@ -43,9 +43,9 @@
 **En tant que** mainteneur, **je veux** des pannes contrôlées avec un comportement mesuré **afin de** démontrer la reprise sans perte ni doublon.
 
 Critères d’acceptation :
-- [ ] Un worker arrêté puis redémarré rattrape son retard sans doubler de résultat.
-- [ ] Les pannes Kafka et PostgreSQL sont documentées avec un délai de reprise.
-- [ ] Un message impossible à traiter ne bloque pas les suivants ; il est mis de côté avec sa cause.
+- [x] Un worker arrêté puis redémarré rattrape son retard sans doubler de résultat.
+- [x] Les pannes Kafka et PostgreSQL sont documentées avec un délai de reprise.
+- [x] Un message impossible à traiter ne bloque pas les suivants ; il est mis de côté avec sa cause.
 
 Tâches : T-01, T-02, T-04, T-09 (détail dans `TASKS.md`).
 
@@ -58,7 +58,7 @@ Tâches : T-01, T-02, T-04, T-09 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** restaurer la base à partir d'une sauvegarde **afin de** prouver que les données ne sont pas perdues.
 
 Critères d’acceptation :
-- [ ] Une restauration testée reproduit les données des deux bases (`trading`, `notifications`).
+- [x] Une restauration testée reproduit les données des deux bases (`trading`, `notifications`).
 
 Tâches : T-03 (détail dans `TASKS.md`).
 
@@ -73,7 +73,7 @@ Tâches : T-03 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** une revue des dix catégories de l'OWASP **afin de** montrer que chaque risque a été regardé, avec sa mesure ou son manque.
 
 Critères d’acceptation :
-- [ ] Le résultat est écrit pour les dix catégories, avec les points restants.
+- [x] Le résultat est écrit pour les dix catégories, avec les points restants.
 
 Tâches : T-05 (détail dans `TASKS.md`).
 
@@ -97,7 +97,7 @@ Tâches : T-08, T-10, T-11, T-12 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** un jeu de données et un script de démo fixes **afin de** présenter le projet sans surprise.
 
 Critères d’acceptation :
-- [ ] Le seed crée le même jeu ; le script suit le parcours du README.
+- [x] Le seed crée le même jeu ; le script suit le parcours du README.
 
 Tâches : T-06, T-07 (détail dans `TASKS.md`).
 

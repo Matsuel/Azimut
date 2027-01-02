@@ -23,11 +23,15 @@ env:
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   KAFKA_BROKERS: kafka-kafka-bootstrap:9092
   KAFKA_CLIENT_ID: backtest-engine
+  # Compte déclaré dans deploy/charts/kafka/values.yaml (`users`)
+  KAFKA_USERNAME: kafka-backtest-engine
   MARKET_SERVICE_URL: http://market-service:8001
 
 # Variables lues dans un Secret : { name, secret, key, optional }
 secretEnv:
   - { name: INTERNAL_API_KEY, secret: azimut-secrets, key: INTERNAL_API_KEY }
+  # Secret créé par l'opérateur Kafka pour ce compte
+  - { name: KAFKA_PASSWORD, secret: kafka-backtest-engine, key: password }
 
 resources:
   requests: { cpu: 100m, memory: 256Mi }

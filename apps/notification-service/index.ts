@@ -1,6 +1,6 @@
 import express from "express";
 import { errorMiddleware, kafkaCheck, registerProbes, startTelemetry, observeRequests } from "@azimut/http";
-import { KafkaClient, KafkaConsumer } from "@azimut/kafka";
+import { KafkaClient, KafkaConsumer, KafkaProducer, type FailurePolicy } from "@azimut/kafka";
 import { ACCOUNT_TOPICS, NOTIFICATION_TOPICS } from "@azimut/contracts";
 import { Logger, onShutdown } from "@azimut/utils";
 import { env } from "./env";
@@ -18,9 +18,14 @@ const stopTelemetry = startTelemetry("notification-service", env.OTEL_EXPORTER_O
 
 const client = new KafkaClient();
 
-const consumer = new KafkaConsumer(client.createConsumer(NOTIFICATION_CONSUMER_GROUP));
+// Ne sert qu'à la file des messages en échec : le service ne publie aucun événement
+const producer = new KafkaProducer(client.createProducer());
 
-const accountConsumer = new KafkaConsumer(client.createConsumer(ACCOUNT_CONSUMER_GROUP));
+const failurePolicy: FailurePolicy = { deadLetters: producer, isTransient: async () => !(await isDbConnected()) };
+
+const consumer = new KafkaConsumer(client.createConsumer(NOTIFICATION_CONSUMER_GROUP), failurePolicy);
+
+const accountConsumer = new KafkaConsumer(client.createConsumer(ACCOUNT_CONSUMER_GROUP), failurePolicy);
 
 const notificationService = new NotificationService();
 
@@ -33,7 +38,7 @@ const app = express();
 // Sondes sans clé interne (lues par core-backend et Kubernetes) : prêt quand la base `notifications` répond et que le consumer a rejoint son groupe (D3, D4)
 registerProbes(app, [
     { name: "database", check: isDbConnected },
-    kafkaCheck([consumer, accountConsumer]),
+    kafkaCheck([consumer, accountConsumer, producer]),
 ]);
 app.use(observeRequests);
 
@@ -53,6 +58,7 @@ async function main(): Promise<void> {
 
     await client.ensureTopics([NOTIFICATION_TOPICS.requested, ACCOUNT_TOPICS.dataReset]);
 
+    await producer.connect();
     await consumer.connect();
     await consumer.subscribe(NOTIFICATION_TOPICS.requested);
     await consumer.consume(notificationConsumer.handle);
@@ -62,6 +68,7 @@ async function main(): Promise<void> {
     await accountConsumer.subscribe(ACCOUNT_TOPICS.dataReset);
     await accountConsumer.consume(userDataResetConsumer.handle);
     onShutdown(() => accountConsumer.disconnect());
+    onShutdown(() => producer.disconnect());
 
     onShutdown(notificationService.startPurge());
     // En dernier : les spans des fermetures précédentes partent avec

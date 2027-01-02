@@ -23,6 +23,8 @@ env:
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   KAFKA_BROKERS: kafka-kafka-bootstrap:9092
   KAFKA_CLIENT_ID: core-backend
+  # Compte déclaré dans deploy/charts/kafka/values.yaml (`users`)
+  KAFKA_USERNAME: kafka-core-backend
   MARKET_SERVICE_URL: http://market-service:8001
   NOTIFICATION_SERVICE_URL: http://notification-service:8002
   BACKTEST_ENGINE_HEALTH_URL: http://backtest-engine:8003
@@ -36,6 +38,8 @@ secretEnv:
   - { name: DATABASE_URL, secret: trading-db-app, key: uri }
   - { name: BETTER_AUTH_SECRET, secret: azimut-secrets, key: BETTER_AUTH_SECRET }
   - { name: INTERNAL_API_KEY, secret: azimut-secrets, key: INTERNAL_API_KEY }
+  # Secret créé par l'opérateur Kafka pour ce compte
+  - { name: KAFKA_PASSWORD, secret: kafka-core-backend, key: password }
 
 resources:
   requests: { cpu: 100m, memory: 256Mi }

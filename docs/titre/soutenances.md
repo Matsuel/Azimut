@@ -44,7 +44,7 @@ L'ordre suit une décision de client : qui demande, quel problème, est-ce faisa
 | 3 | C1.1.2 Demande | | Problématique en une phrase, objectifs et enjeux par acteur | [Vision](../../README.md#vision) et [hors périmètre](../../README.md#hors-périmètre) | Entretiens, état des outils existants |
 | 2 | C1.2.1 Opportunités et menaces | | Matrice SWOT | [Anti-patterns](../../README.md#risques-et-décisions-à-éviter) | SWOT, impact environnemental |
 | 4 | C1.2.2 Faisabilité | **ÉLIM.** | Tableau des contraintes, avis « on lance, à ces conditions » | Stack, [prérequis du cluster](../../deploy/README.md#prérequis), [audit du web](../../audit/web.md) | Démarche d'audit, contraintes chiffrées, avis |
-| 2 | C1.2.3 Risques | | Cinq risques, criticité, un indicateur chacun | [`TECH-DEBT.md`](../../TECH-DEBT.md), mesures de panne de V1-26 (voir plus bas) | Référentiel des risques du projet |
+| 2 | C1.2.3 Risques | | Cinq risques, criticité, un indicateur chacun | [`TECH-DEBT.md`](../../TECH-DEBT.md), mesures de panne (voir plus bas) | Référentiel des risques du projet |
 | 2 | C1.3.1 Veille | | Sources, fréquence, trois entrées et la décision prise | Rien | Journal de veille, à ouvrir en janvier |
 | 4 | C1.3.2 Architectures comparées | **ÉLIM.** | Tableau de trois solutions sur cinq critères | [ADR](../adr/README.md) 0001 à 0007 | Comparaison complète |
 | 3 | C1.5 Schéma | | Un schéma légendé, puis le trajet d'une simulation | [Services réels](../../AGENTS.md#structure) | Schéma à jour, formalisme justifié, sobriété |
@@ -64,7 +64,7 @@ C1.6 se juge aussi sur tout l'oral : vocabulaire accessible, objections traitée
 | 3 | C3.3.1 Piloter l'équipe | | Missions, style managérial, outils | Rien : projet mené seul | Équipe `[FICTIF]`, handicap, contexte multiculturel |
 | 3 | C3.3.2 Compétences | | Grille actuelle et visée, plan de formation | Stack réelle, d'où viennent les compétences | Grille et plan `[FICTIF]`, aménagements |
 | 3 | C3.4.1 Rendre compte | | Un compte rendu, les points de validation, la satisfaction | [`CHANGELOG.md`](../../CHANGELOG.md), bilans de features | Comptes rendus, questionnaire des bêta-testeurs |
-| 7 | C3.4.2 Démontrer | **ÉLIM.** | L'application, en direct | Application, [parcours en 7 étapes](../../README.md#démonstration-principale-5-à-7-minutes) | Jeu de données fixe, script, vidéo de secours (V1-26) |
+| 7 | C3.4.2 Démontrer | **ÉLIM.** | L'application, en direct | Application, [parcours en 7 étapes](../../README.md#démonstration-principale-5-à-7-minutes) | Deux répétitions, vidéo sur la version figée |
 | 1 | Clôture | | La validation demandée au commanditaire | — | — |
 
 Annoncer dès le début que l'équipe est une mise en situation `[FICTIF]` : le reste (planning, suivi, arbitrage, démonstration) est réel, et la différence reste nette si le jury demande.
@@ -82,7 +82,7 @@ Annoncer dès le début que l'équipe est une mise en situation `[FICTIF]` : le 
 | 7. Couper le moteur, le relancer | 1 min | Une panne ne perd ni ne double aucun résultat | Vidéo de secours |
 
 - L'étape 7 est à faire **passer en premier en répétition** : c'est la plus risquée en direct.
-- Le script détaillé est une livraison de [V1-26](../../roadmap/v1-26-resilience-et-soutenance/TASKS.md) (T-07) ; ce tableau en est l'ébauche.
+- Script détaillé, préparation et plan de secours : [`docs/demo.md`](../demo.md).
 - Pendant la présentation : réseau coupé possible, donc aucun cours lu en direct. Vérifier que le jeu de données suffit sans Yahoo Finance.
 
 ## Mesures à citer
@@ -91,6 +91,9 @@ Annoncer dès le début que l'équipe est une mise en situation `[FICTIF]` : le 
 | --- | --- | --- |
 | Reprise du moteur tué au milieu de 20 simulations | 3 résultats avant l'arrêt, 20 après ; 2 messages rejoués, aucun résultat ni notification en double | 2027-01-02, stack jetable, V1-26 T-01 |
 | Message impossible à traiter | Mis de côté, file débloquée en 4,4 s | 2027-01-02, même test, V1-26 T-09 (`d0f0c63`) |
+| Kafka coupé 15 s, sous 3 simulations par seconde | 151 acceptées, 151 résultats ; reprise en 15,8 s ; les demandes attendent jusqu'à 30 s | 2027-01-02, stack jetable ([détail](../resilience.md)) |
+| PostgreSQL coupé 15 s, même charge | 106 acceptées, 106 résultats ; 45 refusées tout de suite ; services prêts en 5,2 s | 2027-01-02, même test |
+| Réponse et résultat d'une simulation | 10 ms et 275 ms au 95e centile | 2027-01-02, `bun run load`, cours fictifs |
 | Parcours de bout en bout | 38 sur 38 | 2027-01-02, `bun run e2e` |
 | Trace d'une simulation | 18 étapes, cinq services, aucun maillon manquant | 2026-12-30, cluster local, V1-25 |
 | Déploiement complet | 13 applications synchronisées et saines | 2026-12-30, cluster local (`cee1d11`) |

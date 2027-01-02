@@ -13,7 +13,7 @@
 **À COMPLÉTER :**
 
 - Poste de développement détaillé (éditeur, runtime, gestion des sources)
-- Critères de performance chiffrés et mesurés (temps de réponse, durée d'un backtest)
+- Critères de performance retenus, à comparer aux [mesures](../resilience.md) : réponse 10 ms et résultat 275 ms au 95e centile, 3 simulations par seconde
 - Capture d'une synchronisation Argo CD réussie
 
 ### C2.1.2 · Intégration continue
@@ -72,7 +72,8 @@
 
 **Faits**
 
-- Mesures en place, rangées selon l'OWASP Top 10:2025 :
+- Revue des dix catégories de l'OWASP Top 10:2025, datée, avec statut et manque de chacune : [`audit/securite.md`](../../audit/securite.md) (2027-01-02).
+- Mesures principales :
 
 | Catégorie | Mesure et preuve |
 | --- | --- |
@@ -89,7 +90,6 @@
 
 **À COMPLÉTER :**
 
-- Revue datée des dix catégories, dont A04 (cryptographie), A06 (conception) et A09 (journalisation et alerte), avec le statut de chacune
 - Justification face au RGAA et aux WCAG : OPQUAST couvre la qualité web au sens large, donc dire quelles règles servent l'accessibilité et ce qu'elles ne couvrent pas
 - Version du référentiel et preuve de la certification ou de la formation
 - Audit de 4 ou 5 écrans clés : règle, conforme ou non, preuve

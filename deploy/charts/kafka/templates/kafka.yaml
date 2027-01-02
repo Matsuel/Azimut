@@ -20,18 +20,25 @@ metadata:
 spec:
   kafka:
     version: {{ .Values.version }}
-    # Listener interne sans TLS : accessible seulement depuis le cluster, sur le port 9092 de `<name>-kafka-bootstrap`
+    # Listener interne, accessible seulement depuis le cluster, sur le port 9092 de `<name>-kafka-bootstrap`. Chaque client s'identifie (KafkaUser) ;
+    # sans TLS : le mot de passe ne circule pas en clair (SCRAM), mais les messages si
     listeners:
-      - name: plain
+      - name: scram
         port: 9092
         type: internal
         tls: false
+        authentication:
+          type: scram-sha-512
+    # Tout ce qu'une ACL n'autorise pas est refusé
+    authorization:
+      type: simple
     config:
       offsets.topic.replication.factor: 1
       transaction.state.log.replication.factor: 1
       transaction.state.log.min.isr: 1
       default.replication.factor: 1
       min.insync.replicas: 1
-  # Topic Operator : crée et met à jour les topics à partir des objets KafkaTopic
+  # Topic Operator et User Operator : créent les topics et les comptes à partir des objets KafkaTopic et KafkaUser
   entityOperator:
     topicOperator: {}
+    userOperator: {}

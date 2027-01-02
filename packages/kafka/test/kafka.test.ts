@@ -30,13 +30,13 @@ test("KafkaProducer.publish : un message compressé en gzip, valeur sérialisée
     ])
 })
 
-test("KafkaClient.ensureTopics : crée seulement les topics absents et se déconnecte même en erreur", async () => {
+test("KafkaClient.ensureTopics : crée seulement les topics absents, chacun avec sa file d'échec, et se déconnecte même en erreur", async () => {
     const calls: string[] = []
     let fail = false
     const admin = {
         connect: async () => void calls.push("connect"),
         disconnect: async () => void calls.push("disconnect"),
-        listTopics: async () => ["a"],
+        listTopics: async () => ["a", "a.dlq"],
         createTopics: async ({ topics }: { topics: { topic: string }[] }) => {
             calls.push(`create:${topics.map(({ topic }) => topic).join(",")}`)
             if (fail) throw new Error("broker down")
@@ -50,8 +50,10 @@ test("KafkaClient.ensureTopics : crée seulement les topics absents et se décon
     fail = true
     await expect(client.ensureTopics(["c"])).rejects.toThrow("broker down")
 
-    expect(calls).toEqual(["connect", "disconnect", "connect", "create:b", "disconnect", "connect", "create:c", "disconnect"])
+    expect(calls).toEqual(["connect", "disconnect", "connect", "create:b,b.dlq", "disconnect", "connect", "create:c,c.dlq", "disconnect"])
 })
+
+const policy = { deadLetters: { publish: async () => {} }, isTransient: () => false }
 
 // Client kafkajs factice : `on` mémorise les écouteurs par événement, `emit` les déclenche
 function fakeKafkaClient(events: Record<string, string>) {
@@ -73,7 +75,7 @@ const consumerEvents = { GROUP_JOIN: "consumer.group_join", CRASH: "consumer.cra
 
 test("KafkaConsumer.isReady : faux au départ, vrai après la jointure du groupe, faux après crash, stop ou déconnexion", async () => {
     const { client, emit } = fakeKafkaClient(consumerEvents)
-    const consumer = new KafkaConsumer(client as unknown as Consumer)
+    const consumer = new KafkaConsumer(client as unknown as Consumer, policy)
 
     expect(consumer.isReady()).toBe(false)
     await consumer.connect()
@@ -89,7 +91,7 @@ test("KafkaConsumer.isReady : faux au départ, vrai après la jointure du groupe
 
 test("KafkaConsumer.connect rappelé : écouteurs posés une seule fois", async () => {
     const { client, listenerCount, connects } = fakeKafkaClient(consumerEvents)
-    const consumer = new KafkaConsumer(client as unknown as Consumer)
+    const consumer = new KafkaConsumer(client as unknown as Consumer, policy)
 
     await consumer.connect()
     await consumer.connect()

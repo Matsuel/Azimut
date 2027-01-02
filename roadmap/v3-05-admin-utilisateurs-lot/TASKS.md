@@ -229,4 +229,5 @@ Critères d'acceptation :
 - **Fichiers** : `apps/core-backend/prisma/seed.ts`, `package.json`, `README.md`
 
 Critères d'acceptation :
+- [ ] Étend `bun run seed` (`prisma/seed.ts`, `demo.ts`) livré en V1-26 pour la démo, sans second seed ni changement du jeu de démo.
 - [ ] `bun run seed` crée des utilisateurs d'exemple (e-mail vérifié ou non, offre gratuite, Pro, cadeau actif, filleuls à différentes étapes) pour tester les écrans 55 et 56 à la main ; refuse de tourner hors développement ; Prisma Client uniquement.

@@ -22,7 +22,15 @@ components:
     image: danielqsj/kafka-exporter:v1.12.0
     port: 9308
     user: 65534
-    args: ["--kafka.server=kafka-kafka-bootstrap:9092"]
+    # `$(KAFKA_PASSWORD)` : remplacé par Kubernetes au démarrage du conteneur
+    args:
+      - --kafka.server=kafka-kafka-bootstrap:9092
+      - --sasl.enabled
+      - --sasl.mechanism=scram-sha512
+      - --sasl.username=kafka-kafka-exporter
+      - --sasl.password=$(KAFKA_PASSWORD)
+    secretEnv:
+      - { name: KAFKA_PASSWORD, secret: kafka-kafka-exporter, key: password }
   prometheus:
     image: prom/prometheus:v3.17.0
     port: 9090

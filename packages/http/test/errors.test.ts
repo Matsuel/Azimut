@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, expect, test } from "bun:test"
+import { afterAll, beforeAll, expect, spyOn, test } from "bun:test"
+import { Logger } from "@azimut/utils"
 import {
     AppError,
     BadGatewayError,
@@ -59,4 +60,24 @@ test("errorMiddleware : erreur inattendue → 500 générique, sans le message i
     const response = await app.request("/boom")
     expect(response.status).toBe(500)
     expect(await response.json()).toEqual({ error: "Internal server error", code: "INTERNAL_ERROR" })
+})
+
+test("errorMiddleware : une erreur inattendue est journalisée avec sa route, sans la query string", async () => {
+    const error = spyOn(Logger.prototype, "error")
+    await app.request("/boom?token=abc")
+    expect(error).toHaveBeenCalledWith("Unexpected error", { method: "GET", path: "/boom", error: expect.any(Error) })
+    error.mockClear()
+
+    await app.request("/conflict")
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+})
+
+test.each([
+    ["JSON illisible", "{", 400],
+    ["body trop gros", JSON.stringify({ text: "a".repeat(200_000) }), 413],
+])("errorMiddleware : %s, erreur du client et non du serveur", async (_, body, status) => {
+    const response = await app.request("/conflict", { method: "POST", body })
+    expect(response.status).toBe(status)
+    expect(await response.json()).toEqual({ error: "Invalid body", code: "INVALID_BODY" })
 })

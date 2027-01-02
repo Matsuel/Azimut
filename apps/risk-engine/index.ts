@@ -1,6 +1,7 @@
 import { KafkaClient, KafkaConsumer, KafkaProducer } from "@azimut/kafka";
 import { BACKTEST_TOPICS, PROJECTION_TOPICS, RISK_TOPICS } from "@azimut/contracts";
 import { kafkaCheck, startProbeServer, startTelemetry } from "@azimut/http";
+import { MarketUnavailableError } from "@azimut/market-client";
 import { Logger, onShutdown } from "@azimut/utils";
 import RiskConsumer from "./consumers/risk.consumer";
 import RiskPublisher from "./publishers/risk.publisher";
@@ -15,7 +16,10 @@ const client = new KafkaClient();
 
 const producer = new KafkaProducer(client.createProducer());
 
-const consumer = new KafkaConsumer(client.createConsumer("risk-engine-events"));
+const consumer = new KafkaConsumer(client.createConsumer("risk-engine-events"), {
+    deadLetters: producer,
+    isTransient: (error) => error instanceof MarketUnavailableError,
+});
 
 const riskConsumer = new RiskConsumer(new RiskService(new RiskPublisher(producer)));
 

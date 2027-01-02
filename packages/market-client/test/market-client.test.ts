@@ -1,6 +1,6 @@
 import { context, propagation, ROOT_CONTEXT } from "@opentelemetry/api"
 import { afterEach, expect, test } from "bun:test"
-import { MarketClient } from "../src"
+import { MarketClient, MarketUnavailableError } from "../src"
 
 const client = () => new MarketClient({ baseUrl: "http://market.test", apiKey: "test-internal-key-0000" })
 
@@ -61,6 +61,15 @@ test("market-service injoignable deux fois de suite : l'erreur remonte après de
 
     await expect(client().getDailyCloses(["AAA"], start, end)).rejects.toThrow("fetch failed")
     expect(attempts).toBe(2)
+    await expect(client().getDailyCloses(["AAA"], start, end)).rejects.toBeInstanceOf(MarketUnavailableError)
+})
+
+test("seule une panne passagère est une MarketUnavailableError : 503 oui, 500 non", async () => {
+    stubFetch(() => new Response("down", { status: 503 }))
+    await expect(client().getDailyCloses(["AAA"], start, end)).rejects.toBeInstanceOf(MarketUnavailableError)
+
+    stubFetch(() => Response.json({ code: "INTERNAL_ERROR" }, { status: 500 }))
+    await expect(client().getDailyCloses(["AAA"], start, end)).rejects.not.toBeInstanceOf(MarketUnavailableError)
 })
 
 test("une réponse qui ne respecte pas le contrat est refusée", async () => {

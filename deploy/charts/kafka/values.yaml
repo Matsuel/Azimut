@@ -11,7 +11,7 @@ storageSize: 2Gi
 partitions: 1
 replicas: 1
 
-# Topics des contrats (packages/contracts/src/*.ts, constantes *_TOPICS). Un test (packages/contracts/test/deploy-topics.test.ts) vérifie que cette liste est complète.
+# Topics des contrats (packages/contracts/src/*.ts, constantes *_TOPICS), chacun avec sa file des messages en échec `<topic>.dlq`. Un test (packages/contracts/test/deploy-topics.test.ts) vérifie que cette liste est complète.
 topics:
   - backtest.requested
   - backtest.started
@@ -23,3 +23,39 @@ topics:
   - pricing.failed
   - projection.completed
   - risk.completed
+  - user.data.reset
+  # Messages en échec (ADR 0014)
+  - backtest.requested.dlq
+  - backtest.started.dlq
+  - backtest.completed.dlq
+  - backtest.failed.dlq
+  - notification.requested.dlq
+  - pricing.requested.dlq
+  - pricing.completed.dlq
+  - pricing.failed.dlq
+  - projection.completed.dlq
+  - risk.completed.dlq
+  - user.data.reset.dlq
+
+# Un compte par service, et ce qu'il fait de chaque topic (matrice des ACL, même test). Le reste est refusé par le broker.
+# `produces` : écriture. `consumes` : lecture, et écriture dans la file d'échec du topic. `groups` : groupes de consommateurs.
+# Dans les deux cas, le compte voit le topic et sa file `.dlq` et peut les créer : `ensureTopics` le fait au démarrage de chaque service.
+# `monitor` : lecture de l'état des topics et des groupes, jamais des messages.
+users:
+  - name: core-backend
+    produces: [backtest.requested, pricing.requested, notification.requested, user.data.reset]
+    consumes: [backtest.started, backtest.completed, backtest.failed, risk.completed, projection.completed, pricing.completed, pricing.failed]
+    groups: [core-backend-events]
+  - name: backtest-engine
+    produces: [backtest.started, backtest.completed, backtest.failed, pricing.completed, pricing.failed]
+    consumes: [backtest.requested, pricing.requested]
+    groups: [backtest-engine-events]
+  - name: risk-engine
+    produces: [risk.completed, projection.completed]
+    consumes: [backtest.completed]
+    groups: [risk-engine-events]
+  - name: notification-service
+    consumes: [notification.requested, user.data.reset]
+    groups: [notification-service, notification-service-account]
+  - name: kafka-exporter
+    monitor: true
