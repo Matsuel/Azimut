@@ -6,7 +6,7 @@
 
 | Tâche | Titre | US | Couche | Priorité | Points | Dépend de | Commits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Test de reprise du worker pendant des simulations | US-01 | infra | MUST | 5 | — | — |
+| T-01 | Test de reprise du worker pendant des simulations | US-01 | infra | MUST | 5 | — | `9314607` |
 | T-02 | Scénarios de panne contrôlés : Kafka et PostgreSQL | US-01 | infra | MUST | 5 | T-04, T-09 | — |
 | T-03 | Sauvegarde des deux bases et restauration testée | US-02 | infra | MUST | 5 | — | — |
 | T-04 | Test de charge scripté | US-01 | infra | MUST | 3 | — | — |
@@ -65,13 +65,15 @@ flowchart LR
 
 ### T-01 · Test de reprise du worker pendant des simulations
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : — · **Commits** : —
-- **Fichiers** : script sur la stack jetable (`apps/web/e2e/stack.ts`, vrais PostgreSQL et Kafka), lancé à la demande ; pas dans `bun test`, où un test n'ouvre aucune connexion
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : — · **Commits** : `9314607`
+- **Fichiers** : `apps/web/e2e/resilience.ts` (`bun run resilience`) et `services.ts` sur la stack jetable (vrais PostgreSQL et Kafka), lancé à la demande ; pas dans `bun test`, où un test n'ouvre aucune connexion
 
 Critères d’acceptation :
-- [ ] Worker arrêté pendant N backtests, redémarré : tous les résultats arrivent.
-- [ ] Aucun double résultat (comptage en base).
-- [ ] Arrêt plus long que `EXECUTION_TIMEOUT_MS` (15 min) : l'exécution est `FAILED` et le résultat tardif est ignoré ; comportement constaté et noté.
+- [x] Worker arrêté pendant N backtests, redémarré : tous les résultats arrivent.
+- [x] Aucun double résultat (comptage en base).
+- [x] Arrêt plus long que `EXECUTION_TIMEOUT_MS` (15 min) : l'exécution est `FAILED` et le résultat tardif est ignoré ; comportement constaté et noté.
+
+Constaté le 2027-01-02 (deux passages) : 3 résultats sur 20 au moment du SIGKILL, 20 après la relance ; retard rattrapé en 1,6 s ; 2 messages rejoués, aucun résultat ni notification en double ; message empoisonné mis dans `backtest.failed.dlq`, partition débloquée en 3,8 s et 4,4 s. Limite : les 15 min ne sont pas attendues, l'exécution est vieillie en base de 16 min.
 
 ### T-02 · Scénarios de panne contrôlés : Kafka et PostgreSQL
 

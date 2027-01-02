@@ -43,9 +43,9 @@
 **En tant que** mainteneur, **je veux** des pannes contrôlées avec un comportement mesuré **afin de** démontrer la reprise sans perte ni doublon.
 
 Critères d’acceptation :
-- [ ] Un worker arrêté puis redémarré rattrape son retard sans doubler de résultat.
+- [x] Un worker arrêté puis redémarré rattrape son retard sans doubler de résultat.
 - [ ] Les pannes Kafka et PostgreSQL sont documentées avec un délai de reprise.
-- [ ] Un message impossible à traiter ne bloque pas les suivants ; il est mis de côté avec sa cause.
+- [x] Un message impossible à traiter ne bloque pas les suivants ; il est mis de côté avec sa cause.
 
 Tâches : T-01, T-02, T-04, T-09 (détail dans `TASKS.md`).
 
