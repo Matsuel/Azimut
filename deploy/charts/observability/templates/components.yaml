@@ -1,4 +1,5 @@
 {{- range $name, $c := .Values.components }}
+{{- $hasConfig := or $c.files (eq $name "prometheus") }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -34,9 +35,12 @@ spec:
             {{- range $c.extraPorts }}
             - containerPort: {{ . }}
             {{- end }}
-          {{- with $c.secretEnv }}
+          {{- if or $c.env $c.secretEnv }}
           env:
-            {{- range . }}
+            {{- range $key, $value := $c.env }}
+            - { name: {{ $key }}, value: {{ $value | quote }} }
+            {{- end }}
+            {{- range $c.secretEnv }}
             - name: {{ .name }}
               valueFrom:
                 secretKeyRef: { name: {{ .secret }}, key: {{ .key }} }
@@ -62,7 +66,7 @@ spec:
         - name: data
           emptyDir: {}
         {{- end }}
-        {{- if $c.files }}
+        {{- if $hasConfig }}
         - name: config
           configMap: { name: {{ $name }} }
         {{- end }}

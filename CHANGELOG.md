@@ -9,6 +9,7 @@ Ce que chaque version d'Azimut ajoute, change et corrige. Format inspiré de [Ke
 - Écran de maintenance automatique quand le serveur ne répond plus (V1-fix-11, PR #38).
 - Images Docker pour amd64 et arm64 (PR #35).
 - Traces, métriques, tableau de bord et alertes, en local et sur le cluster (V1-25, PR #46).
+- Alertes envoyées dans un salon Discord, avec le service, l'heure et la marche à suivre (V1-25).
 - File des messages en échec : un message impossible à traiter ne bloque plus les suivants (`d0f0c63`, [ADR 0014](docs/adr/0014-file-des-messages-en-echec.md)).
 - Sauvegarde quotidienne des deux bases et script de restauration (`e7d003b`).
 - Jeu de données de démo créé en une commande (`92f3206`).

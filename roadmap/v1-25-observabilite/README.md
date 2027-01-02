@@ -26,7 +26,7 @@ OpenTelemetry dans les cinq services backend (exécutés par Bun), initialisé u
 | D3 | **Corrélation** : `traceId` dans les logs et les traces, `executionId` en attribut | Relie une simulation à ses logs sans changer le format des événements Kafka. | Validée le 2026-12-30 |
 | D4 | **Stockage des traces** : Tempo | Les deux sont cités par le README racine ; Grafana lit Tempo sans second écran. | Validée le 2026-12-30 |
 | D5 | **Lag** : `kafka-exporter`, la même image en local et sur le cluster | Une seule source, sans code dans les services. | 2026-12-30 (T-05) |
-| D6 | **Envoi des alertes** : dans le périmètre, par Grafana ; canal **à trancher avant T-10** (proposition : webhook Discord) | C4.1.2 demande une alerte et sa modalité de signalement. Un webhook n'exige ni serveur d'e-mail ni compte payant. | Accord de l'utilisateur du 2026-12-22 (principe) ; canal à valider |
+| D6 | **Envoi des alertes** : dans le périmètre, par Grafana ; vers un salon Discord, par webhook. Les règles passent de Prometheus à Grafana, seul des deux à envoyer | C4.1.2 demande une alerte et sa modalité de signalement. Un webhook n'exige ni serveur d'e-mail ni compte payant. | Principe validé le 2026-12-22, canal le 2027-01-02 |
 
 ## Écarts au plan
 

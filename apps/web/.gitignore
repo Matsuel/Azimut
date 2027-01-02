@@ -17,6 +17,7 @@
 /e2e/.auth/
 /e2e/.logs/
 /e2e/.demo/
+/e2e/.alerts/
 /test-results/
 /playwright-report/
 

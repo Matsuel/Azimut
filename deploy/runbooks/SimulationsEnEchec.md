@@ -2,6 +2,8 @@
 
 **Symptôme** : `simulations_total{status="failed"}` augmente ; des backtests apparaissent « échoués » à l'écran.
 
+**Seuil** : un seul échec en 15 minutes. Sous charge, pannes de Kafka et de PostgreSQL comprises, aucune des 438 simulations acceptées n'a échoué ([mesures](../../docs/resilience.md)) : un échec est donc anormal. 15 minutes est le délai après lequel une simulation sans réponse est déclarée en échec (`EXECUTION_TIMEOUT_MS`).
+
 **Cause probable** :
 - `market-service` ou son fournisseur de cours indisponible (`errorCode` de données de marché) ;
 - `backtest-engine` arrêté : les exécutions expirent en `EXECUTION_TIMEOUT` ;

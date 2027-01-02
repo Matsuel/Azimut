@@ -37,8 +37,6 @@ components:
     user: 65534
     args: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
     dataDir: /prometheus
-    files:
-      /etc/prometheus/azimut.rules.yml: azimut.rules.yml
   grafana:
     image: grafana/grafana:13.4.1
     port: 3000
@@ -48,9 +46,15 @@ components:
       /etc/grafana/provisioning/datasources/azimut.yml: datasources.yml
       /etc/grafana/provisioning/dashboards/azimut.yml: dashboards.yml
       /var/lib/grafana/dashboards/azimut.json: azimut.json
-    # Mot de passe hors Git : Secret créé par deploy/scripts/create-secrets.sh
+      /etc/grafana/provisioning/alerting/azimut.rules.yml: azimut.rules.yml
+      /etc/grafana/provisioning/alerting/discord.yml: discord.yml
+    env:
+      # Adresse du `port-forward` de deploy/README.md : celle des liens vers Grafana dans les messages d'alerte
+      GF_SERVER_ROOT_URL: http://localhost:3002
+    # Hors Git : Secrets créés par deploy/scripts/create-secrets.sh. Sans eux, le pod ne démarre pas
     secretEnv:
       - { name: GF_SECURITY_ADMIN_PASSWORD, secret: grafana-admin, key: password }
+      - { name: ALERT_DISCORD_WEBHOOK_URL, secret: alert-discord, key: url }
 
 # Services lus par Prometheus : nom du Service Kubernetes et port (`GET /metrics`)
 targets:

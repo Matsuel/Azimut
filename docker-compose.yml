@@ -178,7 +178,6 @@ services:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./deploy/alerts/azimut.rules.yml:/etc/prometheus/azimut.rules.yml:ro
     networks:
       - trading_network
 
@@ -191,10 +190,14 @@ services:
       # Poste de développement seulement : pas de mot de passe, port limité à la boucle locale
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_SERVER_ROOT_URL: http://localhost:3002
+      # En local, aucun envoi par défaut : l'adresse de repli ne mène nulle part
+      ALERT_DISCORD_WEBHOOK_URL: ${ALERT_DISCORD_WEBHOOK_URL:-http://localhost:9/envoi-desactive}
     volumes:
       - ./deploy/charts/observability/files/datasources.yml:/etc/grafana/provisioning/datasources/azimut.yml:ro
       - ./deploy/charts/observability/files/dashboards.yml:/etc/grafana/provisioning/dashboards/azimut.yml:ro
       - ./deploy/dashboards:/var/lib/grafana/dashboards:ro
+      - ./deploy/alerts:/etc/grafana/provisioning/alerting:ro
     networks:
       - trading_network
 

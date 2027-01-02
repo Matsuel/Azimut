@@ -2,6 +2,8 @@
 
 **Symptôme** : le panneau « Lag des consumers Kafka » reste au-dessus de zéro pour un groupe ; les résultats n'arrivent plus.
 
+**Seuil** : 10 minutes sans baisse. Un moteur relancé rattrape 17 simulations en 1,6 s, et le retard d'une coupure de Kafka de 15 s disparaît en une minute ([mesures](../../docs/resilience.md)). Il reste 5 minutes pour agir avant que les simulations en attente soient déclarées en échec (15 minutes).
+
 **Cause probable** :
 - le service du groupe est arrêté ou redémarre en boucle ;
 - une dépendance est en panne (base, `market-service`) : kafkajs rejoue le même message jusqu'à son retour ;
