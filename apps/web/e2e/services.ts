@@ -107,18 +107,20 @@ export async function start({ name, cwd, cmd, env, ready }: Service): Promise<Ru
     const decoder = new TextDecoder()
     let output = ""
     const reader = proc.stdout.getReader()
-    const deadline = Date.now() + READY_TIMEOUT_MS
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<"timeout">((resolve) => {
+        timer = setTimeout(() => resolve("timeout"), READY_TIMEOUT_MS)
+    })
     while (!output.includes(ready)) {
-        const chunk = await Promise.race([
-            reader.read(),
-            Bun.sleep(deadline - Date.now()).then(() => "timeout" as const),
-        ])
+        const chunk = await Promise.race([reader.read(), timeout])
         if (chunk === "timeout") throw new Error(`${name} pas prêt après ${READY_TIMEOUT_MS / 1000} s : voir ${file}`)
         if (chunk.done) throw new Error(`${name} s'est arrêté au démarrage : voir ${file}`)
         const text = decoder.decode(chunk.value)
         output += text
         sink.write(text)
     }
+    // Un minuteur oublié garderait le script en vie jusqu'à son terme
+    clearTimeout(timer)
     console.log(`✓ ${name} prêt`)
     // Le reste du journal continue d'aller dans le fichier, sans bloquer le process
     void (async () => {
