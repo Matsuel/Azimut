@@ -1,0 +1,40 @@
+{{- range $user := .Values.users }}
+---
+# Compte `kafka-{{ .name }}` : l'opérateur tire le mot de passe et le range dans le Secret du même nom (clé `password`), lu par le service
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: kafka-{{ .name }}
+  labels:
+    strimzi.io/cluster: {{ $.Values.name }}
+spec:
+  authentication:
+    type: scram-sha-512
+  authorization:
+    type: simple
+    acls:
+      {{- range .produces }}
+      - resource: { type: topic, name: {{ . }}, patternType: literal }
+        operations: [Write, Describe, Create]
+      - resource: { type: topic, name: {{ . }}.dlq, patternType: literal }
+        operations: [Describe, Create]
+      {{- end }}
+      {{- range .consumes }}
+      - resource: { type: topic, name: {{ . }}, patternType: literal }
+        operations: [Read, Describe, Create]
+      - resource: { type: topic, name: {{ . }}.dlq, patternType: literal }
+        operations: [Write, Describe, Create]
+      {{- end }}
+      {{- range .groups }}
+      - resource: { type: group, name: {{ . }}, patternType: literal }
+        operations: [Read]
+      {{- end }}
+      {{- if .monitor }}
+      - resource: { type: cluster }
+        operations: [Describe]
+      - resource: { type: topic, name: "*", patternType: literal }
+        operations: [Describe]
+      - resource: { type: group, name: "*", patternType: literal }
+        operations: [Describe]
+      {{- end }}
+{{- end }}
