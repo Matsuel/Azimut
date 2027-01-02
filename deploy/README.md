@@ -18,7 +18,7 @@ Ce dossier déploie toute la stack Azimut (six services, Kafka, deux bases Postg
 | `kind/cluster.yaml` | Le cluster local (un nœud, ports 80 et 443 reliés à ton Mac). |
 | `scripts/` | `cluster-up.sh`, `cluster-down.sh`, `create-secrets.sh`, `build-web.sh`, `bootstrap.sh`. |
 | `charts/<service>/` | Un chart par service : `core-backend`, `notification-service`, `market-service`, `backtest-engine`, `risk-engine`, `web`. |
-| `charts/kafka/`, `charts/postgres/` | Le broker Kafka et ses dix topics ; les deux bases (`trading`, `notifications`). |
+| `charts/kafka/`, `charts/postgres/` | Le broker Kafka, ses onze topics et leurs files d'échec `.dlq` ; les deux bases (`trading`, `notifications`). |
 | `argocd/root/` | L'application racine : génère les opérateurs, l'ingress et les applications de chaque environnement. |
 | `envs/dev/` | Les valeurs de l'environnement : tag d'image, adresse. |
 

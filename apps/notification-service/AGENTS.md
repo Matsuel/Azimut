@@ -21,7 +21,7 @@ Dossiers : `routes/`, `controller/`, `consumers/`, `services/`, `repositories/`,
 - **Service** : décide. Catégorie déduite du type, enregistrement idempotent, diffusion SSE, autorisation (notification d'un autre utilisateur → `NotFoundError`), purge. Ne connaît ni `req`/`res` ni `prisma`.
 - **Repository** : Prisma Client uniquement (aucun SQL écrit à la main). Une méthode par besoin d'accès. Aucune règle métier, aucune `AppError`.
 - Les erreurs se **lancent** ; seul `errorMiddleware` (`@azimut/http`) formate la réponse.
-- Kafka est at-least-once : un rejeu (même `dedupKey`) n'insère rien et ne diffuse rien. Un handler qui lève (base indisponible) laisse kafkajs rejouer.
+- Kafka est at-least-once : un rejeu (même `dedupKey`) n'insère rien et ne diffuse rien. Un handler qui lève laisse kafkajs rejouer : sans limite si la base est indisponible, sinon jusqu'à la mise de côté dans `<topic>.dlq` (ADR 0014), seul usage du producteur Kafka du service.
 - Env via `env.ts` (zod) ; logs via `Logger.here()` ; Routes documentées dans `API.md` dès leur création.
 
 ## Migrations

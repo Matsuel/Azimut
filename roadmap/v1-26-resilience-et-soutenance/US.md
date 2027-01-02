@@ -23,12 +23,12 @@
 - Haute disponibilité avec plusieurs réplicas de Kafka.
 - Plusieurs instances de core-backend : les limites de débit sont en mémoire (TD-21). À régler avant de passer `replicas` au-dessus de 1.
 
-## Décisions à valider
+## Décisions (validées le 2027-01-02)
 
 | # | Sujet | Proposition | Raison |
 | --- | --- | --- | --- |
 | D1 | Charge | k6, script versionné | Outil standard, scripts en JavaScript ; nouvelle dépendance d'outil seulement, pas de code applicatif. |
-| D2 | Sauvegarde | CronJob `pg_dump` ou sauvegarde CloudNativePG, restauration testée. **À trancher avant T-03** ; proposition : `pg_dump` vers un volume | Une sauvegarde non restaurée ne prouve rien ; le test de restauration est le critère. La sauvegarde CloudNativePG demande un stockage objet ou des instantanés de volume, que le cluster kind n'a pas. |
+| D2 | Sauvegarde | CronJob `pg_dump` vers un volume, restauration testée | Une sauvegarde non restaurée ne prouve rien ; le test de restauration est le critère. La sauvegarde CloudNativePG demande un stockage objet ou des instantanés de volume, que le cluster kind n'a pas. |
 | D3 | Pannes | Arrêt de Kafka et de PostgreSQL, arrêt du worker | Couvre les trois composants avec état ; pas de chaos aléatoire (COULD). |
 | D4 | Audit | `bun audit` et scan de secrets, pas d'audit externe | Périmètre de l'utilisateur ; un audit externe est hors périmètre. |
 

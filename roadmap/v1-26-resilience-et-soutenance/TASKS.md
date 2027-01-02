@@ -90,10 +90,10 @@ Critères d’acceptation :
 Pourquoi : un handler qui lève rejoue son message sans limite ; un seul message impossible à traiter bloque sa partition, donc tous les suivants.
 
 Critères d'acceptation :
-- [ ] Après un nombre de tentatives fixé (constante nommée), le message part dans `<topic>.dlq` avec son topic, sa partition, son offset et la cause, un log `error` est écrit et la partition avance (test).
-- [ ] Une panne passagère (base éteinte) n'use pas ces tentatives : aucun message valide n'est écarté (test).
-- [ ] Les topics `.dlq` sont déclarés dans le chart Kafka et couverts par `deploy-topics.test.ts`.
-- [ ] La règle est écrite dans un ADR (l'ADR 0006 note cette dette) et dans `AGENTS.md` ; TD-58 fermée.
+- [x] Après un nombre de tentatives fixé (constante nommée), le message part dans `<topic>.dlq` avec son topic, sa partition, son offset et la cause, un log `error` est écrit et la partition avance (test).
+- [x] Une panne passagère (base éteinte) n'use pas ces tentatives : aucun message valide n'est écarté (test).
+- [x] Les topics `.dlq` sont déclarés dans le chart Kafka et couverts par `deploy-topics.test.ts`.
+- [x] La règle est écrite dans un ADR (l'ADR 0006 note cette dette) et dans `AGENTS.md` ; TD-58 fermée.
 
 ## Lot 2 — Données
 
@@ -136,7 +136,7 @@ Pourquoi : le listener Strimzi actuel est sans authentification (`plain`, port 9
 
 Critères d'acceptation :
 - [ ] Listener `scram-sha-512`, `authorization: simple`, un `KafkaUser` par service ; matrice écrite topic par topic (producteurs et consommateurs des contrats).
-- [ ] `user.data.reset` (publié par core-backend, lu par notification-service) est ajouté au chart et au test, qui l'oublient aujourd'hui ; le test lit aussi `ACCOUNT_TOPICS`.
+- [x] (fait en T-09) `user.data.reset` (publié par core-backend, lu par notification-service) est ajouté au chart et au test, qui l'oublient aujourd'hui ; le test lit aussi `ACCOUNT_TOPICS`.
 - [ ] La matrice laisse passer `ensureTopics` (liste et création au démarrage de quatre services) et la sonde `kafkaCheck`.
 
 ### T-10 · Kafka : identifiants facultatifs dans `packages/kafka`

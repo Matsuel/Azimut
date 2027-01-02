@@ -11,7 +11,7 @@ storageSize: 2Gi
 partitions: 1
 replicas: 1
 
-# Topics des contrats (packages/contracts/src/*.ts, constantes *_TOPICS). Un test (packages/contracts/test/deploy-topics.test.ts) vérifie que cette liste est complète.
+# Topics des contrats (packages/contracts/src/*.ts, constantes *_TOPICS), chacun avec sa file des messages en échec `<topic>.dlq`. Un test (packages/contracts/test/deploy-topics.test.ts) vérifie que cette liste est complète.
 topics:
   - backtest.requested
   - backtest.started
@@ -23,3 +23,16 @@ topics:
   - pricing.failed
   - projection.completed
   - risk.completed
+  - user.data.reset
+  # Messages en échec (ADR 0014)
+  - backtest.requested.dlq
+  - backtest.started.dlq
+  - backtest.completed.dlq
+  - backtest.failed.dlq
+  - notification.requested.dlq
+  - pricing.requested.dlq
+  - pricing.completed.dlq
+  - pricing.failed.dlq
+  - projection.completed.dlq
+  - risk.completed.dlq
+  - user.data.reset.dlq

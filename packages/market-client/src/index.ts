@@ -21,6 +21,9 @@ export const MARKET_SERVICE_TIMEOUT_MS = 60_000;
 // Statuts de market-service qui justifient une seconde tentative (indisponible, passerelle, délai) ; un 500 (symbole inconnu) n'en justifie pas
 export const RETRYABLE_STATUSES = [502, 503, 504];
 
+/** Panne passagère de market-service (injoignable, délai dépassé, 502, 503, 504) : le même appel peut réussir plus tard. */
+export class MarketUnavailableError extends Error {}
+
 export interface MarketServiceConfig {
     // URL de market-service
     baseUrl: string;
@@ -46,7 +49,7 @@ async function readMarket({ baseUrl, apiKey }: MarketServiceConfig, path: string
 
 /**
  * Corps JSON de `url` avec la clé interne. Un appel, puis un seul nouvel essai si market-service est injoignable, dépasse
- * le délai ou répond 502/503/504. Lève une erreur si la réponse est hors 2xx ; le code stable de market-service
+ * le délai ou répond 502/503/504, puis `MarketUnavailableError`. Lève une erreur si la réponse est hors 2xx ; le code stable de market-service
  * (`INVALID_QUERY`, `INTERNAL_ERROR`…) figure dans le message.
  */
 async function fetchMarket(url: URL, apiKey: string): Promise<unknown> {
@@ -59,11 +62,14 @@ async function fetchMarket(url: URL, apiKey: string): Promise<unknown> {
             signal: AbortSignal.timeout(MARKET_SERVICE_TIMEOUT_MS),
         });
     const first = await call().catch(() => null);
-    const response = first && !RETRYABLE_STATUSES.includes(first.status) ? first : await call();
+    const response = first && !RETRYABLE_STATUSES.includes(first.status) ? first : await call().catch((error) => {
+        throw new MarketUnavailableError(error instanceof Error ? error.message : String(error), { cause: error });
+    });
 
     if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { code?: string } | null;
-        throw new Error(`Market data unavailable (market-service responded ${response.status}${body?.code ? ` ${body.code}` : ""})`);
+        const message = `Market data unavailable (market-service responded ${response.status}${body?.code ? ` ${body.code}` : ""})`;
+        throw RETRYABLE_STATUSES.includes(response.status) ? new MarketUnavailableError(message) : new Error(message);
     }
 
     return response.json();

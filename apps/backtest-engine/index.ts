@@ -25,6 +25,8 @@ const producer = new KafkaProducer(client.createProducer());
 
 const consumer = new KafkaConsumer(
     client.createConsumer("backtest-engine-events"),
+    // Aucune panne passagère à reconnaître : les services publient leurs erreurs en `failed`, seul Kafka éteint fait lever un handler
+    { deadLetters: producer, isTransient: () => false },
 );
 
 const backtestConsumer = new BacktestConsumer(

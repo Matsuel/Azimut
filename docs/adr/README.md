@@ -27,3 +27,4 @@ Fichier `NNNN-slug.md`, numéro suivant le plus haut. En-tête `status` (`propos
 | [0011](0011-credits-registre-en-ajout-seul.md) | Crédits : registre en ajout seul, prix unique, sans remboursement | accepted |
 | [0012](0012-synchronisation-bancaire-powens-en-lecture-seule.md) | Synchronisation bancaire Powens en lecture seule | proposed |
 | [0013](0013-aucun-traceur-non-essentiel.md) | Aucun traceur non essentiel | proposed |
+| [0014](0014-file-des-messages-en-echec.md) | File des messages en échec `<topic>.dlq`, pannes passagères exclues | accepted |
