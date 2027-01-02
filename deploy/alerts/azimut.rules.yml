@@ -1,23 +1,83 @@
-# Règles évaluées par Prometheus, visibles dans Grafana (Alerting). Aucun envoi. Une page par alerte dans deploy/runbooks/.
+# Règles évaluées par Grafana sur les métriques de Prometheus, envoyées par `discord.yml`. Une page par règle dans deploy/runbooks/,
+# où chaque seuil est justifié. Testées par `bun run alerts`.
+apiVersion: 1
 groups:
   - name: azimut
+    folder: Azimut
+    interval: 30s
     rules:
-      - alert: SimulationsEnEchec
-        expr: sum(increase(simulations_total{status="failed"}[15m])) > 0
+      - uid: service-indisponible
+        title: ServiceIndisponible
+        condition: seuil
+        # `up` : Prometheus lit chaque service par son Service Kubernetes, d'où sort un pod dont `/readiness` échoue. Arrêté ou pas prêt : 0
+        data:
+          - &requete
+            refId: valeur
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model: { refId: valeur, instant: true, expr: min by (job) (up) }
+          - refId: seuil
+            datasourceUid: __expr__
+            model: { refId: seuil, type: threshold, expression: valeur, conditions: [{ evaluator: { type: lt, params: [1] } }] }
+        for: 2m
+        # Sans Prometheus, plus aucune règle ne voit rien : celle-ci le signale
+        noDataState: NoData
+        execErrState: Error
+        labels: { gravite: critique, service: '{{ index $$labels "job" }}' }
+        annotations:
+          summary: Le service est arrêté ou n'est plus prêt
+          runbook_url: https://github.com/Matsuel/Azimut/blob/develop/deploy/runbooks/ServiceIndisponible.md
+
+      - uid: simulations-en-echec
+        title: SimulationsEnEchec
+        condition: seuil
+        data:
+          - <<: *requete
+            model: { refId: valeur, instant: true, expr: 'sum(increase(simulations_total{status="failed"}[15m]))' }
+          - &au-dessus-de-zero
+            refId: seuil
+            datasourceUid: __expr__
+            model: { refId: seuil, type: threshold, expression: valeur, conditions: [{ evaluator: { type: gt, params: [0] } }] }
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels: { gravite: avertissement, service: simulations }
         annotations:
           summary: Des simulations ont échoué dans le dernier quart d'heure
-          runbook: deploy/runbooks/SimulationsEnEchec.md
-      - alert: LagBloque
+          runbook_url: https://github.com/Matsuel/Azimut/blob/develop/deploy/runbooks/SimulationsEnEchec.md
+
+      - uid: lag-bloque
+        title: LagBloque
+        condition: seuil
         # Retard jamais résorbé sur 10 minutes et qui ne baisse pas
-        expr: >
-          min_over_time(sum by (consumergroup) (kafka_consumergroup_lag)[10m:1m]) > 0
-          and delta(sum by (consumergroup) (kafka_consumergroup_lag)[10m:1m]) >= 0
+        data:
+          - <<: *requete
+            model:
+              refId: valeur
+              instant: true
+              expr: >-
+                min_over_time(sum by (consumergroup) (kafka_consumergroup_lag)[10m:1m]) > 0
+                and delta(sum by (consumergroup) (kafka_consumergroup_lag)[10m:1m]) >= 0
+          - *au-dessus-de-zero
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels: { gravite: critique, service: '{{ index $$labels "consumergroup" }}' }
         annotations:
-          summary: "Le groupe {{ $labels.consumergroup }} ne résorbe plus son retard"
-          runbook: deploy/runbooks/LagBloque.md
-      - alert: ErreursHttp
-        expr: sum by (job) (rate(http_requests_total{status=~"5.."}[5m])) > 0
+          summary: Les messages Kafka s'accumulent, les résultats n'arrivent plus
+          runbook_url: https://github.com/Matsuel/Azimut/blob/develop/deploy/runbooks/LagBloque.md
+
+      - uid: erreurs-http
+        title: ErreursHttp
+        condition: seuil
+        data:
+          - <<: *requete
+            model: { refId: valeur, instant: true, expr: 'sum by (job) (rate(http_requests_total{status=~"5.."}[5m]))' }
+          - *au-dessus-de-zero
         for: 5m
+        noDataState: OK
+        execErrState: KeepLast
+        labels: { gravite: avertissement, service: '{{ index $$labels "job" }}' }
         annotations:
-          summary: "{{ $labels.job }} répond en erreur 5xx"
-          runbook: deploy/runbooks/ErreursHttp.md
+          summary: Le service répond en erreur 5xx
+          runbook_url: https://github.com/Matsuel/Azimut/blob/develop/deploy/runbooks/ErreursHttp.md
