@@ -8,3 +8,10 @@ databases:
     storageSize: 2Gi
   - name: notifications
     storageSize: 1Gi
+
+# Sauvegarde quotidienne de chaque base (`pg_dump`) dans son propre volume. Heure UTC ; `retentionDays` : une sauvegarde plus vieille est
+# supprimée, seulement après une sauvegarde réussie. Restauration : deploy/scripts/restore.sh
+backup:
+  schedule: "30 2 * * *"
+  retentionDays: 7
+  storageSize: 1Gi

@@ -1,0 +1,72 @@
+{{- range .Values.databases }}
+---
+# Sauvegardes de `{{ .name }}` : sur le même nœud que la base, elles protègent d'une erreur ou d'une base abîmée, pas de la perte du nœud
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .name }}-backups
+  annotations:
+    # Retirer ce fichier du chart ne supprime pas les sauvegardes
+    argocd.argoproj.io/sync-options: Prune=false
+    # Le volume n'est créé qu'à la première sauvegarde : d'ici là, `Pending` est normal
+    argocd.argoproj.io/ignore-healthcheck: "true"
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ $.Values.backup.storageSize }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .name }}-backup
+spec:
+  schedule: {{ $.Values.backup.schedule | quote }}
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  # Cluster éteint à l'heure prévue (poste de travail) : la sauvegarde part à son réveil, dans la journée
+  startingDeadlineSeconds: 86400
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          # Utilisateur `postgres` de l'image CloudNativePG
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 26
+            runAsGroup: 26
+            fsGroup: 26
+          containers:
+            - name: pg-dump
+              # Même image que la base : même version majeure de pg_dump
+              image: {{ $.Values.imageName }}
+              command: [bash, -euc]
+              # Écrite sous un nom provisoire : un fichier `.dump` est toujours complet
+              args:
+                - |
+                  file="/backups/{{ .name }}-$(date -u +%Y%m%dT%H%M%SZ).dump"
+                  pg_dump --format=custom --no-owner --file="$file.part" "$DATABASE_URL"
+                  mv "$file.part" "$file"
+                  find /backups -name '{{ .name }}-*' -mmin +{{ mul $.Values.backup.retentionDays 1440 }} -delete
+                  ls -l /backups
+              env:
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef: { name: {{ .name }}-db-app, key: uri }
+              volumeMounts:
+                - { name: backups, mountPath: /backups }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { memory: 256Mi }
+          volumes:
+            - name: backups
+              persistentVolumeClaim: { claimName: {{ .name }}-backups }
+{{- end }}
