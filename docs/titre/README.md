@@ -6,6 +6,7 @@ Azimut sert de mise en situation professionnelle pour le titre « Expert en dév
 
 | Fichier | Rôle |
 | --- | --- |
+| [`soutenances.md`](soutenances.md) | Guide des deux oraux (BC01, BC03) : calendrier, déroulé minuté, démonstration, questions du jury. |
 | [`competences.md`](competences.md) | Matrice des 34 compétences : **seule source de l'état** (`prouvé`, `partiel`, `absent`). |
 | [`bc01-cadrer.md`](bc01-cadrer.md) | Matière de la soutenance du bloc 1. |
 | [`bc02-concevoir-developper.md`](bc02-concevoir-developper.md) | Matière du dossier écrit du bloc 2. |
