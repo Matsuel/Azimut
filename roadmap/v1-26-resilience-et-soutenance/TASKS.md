@@ -17,7 +17,7 @@
 | T-09 | File des messages en échec (TD-58) | US-01 | packages/kafka | MUST | 5 | — | `d0f0c63` |
 | T-10 | Kafka : identifiants facultatifs dans `packages/kafka` | US-05 | packages/kafka | SHOULD | 3 | — | `4009818` |
 | T-11 | Kafka : mot de passe de chaque service dans son chart | US-05 | infra | SHOULD | 2 | T-08, T-10 | `75475c7` |
-| T-12 | Kafka : vérification des ACL sur kind | US-05 | infra | SHOULD | 2 | T-11 | — |
+| T-12 | Kafka : vérification des ACL sur kind | US-05 | infra | SHOULD | 2 | T-11 | relevé, sans code |
 
 **Total** : 44 points — MUST 34, SHOULD 10.
 
@@ -109,7 +109,7 @@ Critères d'acceptation :
 Critères d’acceptation :
 - [x] Sauvegarde quotidienne de `trading` et de `notifications`, avec une durée de conservation écrite ; une restauration dans une base vide reproduit les données (test manuel documenté).
 
-Constaté le 2027-01-02 sur la stack jetable, avec les mêmes commandes : 14 et 3 tables, contenu identique. Le CronJob et `restore.sh` n'ont pas encore tourné sur le cluster : à faire avec T-12.
+Constaté le 2027-01-02 sur la stack jetable, avec les mêmes commandes : 14 et 3 tables, contenu identique. Puis sur le cluster, avec le CronJob (lancé à la main) et `restore.sh` : les deux bases identiques.
 
 ## Lot 3 — Charge
 
@@ -170,9 +170,11 @@ Critères d'acceptation :
 - **Fichiers** : `deploy/README.md`
 
 Critères d'acceptation :
-- [ ] Un client sans identifiant ou sans ACL sur un topic est refusé par le broker ; vérifié sur le cluster.
-- [ ] `/readiness` de chaque service reste `200` avec l'authentification activée.
-- [ ] Un backtest va jusqu'à son résultat et sa notification.
+- [x] Un client sans identifiant ou sans ACL sur un topic est refusé par le broker ; vérifié sur le cluster.
+- [x] `/readiness` de chaque service reste `200` avec l'authentification activée.
+- [x] Un backtest va jusqu'à son résultat et sa notification.
+
+Constaté le 2027-01-02 sur le cluster (`1a93487`, [relevé](../../deploy/README.md#accès-à-kafka)) : client sans identifiant coupé, mauvais mot de passe refusé, compte `kafka-risk-engine` refusé en lecture et en écriture sur `notification.requested` ; backtest terminé en 0,6 s, risque, projection et notifications reçus.
 
 ## Lot 5 — Démo
 

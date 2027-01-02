@@ -20,6 +20,8 @@ Un scénario en échec ouvre une fiche dans [`anomalies.md`](anomalies.md), et l
 | 2026-12-11 | PR #38 (CI 48794356496) | Parcours E2E | 38 réussis, 0 échec |
 | 2026-12-22 | `8d162b2`, en local | Tests unitaires des onze espaces de travail | 906 réussis, 0 échec, 49 ignorés (base éteinte) |
 | 2026-12-22 | `907ea8c`, en local | Parcours E2E, puis tests sur une vraie base (core-backend, notification-service) | E2E : 38 réussis, 0 échec ; base : 328 réussis, 0 ignoré |
+| 2027-01-02 | PR #48, en local | Parcours E2E, reprise après panne (S-05) | E2E : 38 réussis, 0 échec ; aucun résultat perdu ni doublé |
+| 2027-01-02 | `1a93487`, cluster local | Restauration (S-06), accès à Kafka (X-09) | Deux bases identiques ; accès refusés |
 
 À COMPLÉTER : première recette manuelle complète, jouée sur une version taguée.
 
@@ -73,3 +75,4 @@ Un scénario en échec ouvre une fiche dans [`anomalies.md`](anomalies.md), et l
 | X-06 | Service interne appelé sans clé | 401 | `internal-auth.middleware.test.ts` |
 | X-07 | Failles et secrets | Aucune faille HIGH ou CRITICAL corrigeable | Jobs `security` et `build` |
 | X-08 | Image Docker | Aucun `.env`, utilisateur non root | Job `build` |
+| X-09 | Kafka sans identifiant ou sans droit | Refus du broker | `manuel` ([relevé](../../deploy/README.md#accès-à-kafka)) |
