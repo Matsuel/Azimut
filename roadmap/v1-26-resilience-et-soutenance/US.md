@@ -84,7 +84,7 @@ Tâches : T-05 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** que chaque service s'identifie auprès de Kafka **afin de** empêcher un autre pod de lire ou de publier un message.
 
 Critères d’acceptation :
-- [ ] Un pod sans identifiant ne peut ni publier ni consommer.
+- [x] Un pod sans identifiant ne peut ni publier ni consommer.
 
 Tâches : T-08, T-10, T-11, T-12 (détail dans `TASKS.md`).
 

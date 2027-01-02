@@ -89,7 +89,7 @@ deploy/scripts/restore.sh dev trading                                           
 
 `restore.sh` ne touche jamais la base en service : il restaure dans `<base>_restore`, à côté, puis compare le nombre de lignes et l'empreinte de chaque table. Un écart est normal si la base a changé depuis la sauvegarde. Remplacer la base en service reste une décision manuelle : arrêter les services, puis restaurer.
 
-- **Prouvé le 2027-01-02** sur la stack jetable, avec les mêmes commandes `pg_dump` et `pg_restore` : 14 tables de `trading` et 3 de `notifications`, contenu identique. Sur le cluster : à faire.
+- **Prouvé le 2027-01-02** sur la stack jetable, avec les mêmes commandes `pg_dump` et `pg_restore` : 14 tables de `trading` et 3 de `notifications`, contenu identique. Puis sur le cluster, avec le CronJob lancé à la main et `restore.sh` : les deux bases identiques, restauration en moins d'une seconde (base presque vide).
 - **Limite** : les sauvegardes sont sur le même nœud que les bases. Elles protègent d'une erreur ou d'une base abîmée, pas de la perte du nœud ni de `cluster-down.sh`.
 
 ## Accès à Kafka
@@ -97,7 +97,18 @@ deploy/scripts/restore.sh dev trading                                           
 Chaque service a son compte (`kafka-<service>`) et ne peut lire ou écrire que ses topics : la matrice est `users` dans `charts/kafka/values.yaml`, comparée aux contrats par `packages/contracts/test/deploy-topics.test.ts`. Strimzi tire les mots de passe et les range dans un Secret du même nom ; aucun n'est dans Git. En local (`docker compose`), Kafka reste sans identifiant.
 
 - **Ajouter un topic ou un consommateur** : compléter `topics` et `users` dans le même commit, sinon le broker refuse le service.
-- **Première synchronisation** : le broker passe d'un coup à l'authentification. Les images d'avant ce changement ne savent pas s'identifier : Kafka leur est fermé jusqu'à leur remplacement, 5 à 8 minutes après la fusion. Les demandes déjà publiées sont conservées.
+- **Passer un cluster existant à l'authentification** : le broker bascule d'un coup et les images d'avant ne savent pas s'identifier. Relevé le 2027-01-02 : API indisponible environ 4 minutes (sonde de core-backend en échec), tout sain 7 min 20 après la fusion. Les demandes déjà publiées sont conservées.
+
+Vérifié le 2027-01-02 sur `1a93487`, depuis un pod de test :
+
+| Client | Résultat |
+| --- | --- |
+| Sans identifiant | Coupé par le broker, aucun topic listé |
+| `kafka-risk-engine`, mauvais mot de passe | `SaslAuthenticationException` |
+| `kafka-risk-engine`, bon mot de passe | Voit ses trois topics et leurs `.dlq`, rien d'autre |
+| Le même, lecture ou écriture sur `notification.requested` | `TopicAuthorizationException` |
+
+Les quatre services répondent `200` sur `/readiness`, et un backtest va jusqu'à son risque, sa projection et ses notifications.
 
 ## Observabilité
 

@@ -1,10 +1,10 @@
 # V1-26 · Résilience et soutenance
 
-- **Statut** : En cours
+- **Statut** : Livrée
 - **Roadmap** : Mois 12 — Mois 12 — Résilience et soutenance (reprise des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit, démo)
-- **Période** : 2027-01-02 →
-- **Branche / PR** : `feat/v1-26-resilience-et-soutenance` — PR #48
-- **Points** : 44 (MUST 34, SHOULD 10) — prévus (37 au plan précédent ; révisé deux fois le 2026-12-22, voir « Écarts au plan »)
+- **Période** : 2027-01-02
+- **Branche / PR** : `feat/v1-26-resilience-et-soutenance` — PR #48 (fusionnée le 2027-01-02)
+- **Points** : 44 (MUST 34, SHOULD 10) — prévus, non repris en réalisé (37 au plan précédent ; révisé deux fois le 2026-12-22, voir « Écarts au plan »)
 - **Maquettes** : aucune
 - **Écrans modifiés** : aucun
 - **Dépend de** : V1-25 (observabilité pour mesurer les pannes) ; V1-24 (cluster pour les pannes et la sauvegarde).
@@ -43,9 +43,9 @@ Révision du 2026-12-22 : plan relu contre le code avant de démarrer (37 → 43
 
 ## Bilan
 
-- **Livré** : T-01 à T-11. Moteur, Kafka et PostgreSQL coupés sous charge sans perdre ni doubler une simulation acceptée ([mesures](../../docs/resilience.md)) ; sauvegarde des deux bases ; revue OWASP des dix catégories ([`audit/securite.md`](../../audit/securite.md)) ; un compte Kafka par service ; jeu de démo, script, schéma et vidéo de secours.
-- **Reste** : T-12, et le premier passage du CronJob et de `restore.sh`, demandent d'écrire sur le cluster.
-- **Écarts** : les pannes se jouent sur la stack jetable, pas sur le cluster, où la charge aurait appelé Yahoo Finance ; `deploy/scripts/chaos/` n'existe donc pas. Le premier déploiement ferme Kafka aux images antérieures pendant 5 à 8 minutes ([détail](../../deploy/README.md#accès-à-kafka)).
+- **Livré** : T-01 à T-12. Moteur, Kafka et PostgreSQL coupés sous charge sans perdre ni doubler une simulation acceptée ([mesures](../../docs/resilience.md)) ; sauvegarde des deux bases ; revue OWASP des dix catégories ([`audit/securite.md`](../../audit/securite.md)) ; un compte Kafka par service ; jeu de démo, script, schéma et vidéo de secours.
+- **Prouvé sur le cluster** le 2027-01-02 : accès refusés sans identifiant ou sans droit, backtest complet, sauvegarde et restauration des deux bases. Reste à constater : le premier passage nocturne du CronJob.
+- **Écarts** : les pannes se jouent sur la stack jetable, pas sur le cluster, où la charge aurait appelé Yahoo Finance ; `deploy/scripts/chaos/` n'existe donc pas. Le passage à l'authentification a rendu l'API de `dev` indisponible environ 4 minutes ([détail](../../deploy/README.md#accès-à-kafka)).
 - **Constat** : pendant une panne de Kafka, une demande attend jusqu'à 50 s au lieu de répondre (TD-129).
 - **Dette** : fermées TD-58, TD-99, TD-111 ; ajoutées TD-127 (politique de scripts du web), TD-128 (écarts à fermer avant une mise en ligne), TD-129.
 

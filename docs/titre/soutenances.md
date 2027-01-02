@@ -94,6 +94,8 @@ Annoncer dès le début que l'équipe est une mise en situation `[FICTIF]` : le 
 | Kafka coupé 15 s, sous 3 simulations par seconde | 151 acceptées, 151 résultats ; reprise en 15,8 s ; les demandes attendent jusqu'à 30 s | 2027-01-02, stack jetable ([détail](../resilience.md)) |
 | PostgreSQL coupé 15 s, même charge | 106 acceptées, 106 résultats ; 45 refusées tout de suite ; services prêts en 5,2 s | 2027-01-02, même test |
 | Réponse et résultat d'une simulation | 10 ms et 275 ms au 95e centile | 2027-01-02, `bun run load`, cours fictifs |
+| Sauvegarde et restauration sur le cluster | Deux bases, contenu identique table par table | 2027-01-02, cluster local ([procédure](../../deploy/README.md#sauvegarder-et-restaurer)) |
+| Accès à Kafka sans identifiant ou sans droit | Refusé par le broker | 2027-01-02, cluster local ([relevé](../../deploy/README.md#accès-à-kafka)) |
 | Parcours de bout en bout | 38 sur 38 | 2027-01-02, `bun run e2e` |
 | Trace d'une simulation | 18 étapes, cinq services, aucun maillon manquant | 2026-12-30, cluster local, V1-25 |
 | Déploiement complet | 13 applications synchronisées et saines | 2026-12-30, cluster local (`cee1d11`) |
