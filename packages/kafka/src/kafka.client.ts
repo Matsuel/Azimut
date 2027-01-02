@@ -12,6 +12,7 @@ export class KafkaClient {
         this.kafka = new Kafka({
             clientId: kafkaConfig.clientId,
             brokers: kafkaConfig.brokers,
+            sasl: kafkaConfig.sasl,
             logLevel: logLevel.INFO,
             logCreator: kafkaLogCreator,
             retry: {

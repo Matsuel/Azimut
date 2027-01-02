@@ -5,6 +5,7 @@ Wrappers `kafkajs` génériques : `KafkaClient` (dont `ensureTopics`), `KafkaPro
 - Un fichier par classe ou sujet : `src/kafka.<nom>.ts`, config dans `src/config/`, tout réexporté par `src/index.ts`.
 - `KafkaConsumer.consume` écarte (log `warn`) un message vide ou non-JSON ; le handler reçoit un objet à valider avec zod, typé `unknown` côté app.
 - **Messages en échec** (ADR 0014) : `new KafkaConsumer(consumer, { deadLetters, isTransient })`. `deadLetters` est le producteur de l'app (connecté par elle) ; `isTransient(error)` reconnaît la panne d'une dépendance. Après `MAX_HANDLER_ATTEMPTS` échecs non passagers, le message part dans `<topic>.dlq` (en-têtes `dlq-topic`, `dlq-partition`, `dlq-offset`, `dlq-service`, `dlq-error`).
+- **Identifiants** : `KAFKA_USERNAME` et `KAFKA_PASSWORD` (SCRAM-SHA-512) sont facultatifs et vont ensemble ; un seul des deux arrête le service au démarrage. Le cluster les fournit, le dev et les E2E non.
 - `ensureTopics` ne crée que les topics manquants, chacun avec son `<topic>.dlq`.
 - `KafkaProducer.publish` compresse en GZIP : la limite du broker (~1 Mo par message) porte sur le message compressé. Un payload qui approche cette limite se réduit dans son contrat (pas de série dupliquée), pas en relevant la limite.
 - **Traces** : `publish` écrit le contexte de trace courant dans les en-têtes ; `consume` exécute le handler dans un span consommateur (`src/kafka.tracing.ts`). Aucune app ne propage la trace elle-même.
