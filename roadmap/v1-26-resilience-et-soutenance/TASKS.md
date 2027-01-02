@@ -14,7 +14,7 @@
 | T-06 | Jeu de données de démo reproductible | US-03 | core-backend | MUST | 3 | — | — |
 | T-07 | Script de démo, architecture, vidéo de secours et rapport | US-03 | docs | MUST | 5 | T-01, T-02, T-06 | — |
 | T-08 | Kafka : listener SCRAM, comptes et matrice d'ACL (Strimzi) | US-04 | infra | SHOULD | 3 | — | — |
-| T-09 | File des messages en échec (TD-58) | US-01 | packages/kafka | MUST | 5 | — | — |
+| T-09 | File des messages en échec (TD-58) | US-01 | packages/kafka | MUST | 5 | — | `d0f0c63` |
 | T-10 | Kafka : identifiants facultatifs dans `packages/kafka` | US-04 | packages/kafka | SHOULD | 3 | — | — |
 | T-11 | Kafka : mot de passe de chaque service dans son chart | US-04 | infra | SHOULD | 2 | T-08, T-10 | — |
 | T-12 | Kafka : vérification des ACL sur kind | US-04 | infra | SHOULD | 2 | T-11 | — |
@@ -84,7 +84,7 @@ Critères d’acceptation :
 
 ### T-09 · File des messages en échec (TD-58)
 
-- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : — · **Commits** : —
+- **US** : US-01 · **Priorité** : MUST · **Points** : 5 · **Dépend de** : — · **Commits** : `d0f0c63`
 - **Fichiers** : `packages/kafka/src/kafka.consumer.ts`, `packages/kafka/test/`, `deploy/charts/kafka/values.yaml`, `packages/contracts/test/deploy-topics.test.ts`, `docs/adr/`, `TECH-DEBT.md`
 
 Pourquoi : un handler qui lève rejoue son message sans limite ; un seul message impossible à traiter bloque sa partition, donc tous les suivants.

@@ -87,6 +87,8 @@ Registre de la dette connue, à corriger avant qu'elle ne grossisse. La règle q
 
 | ID | Fermée le | Commit |
 | --- | --- | --- |
+| TD-58 | 2027-01-02 | `d0f0c63` |
+| TD-111 | 2027-01-02 | `d0f0c63` |
 | TD-89 | 2026-12-22 | `c6f5fb7`, `b69a45f` |
 | TD-90 | 2026-12-22 | `6f249e7` |
 | TD-91 | 2026-12-22 | `0e5bf2a` |
