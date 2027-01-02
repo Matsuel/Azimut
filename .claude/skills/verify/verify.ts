@@ -209,6 +209,13 @@ for (const { code, catalog, label } of catalogs) {
     }
 }
 
+// Dossier du titre (AGENTS.md racine, « Dossier du titre ») : une feature ou un correctif y laisse une preuve. Pas dans le
+// hook : le dossier s'écrit à la clôture, pas à chaque étape. En CI, la PR est en HEAD détaché : la branche vient de GitHub.
+const branch = Bun.env.GITHUB_HEAD_REF || (await git("branch", "--show-current"));
+if (!hook && /^(feat|fix)\//.test(branch) && touched(/^(apps|packages)\/.*(?<!\.md)$/) && !touched(/^docs\/titre\//)) {
+    warnings.push("`docs/titre/` inchangé sur une branche de feature ou de correctif : lance le skill `rapport-titre` avant la PR, ou justifie (rien de nouveau à prouver).");
+}
+
 // Code testable modifié sans test (AGENTS.md racine, « Conventions communes » : un comportement ajouté a son test dans le
 // même diff). Les tests sont nommés par sujet, pas par fichier : on juge par workspace (un fichier de `<ws>/test/` touché).
 // Bloquant dans le hook (l'agent écrit le test), avertissement en CI (un refactor pur ne change aucun test).

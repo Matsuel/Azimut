@@ -30,7 +30,7 @@
 | D1 | Charge | k6, script versionné | Outil standard, scripts en JavaScript ; nouvelle dépendance d'outil seulement, pas de code applicatif. |
 | D2 | Sauvegarde | CronJob `pg_dump` ou sauvegarde CloudNativePG, restauration testée. **À trancher avant T-03** ; proposition : `pg_dump` vers un volume | Une sauvegarde non restaurée ne prouve rien ; le test de restauration est le critère. La sauvegarde CloudNativePG demande un stockage objet ou des instantanés de volume, que le cluster kind n'a pas. |
 | D3 | Pannes | Arrêt de Kafka et de PostgreSQL, arrêt du worker | Couvre les trois composants avec état ; pas de chaos aléatoire (COULD). |
-| D4 | Audit | `bun audit` et scan de secrets, pas d'audit externe | Périmètre de l'utilisateur ; un audit externe est hors périmètre. |
+| D4 | Audit | Revue des dix catégories OWASP, `bun audit` et scan de secrets, pas d'audit externe | Compétence éliminatoire du titre ; un audit externe est hors périmètre. |
 
 ---
 
@@ -68,15 +68,25 @@ Tâches : T-03 (détail dans `TASKS.md`).
 
 ### Lot 4 — Sécurité
 
-#### US-04 · Connaître les failles de base — SHOULD
+#### US-04 · Connaître les failles de l'application — MUST
 
-**En tant que** mainteneur, **je veux** un audit de sécurité de base **afin de** montrer que les risques ont été regardés.
+**En tant que** mainteneur, **je veux** une revue des dix catégories de l'OWASP **afin de** montrer que chaque risque a été regardé, avec sa mesure ou son manque.
 
 Critères d’acceptation :
-- [ ] Le résultat de l'audit est écrit, avec les points restants.
-- [ ] Un pod sans identifiant ne peut ni publier ni consommer sur Kafka (T-08, T-10 à T-12).
+- [ ] Le résultat est écrit pour les dix catégories, avec les points restants.
 
-Tâches : T-05, T-08, T-10, T-11, T-12 (détail dans `TASKS.md`).
+Tâches : T-05 (détail dans `TASKS.md`).
+
+---
+
+#### US-05 · Réserver Kafka aux services — SHOULD
+
+**En tant que** mainteneur, **je veux** que chaque service s'identifie auprès de Kafka **afin de** empêcher un autre pod de lire ou de publier un message.
+
+Critères d’acceptation :
+- [ ] Un pod sans identifiant ne peut ni publier ni consommer.
+
+Tâches : T-08, T-10, T-11, T-12 (détail dans `TASKS.md`).
 
 ---
 
@@ -100,4 +110,5 @@ Tâches : T-06, T-07 (détail dans `TASKS.md`).
 | US-01 | Garder un résultat fiable quand un service tombe | MUST | 1 | packages/kafka, infra |
 | US-02 | Restaurer les données | MUST | 2 | infra |
 | US-03 | Rejouer la démo à l'identique | MUST | 5 | core-backend, docs |
-| US-04 | Connaître les failles de base | SHOULD | 4 | docs, infra, packages/kafka |
+| US-04 | Connaître les failles de l'application | MUST | 4 | docs |
+| US-05 | Réserver Kafka aux services | SHOULD | 4 | infra, packages/kafka |

@@ -15,7 +15,7 @@
 
 ## Hors périmètre
 
-- Alertes envoyées par e-mail ou messagerie.
+- Astreinte, escalade et plusieurs destinataires : une alerte part vers un seul canal.
 - Traces du web (navigateur).
 - ClickHouse ou stockage long terme des métriques.
 - Chaos testing (V1-26).
@@ -29,6 +29,7 @@
 | D2 | Métriques | Prometheus, pas d'outil propriétaire | Standard du déploiement Kubernetes (V1-24). |
 | D3 | Corrélation | `traceId` dans les logs et les traces, `executionId` en attribut | Relie une simulation à ses logs sans changer le format des événements Kafka. |
 | D4 | Stockage des traces | **À trancher avant T-06** : Tempo ou Jaeger (les deux noms cités par le README racine). Proposition : Tempo | Grafana, déjà retenu pour les métriques, lit Tempo sans second écran. |
+| D6 | Canal d'alerte | **À trancher avant T-10** : webhook Discord (proposition), e-mail (demande un serveur d'envoi) ou autre messagerie | Un webhook se teste en local et sur le cluster sans compte payant ; son adresse est un secret. |
 
 ---
 
@@ -64,14 +65,16 @@ Tâches : T-05, T-06, T-07, T-09 (détail dans `TASKS.md`).
 
 ---
 
-#### US-03 · Savoir quoi faire quand une alerte sonne — SHOULD
+#### US-03 · Être prévenu d'une panne et savoir quoi faire — MUST
 
-**En tant que** mainteneur, **je veux** un runbook par alerte **afin de** réagir sans chercher.
+**En tant que** mainteneur, **je veux** recevoir une alerte avec son runbook **afin de** réagir sans surveiller l'écran ni chercher.
 
 Critères d’acceptation :
 - [x] Les alertes sont définies dans le dépôt ; chacune a son runbook.
+- [ ] Chaque seuil d'alerte est justifié.
+- [ ] Une panne provoquée sur le cluster arrive au destinataire, puis son retour à la normale.
 
-Tâches : T-08 (détail dans `TASKS.md`).
+Tâches : T-08, T-10 (détail dans `TASKS.md`).
 
 ---
 
@@ -81,4 +84,4 @@ Tâches : T-08 (détail dans `TASKS.md`).
 | --- | --- | --- | --- | --- |
 | US-01 | Suivre une simulation de bout en bout | MUST | 1 | packages/utils, packages/http, packages/kafka, packages/market-client, les cinq services backend |
 | US-02 | Voir l'état de la plateforme | MUST | 3 | packages/http, core-backend, engines, infra |
-| US-03 | Savoir quoi faire quand une alerte sonne | SHOULD | 3 | infra, docs |
+| US-03 | Être prévenu d'une panne et savoir quoi faire | MUST | 3 | infra, docs |

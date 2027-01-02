@@ -15,7 +15,8 @@ Arguments optionnels : `next=<nom-de-branche>` (crée cette branche à la fin), 
 2. `git status --short` : un fichier suivi modifié ou indexé bloque (demander de committer). Les fichiers non suivis sont ignorés, jamais ajoutés.
 3. Branche d'intégration : `base=` si fourni, sinon `develop` si `origin/develop` existe, sinon la branche par défaut (`gh repo view --json defaultBranchRef`).
 4. Au moins un commit d'avance : `git log origin/<base>..HEAD`. Sinon, rien à terminer.
-5. Lire le `CLAUDE.md` / `AGENTS.md` du dépôt : s'il impose une vérification avant de rendre la main (ex. `bun run verify`) et que la branche touche du code, la lancer ; un échec bloque. Une branche qui ne touche que de la documentation n'a pas à la lancer.
+5. Dépôt avec `docs/titre/`, branche `feat/` ou `fix/`, et `git diff --name-only origin/<base>...HEAD -- docs/titre CHANGELOG.md` vide : lancer `rapport-titre`, puis committer ses seuls fichiers (`docs(titre): …`).
+6. Lire le `CLAUDE.md` / `AGENTS.md` du dépôt : s'il impose une vérification avant de rendre la main (ex. `bun run verify`) et que la branche touche du code, la lancer ; un échec bloque. Une branche qui ne touche que de la documentation n'a pas à la lancer.
 
 ## 2. Pousser
 
