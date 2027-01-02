@@ -13,20 +13,21 @@
 | T-05 | Métriques : simulations, durée, erreurs, lag | US-02 | packages/http, core-backend, engines | MUST | 5 | T-02 | `22f2ca9` |
 | T-06 | Collecteur, Prometheus, traces et Grafana en local | US-02 | infra | MUST | 3 | T-02 | `5523d6d` |
 | T-07 | Tableau de bord versionné : simulations, lag, erreurs | US-02 | infra | MUST | 3 | T-05, T-06 | `afd2877` |
-| T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | SHOULD | 3 | T-07 | `1ba55f6` |
+| T-08 | Règles d'alerte et un runbook par alerte | US-03 | infra, docs | MUST | 3 | T-07 | `1ba55f6` |
 | T-09 | La même chaîne sur le cluster (chart, Argo CD, variables) | US-02 | infra | MUST | 5 | T-07 | `7e76cbf`, `cee1d11` |
+| T-10 | Envoi des alertes et preuve de réception | US-03 | infra, docs | MUST | 3 | T-08, T-09 | — |
 
-**Total** : 37 points — MUST 34, SHOULD 3.
+**Total** : 40 points — MUST 40.
 
 | Lot | Tâches | Points |
 | --- | --- | --- |
 | 1. Logs | T-01 | 3 |
 | 2. Traces | T-02 → T-04 | 15 |
-| 3. Métriques | T-05 → T-09 | 19 |
+| 3. Métriques et alertes | T-05 → T-10 | 22 |
 
-**Chemin critique** (18 points) : T-02 → T-05 → T-07 → T-09. T-02 porte le risque : le SDK OpenTelemetry vise Node, les services tournent sous Bun. T-03 : modifier les headers Kafka touche tous les consommateurs ; le test de non-régression sur l'enveloppe doit passer avant.
+**Chemin critique** (21 points) : T-02 → T-05 → T-07 → T-09 → T-10. T-02 porte le risque : le SDK OpenTelemetry vise Node, les services tournent sous Bun. T-03 : modifier les headers Kafka touche tous les consommateurs ; le test de non-régression sur l'enveloppe doit passer avant.
 
-**Parallélisable** : T-02 d'abord ; T-01, T-03, T-05 et T-06 ensuite ; T-08 et T-09 après T-07.
+**Parallélisable** : T-02 d'abord ; T-01, T-03, T-05 et T-06 ensuite ; T-08 et T-09 après T-07 ; T-10 en dernier.
 
 ## Graphe des dépendances
 
@@ -41,6 +42,7 @@ flowchart LR
     T07[T-07 Tableau de bord versionné  simulations, lag, erreurs]
     T08[T-08 Règles d'alerte et runbooks]
     T09[T-09 La même chaîne sur le cluster]
+    T10[T-10 Envoi des alertes]
     T02 --> T01
     T02 --> T03
     T03 --> T04
@@ -50,6 +52,8 @@ flowchart LR
     T06 --> T07
     T07 --> T08
     T07 --> T09
+    T08 --> T10
+    T09 --> T10
 ```
 
 ---
@@ -133,12 +137,14 @@ Critères d’acceptation :
 
 ### T-08 · Règles d'alerte et un runbook par alerte
 
-- **US** : US-03 · **Priorité** : SHOULD · **Points** : 3 · **Dépend de** : T-07 · **Commits** : `1ba55f6`
+- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-07 · **Commits** : `1ba55f6`
 - **Fichiers** : `deploy/alerts/`, `deploy/runbooks/`
 
 Critères d’acceptation :
-- [x] Au moins une règle versionnée pour chacun des trois signaux du tableau (simulations en échec, lag qui ne baisse plus, erreurs HTTP) ; état visible dans Grafana, aucun envoi (hors périmètre).
+- [x] Au moins une règle versionnée pour chacun des trois signaux du tableau (simulations en échec, lag qui ne baisse plus, erreurs HTTP) ; état visible dans Grafana ; l'envoi est en T-10.
 - [x] Une page par alerte : symptôme, cause probable, action.
+- [ ] Une règle pour le quatrième signal : service indisponible (`/readiness`).
+- [ ] Chaque seuil est justifié par une mesure ou par un objectif écrit (temps de réponse, durée d'un backtest) : ce sont les critères de qualité et de performance de C4.1.2.
 
 ### T-09 · La même chaîne sur le cluster (chart, Argo CD, variables)
 
@@ -149,3 +155,14 @@ Critères d’acceptation :
 - [x] Collecteur, Prometheus, stockage des traces et Grafana installés par Argo CD, versions épinglées ; mot de passe Grafana hors Git (`create-secrets.sh`).
 - [x] Les métriques et les traces des cinq services arrivent dans Grafana sur kind ; `helm lint` et `helm template` passent en CI.
 - [x] Le relevé qui manque à V1-24 est gardé dans `deploy/README.md` : pods prêts, Argo CD `Synced` et `Healthy`, mémoire Docker réellement nécessaire (6 Go annoncés sans l'observabilité).
+
+### T-10 · Envoi des alertes et preuve de réception
+
+- **US** : US-03 · **Priorité** : MUST · **Points** : 3 · **Dépend de** : T-08, T-09 · **Commits** : —
+- **Fichiers** : `deploy/alerts/`, `deploy/charts/observability/`, `deploy/scripts/create-secrets.sh`, `deploy/README.md`
+
+Critères d’acceptation :
+- [ ] Le canal est choisi (D6) et déclaré par fichier ; son adresse est un secret, hors Git.
+- [ ] Le message dit quel service est touché, depuis quand, avec quelle gravité, et porte le lien du runbook ; aucune donnée d'utilisateur n'y figure.
+- [ ] Une même panne n'envoie pas une rafale de messages (regroupement et délai de répétition écrits).
+- [ ] Preuve sur le cluster : un service arrêté exprès déclenche l'alerte, elle est reçue, puis le retour à la normale aussi ; heures relevées et capture gardées pour C4.1.2.

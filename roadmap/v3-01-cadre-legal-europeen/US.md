@@ -83,7 +83,7 @@ Tâches : T-05, T-09, T-14.
 **En tant qu'** utilisateur en situation de handicap, **je veux** une application utilisable au clavier et au lecteur d'écran **afin de** m'en servir.
 
 Critères d'acceptation :
-- [ ] Un audit automatisé des écrans clés ne montre aucune erreur bloquante ; les écarts restants sont listés dans la déclaration.
+- [ ] La déclaration publie le résultat du dernier audit (V1-28), sa date et les écarts restants.
 
 Tâches : T-08.
 

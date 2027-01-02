@@ -11,7 +11,7 @@ La vision et la roadmap annuelle restent dans le [`README.md`](../README.md) rac
 
 Les features ne portent plus un numéro unique de 01 à 45 : chaque version a sa propre suite, et les correctifs aussi.
 
-- **V1** = le laboratoire et son déploiement : anciennes features 01 à 26 (roadmap annuelle), plus `V1-27` (feature flags, ajoutée avant la V2) et les correctifs `V1-fix-01` à `V1-fix-12`.
+- **V1** = le laboratoire et son déploiement : anciennes features 01 à 26 (roadmap annuelle), plus `V1-27` (feature flags, ajoutée avant la V2), `V1-28` (accessibilité), `V1-29` (dossier du titre) et les correctifs `V1-fix-01` à `V1-fix-12`.
 - **V2** = du produit utilisable par un client : anciennes features 27 à 36 (portefeuille réel, offres, change, Dashboard, connexion sociale, Powens, IA, MCP, crédits) et l'ancien `fix-11` (`V2-fix-01`).
 - **V3** = le reste : anciennes features 37 à 45 (cadre légal, lancement, fiscalité, parrainage, administration, logs, audit, favoris, tableau de bord administrateur).
 - Dossier `roadmap/v<V>-<NN>-<slug>/` (`v2-fix-<NN>-<slug>` pour un correctif), écrit `V1-16`, `V2-05`, `V1-fix-04` dans les textes. Nouvelle feature : numéro suivant de la version courante ; une feature qui change de version prend un nouveau numéro et l'ancien est noté dans le journal.
@@ -102,8 +102,8 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 | V1-22 | [Stress de produit et term sheet](v1-22-stress-produit-term-sheet/) | 10 | 2026-12-04 | #27 | Livrée | 33 |
 | V1-23 | [Pipeline CI/CD et images](v1-23-cicd-et-images/) | 11 | 2026-12-09 | #29 | Livrée | 26 |
 | V1-24 | [Kubernetes, Helm et Argo CD](v1-24-kubernetes-helm-argocd/) | 11 | 2026-12-09 → 2026-12-11 | #30 | Livrée | 45 |
-| V1-25 | [Observabilité : OpenTelemetry, traces, runbooks](v1-25-observabilite/) | 11 | 2026-12-30 | #46 | Livrée | 37 |
-| V1-26 | [Résilience et soutenance](v1-26-resilience-et-soutenance/) | 12 | 2027-01-02 → | — | En cours | 43 |
+| V1-25 | [Observabilité : OpenTelemetry, traces, runbooks](v1-25-observabilite/) | 11 | 2026-12-30 → | #46 | En cours | 40 |
+| V1-26 | [Résilience et soutenance](v1-26-resilience-et-soutenance/) | 12 | 2027-01-02 → | — | En cours | 44 |
 | V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | — | — | Planifiée | 53 |
 | V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | — | — | Planifiée | 96 |
 | V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | — | — | Planifiée | 44 |
@@ -112,13 +112,15 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 | V1-fix-11 | [Écran de maintenance automatique](v1-fix-11-ecran-maintenance/) | — | 2026-12-11 | #38 | Livrée | 8 ᵃ |
 | V1-fix-12 | [Dettes hautes de l'audit du 2026-12-22](v1-fix-12-dettes-hautes/) | — | 2026-12-22 | — | En cours | 28 ᵃ |
 | V1-27 | [Feature flags : activer une fonctionnalité après le déploiement](v1-27-feature-flags/) | — | — | — | Planifiée | 30 |
+| V1-28 | [Accessibilité : audit OPQUAST et corrections](v1-28-accessibilite-opquast/) | — | — | — | Planifiée | 21 |
+| V1-29 | [Dossier du titre RNCP39583](v1-29-dossier-du-titre/) | — | 2027-01-04 → 2027-09-27 | — | Planifiée | 53 |
 | V2-05 | [Dashboard réel : vue d'ensemble, premiers pas et signaux](v2-05-dashboard-reel/) | — ᶠ | — | — | Planifiée | 34 |
 | V2-06 | [Connexion Google, Apple et clé d'accès (passkey)](v2-06-connexion-sociale-passkey/) | — ᶠ | — | — | Planifiée | 51 |
 | V2-07 | [Synchronisation des comptes de bourse par Powens](v2-07-synchronisation-powens/) | — ᶠ | — | — | Planifiée | 73 |
 | V2-08 | [Assistant IA : pistes d'optimisation (offre Pro)](v2-08-assistant-ia-conseils/) | — ᶠ | — | — | Planifiée | 62 |
 | V2-09 | [Serveur MCP : connecter un assistant IA à Azimut (offre Pro)](v2-09-serveur-mcp/) | — ᶠ | — | — | Planifiée | 50 |
 | V2-10 | [Crédits : paiement à l'usage pour qui ne s'abonne pas](v2-10-credits-paiement-usage/) | — ᶠ | — | — | Planifiée | 65 |
-| V3-01 | [Cadre légal européen : pages, consentements et transparence](v3-01-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 47 |
+| V3-01 | [Cadre légal européen : pages, consentements et transparence](v3-01-cadre-legal-europeen/) | — ᶠ | — | — | Planifiée | 44 |
 | V3-02 | [Lancement et acquisition : faire connaître Azimut](v3-02-lancement-et-acquisition/) | — ᶠ | — | — | Planifiée | 56 |
 | V3-03 | [Frais et fiscalité (France) : résultats après impôt](v3-03-frais-et-fiscalite/) | — ᶠ | — | — | Planifiée | 60 |
 | V3-04 | [Parrainage : inviter un proche, avec une checklist des deux côtés](v3-04-parrainage/) | — ᶠ | — | — | Planifiée | 33 |
@@ -140,7 +142,7 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 
 ## Features à venir (ordre d’exécution)
 
-**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **V1-23** CI/CD et images → **V1-24** Kubernetes → **V1-25** Observabilité → **V1-26** Résilience → **V1-27** Feature flags → **V2-01** Portefeuille réel → **V2-02** Offres et abonnement → **V2-03** fx-service → **V2-04** Monnaie de base, puis la V2 : **V2-05** Dashboard réel → **V3-07** Journal d'audit → **V2-06** Connexion sociale → **V2-07** Powens → **V2-08** Assistant IA → **V2-09** Serveur MCP → **V2-10** Crédits → **V3-01** Cadre légal → **V3-02** Lancement → **V3-03** Frais et fiscalité → **V3-04** Parrainage → **V3-05** Admin en lot → **V3-06** Logs (lot 1 dès V1-16, lot 2 après V1-24) → **V3-09** Dashboard admin (après V2-05 et V1-16). Livrées : V1-01 à V1-25, V1-fix-01 à V1-fix-11, V2-fix-01. **En cours : V1-26.** Numéros d'avant le 2026-12-11 : voir « Numérotation par version ». Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
+**Ordre d'exécution retenu le 2026-12-09** (numérique, pour rester sur le plan d'origine) : **V1-23** CI/CD et images → **V1-24** Kubernetes → **V1-25** Observabilité → **V1-26** Résilience → **V1-28** Accessibilité → **V1-27** Feature flags → **V2-01** Portefeuille réel → **V2-02** Offres et abonnement → **V2-03** fx-service → **V2-04** Monnaie de base, puis la V2 : **V2-05** Dashboard réel → **V3-07** Journal d'audit → **V2-06** Connexion sociale → **V2-07** Powens → **V2-08** Assistant IA → **V2-09** Serveur MCP → **V2-10** Crédits → **V3-01** Cadre légal → **V3-02** Lancement → **V3-03** Frais et fiscalité → **V3-04** Parrainage → **V3-05** Admin en lot → **V3-06** Logs (lot 1 dès V1-16, lot 2 après V1-24) → **V3-09** Dashboard admin (après V2-05 et V1-16). Livrées : V1-01 à V1-24, V1-fix-01 à V1-fix-11, V2-fix-01. **En cours : V1-25** (T-01 à T-09 livrées, reste T-10, l'envoi des alertes). **En cours aussi : V1-26** (T-01 et T-09 livrées). Numéros d'avant le 2026-12-11 : voir « Numérotation par version ». Une dépendance non livrée (colonne « Dépend de ») prime sur l'ordre : on le dit avant de sauter une feature.
 
 Ordre fixé le 2026-11-03 d’après les dépendances, pas d’après les mois seuls. L’internationalisation (V1-10) est **urgente** : elle passe avant toute nouvelle page, pour que les écrans suivants naissent traduits. Chaque feature est planifiée avec le skill `feature-roadmap` (dossier `roadmap/v<V>-<NN>-<slug>/`). « Dépend de » liste les features qui doivent être **livrées** avant.
 
@@ -164,8 +166,10 @@ Planification : **chaque feature restante, de V1-25 à V3-09, a son dossier** `r
 | V1-22 | [Stress de produit et term sheet](v1-22-stress-produit-term-sheet/) | 10 | V1-13, V1-21 | Quatre chocs (marché, volatilité, taux, temps), scénarios de performance et fiche d'un produit enregistré. Replanifiée le 2026-11-30 ; 33 points. |
 | V1-23 | Pipeline CI/CD et images | 11 | — | Voir la note ci-dessous. |
 | V1-24 | Kubernetes, Helm et Argo CD | 11 | V1-23, V1-16 | Environnement `dev` (`demo` supprimé le 2026-12-11). |
-| V1-25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | V1-24 | Trace d’une simulation de bout en bout. ClickHouse seulement si une requête analytique le justifie. |
-| V1-26 | Résilience et soutenance | 12 | V1-25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit sécurité, démo, rapport. |
+| V1-25 | Observabilité : OpenTelemetry, traces, runbooks | 11 | V1-24 | Trace d’une simulation de bout en bout, alertes envoyées et reçues (titre, C4.1.2). ClickHouse seulement si une requête analytique le justifie. |
+| V1-26 | Résilience et soutenance | 12 | V1-25 | Reprise du worker et des consumers, sauvegarde-restauration, pannes contrôlées, charge, revue OWASP des dix catégories (titre, C2.2.3), démo. |
+| V1-28 | [Accessibilité OPQUAST](v1-28-accessibilite-opquast/) | après V1-26 | — (TD-105) | Compétence éliminatoire du titre (C2.2.3). Avant V1-27 et la V2 : les écrans suivants naissent conformes. Reprend l'audit prévu en V3-01. Demande du 2026-12-22 ; 21 points. |
+| V1-29 | [Dossier du titre](v1-29-dossier-du-titre/) | en parallèle, janvier à septembre 2027 | V1-25, V1-26, V1-28 (avant le gel) | Registres mensuels, bêta-tests, cadrage, pilotage, recette et quatre livrables. Sans code applicatif. Demande du 2026-12-22 ; 53 points. |
 | V1-27 | [Feature flags](v1-27-feature-flags/) | avant la V2 | V1-04, V1-16 | Déployer éteint, allumer après : flags globaux on/off déclarés dans le code, stockés dans core-backend, bloquant l'interface et les routes, page d'administration. Demande du 2026-12-11 ; 30 points (dont topic compacté `feature-flag.changed`, D8). |
 | V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | V1-13, V1-14 | Saisie ou import des positions d'un vrai portefeuille (PEA, compte-titres), valeur et poids, analyse par les flux de risque et de projection existants. Idée du 2026-11-25 ; 53 points. |
 | V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | V2-01, V1-fix-10 | Plans et limites côté serveur, Stripe, mentions « pas un conseil », CGU, suppression et export du compte. Condition d'un lancement public (avec 24 à 26) ; 96 points, dont résiliation et moyens de paiement. |
@@ -178,7 +182,7 @@ Planification : **chaque feature restante, de V1-25 à V3-09, a son dossier** `r
 | V2-08 | [Assistant IA](v2-08-assistant-ia-conseils/) | V2+ · 10 | V1-13, V1-14, V2-02, V1-15 | Pistes d'optimisation à tester dans le labo, jamais un ordre d'achat ou de vente ; worker `ai-advisor`, quota Pro. Point juridique à valider (D2). 62 points. |
 | V2-09 | [Serveur MCP](v2-09-serveur-mcp/) | V2+ · 11 | V2-02, V1-13, V1-14, V1-21 | Connexion d'un assistant par consentement (aucune clé API), outils de lecture et `create_backtest`, offre Pro ; indépendante de V2-08. 50 points. |
 | V2-10 | [Crédits à l'usage](v2-10-credits-paiement-usage/) | V2+ · 6b | V2-02, V2-08 | Packs prépayés Stripe, registre en ajout seul, prix unitaire unique ; l'abonnement Pro devient plus avantageux dès ~9 €/mois de crédits. 65 points. |
-| V3-01 | [Cadre légal européen](v3-01-cadre-legal-europeen/) | V2 · 6c | V2-02, V2-10, V2-08, V2-07 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 47 points. |
+| V3-01 | [Cadre légal européen](v3-01-cadre-legal-europeen/) | V2 · 6c | V2-02, V2-10, V2-08, V2-07, V1-28 | Onze documents publics, acceptations versionnées, aucun traceur non essentiel ; **condition d'un lancement public dans l'UE**, textes validés par un juriste. 44 points. |
 | V3-02 | [Lancement et acquisition](v3-02-lancement-et-acquisition/) | dès maintenant (T-01, T-02, T-14) puis V2+ | — | Plan de promotion (cible, canaux, entonnoir, calendrier) ; landing et liste d'attente tout de suite, démo sans compte, lien de partage, parrainage hors périmètre (V3-04). 56 points. |
 | V3-03 | [Frais et fiscalité (France)](v3-03-frais-et-fiscalite/) | V3 · 1 | V1-08, V1-11, V1-fix-10 (V2-01 pour la plus-value latente) | Réglages fiscaux dans Paramètres, résultat après impôt, comparateur PEA / compte-titres ; barème versionné validé par un spécialiste. 60 points. |
 | V3-04 | [Parrainage](v3-04-parrainage/) | après V2-10 et V3-01 | V2-01, V2-05, V2-06 (T-14), V2-10, V3-01 | Code et lien de parrainage, page de saisie après l'inscription, checklist du filleul (10 jours), progression par filleul, récompense en crédits. 33 points. |
@@ -199,6 +203,15 @@ Planification : **chaque feature restante, de V1-25 à V3-09, a son dossier** `r
 
 **CI/CD (V1-23)** : aucune dépendance fonctionnelle, donc libre d’être avancée. Les moteurs de pricing (V1-18 à V1-22) sont les plus lourds en tests ; un pipeline qui exécute `bun test` et `tsc` à chaque PR avant V1-18 les protégerait. Décision à prendre par l’utilisateur ; l’ordre ci-dessus garde le mois 11 d’origine.
 
+### Gel des fonctionnalités pour le titre
+
+Azimut est évalué pour le titre RNCP39583 de juillet à septembre 2027 ([V1-29](v1-29-dossier-du-titre/)). Du **2027-06-15** au **2027-09-27** :
+
+- **Entrent** dans `develop` : correctifs, documentation, mises à jour de dépendances, retours de recette et de bêta-test.
+- **Attendent** : toute feature non fusionnée le 2027-06-15, même presque finie. Elle reste sur sa branche ou derrière un flag éteint (V1-27).
+- **Obligatoires avant le gel** : V1-25, V1-26 et V1-28. Les features V2 déjà livrées à cette date font partie de la version du jury ; aucune n'est exigée par le titre.
+- Une feature V2 qui risque de déborder se coupe à un lot livrable ou se reporte : le gel ne bouge pas.
+
 ## V2 et V3 : ordre de priorité (décidé le 2026-12-08)
 
 La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à un produit utilisable par un client : il s'y connecte facilement, y retrouve son vrai portefeuille, le voit synchronisé, et peut payer. Priorité = ce qui retire d'abord les défauts visibles, ensuite ce qui débloque le lancement, enfin ce qui est le plus coûteux. En cas d'écart, l'ordre d'exécution retenu le 2026-12-09 (section « Features à venir ») prime sur ces rangs.
@@ -215,7 +228,7 @@ La V2 fait passer Azimut d'un laboratoire où l'on décrit son portefeuille à u
 | 5 | V2-06 Connexion Google, Apple, passkey | Barrière d'entrée ; Google et passkey testables en local. | 51 |
 | 6 | V2-03 puis V2-04 Monnaie de base | Un abonné ne doit pas lire un `$` faux. | 121 |
 | 7 | V2-02 Offres et abonnement | Rend l'application payable ; exige V2-01. | 96 |
-| 7a | V3-01 Cadre légal européen | À livrer avant d'ouvrir V2-02 et V2-10 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 47 |
+| 7a | V3-01 Cadre légal européen | À livrer avant d'ouvrir V2-02 et V2-10 au public ; les textes dépendent d'un juriste et des informations de l'éditeur. | 44 |
 | 7b | V2-10 Crédits à l'usage | Paiement à l'acte pour qui refuse l'abonnement ; exige V2-02, et V2-08 pour le conseil IA (sinon débit des backtests seul). | 65 |
 | 7c | V3-04 Parrainage | Récompense en crédits : exige V2-10 (registre) et V3-01 (information du filleul). | 33 |
 | 7d | V3-07 Journal d'audit | Partagé par V2-09, V3-05 et V3-06 (lot 2) : à faire avant eux, évite trois tables différentes. | 16 |
@@ -256,6 +269,7 @@ Jalon **V2** = V2-fix-01, V2-05, V2-01, V2-06, V2-02, V2-07 (anciens fix-11, 31,
 | 2026-12-11 | Maquettes de V1-27 (feature flags) **validées** : liste, chargement, erreur, aucun flag, confirmation, sidebar. La feature n'est pas la prochaine à développer : l'ordre d'exécution reste V1-24 (Kubernetes) d'abord. Cas ambigus de la renumérotation tranchés (V1-20, V1-21, V1-12, V2-04). | [V1-27](v1-27-feature-flags/) |
 | 2026-12-11 | Préparation de la V2 dans la V1 : V1-27 gagne un topic compacté `feature-flag.changed` (T-09, 5 points, publication seule, D8 ; D4 révisé) et V1-26 une authentification et des ACL Kafka (T-08, 10 points, SHOULD). L'environnement `azimut-demo` est supprimé (V1-24, D7). | — |
 | 2026-12-22 | Relecture de toute la roadmap restante contre le code (25 dossiers, 1 154 → 1 197 points) : tâches trop grosses découpées, déploiement des nouveaux services et suppression des données ajoutés, dépendances corrigées, V1-20, V1-24 et V2-fix-01 clôturées. Aucune décision `D<n>` ni aucun ordre changé ; les points ouverts restent des questions. | Ligne « Révision du 2026-12-22 » de chaque README |
+| 2026-12-22 | Roadmap adaptée au titre RNCP39583 (travail restant : 1 121 → 1 196 points) : envoi d'alertes dans V1-25, revue OWASP obligatoire dans V1-26, accessibilité avancée de V3-01 vers V1-28 (référentiel OPQUAST), V1-29 « Dossier du titre » créée, gel des fonctionnalités le 2027-06-15. | [V1-25](v1-25-observabilite/), [V1-26](v1-26-resilience-et-soutenance/), [V1-28](v1-28-accessibilite-opquast/), [V1-29](v1-29-dossier-du-titre/) |
 
 ## Conventions communes
 

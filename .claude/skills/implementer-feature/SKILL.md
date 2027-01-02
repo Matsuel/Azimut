@@ -19,4 +19,4 @@ Une feature se code depuis ses **décisions écrites** : le `README.md` de son d
 
 5. **Prouver** : `verify` jusqu'au code 0, puis `verifier-rendu` sur chaque écran web touché, contre son cadre. Une migration appliquée reste intacte ; un changement de schéma ajoute une nouvelle migration. Terminé quand `verify` sort à 0 et que chaque écran a sa mesure.
 
-6. **Clôturer** : `feature-roadmap` en mode clôture, puis `pr` pour la PR vers `develop`. Le merge attend l'accord explicite de l'utilisateur.
+6. **Clôturer** : `feature-roadmap` en mode clôture, `rapport-titre` pour le dossier du titre (commit `docs(titre): …`), puis `pr` pour la PR vers `develop`. Le merge attend l'accord explicite de l'utilisateur.
