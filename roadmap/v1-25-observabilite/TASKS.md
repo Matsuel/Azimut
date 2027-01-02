@@ -165,4 +165,4 @@ Critères d’acceptation :
 - [x] Le canal est choisi (D6) et déclaré par fichier ; son adresse est un secret, hors Git.
 - [x] Le message dit quel service est touché, depuis quand, avec quelle gravité, et porte le lien du runbook ; aucune donnée d'utilisateur n'y figure.
 - [x] Une même panne n'envoie pas une rafale de messages (regroupement et délai de répétition écrits).
-- [ ] Preuve sur le cluster : un service arrêté exprès déclenche l'alerte, elle est reçue, puis le retour à la normale aussi ; heures relevées et capture gardées pour C4.1.2.
+- [x] Preuve sur le cluster : un service arrêté exprès déclenche l'alerte, elle est reçue, puis le retour à la normale aussi ; heures relevées et capture gardées pour C4.1.2 (heures dans [`deploy/README.md`](../../deploy/README.md#alertes), réception des deux messages confirmée par capture, gardée par le candidat hors dépôt).

@@ -62,6 +62,7 @@ Un scénario en échec ouvre une fiche dans [`anomalies.md`](anomalies.md), et l
 | S-04 | Typage, lint et règles du dépôt | Aucun échec | Job `verify` |
 | S-05 | Reprise après panne | Retard rattrapé sans doublon | `manuel` : `bun run resilience`, `bun run chaos` ([mesures](../resilience.md)) |
 | S-06 | Restauration d'une sauvegarde | Contenu identique, table par table | `manuel` ([procédure](../../deploy/README.md#sauvegarder-et-restaurer)) |
+| S-07 | Alerte d'une panne | Un seul message, puis un retour à la normale | `manuel` : `bun run alerts` |
 
 ## Recette de sécurité
 

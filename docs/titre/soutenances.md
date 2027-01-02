@@ -96,13 +96,14 @@ Annoncer dès le début que l'équipe est une mise en situation `[FICTIF]` : le 
 | Réponse et résultat d'une simulation | 10 ms et 275 ms au 95e centile | 2027-01-02, `bun run load`, cours fictifs |
 | Sauvegarde et restauration sur le cluster | Deux bases, contenu identique table par table | 2027-01-02, cluster local ([procédure](../../deploy/README.md#sauvegarder-et-restaurer)) |
 | Accès à Kafka sans identifiant ou sans droit | Refusé par le broker | 2027-01-02, cluster local ([relevé](../../deploy/README.md#accès-à-kafka)) |
+| Alerte après l'arrêt d'un service | Message reçu 3 min 04 après l'arrêt, puis retour à la normale | 2027-01-02, cluster local ([relevé](../../deploy/README.md#alertes)) |
 | Parcours de bout en bout | 38 sur 38 | 2027-01-02, `bun run e2e` |
 | Trace d'une simulation | 18 étapes, cinq services, aucun maillon manquant | 2026-12-30, cluster local, V1-25 |
 | Déploiement complet | 13 applications synchronisées et saines | 2026-12-30, cluster local (`cee1d11`) |
 | Tests unitaires | 906 verts, 92,6 % des lignes chargées | 2026-12-22 ([détail](bc02-concevoir-developper.md#c222--tests-unitaires)) |
 | Publication des images | 3 min 35 s | 2026-12-09, PR #35 |
 
-Limites à dire si on les demande : tout a tourné sur un poste, jamais chez un hébergeur ; le retard de 15 min du test de reprise a été simulé en vieillissant la demande en base ; aucune alerte n'a encore été déclenchée sur le cluster. À remesurer sur la version figée.
+Limites à dire si on les demande : tout a tourné sur un poste, jamais chez un hébergeur ; le retard de 15 min du test de reprise a été simulé en vieillissant la demande en base. À remesurer sur la version figée.
 
 ## Questions probables du jury
 

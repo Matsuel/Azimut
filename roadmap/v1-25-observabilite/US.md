@@ -72,7 +72,7 @@ Tâches : T-05, T-06, T-07, T-09 (détail dans `TASKS.md`).
 Critères d’acceptation :
 - [x] Les alertes sont définies dans le dépôt ; chacune a son runbook.
 - [x] Chaque seuil d'alerte est justifié.
-- [ ] Une panne provoquée sur le cluster arrive au destinataire, puis son retour à la normale.
+- [x] Une panne provoquée sur le cluster arrive au destinataire, puis son retour à la normale.
 
 Tâches : T-08, T-10 (détail dans `TASKS.md`).
 
