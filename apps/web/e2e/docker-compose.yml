@@ -1,5 +1,5 @@
 # Stack jetable des tests E2E : PostgreSQL et Kafka seuls, sur des ports distincts du docker-compose de dev.
-# Sans volume : chaque `up` repart d'une base et d'un broker vides. Lancé et arrêté par `stack.ts`.
+# Chaque `up` repart d'une base et d'un broker vides. Lancé et arrêté par `services.ts`.
 name: azimut-e2e
 
 services:
@@ -11,8 +11,9 @@ services:
             POSTGRES_DB: trading_e2e
         ports:
             - "15432:5432"
-        tmpfs:
-            - /var/lib/postgresql/data
+        # Volume anonyme, supprimé par `down -v` : les données survivent à un arrêt du conteneur (`bun run chaos`). Sans fsync,
+        # aussi rapide qu'un tmpfs ; le cache disque appartient au Mac ou au runner, pas au conteneur tué
+        command: postgres -c fsync=off
         healthcheck:
             test: ["CMD-SHELL", "pg_isready -U trading"]
             interval: 2s

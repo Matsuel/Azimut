@@ -3,7 +3,8 @@
 // empoisonné arrive ; 3. worker relancé : tout est rattrapé, sans doublon. Sort en 1 au premier écart.
 import { BACKTEST_TOPICS, type BacktestFailedPayload } from "@azimut/contracts"
 import { URLS } from "./env"
-import { compose, runStack, services, start, startInfra } from "./services"
+import { runStack, services, start, startInfra } from "./services"
+import { check, kafkaTool, published, sql, until } from "./tools"
 
 const BATCH_SIZE = 10
 const BATCHES = 2
@@ -16,52 +17,6 @@ const AGED_MINUTES = 16
 const CATCH_UP_TIMEOUT_MS = 120_000
 // Le balayage des exécutions expirées passe toutes les 60 s
 const SWEEP_TIMEOUT_MS = 90_000
-
-/** Commande dans un conteneur de la stack ; rend sa sortie, lève si elle échoue. */
-async function inContainer(service: "postgres" | "kafka", cmd: string[], input = "") {
-    const proc = Bun.spawn([...compose, "exec", "-T", service, ...cmd], {
-        stdin: new Blob([input]),
-        stdout: "pipe",
-        stderr: "pipe",
-    })
-    const [out, err, exitCode] = await Promise.all([
-        new Response(proc.stdout).text(),
-        new Response(proc.stderr).text(),
-        proc.exited,
-    ])
-    if (exitCode !== 0) throw new Error(`${cmd[0]} : ${err}`)
-    return out.trim()
-}
-
-const sql = (query: string, database = "trading_e2e") =>
-    inContainer("postgres", ["psql", "-U", "trading", "-d", database, "-tAc", query])
-
-const kafkaTool = (tool: string, args: string[], input?: string) =>
-    inContainer("kafka", [`/opt/kafka/bin/${tool}.sh`, "--bootstrap-server", "localhost:9092", ...args], input)
-
-/** Nombre de messages publiés sur `topic` depuis le démarrage du broker (`topic:partition:offset` par ligne). */
-async function published(topic: string) {
-    const offsets = await kafkaTool("kafka-get-offsets", ["--topic", topic])
-    return offsets.split("\n").reduce((total, line) => total + Number(line.split(":")[2] ?? 0), 0)
-}
-
-/** Attend que `read` rende `expected` ; rend la durée en ms, lève avec la dernière valeur lue au-delà de `timeoutMs`. */
-async function until(label: string, read: () => Promise<string>, expected: string, timeoutMs: number) {
-    const startedAt = Date.now()
-    let last = await read()
-    while (last !== expected) {
-        if (Date.now() - startedAt > timeoutMs)
-            throw new Error(`${label} : attendu « ${expected} », lu « ${last} » après ${timeoutMs / 1000} s`)
-        await Bun.sleep(500)
-        last = await read()
-    }
-    return Date.now() - startedAt
-}
-
-function check(label: string, actual: unknown, expected: unknown) {
-    if (actual !== expected) throw new Error(`${label} : attendu ${expected}, lu ${actual}`)
-    console.log(`✓ ${label} : ${actual}`)
-}
 
 async function post<T>(path: string, body: unknown, cookie = ""): Promise<{ data: T; cookie: string }> {
     const response = await fetch(`${URLS.api}${path}`, {

@@ -11,7 +11,10 @@
         "format:check": "biome check",
         "test": "bun test",
         "e2e": "bun e2e/stack.ts",
-        "resilience": "bun e2e/resilience.ts"
+        "resilience": "bun e2e/resilience.ts",
+        "load": "bun e2e/load.ts",
+        "chaos": "bun e2e/load.ts kafka postgres",
+        "demo:video": "bun e2e/demo.ts"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",
