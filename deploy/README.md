@@ -16,9 +16,10 @@ Ce dossier déploie toute la stack Azimut (six services, Kafka, deux bases Postg
 | Chemin | Contenu |
 | --- | --- |
 | `kind/cluster.yaml` | Le cluster local (un nœud, ports 80 et 443 reliés à ton Mac). |
-| `scripts/` | `cluster-up.sh`, `cluster-down.sh`, `create-secrets.sh`, `build-web.sh`, `bootstrap.sh`. |
+| `scripts/` | `cluster-up.sh`, `cluster-down.sh`, `create-secrets.sh`, `build-web.sh`, `bootstrap.sh`, `restore.sh`. |
 | `charts/<service>/` | Un chart par service : `core-backend`, `notification-service`, `market-service`, `backtest-engine`, `risk-engine`, `web`. |
-| `charts/kafka/`, `charts/postgres/` | Le broker Kafka, ses onze topics et leurs files d'échec `.dlq` ; les deux bases (`trading`, `notifications`). |
+| `charts/kafka/`, `charts/postgres/` | Le broker Kafka, ses onze topics et leurs files d'échec `.dlq` ; un compte et des droits par service ; les deux bases (`trading`, `notifications`) et leur sauvegarde quotidienne. |
+| `load/` | Le test de charge k6, lancé par `bun run load` et `bun run chaos` ([mesures](../docs/resilience.md)). |
 | `argocd/root/` | L'application racine : génère les opérateurs, l'ingress et les applications de chaque environnement. |
 | `envs/dev/` | Les valeurs de l'environnement : tag d'image, adresse. |
 
@@ -77,6 +78,27 @@ Tout passe par Git ; on ne modifie jamais le cluster à la main (Argo CD annuler
 - **Attention aux migrations** : Prisma n'a pas de retour arrière. Revenir à une image plus ancienne ne défait pas une migration déjà appliquée ; un schéma se corrige par une nouvelle migration (la version précédente du code doit rester compatible avec le schéma, sinon ne reviens pas en arrière).
 - **Tout recommencer** : `deploy/scripts/cluster-down.sh` puis reprendre à « Installer ».
 
+## Sauvegarder et restaurer
+
+Chaque nuit à 02:30 UTC (ou au réveil du Mac), un CronJob par base écrit un `pg_dump` dans son propre volume et supprime ceux de plus de 7 jours (`backup` dans `charts/postgres/values.yaml`).
+
+```bash
+kubectl -n azimut-dev create job --from=cronjob/trading-backup trading-backup-manuel   # sauvegarder maintenant
+deploy/scripts/restore.sh dev trading                                                   # la plus récente ; `notifications` pour l'autre base
+```
+
+`restore.sh` ne touche jamais la base en service : il restaure dans `<base>_restore`, à côté, puis compare le nombre de lignes et l'empreinte de chaque table. Un écart est normal si la base a changé depuis la sauvegarde. Remplacer la base en service reste une décision manuelle : arrêter les services, puis restaurer.
+
+- **Prouvé le 2027-01-02** sur la stack jetable, avec les mêmes commandes `pg_dump` et `pg_restore` : 14 tables de `trading` et 3 de `notifications`, contenu identique. Sur le cluster : à faire.
+- **Limite** : les sauvegardes sont sur le même nœud que les bases. Elles protègent d'une erreur ou d'une base abîmée, pas de la perte du nœud ni de `cluster-down.sh`.
+
+## Accès à Kafka
+
+Chaque service a son compte (`kafka-<service>`) et ne peut lire ou écrire que ses topics : la matrice est `users` dans `charts/kafka/values.yaml`, comparée aux contrats par `packages/contracts/test/deploy-topics.test.ts`. Strimzi tire les mots de passe et les range dans un Secret du même nom ; aucun n'est dans Git. En local (`docker compose`), Kafka reste sans identifiant.
+
+- **Ajouter un topic ou un consommateur** : compléter `topics` et `users` dans le même commit, sinon le broker refuse le service.
+- **Première synchronisation** : le broker passe d'un coup à l'authentification. Les images d'avant ce changement ne savent pas s'identifier : Kafka leur est fermé jusqu'à leur remplacement, 5 à 8 minutes après la fusion. Les demandes déjà publiées sont conservées.
+
 ## Observabilité
 
 Le chart `observability` installe le collecteur OTLP, Tempo, Prometheus, `kafka-exporter` et Grafana dans le même namespace. Sur un environnement existant, relancer `deploy/scripts/create-secrets.sh dev` : il ajoute le Secret `grafana-admin`.
@@ -105,6 +127,7 @@ Stack complète avec l'observabilité, relevée le 2026-12-30 sur un Mac Apple S
 | Pod en `ImagePullBackOff` | Tag d'image inexistant, ou image web non chargée | Vérifier le tag dans `envs/` ; relancer `build-web.sh <env>` |
 | Pod en `Pending` | Mémoire de Docker insuffisante | Augmenter la mémoire de Docker Desktop (8 Go) |
 | Application Argo CD `OutOfSync` / `Degraded` | Voir le détail dans l'interface Argo CD | `kubectl -n argocd describe application <nom>` |
+| `Topic authorization failed` ou `SASL authentication failed` dans les logs | Droit absent de la matrice, ou image antérieure à l'authentification | Compléter `users` (`charts/kafka/values.yaml`) ; vérifier le tag de l'image |
 | Service qui redémarre en boucle | Base ou Kafka pas encore prêts | Attendre ; sinon `kubectl -n azimut-dev logs deploy/<service>` |
 | `http://dev.azimut.localtest.me` ne répond pas | Ingress pas prêt, ou port 80 déjà pris sur le Mac | `kubectl -n ingress-nginx get pods` ; libérer le port 80 |
 

@@ -58,7 +58,8 @@ Un scénario en échec ouvre une fiche dans [`anomalies.md`](anomalies.md), et l
 | S-02 | Message rejoué | Aucun doublon | `backtest.repository.test.ts`, `notification.service.test.ts` |
 | S-03 | Migrations | Rejouées sur une base vide | Job `migrations` |
 | S-04 | Typage, lint et règles du dépôt | Aucun échec | Job `verify` |
-| S-05 | Reprise après panne | Retard rattrapé sans doublon | À COMPLÉTER : V1-26 (T-01, T-02) |
+| S-05 | Reprise après panne | Retard rattrapé sans doublon | `manuel` : `bun run resilience`, `bun run chaos` ([mesures](../resilience.md)) |
+| S-06 | Restauration d'une sauvegarde | Contenu identique, table par table | `manuel` ([procédure](../../deploy/README.md#sauvegarder-et-restaurer)) |
 
 ## Recette de sécurité
 

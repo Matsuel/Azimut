@@ -5,6 +5,7 @@
 ## Table des matières
 
 - [Vision](#vision)
+- [Installation et démarrage](#installation-et-démarrage)
 - [Périmètre et priorités](#périmètre-et-priorités)
 - [Fonctionnalités](#fonctionnalités)
 - [Architecture cible](#architecture-cible)
@@ -59,6 +60,29 @@ Le projet sert aussi de **terrain d’apprentissage pour le métier de structure
 - négociation d’options (ordres, marge, exercice, liquidation) : les options sont **pricées et analysées**, jamais échangées ; multi-devises dans les comptes, haute fréquence et latence microseconde ;
 - microservices pour le principe : le MVP conserve peu de services et des frontières nettes.
 
+## Installation et démarrage
+
+Prérequis : [Bun](https://bun.com) et Docker. Première fois, depuis la racine :
+
+```bash
+bun install
+for app in apps/*/; do cp -n "$app.env.example" "$app.env"; done        # n'écrase aucun .env existant
+docker compose up -d                                                      # Kafka et PostgreSQL
+(cd apps/core-backend && bun run db:generate && bun run db:deploy)
+(cd apps/notification-service && bun run db:generate && bun run db:deploy)
+```
+
+À remplir avant de démarrer : `BETTER_AUTH_SECRET` (`openssl rand -hex 32`) dans `apps/core-backend/.env`, et la même `INTERNAL_API_KEY` dans les cinq services.
+
+```bash
+bun run dev                                          # http://localhost:3000
+DEMO_PASSWORD='<8 caractères au moins>' bun run seed # dans un second terminal : compte demo@azimut.test et ses simulations
+```
+
+Le jeu de démo passe par l'API : ses résultats viennent des moteurs et de vrais cours (Yahoo Finance, Internet requis). Le relancer ne crée pas de doublon.
+
+Pour aller plus loin : [architecture](docs/architecture.md), [démonstration](docs/demo.md), [pannes et charge](docs/resilience.md), [sécurité](audit/securite.md), [déploiement Kubernetes](deploy/README.md).
+
 ## Périmètre et priorités
 
 Les étiquettes suivantes évitent de sacrifier un projet fini à une architecture trop ambitieuse.
@@ -102,32 +126,11 @@ Les étiquettes suivantes évitent de sacrifier un projet fini à une architectu
 
 ## Architecture cible
 
-> Le schéma ci-dessous inclut le module bonus « marché simulé » (matching engine). Dans le MVP, le calcul asynchrone est porté par `backtest-engine` (consomme `backtest.requested`, publie le résultat) et les données de marché par `market-service`, appelé via le proxy du `core-backend`.
+Le système tel qu'il tourne (schéma légendé, trajet d'une simulation, points de sécurité) : [`docs/architecture.md`](docs/architecture.md).
 
-Le front-end ne parle jamais directement au moteur de matching **ni à un fournisseur de données externe**. Il lit exclusivement les API et WebSockets de Azimut. Les commandes synchrones passent par une API ; les faits de marché circulent ensuite comme événements. Kafka est le journal d’intégration, pas une base de données ni un RPC déguisé.
+Le front-end n'appelle que `core-backend`, jamais un moteur de calcul **ni un fournisseur de données externe**. Les demandes passent par l'API ; les calculs et leurs résultats circulent ensuite comme événements Kafka. Kafka est le journal d'intégration, pas une base de données ni un RPC déguisé.
 
-```text
-                       ┌────────────────────┐
-                       │ Next.js / React UI │
-                       └───────┬───────┬────┘
-                    HTTPS/REST │       │ WebSocket
-                               ▼       │
-                  ┌────────────────────▼───────────────────┐
-                  │ Core backend Azimut                 │
-                  │ API • auth • portefeuilles • admin      │
-                  │ consumers Kafka • projections • WS      │
-                  └───┬───────────────┬───────────────┬─────┘
-                      │               │               │
-                 PostgreSQL         Redis          Kafka
-                      │                               │ commandes/faits
-                      │                    ┌──────────▼──────────┐
-                      └───────────────────▶│ Matching engine      │
-                                           │ carnet par instrument│
-                                           └─────────────────────┘
-
-     Job d’import optionnel ── Yahoo Finance/fichier ──▶ PostgreSQL
-     Job de bots/replay optionnel ──────────────────────▶ Kafka
-```
+Le module bonus « marché simulé » (matching engine, Redis, WebSocket) n'est pas construit : sa conception est décrite plus bas, à titre d'étude.
 
 ### Décision structurante
 
@@ -1120,15 +1123,17 @@ Si le temps manque : finir le MVP du mois 4, documenter ses limites et préparer
 ### MVP terminé lorsque
 
 - [ ] Un nouvel environnement démarre avec une commande documentée et un jeu de données de démo.
-- [ ] Un backtest DCA mensuel sur un actif historique est reproductible, liste ses transactions et affiche sa courbe de valeur.
-- [ ] Le résultat compare explicitement le DCA à un investissement unique et indique les frais, période et règle d’exécution.
+- [x] Un backtest DCA mensuel sur un actif historique est reproductible, liste ses transactions et affiche sa courbe de valeur.
+- [x] Le résultat compare explicitement le DCA à un investissement unique et indique les frais, période et règle d’exécution.
 - [x] Un portefeuille multi-actifs avec poids et rebalancement affiche CAGR, volatilité, max drawdown, durée de récupération, Sharpe et benchmark.
 - [x] Un message `backtest.requested` rejoué ne crée ni double exécution ni double résultat.
-- [ ] Les calculs du moteur et les invariants critiques sont couverts par des tests automatisés.
+- [x] Les calculs du moteur et les invariants critiques sont couverts par des tests automatisés.
 - [x] Un dashboard montre au moins simulations, lag et erreurs.
 - [ ] Kafka et PostgreSQL sont observables.
 - [ ] La recherche d’instruments, la fiche et le graphique lisent les données persistées par Azimut, sans appel navigateur vers un fournisseur externe.
-- [ ] Le README contient l’installation, les limites et le scénario de démo.
+- [x] Le README contient l’installation, les limites et le scénario de démo.
+
+Relu le 2027-01-02. Trois lignes restent ouvertes : l'installation demande plusieurs commandes, pas une ; PostgreSQL n'est suivi que par les sondes des services, sans métrique propre ; les cours viennent de `market-service` et de son cache, ils ne sont pas enregistrés en base ([ADR 0003](docs/adr/0003-un-seul-service-appelle-yahoo-finance.md)).
 
 ### Extension terminée lorsque
 
@@ -1145,7 +1150,7 @@ Si le temps manque : finir le MVP du mois 4, documenter ses limites et préparer
 2. Montrer le traitement asynchrone : statut `PENDING` → `RUNNING` → `COMPLETED`, puis la courbe de valeur, le drawdown et les métriques face au benchmark.
 3. Comparer deux allocations et deux dates de départ ; expliquer le compromis rendement/risque.
 4. Afficher la projection Monte Carlo (fan chart, probabilité de perte).
-5. Construire un produit à capital garanti : décomposition en zéro-coupon et call, prix théorique, marge, term sheet ; montrer le smile de volatilité de `SPY` et l’effet d’un stress (volatilité +10 points, sous-jacent −20 %).
+5. Construire un produit à capital garanti : décomposition en zéro-coupon et call, prix théorique, marge, term sheet ; montrer le smile de volatilité de `SPY` et l’effet d’un stress (volatilité +10 points, sous-jacent −30 %).
 6. Suivre le même `executionId` dans la trace, les logs et les métriques.
 7. Arrêter le worker, lancer quelques backtests, puis le redémarrer pour prouver qu’il rattrape son retard sans doubler les résultats.
 

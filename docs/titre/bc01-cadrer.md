@@ -64,12 +64,12 @@ Le bloc se joue devant un auditoire « client » : chaque section devient une à
 
 - Le registre [`TECH-DEBT.md`](../../TECH-DEBT.md) classe 40 risques et dettes ouverts par gravité (6 moyens, 34 bas au 2026-12-22), chacun avec sa correction et son effort.
 - La perte d'un message est traitée par des consommateurs idempotents ([ADR 0006](../adr/0006-kafka-at-least-once-consommateurs-idempotents.md)).
+- Délais de reprise mesurés le 2027-01-02 pour une panne de 15 s : Kafka 15,8 s, PostgreSQL 5,2 s, aucune demande acceptée perdue ([mesures](../resilience.md)).
 
 **À COMPLÉTER :**
 
 - Tableau des risques projet (perte de données, interruption, dégradation, sécurité) avec probabilité, impact et criticité
 - Un indicateur et un seuil par risque
-- Délais de reprise mesurés en V1-26
 
 ### C1.3.1 · Veille
 
@@ -115,12 +115,14 @@ Les montants se notent dans le dossier privé du candidat ; ici, seulement les p
 
 **Faits**
 
-- Le [README](../../README.md#architecture-cible) contient un schéma textuel, antérieur aux services actuels : il montre encore un moteur d'ordres et Redis.
+- Schéma légendé des programmes, séquence d'une simulation, points de sécurité et sobriété : [`docs/architecture.md`](../architecture.md), formalisme C4, niveau conteneurs.
+- Mémoire du cluster complet : 5,5 Gio ([relevé](../../deploy/README.md#relevé)).
 - Le tableau « Structure » d'[`AGENTS.md`](../../AGENTS.md#structure) décrit les six applications réelles et leurs échanges.
 
 **À COMPLÉTER :**
 
-- Schéma à jour et légendé (formes, flèches, couleurs), formalisme justifié (C4 ou UML), flux entre services, points de sécurité, mesures de sobriété et estimation de l'impact environnemental
+- Choix de C4 plutôt qu'UML, justifié
+- Estimation de l'impact environnemental
 
 ### C1.6 · Préconisations au client
 
