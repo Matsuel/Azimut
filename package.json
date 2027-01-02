@@ -18,7 +18,8 @@
         "resilience": "bun run --cwd apps/web resilience",
         "load": "bun run --cwd apps/web load",
         "chaos": "bun run --cwd apps/web chaos",
-        "demo:video": "bun run --cwd apps/web demo:video"
+        "demo:video": "bun run --cwd apps/web demo:video",
+        "alerts": "bun run --cwd apps/web alerts"
     },
     "devDependencies": {
         "concurrently": "^10.0.7"

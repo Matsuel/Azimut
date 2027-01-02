@@ -14,7 +14,8 @@
         "resilience": "bun e2e/resilience.ts",
         "load": "bun e2e/load.ts",
         "chaos": "bun e2e/load.ts kafka postgres",
-        "demo:video": "bun e2e/demo.ts"
+        "demo:video": "bun e2e/demo.ts",
+        "alerts": "bun e2e/alerts.ts"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",

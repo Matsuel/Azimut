@@ -136,7 +136,9 @@ export async function start({ name, cwd, cmd, env, ready }: Service): Promise<Ru
 async function stop() {
     for (const proc of running) proc.kill("SIGTERM")
     await Promise.all(running.map((proc) => proc.exited))
-    await Bun.spawn([...compose, "down", "-v", "--remove-orphans"], { stdout: "ignore", stderr: "inherit" }).exited
+    // Tous les profils : `down` laisserait tourner Prometheus et Grafana (`alerts.ts`)
+    const down = [...compose, "--profile", "*", "down", "-v", "--remove-orphans"]
+    await Bun.spawn(down, { stdout: "ignore", stderr: "inherit" }).exited
 }
 
 /** Démarre PostgreSQL et Kafka vides, puis applique les migrations des deux bases. */
