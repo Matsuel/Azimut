@@ -38,10 +38,18 @@ function normalizeModuleName(moduleUrl: string) {
     }
 }
 
+// `JSON.stringify` rend `{}` pour une erreur : ses champs ne sont pas énumérables. Liste fermée : les autres champs d'une bibliothèque
+// peuvent porter une requête entière, en-têtes compris
+function errorFields(_key: string, value: unknown) {
+    if (!(value instanceof Error)) return value;
+    const { name, message, stack, cause } = value;
+    return { name, message, code: (value as { code?: unknown }).code, stack, cause };
+}
+
 function stringifyArg(arg: unknown) {
     if (typeof arg === "string") return arg;
     try {
-        return JSON.stringify(arg);
+        return JSON.stringify(arg, errorFields);
     } catch {
         return String(arg);
     }

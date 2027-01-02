@@ -47,3 +47,14 @@ test("dans un span : la ligne porte traceId et executionId", () => {
         span.end()
     })
 })
+
+test("une erreur, seule ou dans un objet, garde son message et sa pile au lieu de `{}`", () => {
+    const error = new Error("connexion refusée", { cause: new Error("port fermé") })
+
+    expect(capture("development", () => logger.error("échec", error))).toContain("connexion refusée")
+    const line = capture("production", () => logger.error("échec", { id: "e1", error }))
+    expect(JSON.parse(line).message).toContain('"id":"e1"')
+    expect(JSON.parse(line).message).toContain("connexion refusée")
+    expect(JSON.parse(line).message).toContain("port fermé")
+    expect(JSON.parse(line).message).toContain("logger.test.ts")
+})
