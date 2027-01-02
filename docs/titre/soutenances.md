@@ -142,7 +142,7 @@ Des faits pour construire ta réponse. Prépare chacune à voix haute, en moins 
   - Images qui ne démarraient pas sur un poste ARM : deux options construites, la plus rapide gardée (PR #35), l'autre fermée (PR #36).
 - **Vos estimations étaient-elles justes ?**
   - Les points sont relatifs, pas des heures ; plusieurs ont été estimés après coup, et la [roadmap](../../roadmap/README.md#features) le signale.
-  - Écarts écrits : V1-25 est passée de 29 à 37 points, V1-26 de 37 à 43 puis 44.
+  - Écarts écrits : V1-25 est passée de 29 à 37 puis 40 points, V1-26 de 37 à 43 puis 44.
 - **Comment avez-vous géré la qualité seul ?**
   - Contrôles automatiques avant chaque fusion ([`ci.yml`](../../.github/workflows/ci.yml)), registre de dette, [fiches d'anomalie](anomalies.md).
 - **Quelle part l'IA a-t-elle prise dans ce travail ?**

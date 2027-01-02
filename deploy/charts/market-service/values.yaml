@@ -18,7 +18,9 @@ probes:
   readiness: /readiness
 
 # Variables non secrètes (ConfigMap)
-env: {}
+env:
+  # Collecteur de traces (chart observability)
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
 
 # Variables lues dans un Secret : { name, secret, key, optional }
 secretEnv:

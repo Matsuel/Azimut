@@ -1,0 +1,26 @@
+{{- range $name, $c := .Values.components }}
+{{- if $c.files }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  labels: {{- include "azimut.labels" $ | nindent 4 }}
+data:
+  {{- range $path, $file := $c.files }}
+  {{ $file }}: {{ $.Files.Get (printf "files/%s" $file) | required (printf "files/%s est vide ou absent" $file) | quote }}
+  {{- end }}
+  {{- if eq $name "prometheus" }}
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+    rule_files: [/etc/prometheus/azimut.rules.yml]
+    scrape_configs:
+    {{- range $job, $port := $.Values.targets }}
+      - job_name: {{ $job }}
+        static_configs: [{ targets: ["{{ $job }}:{{ $port }}"] }]
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}

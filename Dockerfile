@@ -34,6 +34,9 @@ FROM build AS migrate
 ARG APP
 # Sans les dépendances « peer » : TypeScript 7 (compilateur en Go) n'est pas utile à `prisma migrate deploy` et apportait les failles de la bibliothèque standard Go
 RUN rm -rf node_modules && bun install --frozen-lockfile --omit=peer --filter "./apps/${APP}"
+# Bun n'exécute pas le `postinstall` de @prisma/engines : sans cette ligne, la CLI installe le moteur au démarrage du Job et échoue (`Can't write to…`),
+# car l'utilisateur `bun` n'a pas le droit d'écrire dans node_modules. `test` fait échouer la construction si le moteur manque.
+RUN cd /repo/node_modules/.bun/@prisma+engines@*/node_modules/@prisma/engines && bun --bun scripts/postinstall.js && test -n "$(ls schema-engine-*)"
 WORKDIR /repo/apps/${APP}
 USER bun
 CMD ["bun", "--bun", "run", "db:deploy"]

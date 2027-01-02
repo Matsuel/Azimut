@@ -29,7 +29,7 @@
 | D2 | Métriques | Prometheus, pas d'outil propriétaire | Standard du déploiement Kubernetes (V1-24). |
 | D3 | Corrélation | `traceId` dans les logs et les traces, `executionId` en attribut | Relie une simulation à ses logs sans changer le format des événements Kafka. |
 | D4 | Stockage des traces | **À trancher avant T-06** : Tempo ou Jaeger (les deux noms cités par le README racine). Proposition : Tempo | Grafana, déjà retenu pour les métriques, lit Tempo sans second écran. |
-| D5 | Canal d'alerte | **À trancher avant T-10** : webhook Discord (proposition), e-mail (demande un serveur d'envoi) ou autre messagerie | Un webhook se teste en local et sur le cluster sans compte payant ; son adresse est un secret. |
+| D6 | Canal d'alerte | **À trancher avant T-10** : webhook Discord (proposition), e-mail (demande un serveur d'envoi) ou autre messagerie | Un webhook se teste en local et sur le cluster sans compte payant ; son adresse est un secret. |
 
 ---
 
@@ -42,8 +42,8 @@
 **En tant que** mainteneur, **je veux** suivre une simulation de la requête HTTP jusqu'au résultat, avec le même identifiant **afin de** démontrer le parcours asynchrone à la soutenance.
 
 Critères d’acceptation :
-- [ ] Une trace relie requête, message Kafka, traitement des workers et retour dans core-backend.
-- [ ] Les logs portent le même identifiant.
+- [x] Une trace relie requête, message Kafka, traitement des workers et retour dans core-backend.
+- [x] Les logs portent le même identifiant.
 
 Tâches : T-01, T-02, T-03, T-04 (détail dans `TASKS.md`).
 
@@ -58,8 +58,8 @@ Tâches : T-01, T-02, T-03, T-04 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** un tableau de bord avec simulations, lag et erreurs **afin de** détecter une panne avant qu'elle ne se voie.
 
 Critères d’acceptation :
-- [ ] Le tableau affiche simulations par statut, lag et erreurs.
-- [ ] Les métriques arrivent dans Grafana en local et sur le cluster.
+- [x] Le tableau affiche simulations par statut, lag et erreurs.
+- [x] Les métriques arrivent dans Grafana en local et sur le cluster.
 
 Tâches : T-05, T-06, T-07, T-09 (détail dans `TASKS.md`).
 
@@ -70,7 +70,8 @@ Tâches : T-05, T-06, T-07, T-09 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** recevoir une alerte avec son runbook **afin de** réagir sans surveiller l'écran ni chercher.
 
 Critères d’acceptation :
-- [ ] Les alertes sont définies dans le dépôt, avec un seuil justifié ; chacune a son runbook.
+- [x] Les alertes sont définies dans le dépôt ; chacune a son runbook.
+- [ ] Chaque seuil d'alerte est justifié.
 - [ ] Une panne provoquée sur le cluster arrive au destinataire, puis son retour à la normale.
 
 Tâches : T-08, T-10 (détail dans `TASKS.md`).

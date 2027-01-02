@@ -1,5 +1,5 @@
 import express from "express";
-import { errorMiddleware, kafkaCheck, registerProbes } from "@azimut/http";
+import { errorMiddleware, kafkaCheck, registerProbes, startTelemetry, observeRequests } from "@azimut/http";
 import { KafkaClient, KafkaConsumer } from "@azimut/kafka";
 import { ACCOUNT_TOPICS, NOTIFICATION_TOPICS } from "@azimut/contracts";
 import { Logger, onShutdown } from "@azimut/utils";
@@ -13,6 +13,8 @@ import notificationRouter from "./routes/notification";
 import { isDbConnected } from "./utils/db";
 
 const logger = Logger.here();
+
+const stopTelemetry = startTelemetry("notification-service", env.OTEL_EXPORTER_OTLP_ENDPOINT);
 
 const client = new KafkaClient();
 
@@ -28,13 +30,14 @@ const userDataResetConsumer = new UserDataResetConsumer(notificationService);
 
 const app = express();
 
-app.use(express.json());
-
 // Sondes sans clé interne (lues par core-backend et Kubernetes) : prêt quand la base `notifications` répond et que le consumer a rejoint son groupe (D3, D4)
 registerProbes(app, [
     { name: "database", check: isDbConnected },
     kafkaCheck([consumer, accountConsumer]),
 ]);
+app.use(observeRequests);
+
+app.use(express.json());
 
 app.use(internalAuthMiddleware);
 
@@ -61,6 +64,8 @@ async function main(): Promise<void> {
     onShutdown(() => accountConsumer.disconnect());
 
     onShutdown(notificationService.startPurge());
+    // En dernier : les spans des fermetures précédentes partent avec
+    onShutdown(stopTelemetry);
 }
 
 // Sans Kafka le service ne reçoit rien : on s'arrête franchement (le serveur garde sinon le process en vie à moitié démarré)

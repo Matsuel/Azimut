@@ -5,7 +5,7 @@ import {
     KafkaProducer,
 } from "@azimut/kafka";
 import { BACKTEST_TOPICS, PRICING_TOPICS } from "@azimut/contracts";
-import { kafkaCheck, startProbeServer } from "@azimut/http";
+import { kafkaCheck, startProbeServer, startTelemetry } from "@azimut/http";
 import { Logger, onShutdown } from "@azimut/utils";
 import BacktestConsumer from "./consumers/backtest.consumer";
 import PricingConsumer from "./consumers/pricing.consumer";
@@ -16,6 +16,8 @@ import PricingService from "./services/pricing.service";
 import { env } from "./env";
 
 const logger = Logger.here();
+
+const stopTelemetry = startTelemetry("backtest-engine", env.OTEL_EXPORTER_OTLP_ENDPOINT);
 
 const client = new KafkaClient();
 
@@ -56,6 +58,7 @@ async function main(): Promise<void> {
     onShutdown(() => producer.disconnect());
     // Fermées en dernier : les arrêts s'enchaînent dans l'ordre d'enregistrement, le consumer n'attend pas les sondes
     onShutdown(() => probes.close());
+    onShutdown(stopTelemetry);
 
     logger.info("Backtest engine is listening to Kafka");
 }

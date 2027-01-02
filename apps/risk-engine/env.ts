@@ -7,6 +7,8 @@ const envSchema = z.object({
     INTERNAL_API_KEY: z.string().min(16),
     // Port du serveur de sondes (/liveness, /readiness) : le worker n'expose aucune autre route
     HEALTH_PORT: z.coerce.number().int().default(8004),
+    // Base du collecteur OTLP/HTTP (`http://localhost:4318`) : absente, aucune trace n'est exportée
+    OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
 });
 
 export const env = envSchema.parse(process.env);

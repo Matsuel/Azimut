@@ -1,0 +1,18 @@
+# Poste de développement : les services tournent sur l'hôte (`bun run dev`), Prometheus dans son conteneur
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [/etc/prometheus/azimut.rules.yml]
+scrape_configs:
+  - job_name: core-backend
+    static_configs: [{ targets: ["host.docker.internal:8000"] }]
+  - job_name: market-service
+    static_configs: [{ targets: ["host.docker.internal:8001"] }]
+  - job_name: notification-service
+    static_configs: [{ targets: ["host.docker.internal:8002"] }]
+  - job_name: backtest-engine
+    static_configs: [{ targets: ["host.docker.internal:8003"] }]
+  - job_name: risk-engine
+    static_configs: [{ targets: ["host.docker.internal:8004"] }]
+  - job_name: kafka-exporter
+    static_configs: [{ targets: ["kafka-exporter:9308"] }]

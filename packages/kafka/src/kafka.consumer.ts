@@ -1,5 +1,6 @@
 import type { Consumer, EachMessagePayload } from "kafkajs";
 import { Logger } from "@azimut/utils";
+import { traceMessage } from "./kafka.tracing";
 
 const logger = Logger.here();
 
@@ -51,7 +52,7 @@ export class KafkaConsumer {
 
                 // Rejouer est la politique at-least-once : l'exception repart à kafkajs (reprise avec délai), après un log qui situe le message
                 try {
-                    await handler(message, context);
+                    await traceMessage(context, message, () => handler(message, context));
                 } catch (error) {
                     logger.error("Kafka handler failed", {
                         topic: context.topic,

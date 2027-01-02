@@ -1,4 +1,4 @@
-export { Logger, createLogger } from './logger'
+export { Logger, createLogger, EXECUTION_ID_KEY } from './logger'
 export { DAY_MS, TRADING_DAYS_PER_YEAR, addYears, periodKey, type PeriodFrequency } from './period'
 export { HISTORICAL_VOLATILITY_MIN_RETURNS, historicalVolatility, median, returnsCorrelation, round, type DatedClose } from './stats'
 export { mulberry32, standardNormal } from './random'

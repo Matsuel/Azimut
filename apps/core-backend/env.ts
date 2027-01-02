@@ -21,6 +21,8 @@ const envSchema = z.object({
     STRUCTURED_TRACKING_HOUR_UTC: z.coerce.number().int().min(0).max(23).default(22),
     // Produits structurés suivis automatiquement par utilisateur au plus (D25) : chaque suivi coûte un Monte Carlo par jour
     STRUCTURED_TRACKING_MAX_PER_USER: z.coerce.number().int().min(1).default(10),
+    // Base du collecteur OTLP/HTTP (`http://localhost:4318`) : absente, aucune trace n'est exportée
+    OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
 });
 
 const _env = envSchema.parse(process.env);

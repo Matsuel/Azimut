@@ -19,6 +19,8 @@ probes:
 
 # Variables non secrètes (ConfigMap). Les URL des autres services sont les noms de leurs Service dans le namespace.
 env:
+  # Collecteur de traces (chart observability)
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   KAFKA_BROKERS: kafka-kafka-bootstrap:9092
   KAFKA_CLIENT_ID: core-backend
   MARKET_SERVICE_URL: http://market-service:8001
