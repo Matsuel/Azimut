@@ -3,7 +3,7 @@
 - **Statut** : En cours
 - **Roadmap** : Mois 12 — Mois 12 — Résilience et soutenance (reprise des consumers, sauvegarde-restauration, pannes contrôlées, charge, audit, démo)
 - **Période** : 2027-01-02 →
-- **Branche / PR** : `feat/v1-26-resilience-et-soutenance` — PR à ouvrir
+- **Branche / PR** : `feat/v1-26-resilience-et-soutenance` — PR #48
 - **Points** : 44 (MUST 34, SHOULD 10) — prévus (37 au plan précédent ; révisé deux fois le 2026-12-22, voir « Écarts au plan »)
 - **Maquettes** : aucune
 - **Écrans modifiés** : aucun

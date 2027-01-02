@@ -103,7 +103,7 @@ Les dossiers des features V1-02 à V1-08 citent les anciens numéros ; cette tab
 | V1-23 | [Pipeline CI/CD et images](v1-23-cicd-et-images/) | 11 | 2026-12-09 | #29 | Livrée | 26 |
 | V1-24 | [Kubernetes, Helm et Argo CD](v1-24-kubernetes-helm-argocd/) | 11 | 2026-12-09 → 2026-12-11 | #30 | Livrée | 45 |
 | V1-25 | [Observabilité : OpenTelemetry, traces, runbooks](v1-25-observabilite/) | 11 | 2026-12-30 → | #46 | En cours | 40 |
-| V1-26 | [Résilience et soutenance](v1-26-resilience-et-soutenance/) | 12 | 2027-01-02 → | — | En cours | 44 |
+| V1-26 | [Résilience et soutenance](v1-26-resilience-et-soutenance/) | 12 | 2027-01-02 → | #48 | En cours | 44 |
 | V2-01 | [Portefeuille réel : positions, import et analyse](v2-01-portefeuille-reel/) | — ᵉ | — | — | Planifiée | 53 |
 | V2-02 | [Offres et abonnement : plans, facturation et cadre légal](v2-02-offres-et-abonnement/) | — ᵉ | — | — | Planifiée | 96 |
 | V2-03 | [fx-service : catalogue des monnaies et taux de change](v2-03-fx-service/) | — ᵉ | — | — | Planifiée | 44 |
