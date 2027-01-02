@@ -10,7 +10,8 @@
         "format": "biome check --write",
         "format:check": "biome check",
         "test": "bun test",
-        "e2e": "bun e2e/stack.ts"
+        "e2e": "bun e2e/stack.ts",
+        "resilience": "bun e2e/resilience.ts"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",
