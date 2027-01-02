@@ -44,7 +44,7 @@
 
 Critères d’acceptation :
 - [x] Un worker arrêté puis redémarré rattrape son retard sans doubler de résultat.
-- [ ] Les pannes Kafka et PostgreSQL sont documentées avec un délai de reprise.
+- [x] Les pannes Kafka et PostgreSQL sont documentées avec un délai de reprise.
 - [x] Un message impossible à traiter ne bloque pas les suivants ; il est mis de côté avec sa cause.
 
 Tâches : T-01, T-02, T-04, T-09 (détail dans `TASKS.md`).
@@ -58,7 +58,7 @@ Tâches : T-01, T-02, T-04, T-09 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** restaurer la base à partir d'une sauvegarde **afin de** prouver que les données ne sont pas perdues.
 
 Critères d’acceptation :
-- [ ] Une restauration testée reproduit les données des deux bases (`trading`, `notifications`).
+- [x] Une restauration testée reproduit les données des deux bases (`trading`, `notifications`).
 
 Tâches : T-03 (détail dans `TASKS.md`).
 
@@ -73,7 +73,7 @@ Tâches : T-03 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** une revue des dix catégories de l'OWASP **afin de** montrer que chaque risque a été regardé, avec sa mesure ou son manque.
 
 Critères d’acceptation :
-- [ ] Le résultat est écrit pour les dix catégories, avec les points restants.
+- [x] Le résultat est écrit pour les dix catégories, avec les points restants.
 
 Tâches : T-05 (détail dans `TASKS.md`).
 
@@ -97,7 +97,7 @@ Tâches : T-08, T-10, T-11, T-12 (détail dans `TASKS.md`).
 **En tant que** mainteneur, **je veux** un jeu de données et un script de démo fixes **afin de** présenter le projet sans surprise.
 
 Critères d’acceptation :
-- [ ] Le seed crée le même jeu ; le script suit le parcours du README.
+- [x] Le seed crée le même jeu ; le script suit le parcours du README.
 
 Tâches : T-06, T-07 (détail dans `TASKS.md`).
 

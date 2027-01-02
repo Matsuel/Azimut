@@ -15,7 +15,7 @@ Le projet prouve qu'il tient sous panne et qu'une démo se rejoue à l'identique
 
 ## Comment
 
-Tests de reprise automatisés sur la stack jetable, file des messages en échec, pannes contrôlées sur le cluster, sauvegarde des deux bases PostgreSQL, charge scriptée (k6), audit de base, authentification Kafka, jeu de données fixe et script de démo.
+Tests de reprise automatisés sur la stack jetable, file des messages en échec, pannes contrôlées sous charge, sauvegarde des deux bases PostgreSQL, charge scriptée (k6), audit de base, authentification Kafka, jeu de données fixe et script de démo.
 
 ## Décisions
 
@@ -43,7 +43,11 @@ Révision du 2026-12-22 : plan relu contre le code avant de démarrer (37 → 43
 
 ## Bilan
 
-À écrire à la clôture de la feature.
+- **Livré** : T-01 à T-11. Moteur, Kafka et PostgreSQL coupés sous charge sans perdre ni doubler une simulation acceptée ([mesures](../../docs/resilience.md)) ; sauvegarde des deux bases ; revue OWASP des dix catégories ([`audit/securite.md`](../../audit/securite.md)) ; un compte Kafka par service ; jeu de démo, script, schéma et vidéo de secours.
+- **Reste** : T-12, et le premier passage du CronJob et de `restore.sh`, demandent d'écrire sur le cluster.
+- **Écarts** : les pannes se jouent sur la stack jetable, pas sur le cluster, où la charge aurait appelé Yahoo Finance ; `deploy/scripts/chaos/` n'existe donc pas. Le premier déploiement ferme Kafka aux images antérieures pendant 5 à 8 minutes ([détail](../../deploy/README.md#accès-à-kafka)).
+- **Constat** : pendant une panne de Kafka, une demande attend jusqu'à 50 s au lieu de répondre (TD-129).
+- **Dette** : fermées TD-58, TD-99, TD-111 ; ajoutées TD-127 (politique de scripts du web), TD-128 (écarts à fermer avant une mise en ligne), TD-129.
 
 ## Fichiers
 
