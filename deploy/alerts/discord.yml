@@ -1,0 +1,32 @@
+# Envoi des alertes dans un salon Discord. L'adresse du webhook est un secret : quiconque la connaît peut écrire dans le salon.
+apiVersion: 1
+contactPoints:
+  - name: discord
+    receivers:
+      - uid: discord
+        type: discord
+        settings:
+          url: $ALERT_DISCORD_WEBHOOK_URL
+          title: '{{ template "azimut.titre" . }}'
+          message: '{{ template "azimut.message" . }}'
+# Toutes les alertes dans un seul groupe : une panne en déclenche souvent plusieurs, elles arrivent dans le même message.
+# 30 s pour les rassembler, 5 min au moins entre deux messages (retour à la normale compris), rappel toutes les 4 h
+policies:
+  - receiver: discord
+    group_by: [grafana_folder]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
+templates:
+  - name: azimut
+    template: |
+      {{ define "azimut.titre" }}{{ if .Alerts.Firing }}🔴 Azimut : {{ len .Alerts.Firing }} alerte(s) en cours{{ else }}🟢 Azimut : retour à la normale{{ end }}{{ end }}
+      {{ define "azimut.message" }}{{ range .Alerts.Firing }}
+      🔴 **{{ .Labels.alertname }}** · {{ .Labels.service }}
+      {{ .Annotations.summary }}
+      Gravité : {{ .Labels.gravite }} · depuis le {{ .StartsAt | tz "Europe/Paris" | date "02/01 à 15:04:05" }}
+      Que faire : {{ .Annotations.runbook_url }}
+      {{ end }}{{ range .Alerts.Resolved }}
+      🟢 **{{ .Labels.alertname }}** · {{ .Labels.service }}
+      Rétabli le {{ .EndsAt | tz "Europe/Paris" | date "02/01 à 15:04:05" }}, après une alerte le {{ .StartsAt | tz "Europe/Paris" | date "02/01 à 15:04:05" }}
+      {{ end }}{{ end }}

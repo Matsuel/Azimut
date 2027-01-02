@@ -1,5 +1,5 @@
 {{- range $name, $c := .Values.components }}
-{{- if $c.files }}
+{{- if or $c.files (eq $name "prometheus") }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -15,7 +15,6 @@ data:
     global:
       scrape_interval: 15s
       evaluation_interval: 15s
-    rule_files: [/etc/prometheus/azimut.rules.yml]
     scrape_configs:
     {{- range $job, $port := $.Values.targets }}
       - job_name: {{ $job }}

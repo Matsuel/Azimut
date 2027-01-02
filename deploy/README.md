@@ -19,6 +19,7 @@ Ce dossier déploie toute la stack Azimut (six services, Kafka, deux bases Postg
 | `scripts/` | `cluster-up.sh`, `cluster-down.sh`, `create-secrets.sh`, `build-web.sh`, `bootstrap.sh`, `restore.sh`. |
 | `charts/<service>/` | Un chart par service : `core-backend`, `notification-service`, `market-service`, `backtest-engine`, `risk-engine`, `web`. |
 | `charts/kafka/`, `charts/postgres/` | Le broker Kafka, ses onze topics et leurs files d'échec `.dlq` ; un compte et des droits par service ; les deux bases (`trading`, `notifications`) et leur sauvegarde quotidienne. |
+| `alerts/`, `runbooks/`, `dashboards/` | Règles d'alerte et envoi, une page d'action par alerte, tableau de bord Grafana. |
 | `load/` | Le test de charge k6, lancé par `bun run load` et `bun run chaos` ([mesures](../docs/resilience.md)). |
 | `argocd/root/` | L'application racine : génère les opérateurs, l'ingress et les applications de chaque environnement. |
 | `envs/dev/` | Les valeurs de l'environnement : tag d'image, adresse. |
@@ -112,14 +113,24 @@ Les quatre services répondent `200` sur `/readiness`, et un backtest va jusqu'�
 
 ## Observabilité
 
-Le chart `observability` installe le collecteur OTLP, Tempo, Prometheus, `kafka-exporter` et Grafana dans le même namespace. Sur un environnement existant, relancer `deploy/scripts/create-secrets.sh dev` : il ajoute le Secret `grafana-admin`.
+Le chart `observability` installe le collecteur OTLP, Tempo, Prometheus, `kafka-exporter` et Grafana dans le même namespace. Sur un environnement existant, relancer `deploy/scripts/create-secrets.sh dev` : il ajoute les Secrets `grafana-admin` et `alert-discord`.
 
 ```bash
 kubectl -n azimut-dev get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d   # mot de passe de l'utilisateur admin
 kubectl -n azimut-dev port-forward svc/grafana 3002:3000                                     # puis http://localhost:3002
 ```
 
-Aucun ingress : ni Grafana ni les `/metrics` des services ne sont exposés hors du cluster. Métriques et traces sont perdues au redémarrage de leur pod. Une alerte se lit dans Grafana (Alerting), sa page est dans `deploy/runbooks/`.
+Aucun ingress : ni Grafana ni les `/metrics` des services ne sont exposés hors du cluster. Métriques et traces sont perdues au redémarrage de leur pod.
+
+### Alertes
+
+Quatre règles (`alerts/azimut.rules.yml`) : service indisponible, simulations en échec, retard Kafka, erreurs HTTP. Grafana les évalue toutes les 30 s et envoie un message Discord (`alerts/discord.yml`) avec le service, l'heure, la gravité et le lien du runbook. Chaque seuil est justifié dans sa page de `runbooks/`.
+
+- **Donner l'adresse du salon** : Discord › Paramètres du salon › Intégrations › Webhooks › Nouveau webhook › Copier l'URL. Puis, dans un terminal, `deploy/scripts/create-secrets.sh dev` : il la demande sans l'afficher et la range dans le Secret `alert-discord`. Elle ne va jamais dans Git : quiconque la connaît peut écrire dans le salon. **Sans ce Secret, Grafana ne démarre pas.**
+- **Changer d'adresse** : `ALERT_DISCORD_WEBHOOK_URL=<adresse> deploy/scripts/create-secrets.sh dev`, puis `kubectl -n azimut-dev rollout restart deploy/grafana`.
+- **Pas de rafale** : les alertes simultanées partent dans un seul message après 30 s, puis un message au plus toutes les 5 minutes, et un rappel toutes les 4 heures. Le retour à la normale est envoyé aussi.
+- **Tester** : `bun run alerts` (Docker requis, environ 2 min) arrête de vrais services et vérifie les messages reçus par un faux Discord, avec les mêmes fichiers et des durées raccourcies.
+- **Limites** : Grafana n'applique le canal qu'une minute environ après son démarrage ; s'il est lui-même arrêté, ou le Mac éteint, rien n'est envoyé. Le web n'est pas surveillé (TD-130).
 
 ## Relevé
 
@@ -134,7 +145,7 @@ Stack complète avec l'observabilité, relevée le 2026-12-30 sur un Mac Apple S
 
 | Symptôme | Cause probable | Que faire |
 | --- | --- | --- |
-| Pod en `CreateContainerConfigError` | Secret `azimut-secrets` absent | `deploy/scripts/create-secrets.sh <env>` |
+| Pod en `CreateContainerConfigError` | Secret absent : `azimut-secrets`, ou `alert-discord` pour Grafana | `deploy/scripts/create-secrets.sh <env>` |
 | Pod en `ImagePullBackOff` | Tag d'image inexistant, ou image web non chargée | Vérifier le tag dans `envs/` ; relancer `build-web.sh <env>` |
 | Pod en `Pending` | Mémoire de Docker insuffisante | Augmenter la mémoire de Docker Desktop (8 Go) |
 | Application Argo CD `OutOfSync` / `Degraded` | Voir le détail dans l'interface Argo CD | `kubectl -n argocd describe application <nom>` |
